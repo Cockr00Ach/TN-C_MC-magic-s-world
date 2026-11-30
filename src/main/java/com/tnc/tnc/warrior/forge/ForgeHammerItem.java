@@ -22,11 +22,15 @@ public final class ForgeHammerItem extends Item {
             be.interact(p,new net.minecraft.world.phys.BlockHitResult(c.getClickLocation(),c.getClickedFace(),c.getClickedPos(),false));
             return InteractionResult.CONSUME;
         }
-        if (c.getLevel().isClientSide && c.getPlayer() != null && !c.getPlayer().isShiftKeyDown()
-                && be.session != null && be.kind() != WarriorForgeBlock.Kind.HEARTH) c.getPlayer().startUsingItem(c.getHand());
+        if (c.getLevel().isClientSide && c.getPlayer() != null && be.canHoldHammer(c.getPlayer())
+                && (be.kind() != WarriorForgeBlock.Kind.ANVIL || be.session.pattern.zoneAt(
+                        WarriorForgeBlock.localX(be.getBlockState(), be.getBlockPos(), c.getClickLocation()), be.session.strokes) >= 0)) {
+            c.getPlayer().startUsingItem(c.getHand());
+        }
         if (c.getPlayer() instanceof ServerPlayer p && be.beginHold(p)) {
             var t = new net.minecraft.nbt.CompoundTag();
             t.putLong("Pos", c.getClickedPos().asLong()); t.putString("Dimension", c.getLevel().dimension().location().toString());
+            t.putLong("Started", be.lastHoldStart);
             p.getPersistentData().put(HOLD, t); p.startUsingItem(c.getHand());
         }
         return InteractionResult.sidedSuccess(c.getLevel().isClientSide);
@@ -34,8 +38,7 @@ public final class ForgeHammerItem extends Item {
     @Override public void onUseTick(Level l, LivingEntity entity, ItemStack stack, int remaining) {
         if (!(entity instanceof ServerPlayer p)) return;
         var be = target(p);
-        if (be == null || !be.mayUse(p) || p.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(be.getBlockPos())) > 36
-                || !(p.pick(5,1,false) instanceof net.minecraft.world.phys.BlockHitResult hit) || !hit.getBlockPos().equals(be.getBlockPos())) {
+        if (be == null || !be.mayUse(p) || !be.watching(p) || !be.canHoldHammer(p)) {
             p.getPersistentData().remove(HOLD); p.stopUsingItem();
         }
     }
@@ -48,6 +51,13 @@ public final class ForgeHammerItem extends Item {
         var t = p.getPersistentData().getCompound(HOLD);
         if (!t.contains("Pos") || !t.getString("Dimension").equals(p.level().dimension().location().toString())) return null;
         var pos = BlockPos.of(t.getLong("Pos"));
-        return p.serverLevel().hasChunkAt(pos) && p.serverLevel().getBlockEntity(pos) instanceof WarriorForgeEntity be ? be : null;
+        return p.serverLevel().hasChunkAt(pos) && p.serverLevel().getBlockEntity(pos) instanceof WarriorForgeEntity be
+                && isHoldingAt(p, be) ? be : null;
+    }
+    static boolean isHoldingAt(ServerPlayer player, WarriorForgeEntity station) {
+        var hold = player.getPersistentData().getCompound(HOLD);
+        return hold.contains("Started", 4) && hold.getLong("Started") == station.lastHoldStart
+                && hold.getLong("Pos") == station.getBlockPos().asLong()
+                && hold.getString("Dimension").equals(player.level().dimension().location().toString());
     }
 }

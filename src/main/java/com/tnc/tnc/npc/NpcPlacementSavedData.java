@@ -1,19 +1,23 @@
 package com.tnc.tnc.npc;
 
 import com.mojang.logging.LogUtils;
+import com.tnc.tnc.warrior.forge.IslandSmithy;
+import com.tnc.tnc.world.SkyIslandWorlds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
 
 import java.util.HashMap;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -56,6 +60,9 @@ public class NpcPlacementSavedData extends net.minecraft.world.level.saveddata.S
      */
     private int defaultsVersion = 0;
     private Placement previousSelf;
+    private static final Placement ORIGINAL_CAVA = new Placement("cava", "CENTER", 15, 0, -15);
+    private static final TicketType<ChunkPos> SMITH_MOVE = TicketType.create(
+            "tnc_smith_workshop_move", Comparator.comparingLong(ChunkPos::toLong), 40);
     private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> SELF_MOVE = net.minecraft.server.level.TicketType.create("tnc_self_tavern_move",java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong),40);
 
     public static NpcPlacementSavedData get(ServerLevel level) {
@@ -254,7 +261,8 @@ public class NpcPlacementSavedData extends net.minecraft.world.level.saveddata.S
             if (existing == null) {
                 placements.put(def.npcId(), def);
                 changed++;
-            } else if (refresh && !existing.equals(def) && (defaultsVersion<7||def.npcId().equals("self"))) {
+            } else if (refresh && !existing.equals(def) && !def.npcId().equals("cava")
+                    && (defaultsVersion<7||def.npcId().equals("self"))) {
                 if(def.npcId().equals("self")&&def.anchor().equals("ORIGIN")&&previousSelf==null)previousSelf=existing;
                 LOGGER.info("TN-C npc: refreshing default placement of {} -> {} (was {})",
                         def.npcId(), def, existing);
@@ -283,6 +291,9 @@ public class NpcPlacementSavedData extends net.minecraft.world.level.saveddata.S
         //   这时放上去 NPC 会掉进虚空（而且生成器随后还会改地形，等于白放）。
         //   跳过这次；每 5 秒一次的自检会在岛 COMPLETE 之后自动把它放出来。
         boolean islandAnchor = !ABSOLUTE.equals(placement.anchor());
+        if (islandAnchor && placement.npcId().equals("cava") && level != SkyIslandWorlds.island(level.getServer())) {
+            return false;
+        }
         if (islandAnchor && !SkyIslandAnchors.isComplete(level)) {
             return false;
         }
@@ -290,6 +301,13 @@ public class NpcPlacementSavedData extends net.minecraft.world.level.saveddata.S
         BlockPos pos = resolve(level, placement);
         if (pos == null) {
             return false; // 锚点还没就绪（天空岛没生成完）—— 安静跳过，下次再试
+        }
+        if (ORIGINAL_CAVA.equals(placement) && placement.equals(get("cava"))) {
+            BlockPos floor = IslandSmithy.floorCenter(level);
+            if (floor != null) {
+                BlockPos post = floor.offset(-3, 1, 1);
+                if (!post.equals(pos)) return moveCavaToWorkshop(level, pos, post);
+            }
         }
         // ★★ 别在"没在实体刻"的区块里放（2026-09-22 修，日志实锤）★★
         // 背景：上一个存档的日志里 self 每 5 秒被"restored"一次、连着 18 次，而 `remove()` 的
@@ -355,12 +373,49 @@ public class NpcPlacementSavedData extends net.minecraft.world.level.saveddata.S
         return false;
     }
 
-    /** 找附近（水平半径 {@code radius} 格的方盒内）第一个该类型的实体；没有则 {@code null}。 */
+    /**
+     * Keep the legacy registration as the pending move until both entity stores are ready.
+     * A player visiting the workshop first must not cause a replacement for a still-unloaded smith.
+     */
+    private boolean moveCavaToWorkshop(ServerLevel level, BlockPos oldPost, BlockPos post) {
+        if (!canHoldEntity(level, post) || !level.areEntitiesLoaded(new ChunkPos(post).toLong())) {
+            return false;
+        }
+        // Cover the same 24-block search used for normal restoration, including boxes at chunk edges.
+        List<ChunkPos> oldArea = ChunkPos.rangeClosed(new ChunkPos(oldPost.offset(-25, 0, -25)),
+                new ChunkPos(oldPost.offset(25, 0, 25))).toList();
+        for (ChunkPos chunk : oldArea) level.getChunkSource().addRegionTicket(SMITH_MOVE, chunk, 2, chunk);
+        if (oldArea.stream().anyMatch(chunk -> !level.hasChunk(chunk.x, chunk.z)
+                || !level.areEntitiesLoaded(chunk.toLong()))) return false;
+
+        try {
+            Entity smith = findNear(level, TNNpcs.CAVA.get(), oldPost, 24);
+            if (smith != null) {
+                // Face the open southern entrance. Moving the entity keeps its UUID and dialogue state.
+                smith.moveTo(post.getX() + 0.5, post.getY(), post.getZ() + 0.5, 0, 0);
+                if (smith instanceof CavaNpcEntity cava) {
+                    cava.setYHeadRot(0);
+                    cava.setYBodyRot(0);
+                }
+            }
+            BlockPos offset = post.subtract(oldPost).offset(ORIGINAL_CAVA.dx(), ORIGINAL_CAVA.dy(), ORIGINAL_CAVA.dz());
+            Placement workshop = new Placement("cava", "CENTER", offset.getX(), offset.getY(), offset.getZ());
+            put(workshop);
+            if (smith == null) return ensureOne(level, workshop);
+            LOGGER.info("TN-C moved original Cava {} to the island workshop at {}", smith.getUUID(), post);
+            return true;
+        } finally {
+            for (ChunkPos chunk : oldArea) level.getChunkSource().removeRegionTicket(SMITH_MOVE, chunk, 2, chunk);
+        }
+    }
+
+    /** 找附近最近的正式剧情实体。预览工坊的向导不能占用正式卡瓦的登记。 */
     public static Entity findNear(ServerLevel level, EntityType<?> type, BlockPos pos, double radius) {
         java.util.List<Entity> hits = level.getEntitiesOfClass(Entity.class,
                 new net.minecraft.world.phys.AABB(pos).inflate(radius),
-                entity -> entity.getType() == type);
-        return hits.isEmpty() ? null : hits.get(0);
+                entity -> entity.getType() == type && !entity.getTags().contains(CavaNpcEntity.PREVIEW_SMITH_TAG));
+        return hits.stream().min(Comparator.comparingDouble(entity ->
+                entity.distanceToSqr(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5))).orElse(null);
     }
 
     /** 统计**已加载范围内**该类型的实体总数（诊断用：区分"没生成"与"生成了但在别处"）。 */
@@ -474,7 +529,7 @@ public class NpcPlacementSavedData extends net.minecraft.world.level.saveddata.S
         return sb.toString().trim();
     }
 
-    /** 主世界（NPC 都放主世界；天空岛也在主世界）。 */
+    /** 此存档的天空岛所在维度；旧存档可位于主世界。 */
     public static ServerLevel overworldOf(net.minecraft.server.MinecraftServer server) {
         return com.tnc.tnc.world.SkyIslandWorlds.island(server);
     }

@@ -18,8 +18,32 @@ public enum ForgePattern {
         return stroke < 3 || this == GUANDAO && stroke < 8 || this == MACE && stroke % 3 == 0;
     }
     public String zoneName(int zone) {
-        return this == MACE ? new String[]{"左棱", "中棱", "右棱"}[zone]
-                : new String[]{"左刃／根", "脊线／尖", "右刃／根"}[zone];
+        int i = Math.max(0, Math.min(2, zone));
+        return switch (this) {
+            case JIAN -> new String[]{"剑根", "剑身", "剑尖"}[i];
+            case GUANDAO -> new String[]{"刀根", "刀腹", "弧口与尖"}[i];
+            case SPEAR -> new String[]{"枪根", "枪脊", "枪尖"}[i];
+            case MACE -> new String[]{"根棱", "中棱", "端棱"}[i];
+        };
+    }
+    public double workLength(int strokes) {
+        double p = Math.max(0, Math.min(12, strokes)) / 12.;
+        return switch (this) {
+            case JIAN -> .56 + .68 * p;
+            case GUANDAO -> .50 + .55 * p;
+            case SPEAR -> .28 + .28 * p;
+            case MACE -> .62 + .55 * p;
+        };
+    }
+    public double workStart(int strokes) { return .5 - workLength(strokes) / 2; }
+    public int zoneAt(double localX, int strokes) {
+        if (!Double.isFinite(localX)) return -1;
+        double t = (localX - workStart(strokes)) / workLength(strokes);
+        return t < -1.e-7 || t > 1 + 1.e-7 ? -1 : Math.max(0, Math.min(2, (int)(t * 3)));
+    }
+    public double zoneCenter(int zone, int strokes) {
+        int i = Math.max(0, Math.min(2, zone));
+        return workStart(strokes) + (i + .5) * workLength(strokes) / 3;
     }
     public int pose() { return ordinal(); }
     public String poseName() { return new String[]{"斜刃递入", "宽刃平稳递入", "枪尖先入", "转棱冷却"}[ordinal()]; }

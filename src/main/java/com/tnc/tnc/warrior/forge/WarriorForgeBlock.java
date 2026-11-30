@@ -1,41 +1,74 @@
 package com.tnc.tnc.warrior.forge;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.state.*;
-import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.phys.*;
 import net.minecraft.world.phys.shapes.*;
 
 public final class WarriorForgeBlock extends BaseEntityBlock {
     public enum Kind { HEARTH, ANVIL, BATH }
+    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public final Kind kind;
     public WarriorForgeBlock(Kind kind) {
-        super(BlockBehaviour.Properties.of().strength(3, 6).sound(SoundType.METAL).noOcclusion());
+        super(BlockBehaviour.Properties.of().strength(3, 6).sound(SoundType.METAL)
+                .lightLevel(s -> kind == Kind.HEARTH ? 10 : 0).noOcclusion());
         this.kind = kind;
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACING); }
+    @Override public BlockState getStateForPlacement(BlockPlaceContext c) { return defaultBlockState().setValue(FACING,c.getHorizontalDirection().getOpposite()); }
+    @Override public BlockState rotate(BlockState s, Rotation r) { return s.setValue(FACING,r.rotate(s.getValue(FACING))); }
+    @Override public BlockState mirror(BlockState s, Mirror m) { return s.rotate(m.getRotation(s.getValue(FACING))); }
     @Override public RenderShape getRenderShape(BlockState s) { return RenderShape.MODEL; }
     @Override public VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
-        return Block.box(0, 0, 0, 16, kind == Kind.ANVIL ? 13 : 12, 16);
+        boolean cross=s.getValue(FACING).getAxis()==Direction.Axis.X;
+        return switch(kind) {
+            case ANVIL -> cross ? Block.box(1,0,-3,15,18,19) : Block.box(-3,0,1,19,18,15);
+            case HEARTH -> cross ? Block.box(-3,0,-4,19,25,20) : Block.box(-4,0,-3,20,25,19);
+            case BATH -> cross ? Block.box(1,0,-5,15,14.4,21) : Block.box(-5,0,1,21,14.4,15);
+        };
     }
-    @Override public BlockEntity newBlockEntity(BlockPos p, BlockState s) { return new WarriorForgeEntity(p, s); }
+    public static double localX(BlockState s, BlockPos p, Vec3 hit) {
+        double x=hit.x-p.getX(),z=hit.z-p.getZ();
+        return switch(s.getValue(FACING)) {case EAST->z;case SOUTH->1-x;case WEST->1-z;default->x;};
+    }
+    public static Vec3 worldPoint(BlockState s, BlockPos p, double x, double y, double z) {
+        return switch(s.getValue(FACING)) {
+            case EAST -> new Vec3(p.getX()+1-z,p.getY()+y,p.getZ()+x);
+            case SOUTH -> new Vec3(p.getX()+1-x,p.getY()+y,p.getZ()+1-z);
+            case WEST -> new Vec3(p.getX()+z,p.getY()+y,p.getZ()+1-x);
+            default -> new Vec3(p.getX()+x,p.getY()+y,p.getZ()+z);
+        };
+    }
+    public static float clockwiseAngle(BlockState s) { return switch(s.getValue(FACING)){case EAST->90;case SOUTH->180;case WEST->270;default->0;}; }
+    @Override public BlockEntity newBlockEntity(BlockPos p, BlockState s) { return new WarriorForgeEntity(p,s); }
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level l, BlockState s, BlockEntityType<T> type) {
-        return l.isClientSide ? null : createTickerHelper(type, WarriorForgeContent.ENTITY, WarriorForgeEntity::tick);
+        return l.isClientSide?null:createTickerHelper(type,WarriorForgeContent.ENTITY,WarriorForgeEntity::tick);
     }
     @Override public InteractionResult use(BlockState s, Level l, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-        // Let the held hammer receive vanilla useOn/start/release packets.
-        if (player.getMainHandItem().is(WarriorForgeContent.HAMMER) && !player.isShiftKeyDown()) return InteractionResult.PASS;
-        if (player instanceof ServerPlayer p && l.getBlockEntity(pos) instanceof WarriorForgeEntity be) be.interact(p, hit);
+        if(hand!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;
+        if(player.getMainHandItem().is(WarriorForgeContent.HAMMER)&&!player.isShiftKeyDown())return InteractionResult.PASS;
+        if(player instanceof ServerPlayer p&&l.getBlockEntity(pos) instanceof WarriorForgeEntity be)be.interact(p,hit);
         return InteractionResult.sidedSuccess(l.isClientSide);
     }
-    @Override public void onRemove(BlockState old, Level level, BlockPos pos, BlockState next, boolean moving) {
-        if (old.getBlock() != next.getBlock() && !level.isClientSide && level.getBlockEntity(pos) instanceof WarriorForgeEntity be)
-            be.dropWork();
-        super.onRemove(old, level, pos, next, moving);
+    @Override public void onRemove(BlockState old,Level level,BlockPos pos,BlockState next,boolean moving) {
+        if (old.getBlock() != next.getBlock() && level instanceof net.minecraft.server.level.ServerLevel server
+                && level.getBlockEntity(pos) instanceof WarriorForgeEntity be) {
+            if (old.is(WarriorForgeContent.ANVIL) && IslandSmithy.isPublicAnvilPosition(server, pos)) {
+                IslandSmithy.recoverRemovedAnvil(server, be);
+            } else {
+                be.dropWork();
+            }
+        }
+        super.onRemove(old,level,pos,next,moving);
     }
 }

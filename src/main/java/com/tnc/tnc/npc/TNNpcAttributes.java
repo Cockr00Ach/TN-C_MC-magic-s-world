@@ -34,6 +34,22 @@ public final class TNNpcAttributes {
     public static final RegistryObject<Item> CAVA_SPAWN_EGG = SPAWN_EGGS.register("cava_spawn_egg",
             () -> new net.minecraftforge.common.ForgeSpawnEggItem(
                     TNNpcs.CAVA, 0x5A2A18, 0x8A8A8A, new Item.Properties()));
+    /* ---------- 矮人同乡（2026-11-25）：体型/模型复用卡瓦，只换皮肤与剧本 ---------- */
+    public static final RegistryObject<Item> DWARF_BROM_SPAWN_EGG = SPAWN_EGGS.register("dwarf_brom_spawn_egg",
+            () -> new net.minecraftforge.common.ForgeSpawnEggItem(
+                    TNNpcs.DWARF_BROM, 0x8C4A2A, 0x3A2A22, new Item.Properties()));
+    public static final RegistryObject<Item> DWARF_KADI_SPAWN_EGG = SPAWN_EGGS.register("dwarf_kadi_spawn_egg",
+            () -> new net.minecraftforge.common.ForgeSpawnEggItem(
+                    TNNpcs.DWARF_KADI, 0xC9B48A, 0x7A6248, new Item.Properties()));
+    public static final RegistryObject<Item> DWARF_ORN_SPAWN_EGG = SPAWN_EGGS.register("dwarf_orn_spawn_egg",
+            () -> new net.minecraftforge.common.ForgeSpawnEggItem(
+                    TNNpcs.DWARF_ORN, 0x4E7A7A, 0x2E3E42, new Item.Properties()));
+    public static final RegistryObject<Item> DWARF_TORVI_SPAWN_EGG = SPAWN_EGGS.register("dwarf_torvi_spawn_egg",
+            () -> new net.minecraftforge.common.ForgeSpawnEggItem(
+                    TNNpcs.DWARF_TORVI, 0x3B3B3E, 0xC9C5BC, new Item.Properties()));
+    public static final RegistryObject<Item> DWARF_HARGIN_SPAWN_EGG = SPAWN_EGGS.register("dwarf_hargin_spawn_egg",
+            () -> new net.minecraftforge.common.ForgeSpawnEggItem(
+                    TNNpcs.DWARF_HARGIN, 0x2E3358, 0xD8D4C8, new Item.Properties()));
 
     /** 槐的刷怪蛋（配色：钢银 + 战袍蓝）。 */
     public static final RegistryObject<Item> HUAI_SPAWN_EGG = SPAWN_EGGS.register("huai_spawn_egg",
@@ -88,7 +104,12 @@ public final class TNNpcAttributes {
         event.put(TNNpcs.SERVICE_NPC.get(),net.minecraft.world.entity.npc.Villager.createAttributes().build());
         event.put(TNNpcs.SELF.get(), TnDialogueNpc.attributes().build());
         event.put(TNNpcs.CAVA.get(), TnDialogueNpc.attributes().build());
-        event.put(TNNpcs.HUAI.get(), TnDialogueNpc.attributes().build());
+        // 矮人同乡（2026-11-25）：和卡瓦同一副属性表；漏了这条，生成即崩 "Entity ... has no attributes"
+        event.put(TNNpcs.DWARF_BROM.get(), TnDialogueNpc.attributes().build());
+        event.put(TNNpcs.DWARF_KADI.get(), TnDialogueNpc.attributes().build());
+        event.put(TNNpcs.DWARF_ORN.get(), TnDialogueNpc.attributes().build());
+        event.put(TNNpcs.DWARF_TORVI.get(), TnDialogueNpc.attributes().build());
+        event.put(TNNpcs.DWARF_HARGIN.get(), TnDialogueNpc.attributes().build());event.put(TNNpcs.HUAI.get(), TnDialogueNpc.attributes().build());
         event.put(TNNpcs.ZHUANGQUERANG.get(), TnDialogueNpc.attributes().build());
         event.put(TNNpcs.YAN_DARK.get(), com.tnc.tnc.boss.YanDarkBossEntity.createAttributes().build());
         event.put(TNNpcs.APOLLO.get(), com.tnc.tnc.boss.TNApolloEntity.createAttributes().build());

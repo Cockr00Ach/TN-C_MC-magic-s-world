@@ -14,6 +14,7 @@ public final class WeaponChargeRules {
         if(id.equals("willow_leaf_dao")||id.equals("ring_pommel_dao")||id.equals("bronze_dao")||id.equals("frost_katana"))
             return new Profile("蓄势·拔刀横断",WarriorAnimation.SWORD_SPIN,3.6,180);
         if(id.equals("iron_jian_mace"))return new Profile("蓄势·沉锏破甲",WarriorAnimation.HM_CRUSH,3.2,100);
+        if(id.equals("stone_anvil_maul"))return new Profile("蓄势·石砧落",WarriorAnimation.HM_QUAKE,4.2,300);
         if(id.equals("bronze_dagger"))return new Profile("蓄势·藏锋突刺",WarriorAnimation.SWORD_BREAKER,3.3,60);
         if(id.equals("bronze_halberd"))return new Profile("蓄势·双刃合斩",WarriorAnimation.SWORD_SPIN,3.6,200);
         return switch(family){

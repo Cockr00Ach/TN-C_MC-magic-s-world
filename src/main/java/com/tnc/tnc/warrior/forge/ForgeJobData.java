@@ -9,7 +9,8 @@ public final class ForgeJobData {
     public static final String KEY = "TncHandForge";
     public static CompoundTag save(ForgeSession s) {
         var t = new CompoundTag();
-        t.putInt("Version", 1); t.putString("Pattern", s.pattern.name()); t.putString("Stage", s.stage.name());
+        t.putInt("Version", 2); t.putString("Pattern", s.pattern.name()); t.putString("Stage", s.stage.name());
+        t.putString("Material", s.material.name());
         t.putInt("Heat", s.heat); t.putInt("Strokes", s.strokes); t.putInt("Corrections", s.corrections);
         t.putInt("Overheat", s.overheatTicks); t.putInt("Pumps", s.pumps); t.putInt("HeatingTicks", s.heatingTicks);
         t.putInt("GoodHeatTicks", s.goodHeatTicks); t.putInt("QuenchTicks", s.quenchTicks); t.putInt("Pose", s.pose);
@@ -25,6 +26,7 @@ public final class ForgeJobData {
     public static ForgeSession load(CompoundTag t) {
         try {
             var s = new ForgeSession(ForgePattern.valueOf(t.getString("Pattern")));
+            s.material = ForgeMaterial.load(t.getString("Material"));
             s.stage = ForgeSession.Stage.valueOf(t.getString("Stage"));
             s.heat = integer(t, "Heat", 0, 1000); s.strokes = integer(t, "Strokes", 0, 12);
             s.corrections = integer(t, "Corrections", 0, 2); s.overheatTicks = integer(t, "Overheat", 0, 100000);

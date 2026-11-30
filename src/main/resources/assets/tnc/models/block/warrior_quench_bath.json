@@ -1,168 +1,50 @@
 {
+  "parent": "minecraft:block/block",
+  "loader": "forge:obj",
+  "model": "tnc:models/block/warrior_quench_bath.obj",
+  "automatic_culling": false,
+  "shade_quads": true,
+  "flip_v": true,
+  "emissive_ambient": false,
+  "ambientocclusion": true,
+  "render_type": "minecraft:cutout",
   "textures": {
-    "all": "minecraft:block/polished_deepslate",
-    "particle": "minecraft:block/polished_deepslate"
+    "particle": "minecraft:block/smooth_basalt"
   },
-  "elements": [
-    {
-      "from": [
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
         0,
         0,
         0
       ],
-      "to": [
-        16,
-        3,
-        16
-      ],
-      "faces": {
-        "up": {
-          "texture": "#all"
-        },
-        "down": {
-          "texture": "#all"
-        },
-        "north": {
-          "texture": "#all"
-        },
-        "south": {
-          "texture": "#all"
-        },
-        "east": {
-          "texture": "#all"
-        },
-        "west": {
-          "texture": "#all"
-        }
-      }
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
     },
-    {
-      "from": [
+    "ground": {
+      "rotation": [
         0,
-        3,
+        0,
         0
       ],
-      "to": [
-        2,
-        12,
-        16
-      ],
-      "faces": {
-        "up": {
-          "texture": "#all"
-        },
-        "down": {
-          "texture": "#all"
-        },
-        "north": {
-          "texture": "#all"
-        },
-        "south": {
-          "texture": "#all"
-        },
-        "east": {
-          "texture": "#all"
-        },
-        "west": {
-          "texture": "#all"
-        }
-      }
-    },
-    {
-      "from": [
-        14,
-        3,
+      "translation": [
+        0,
+        1,
         0
       ],
-      "to": [
-        16,
-        12,
-        16
-      ],
-      "faces": {
-        "up": {
-          "texture": "#all"
-        },
-        "down": {
-          "texture": "#all"
-        },
-        "north": {
-          "texture": "#all"
-        },
-        "south": {
-          "texture": "#all"
-        },
-        "east": {
-          "texture": "#all"
-        },
-        "west": {
-          "texture": "#all"
-        }
-      }
-    },
-    {
-      "from": [
-        2,
-        3,
-        0
-      ],
-      "to": [
-        14,
-        12,
-        2
-      ],
-      "faces": {
-        "up": {
-          "texture": "#all"
-        },
-        "down": {
-          "texture": "#all"
-        },
-        "north": {
-          "texture": "#all"
-        },
-        "south": {
-          "texture": "#all"
-        },
-        "east": {
-          "texture": "#all"
-        },
-        "west": {
-          "texture": "#all"
-        }
-      }
-    },
-    {
-      "from": [
-        2,
-        3,
-        14
-      ],
-      "to": [
-        14,
-        12,
-        16
-      ],
-      "faces": {
-        "up": {
-          "texture": "#all"
-        },
-        "down": {
-          "texture": "#all"
-        },
-        "north": {
-          "texture": "#all"
-        },
-        "south": {
-          "texture": "#all"
-        },
-        "east": {
-          "texture": "#all"
-        },
-        "west": {
-          "texture": "#all"
-        }
-      }
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
     }
-  ]
+  }
 }

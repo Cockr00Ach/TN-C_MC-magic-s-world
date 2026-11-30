@@ -9,7 +9,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.phys.*;
 import net.minecraftforge.gametest.*;
 
-@GameTestHolder("tncwarrior")
+@GameTestHolder("tncforge")
 @PrefixGameTestTemplate(false)
 public final class ForgeGameTests {
     private ForgeGameTests(){}
@@ -19,7 +19,63 @@ public final class ForgeGameTests {
     }
     private static BlockHitResult hit(WarriorForgeEntity be){return new BlockHitResult(Vec3.atCenterOf(be.getBlockPos()).add(0,.3,0),Direction.UP,be.getBlockPos(),false);}
     private static void aim(ServerPlayer p,WarriorForgeEntity be,int zone){
-        var pos=be.getBlockPos();p.setPos(pos.getX()+.15+zone/3.,pos.getY()+2,pos.getZ()+.5);p.setXRot(90);p.setYRot(0);
+        var pos=be.getBlockPos();var pattern=be.session==null?ForgePattern.JIAN:be.session.pattern;
+        var at=WarriorForgeBlock.worldPoint(be.getBlockState(),pos,pattern.zoneCenter(zone,be.session==null?0:be.session.strokes),2,.5);
+        p.setPos(at.x,at.y,at.z);p.setXRot(90);p.setYRot(0);
+    }
+    @GameTest(template="building_test_empty", timeoutTicks=30)
+    public static void storedBilletAndFinishedWeaponReturnToTheirMakersOnlyOnce(GameTestHelper h) {
+        var smith = java.util.UUID.randomUUID();
+        var apprentice = java.util.UUID.randomUUID();
+        var weaponId = java.util.UUID.randomUUID();
+        var shelf = new AnvilWorkShelf();
+
+        var partial = new ItemStack(WarriorForgeContent.BILLET);
+        partial.getOrCreateTag().putUUID("Maker", apprentice);
+        partial.getOrCreateTag().putUUID("WorkId", java.util.UUID.randomUUID());
+        var shaping = new ForgeSession(ForgePattern.GUANDAO, ForgeMaterial.SPIRIT);
+        shaping.stage = ForgeSession.Stage.SHAPING;
+        shaping.strokes = 7;
+        shaping.deviation[1] = 22;
+        partial.getOrCreateTag().put(ForgeJobData.KEY, ForgeJobData.save(shaping));
+        var expectedBillet = partial.save(new net.minecraft.nbt.CompoundTag());
+
+        var original = new ItemStack(WarriorForgeContent.BILLET);
+        original.getOrCreateTag().putUUID("Maker", smith);
+        original.getOrCreateTag().putUUID("WorkId", weaponId);
+        var finished = new ItemStack(com.tnc.tnc.TNMod.HAN_IRON_JIAN.get());
+        var assembled = new ForgeSession(ForgePattern.JIAN);
+        assembled.stage = ForgeSession.Stage.READY;
+        ForgeWeaponData.finish(finished, original, assembled);
+        finished.setDamageValue(3);
+        var expectedWeapon = finished.save(new net.minecraft.nbt.CompoundTag());
+
+        h.assertTrue(shelf.store(apprentice, partial), "Incomplete billet can be stored");
+        h.assertTrue(!shelf.store(apprentice, finished.copy()), "Existing claim cannot be overwritten");
+        h.assertTrue(shelf.store(smith, finished), "Each maker gets a separate claim");
+        var saved = new net.minecraft.nbt.CompoundTag();
+        shelf.save(saved);
+        var restored = new AnvilWorkShelf();
+        restored.load(saved);
+        h.assertTrue(restored.size() == 2, "Both claims survive reload");
+        h.assertTrue(restored.claim(java.util.UUID.randomUUID()).isEmpty(), "A bystander cannot take a claim");
+        var weapon = restored.claim(smith);
+        h.assertTrue(expectedWeapon.equals(weapon.save(new net.minecraft.nbt.CompoundTag())),
+                "Finished stack keeps the same weapon, custom name, damage and complete craft record");
+        h.assertTrue(weapon.getOrCreateTag().getCompound(ForgeWeaponData.KEY).getUUID("WeaponId").equals(weaponId),
+                "The original weapon identity is retained");
+        h.assertTrue(restored.claim(smith).isEmpty(), "Retrying a claim never awards a second weapon");
+
+        var afterClaim = new net.minecraft.nbt.CompoundTag();
+        restored.save(afterClaim);
+        var reopened = new AnvilWorkShelf();
+        reopened.load(afterClaim);
+        h.assertTrue(reopened.size() == 1 && reopened.claim(smith).isEmpty(), "A saved claim is not replayed");
+        var billet = reopened.claim(apprentice);
+        h.assertTrue(expectedBillet.equals(billet.save(new net.minecraft.nbt.CompoundTag())),
+                "Other maker receives the same billet with its material, seven strikes and deviation");
+        h.assertTrue(reopened.size() == 0 && reopened.claim(apprentice).isEmpty(), "All claims are exhausted");
+        h.succeed();
     }
     @GameTest(template="building_test_empty",timeoutTicks=30)
     public static void independentStationsAndRecipesLoad(GameTestHelper h){
@@ -51,9 +107,17 @@ public final class ForgeGameTests {
         h.assertTrue(bath.water==9&&bath.session.quenchScore==100,"Real quench uses exactly one bath charge");
         p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);bath.interact(p,hit(bath));
         aim(p,anvil,1);h.assertTrue(anvil.accept(p,p.getMainHandItem()),"Quenched head returns for assembly");
-        p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(WarriorForgeContent.HAMMER));p.getInventory().setItem(1,new ItemStack(WarriorForgeContent.SWORD_GRIP));anvil.release(p,20);
+        p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(WarriorForgeContent.HAMMER));
+        p.getInventory().setItem(1,new ItemStack(WarriorForgeContent.SWORD_GRIP));
+        h.assertTrue(anvil.gripSlot(p)==1,"A packed grip is available when the offhand is empty");
+        p.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(WarriorForgeContent.SWORD_GRIP));
+        anvil.release(p,ForgeSession.ASSEMBLY_MIN_TICKS-1);
+        h.assertTrue(p.getOffhandItem().getCount()==1 && anvil.session.stage==ForgeSession.Stage.ASSEMBLY,
+                "An early release leaves the offhand grip and workpiece available for retry");
+        anvil.release(p,ForgeSession.ASSEMBLY_IDEAL_TICKS);
         h.assertTrue(ForgeWeaponData.quality(anvil.work)==ForgeQuality.PRIMORDIAL,"Five perfect processes produce primordial quality");
-        h.assertTrue(p.getInventory().getItem(1).isEmpty(),"One grip consumed");
+        h.assertTrue(p.getOffhandItem().isEmpty() && p.getInventory().getItem(1).getCount()==1,
+                "Only the grip actually shown in the offhand is consumed");
         p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);anvil.take(p);var id=p.getMainHandItem().getTag().getCompound(ForgeWeaponData.KEY).getUUID("WeaponId");
         h.assertTrue(ForgeWeaponData.name(p,p.getMainHandItem(),id,"照夜"),"Maker can name divine weapon");
         h.assertTrue(!ForgeWeaponData.name(p,p.getMainHandItem(),id,"复制"),"Repeat naming packet cannot reissue a reward");
@@ -108,5 +172,70 @@ public final class ForgeGameTests {
         p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(WarriorForgeContent.HAMMER));
         h.assertTrue(!be.beginHold(p)&&be.session.stage==ForgeSession.Stage.ASSEMBLY&&be.session.quenchScore==97,"Empty bath does not undo existing successful quench");
         p.discard();h.succeed();
+    }
+    private static Item material(String id) {
+        return net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(WarriorForgeContent.id(id));
+    }
+    @GameTest(template="building_test_empty",timeoutTicks=30)
+    public static void everyFacingKeepsVisibleWorkpieceAndHitZonesAligned(GameTestHelper h){
+        var pos=h.absolutePos(new BlockPos(2,2,2));
+        for(var facing:new Direction[]{Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST}){
+            var state=WarriorForgeContent.ANVIL.defaultBlockState().setValue(WarriorForgeBlock.FACING,facing);
+            for(var pattern:ForgePattern.values())for(int strokes:new int[]{0,6,12})for(int zone=0;zone<3;zone++){
+                double local=pattern.zoneCenter(zone,strokes);
+                var at=WarriorForgeBlock.worldPoint(state,pos,local,1.19,.5);
+                double roundtrip=WarriorForgeBlock.localX(state,pos,at);
+                h.assertTrue(Math.abs(roundtrip-local)<.000001,"Facing transform roundtrip: "+facing+" "+pattern);
+                h.assertTrue(pattern.zoneAt(roundtrip,strokes)==zone,"The lit target resolves to its real hit region: "+facing+" "+pattern+" "+zone);
+            }
+        }
+        h.succeed();
+    }
+    @GameTest(template="building_test_empty",timeoutTicks=30)
+    public static void ordinarySpiritIronNeverSpendsNearbyRadiantGold(GameTestHelper h){
+        var p=player(h);var be=place(h,new BlockPos(2,2,2),WarriorForgeContent.HEARTH);aim(p,be,1);
+        p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(material("spirit_iron"),4));
+        p.getInventory().setItem(1,new ItemStack(Items.COAL));p.getInventory().setItem(2,new ItemStack(material("radiant_gold"),2));
+        be.interact(p,hit(be));
+        h.assertTrue(be.session!=null&&be.session.material==ForgeMaterial.SPIRIT,"Spirit source starts the explicitly default middle tier");
+        h.assertTrue(p.getInventory().getItem(2).getCount()==2,"Ordinary spirit work never silently takes gold");
+        h.assertTrue(p.getMainHandItem().isEmpty()&&p.getInventory().getItem(1).isEmpty(),"One real workpiece consumes exact source and fuel");
+        p.discard();h.succeed();
+    }
+    @GameTest(template="building_test_empty",timeoutTicks=30)
+    public static void radiantSelectionAndMissingInputsCannotConsumeEarly(GameTestHelper h){
+        var p=player(h);var be=place(h,new BlockPos(2,2,2),WarriorForgeContent.HEARTH);aim(p,be,1);
+        p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(material("spirit_iron"),4));
+        p.getInventory().setItem(1,new ItemStack(Items.COAL));p.getInventory().setItem(2,new ItemStack(material("radiant_gold")));
+        p.setShiftKeyDown(true);be.interact(p,hit(be));p.setShiftKeyDown(false);
+        h.assertTrue(be.selectedMaterial==ForgeMaterial.RADIANT&&be.work.isEmpty()&&p.getMainHandItem().getCount()==4,"Choosing a tier does not start work or take items");
+        be.interact(p,hit(be));
+        h.assertTrue(be.work.isEmpty()&&p.getMainHandItem().getCount()==4&&p.getInventory().getItem(1).getCount()==1&&p.getInventory().getItem(2).getCount()==1,"Insufficient composite gold leaves all inputs untouched");
+        p.getInventory().setItem(3,new ItemStack(material("radiant_gold")));be.interact(p,hit(be));
+        h.assertTrue(be.session!=null&&be.session.material==ForgeMaterial.RADIANT,"Explicit composite choice starts once every ingredient exists");
+        h.assertTrue(p.getInventory().getItem(2).isEmpty()&&p.getInventory().getItem(3).isEmpty(),"Two gold units across inventory slots consumed exactly once");
+        p.discard();h.succeed();
+    }
+    @GameTest(template="building_test_empty",timeoutTicks=30)
+    public static void baseIronRemainsBaseEvenAfterSelectingCompositeTier(GameTestHelper h){
+        var p=player(h);var be=place(h,new BlockPos(2,2,2),WarriorForgeContent.HEARTH);aim(p,be,1);be.selectedMaterial=ForgeMaterial.RADIANT;
+        p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.IRON_INGOT,4));p.getInventory().setItem(1,new ItemStack(Items.COAL));p.getInventory().setItem(2,new ItemStack(material("radiant_gold"),2));
+        be.interact(p,hit(be));
+        h.assertTrue(be.session!=null&&be.session.material==ForgeMaterial.BASE&&p.getInventory().getItem(2).getCount()==2,"Old iron recipe retains base strength and leaves gold untouched");
+        p.discard();h.succeed();
+    }
+    @GameTest(template="building_test_empty",timeoutTicks=30)
+    public static void materialStrengthDoesNotAlterUntaggedOrLegacyWeapons(GameTestHelper h){
+        var normal=new ItemStack(com.tnc.tnc.TNMod.HAN_IRON_JIAN.get());var old=normal.copy();
+        var legacy=new net.minecraft.nbt.CompoundTag();legacy.putInt("Quality",6);old.getOrCreateTag().put(ForgeWeaponData.KEY,legacy);
+        h.assertTrue(normal.getMaxDamage()==850&&old.getMaxDamage()==1360,"Unmarked and old base-tier forged durability stay unchanged");
+        var session=new ForgeSession(ForgePattern.JIAN,ForgeMaterial.RADIANT);session.stage=ForgeSession.Stage.READY;
+        session.heatScore=session.hammerScore=session.shapeScore=session.quenchScore=session.assemblyScore=100;
+        var forged=normal.copy();ForgeWeaponData.finish(forged,new ItemStack(WarriorForgeContent.BILLET),session);
+        h.assertTrue(forged.getMaxDamage()==1904,"Material 1.4 and earned quality 1.6 multiply once");
+        double before=normal.getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND).get(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).stream().filter(m->m.getOperation()==net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION).mapToDouble(m->m.getAmount()).sum();
+        double after=forged.getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND).get(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).stream().filter(m->m.getOperation()==net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION).mapToDouble(m->m.getAmount()).sum();
+        h.assertTrue(Math.abs(after-before*1.30)<.00001,"Material and quality attack add together and affect only weapon contribution");
+        h.succeed();
     }
 }

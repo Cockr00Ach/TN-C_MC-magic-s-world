@@ -49,7 +49,18 @@ public final class TNNpcClientEvents {
         } else {
             event.registerEntityRenderer(com.tnc.tnc.npc.TNNpcs.SELF.get(), provider);
         }
-        event.registerEntityRenderer(com.tnc.tnc.npc.TNNpcs.CAVA.get(), provider);
+        event.registerEntityRenderer(com.tnc.tnc.npc.TNNpcs.CAVA.get(), CavaSmithRenderer::create);
+        // 矮人同乡（2026-11-25）：同一个矮人模型，四张不同的皮。皮肤名 = NPC id + "_bedrock"。
+        event.registerEntityRenderer(com.tnc.tnc.npc.TNNpcs.DWARF_BROM.get(),
+                ctx -> CavaSmithRenderer.create(ctx, dwarfSkin("dwarf_brom"), dwarfGeometry("dwarf_brom")));
+        event.registerEntityRenderer(com.tnc.tnc.npc.TNNpcs.DWARF_KADI.get(),
+                ctx -> CavaSmithRenderer.create(ctx, dwarfSkin("dwarf_kadi"), dwarfGeometry("dwarf_kadi")));
+        event.registerEntityRenderer(com.tnc.tnc.npc.TNNpcs.DWARF_ORN.get(),
+                ctx -> CavaSmithRenderer.create(ctx, dwarfSkin("dwarf_orn"), dwarfGeometry("dwarf_orn")));
+        event.registerEntityRenderer(com.tnc.tnc.npc.TNNpcs.DWARF_TORVI.get(),
+                ctx -> CavaSmithRenderer.create(ctx, dwarfSkin("dwarf_torvi"), dwarfGeometry("dwarf_torvi")));
+        event.registerEntityRenderer(com.tnc.tnc.npc.TNNpcs.DWARF_HARGIN.get(),
+                ctx -> CavaSmithRenderer.create(ctx, dwarfSkin("dwarf_hargin"), dwarfGeometry("dwarf_hargin")));
         event.registerEntityRenderer(com.tnc.tnc.npc.TNNpcs.HUAI.get(), provider);
         // 庄鹊让：装了 GeckoLib 就用女仆模型渲染器（GeckoLib 的类只在那个分支里被引用 ✓），
         // 否则走上面这个共用的人形渲染器 + 64×64 降级皮肤 ✓
@@ -91,4 +102,15 @@ public final class TNNpcClientEvents {
         event.registerEntityRenderer(com.tnc.tnc.npc.TNNpcs.DARK_MAGE.get(),
                 ctx -> new com.tnc.tnc.boss.client.TNDarkMageRenderer(ctx));
     }
-}
+
+    /** 矮人皮肤路径：{@code textures/entity/<id>_bedrock.png}（256×256，烘焙模型专用）。 */
+    private static net.minecraft.resources.ResourceLocation dwarfSkin(String id) {
+        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                com.tnc.tnc.TNMod.MODID, "textures/entity/" + id + "_bedrock.png");
+    }
+
+    /** 矮人几何：{@code geo/entity/<id>.geo.json} —— 每个人一套形制（垫肩/水桶/背包/长须）。 */
+    private static net.minecraft.resources.ResourceLocation dwarfGeometry(String id) {
+        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                com.tnc.tnc.TNMod.MODID, "geo/entity/" + id + ".geo.json");
+    }}

@@ -2,8 +2,12 @@ package com.tnc.tnc.warrior.forge;
 
 /** Tick-based authoritative workshop rules, independent of Minecraft/client frame rate. */
 public final class ForgeSession {
+    public static final int ASSEMBLY_MIN_TICKS = 10;
+    public static final int ASSEMBLY_IDEAL_TICKS = 20;
+    public static final int ASSEMBLY_MAX_TICKS = 100;
     public enum Stage { HEATING, SHAPING, QUENCHING, ASSEMBLY, READY }
     public ForgePattern pattern;
+    public ForgeMaterial material = ForgeMaterial.BASE;
     public Stage stage = Stage.HEATING;
     public int heat = 80, strokes, corrections, overheatTicks, pumps, heatingTicks, goodHeatTicks;
     public int quenchTicks, pose, assemblyTicks, alignedTicks;
@@ -14,6 +18,19 @@ public final class ForgeSession {
     public int lastStrike = -1000, activeTicks;
 
     public ForgeSession(ForgePattern pattern) { this.pattern = pattern; }
+    public ForgeSession(ForgePattern pattern, ForgeMaterial material) { this.pattern = pattern; this.material = material == null ? ForgeMaterial.BASE : material; }
+
+    public int heavyThresholdTicks() { return material.heavyTicks; }
+    public int rhythmToleranceTicks() { return slow ? Math.max(7, material.rhythmTolerance) : material.rhythmTolerance; }
+    public int quenchToleranceTicks() { return slow ? Math.max(12, material.quenchTolerance) : material.quenchTolerance; }
+    /** One fixed-speed rail, centred at 28 ticks, repeats without penalising a player's pause. */
+    public float rhythmCursor(float partial) {
+        if (strokes == 0) return .5f;
+        float elapsed = Math.max(0, activeTicks - lastStrike + Math.max(0, Math.min(1, partial)));
+        return (elapsed % 56) / 56f;
+    }
+    public boolean rhythmReady(float partial) { return Math.abs(rhythmCursor(partial) * 56 - 28) <= rhythmToleranceTicks(); }
+    public boolean quenchReady(int heldTicks) { return Math.abs(heldTicks - 80) <= quenchToleranceTicks(); }
 
     public void tick() {
         activeTicks++;
@@ -42,11 +59,10 @@ public final class ForgeSession {
     public double strike(int zone, int heldTicks) {
         if (stage != Stage.SHAPING || strokes >= 12 || zone < 0 || zone > 2
                 || heldTicks < 0 || heldTicks > 100 || activeTicks - lastStrike < 8 || heat < 650) return -1;
-        boolean heavy = heldTicks >= 9;
+        boolean heavy = heldTicks >= heavyThresholdTicks();
         double position = zone == pattern.zone(strokes) ? 100 : 25;
         double force = heavy == pattern.heavy(strokes) ? 100 : 35;
-        int gap = activeTicks - lastStrike;
-        double rhythm = strokes == 0 ? 100 : ForgeQuality.clamp(100 - Math.max(0, Math.abs(gap - 28) - (slow ? 7 : 4)) * 3);
+        double rhythm = strokes == 0 ? 100 : ForgeQuality.clamp(100 - Math.max(0, Math.abs(rhythmCursor(0) * 56 - 28) - rhythmToleranceTicks()) * 3);
         double result = .50 * position + .35 * force + .15 * rhythm;
         if (position < 100 || force < 100) deviation[zone] = Math.min(100, deviation[zone] + (100 - result) * .65);
         else deviation[zone] = Math.max(0, deviation[zone] - 8);
@@ -77,7 +93,7 @@ public final class ForgeSession {
 
     public boolean finishQuench(int heldTicks, int selectedPose) {
         if (stage != Stage.QUENCHING || heldTicks < 20 || heldTicks > 72000) return false;
-        double timing = ForgeQuality.clamp(100 - Math.max(0, Math.abs(heldTicks - 80) - (slow ? 12 : 8)) * 1.5);
+        double timing = ForgeQuality.clamp(100 - Math.max(0, Math.abs(heldTicks - 80) - quenchToleranceTicks()) * 1.5);
         double angle = selectedPose == pattern.pose() ? 100 : 35;
         double temperature = ForgeQuality.clamp(100 - Math.max(0, Math.abs(heat - 625) - 25) * .3);
         quenchScore = .3 * temperature + .3 * angle + .4 * timing;
@@ -92,8 +108,8 @@ public final class ForgeSession {
     }
 
     public boolean assemble(int heldTicks, boolean aligned) {
-        if (stage != Stage.ASSEMBLY || heldTicks < 10 || heldTicks > 100) return false;
-        assemblyScore = (aligned ? 75 : 25) + .25 * ForgeQuality.clamp(100 - Math.abs(heldTicks - 20) * 3);
+        if (stage != Stage.ASSEMBLY || heldTicks < ASSEMBLY_MIN_TICKS || heldTicks > ASSEMBLY_MAX_TICKS) return false;
+        assemblyScore = (aligned ? 75 : 25) + .25 * ForgeQuality.clamp(100 - Math.abs(heldTicks - ASSEMBLY_IDEAL_TICKS) * 3);
         assemblyTicks = heldTicks; stage = Stage.READY; return true;
     }
 

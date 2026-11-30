@@ -1,6 +1,8 @@
 package com.tnc.tnc.home;
 
 import com.tnc.tnc.TNMod;
+import com.tnc.tnc.warrior.forge.IslandSmithy;
+import com.tnc.tnc.warrior.forge.WarriorForgeContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.*;
 import net.minecraft.world.level.block.CropBlock;
@@ -26,12 +28,29 @@ public final class TownProtection {
         return town(level,pos)&&!com.tnc.tnc.skyacademy.AcademyPracticeAccess.circuit(p,pos);
     }
     public static boolean hazard(net.minecraft.world.level.BlockGetter world,BlockPos pos){return world instanceof ServerLevel l&&((com.tnc.tnc.npc.SkyIslandAnchors.isComplete(l)&&town(l,pos))||HousingService.isOwnedPosition(l,pos));}
-    @SubscribeEvent public static void breaking(BlockEvent.BreakEvent e){if(e.getPlayer() instanceof ServerPlayer p&&(denied(p,e.getPos())||com.tnc.tnc.skyacademy.AcademyLessons.trainingEditDenied(p,e.getPos())))e.setCanceled(true);}
+    @SubscribeEvent public static void breaking(BlockEvent.BreakEvent e) {
+        if (!(e.getPlayer() instanceof ServerPlayer p)) return;
+        if (e.getState().is(WarriorForgeContent.ANVIL) && IslandSmithy.isPublicAnvilPosition(p.serverLevel(), e.getPos())) {
+            e.setCanceled(true);
+            p.displayClientMessage(net.minecraft.network.chat.Component.literal("这是工坊公共砧，空手右键可领取自己的寄存件。"), true);
+            return;
+        }
+        if (denied(p,e.getPos()) || com.tnc.tnc.skyacademy.AcademyLessons.trainingEditDenied(p,e.getPos())) e.setCanceled(true);
+    }
     @SubscribeEvent public static void placing(BlockEvent.EntityPlaceEvent e){if(e.getEntity() instanceof ServerPlayer p&&(denied(p,e.getPos())||com.tnc.tnc.skyacademy.AcademyLessons.trainingEditDenied(p,e.getPos())))e.setCanceled(true);}
     @SubscribeEvent public static void using(PlayerInteractEvent.RightClickBlock e){
         if(!(e.getEntity() instanceof ServerPlayer p)||p.isCreative())return;
         var id=net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(e.getLevel().getBlockState(e.getPos()).getBlock());
         if(id!=null&&id.getNamespace().equals("immersive_furniture")&&id.getPath().equals("artisans_workstation")){e.setCanceled(true);p.displayClientMessage(net.minecraft.network.chat.Component.literal("家具请到32号朝夕商行购买。"),true);return;}
+        // The bath consumes a bucket itself. Keep vanilla bucket placement disabled on this interaction.
+        if (e.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
+                && e.getItemStack().is(net.minecraft.world.item.Items.WATER_BUCKET)
+                && e.getLevel().getBlockState(e.getPos()).is(com.tnc.tnc.warrior.forge.WarriorForgeContent.BATH)
+                && com.tnc.tnc.warrior.forge.IslandSmithy.isPublicStation(p.serverLevel(), e.getPos())) {
+            e.setUseBlock(net.minecraftforge.eventbus.api.Event.Result.ALLOW);
+            e.setUseItem(net.minecraftforge.eventbus.api.Event.Result.DENY);
+            return;
+        }
         var item=e.getItemStack().getItem();boolean edits=item instanceof net.minecraft.world.item.BlockItem||item instanceof net.minecraft.world.item.BucketItem||item instanceof net.minecraft.world.item.DiggerItem||item instanceof net.minecraft.world.item.FlintAndSteelItem||item instanceof net.minecraft.world.item.FireChargeItem||item instanceof net.minecraft.world.item.BoneMealItem;
         if(edits&&!(item instanceof net.minecraft.world.item.BlockItem)&&com.tnc.tnc.skyacademy.AcademyLessons.trainingEditDenied(p,e.getPos())){e.setCanceled(true);return;}
         // Check both the clicked support and final placement position; a seed must
@@ -53,7 +72,14 @@ public final class TownProtection {
         for(var pos:helper.getToPush())if(town(l,pos)||HousingService.isOwnedPosition(l,pos)||town(l,pos.relative(helper.getPushDirection()))||HousingService.isOwnedPosition(l,pos.relative(helper.getPushDirection()))){e.setCanceled(true);return;}
         for(var pos:helper.getToDestroy())if(town(l,pos)||HousingService.isOwnedPosition(l,pos)){e.setCanceled(true);return;}
     }
-    @SubscribeEvent public static void explosion(ExplosionEvent.Detonate e){if(e.getLevel() instanceof ServerLevel l)e.getAffectedBlocks().removeIf(pos->town(l,pos)||HousingService.isOwnedPosition(l,pos));}
+    @SubscribeEvent public static void explosion(ExplosionEvent.Detonate e) {
+        if (e.getLevel() instanceof ServerLevel level) {
+            var floor = IslandSmithy.floorCenter(level);
+            var anvil = floor == null ? null : floor.above();
+            e.getAffectedBlocks().removeIf(pos -> town(level,pos) || HousingService.isOwnedPosition(level,pos)
+                    || pos.equals(anvil) && level.getBlockState(pos).is(WarriorForgeContent.ANVIL));
+        }
+    }
     @SubscribeEvent public static void tick(TickEvent.ServerTickEvent e){
         if(e.phase!=TickEvent.Phase.END)return;var server=net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();if(server==null||server.getTickCount()%200!=0)return;
         for(var plot:PlotCatalog.ALL){var t=HousingService.home(server,plot.id());if(!t.getBoolean("Preparing"))continue;

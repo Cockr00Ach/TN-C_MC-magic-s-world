@@ -1,40 +1,50 @@
 {
+  "parent": "minecraft:block/block",
+  "loader": "forge:obj",
+  "model": "tnc:models/block/warrior_hearth.obj",
+  "automatic_culling": false,
+  "shade_quads": true,
+  "flip_v": true,
+  "emissive_ambient": false,
+  "ambientocclusion": true,
+  "render_type": "minecraft:cutout",
   "textures": {
-    "all": "minecraft:block/blast_furnace_front",
-    "particle": "minecraft:block/blast_furnace_front"
+    "particle": "minecraft:block/polished_blackstone_bricks"
   },
-  "elements": [
-    {
-      "from": [
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        -1,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    },
+    "ground": {
+      "rotation": [
         0,
         0,
         0
       ],
-      "to": [
-        16,
-        12,
-        16
+      "translation": [
+        0,
+        1,
+        0
       ],
-      "faces": {
-        "up": {
-          "texture": "#all"
-        },
-        "down": {
-          "texture": "#all"
-        },
-        "north": {
-          "texture": "#all"
-        },
-        "south": {
-          "texture": "#all"
-        },
-        "east": {
-          "texture": "#all"
-        },
-        "west": {
-          "texture": "#all"
-        }
-      }
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
     }
-  ]
+  }
 }

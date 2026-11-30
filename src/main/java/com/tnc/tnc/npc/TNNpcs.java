@@ -72,15 +72,40 @@ public final class TNNpcs {
     /**
      * B. cava —— 铁匠老板（中立派系），槐的父亲。
      *
-     * <p>剧情第一段第三场「一面没打完的盾」在他铺子里。参数与 Self 完全一致
-     * （同样尺寸、同样不参与刷怪）。<b>加一个 NPC 就是复制这一段</b>。
+     * <p>剧情第一段第三场「一面没打完的盾」在他铺子里。矮人身高与专属工装模型相符。
      */
     public static final RegistryObject<EntityType<CavaNpcEntity>> CAVA =
             ENTITY_TYPES.register("cava", () -> EntityType.Builder
                     .of(CavaNpcEntity::new, MobCategory.MISC)
-                    .sized(0.6F, 1.8F)
+                    .sized(0.80F, 1.70F)
                     .clientTrackingRange(10)
                     .build("tnc:cava"));
+
+    /**
+     * 矮人同乡：布罗姆（掌炉）、卡迪（学徒）、奥恩（淬火）、托尔维（矿工）。
+     *
+     * <p>用户 2026-11-25："照着那个矮人形象模仿着多做几个"。体型、眼睛高度、模型全部复用卡瓦那套，
+     * 只是皮肤与剧本不同 —— 所以这里用一个 helper 统一注册，加人只需要一行 + 一张皮肤 + 一个剧本。
+     */
+    public static final RegistryObject<EntityType<DwarfBromEntity>> DWARF_BROM =
+            dwarf("dwarf_brom", DwarfBromEntity::new, 0.84F, 1.72F);    // 宽肩掌炉工
+    public static final RegistryObject<EntityType<DwarfKadiEntity>> DWARF_KADI =
+            dwarf("dwarf_kadi", DwarfKadiEntity::new, 0.70F, 1.50F);    // 瘦小学徒
+    public static final RegistryObject<EntityType<DwarfOrnEntity>> DWARF_ORN =
+            dwarf("dwarf_orn", DwarfOrnEntity::new, 0.80F, 1.70F);      // 和卡瓦同高
+    public static final RegistryObject<EntityType<DwarfTorviEntity>> DWARF_TORVI =
+            dwarf("dwarf_torvi", DwarfTorviEntity::new, 0.86F, 1.76F);  // 老矿工最壮
+    public static final RegistryObject<EntityType<DwarfHarginEntity>> DWARF_HARGIN =
+            dwarf("dwarf_hargin", DwarfHarginEntity::new, 0.82F, 1.74F); // 族长
+
+    private static <T extends DwarfNpcEntity> RegistryObject<EntityType<T>> dwarf(
+            String id, EntityType.EntityFactory<T> factory, float width, float height) {
+        return ENTITY_TYPES.register(id, () -> EntityType.Builder
+                .of(factory, MobCategory.MISC)
+                .sized(width, height)         // 各自的体格：学徒矮一头，矿工更壮
+                .clientTrackingRange(10)
+                .build("tnc:" + id));
+    }
 
     /** 槐—— cava 的儿子，小队里的战士。参数同前两个。 */
     public static final RegistryObject<EntityType<HuaiNpcEntity>> HUAI =

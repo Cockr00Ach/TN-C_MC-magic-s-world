@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ISI",
+    "ISI",
+    " G "
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "S": { "item": "minecraft:stone" },
+    "G": { "item": "tnc:warrior_mace_grip" }
+  },
+  "result": { "item": "tnc:stone_anvil_maul" }
+}

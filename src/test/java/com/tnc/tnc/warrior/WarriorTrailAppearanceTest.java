@@ -25,7 +25,7 @@ class WarriorTrailAppearanceTest {
             // 2026-11-14：以前落到默认蓝的那批，现在各有本色
             "ring_pommel_dao", "han_iron_jian", "bronze_dao", "bronze_dagger",
             "bronze_halberd", "bronze_greatsword", "bronze_spear", "monk_spade",
-            "iron_jian_mace", "qimei_staff"};
+            "iron_jian_mace", "qimei_staff", "stone_anvil_maul"};
 
     @Test
     void everyWeaponHasItsOwnShellColour() {

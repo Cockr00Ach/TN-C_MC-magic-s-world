@@ -19,7 +19,7 @@ public final class WarriorTrailAppearance {
             case "bronze_dao"->0x8C7A4E;case "bronze_dagger"->0xC2A063;
             case "bronze_halberd"->0x6F9C86;case "bronze_greatsword"->0xB4703F;
             case "bronze_spear"->0x5FA98F;case "monk_spade"->0xE3CB8A;
-            case "iron_jian_mace"->0x7E8797;case "qimei_staff"->0xC08A52;
+            case "iron_jian_mace"->0x7E8797;case "stone_anvil_maul"->0x9AA3AE;case "qimei_staff"->0xC08A52;
             case "ashwood_jian" -> 0xBE9463;
             case "cloudridge_jian" -> 0x89BEA3;
             case "ironwood_mallet" -> 0xA58867;

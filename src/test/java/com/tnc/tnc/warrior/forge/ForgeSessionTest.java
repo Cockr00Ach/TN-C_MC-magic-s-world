@@ -4,6 +4,18 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ForgeSessionTest {
+    @Test void assemblyCanBeRetriedAndOnlyTheFirstSeatedGripCounts() {
+        var job = new ForgeSession(ForgePattern.SPEAR);
+        job.stage = ForgeSession.Stage.ASSEMBLY;
+        assertFalse(job.assemble(ForgeSession.ASSEMBLY_MIN_TICKS - 1, true));
+        assertFalse(job.assemble(ForgeSession.ASSEMBLY_MAX_TICKS + 1, true));
+        assertEquals(ForgeSession.Stage.ASSEMBLY, job.stage);
+        assertEquals(0, job.assemblyTicks);
+        assertTrue(job.assemble(ForgeSession.ASSEMBLY_IDEAL_TICKS, false));
+        assertEquals(50, job.assemblyScore, .001);
+        assertFalse(job.assemble(ForgeSession.ASSEMBLY_IDEAL_TICKS, true));
+        assertEquals(50, job.assemblyScore, .001);
+    }
     static ForgeSession ready(ForgePattern pattern){
         var s=new ForgeSession(pattern);s.heat=750;assertTrue(s.takeFromFire());
         for(int i=0;i<12;i++){

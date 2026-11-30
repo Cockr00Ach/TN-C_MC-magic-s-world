@@ -39,6 +39,7 @@ public final class WarriorWeaponRanks {
             new Entry("earthshaker_hammer", Branch.HAMMER, 3),
             new Entry("ring_flange_hammer", Branch.HAMMER, 4),
             new Entry("thunder_bronze_hammer", Branch.HAMMER, 5),
+    new Entry("stone_anvil_maul", Branch.HAMMER, 5),   // 天空岛石砧氏族的重锤（2026-11-25）
             new Entry("militia_spear", Branch.SPEAR, 1),
             new Entry("qimei_staff", Branch.SPEAR, 1),
             new Entry("bronze_spear", Branch.SPEAR, 2),

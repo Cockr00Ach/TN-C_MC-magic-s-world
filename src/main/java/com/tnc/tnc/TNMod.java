@@ -112,6 +112,15 @@ public class TNMod
             () -> new SwordItem(Tiers.IRON, 5, -2.9F, new Item.Properties().durability(950)));
     public static final RegistryObject<Item> EARTHSHAKER_HAMMER = ITEMS.register("earthshaker_hammer",
             () -> new SwordItem(Tiers.IRON, 5, -3.2F, new Item.Properties().durability(1200)));
+    /**
+     * 石砧重锤 —— 天空岛石砧氏族的手艺（2026-11-25）。
+     *
+     * <p>比裂地战锤更沉更慢：伤害高一档、攻速更低、耐久更厚，属于"矮人自己锤出来"的那把重锤。
+     * 归属战锤家族，所以自动吃到：刀光重心=中心重、丝线最疏、下砸扩散影那一圈。
+     * 配方见 {@code data/tnc/recipes/stone_anvil_maul.json}（铁锭 + 石 + 锤柄）。
+     */
+    public static final RegistryObject<Item> STONE_ANVIL_MAUL = ITEMS.register("stone_anvil_maul",
+            () -> new SwordItem(Tiers.IRON, 6, -3.5F, new Item.Properties().durability(1400)));
     public static final RegistryObject<Item> SKY_HALBERD = ITEMS.register("sky_halberd",
             () -> new SwordItem(Tiers.IRON, 5, -2.7F, new Item.Properties().durability(1100)));
     // Traditional silhouettes share the established combat families and input flow.
@@ -277,6 +286,11 @@ public class TNMod
                 // NPC 刷怪蛋（调试与放置用）—— 剧情 NPC 上线后由生成逻辑接管
                 output.accept(com.tnc.tnc.npc.TNNpcAttributes.SELF_SPAWN_EGG.get());
                 output.accept(com.tnc.tnc.npc.TNNpcAttributes.CAVA_SPAWN_EGG.get());
+                output.accept(com.tnc.tnc.npc.TNNpcAttributes.DWARF_BROM_SPAWN_EGG.get());
+                output.accept(com.tnc.tnc.npc.TNNpcAttributes.DWARF_KADI_SPAWN_EGG.get());
+                output.accept(com.tnc.tnc.npc.TNNpcAttributes.DWARF_ORN_SPAWN_EGG.get());
+                output.accept(com.tnc.tnc.npc.TNNpcAttributes.DWARF_TORVI_SPAWN_EGG.get());
+                output.accept(com.tnc.tnc.npc.TNNpcAttributes.DWARF_HARGIN_SPAWN_EGG.get());
                 output.accept(com.tnc.tnc.npc.TNNpcAttributes.HUAI_SPAWN_EGG.get());
                 output.accept(com.tnc.tnc.npc.TNNpcAttributes.ZHUANGQUERANG_SPAWN_EGG.get());
                 output.accept(com.tnc.tnc.npc.TNNpcAttributes.ZUOWANG_SPAWN_EGG.get());

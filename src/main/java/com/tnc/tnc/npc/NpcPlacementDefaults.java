@@ -43,6 +43,12 @@ public final class NpcPlacementDefaults {
     public static final List<NpcPlacementSavedData.Placement> DEFAULTS = List.of(
             new NpcPlacementSavedData.Placement("self", "ORIGIN", 464, 90, 292),
             new NpcPlacementSavedData.Placement("cava", "CENTER", 15, 0, -15),
+        // 石砧氏族在天空岛上的工坊区（2026-11-25）：围着卡瓦那间铺子站一圈
+        new NpcPlacementSavedData.Placement("dwarf_hargin", "CENTER", 9, 0, -9),
+        new NpcPlacementSavedData.Placement("dwarf_brom", "CENTER", 19, 0, -12),
+        new NpcPlacementSavedData.Placement("dwarf_kadi", "CENTER", 20, 0, -18),
+        new NpcPlacementSavedData.Placement("dwarf_orn", "CENTER", 12, 0, -19),
+        new NpcPlacementSavedData.Placement("dwarf_torvi", "CENTER", 23, 0, -21),
             new NpcPlacementSavedData.Placement("huai", "CENTER", 12, 0, -13),
             // 庄鹊让（卷五《代》）—— 作者 2026-09-22 指定的位置。
             // 存档「新的世界 (5)」的世界坐标 920/234/-330，该档 CENTER = 796/180/-240

@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "tnc:block/warrior_quench_bath"
+    },
+    "facing=east": {
+      "model": "tnc:block/warrior_quench_bath",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "tnc:block/warrior_quench_bath",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "tnc:block/warrior_quench_bath",
+      "y": 270
     }
   }
 }
