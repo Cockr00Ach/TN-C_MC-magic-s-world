@@ -15,12 +15,13 @@ public final class WarriorFirstPersonPose {
     public static void apply(LivingEntity entity,ItemStack stack,ItemDisplayContext context,boolean left,PoseStack pose){
         if(!context.firstPerson() || entity!=Minecraft.getInstance().player || !WarriorWeapons.bladed(stack)
                 || left!=(entity.getMainArm()==HumanoidArm.LEFT)&&!com.tnc.tnc.bronze.BronzeTwinWeapon.active(entity))return;
+        var family=WarriorWeapons.family(stack);
+        if(family==null)return;
         var active=WarriorAnimationClient.active(entity.getId());
         if(active==null)return;
         float charge=WarriorChargeVisual.scale(entity.getId(),Minecraft.getInstance().getFrameTime());
         if(charge>0){
             float t=active.progress(Minecraft.getInstance().getFrameTime());
-            var family=WarriorWeapons.family(stack);
             var key=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
             var profile=com.tnc.tnc.warrior.WeaponChargeRules.profile(key==null?"":key.getPath(),family);
             boolean sweep=profile.arc()>=180;
@@ -36,7 +37,6 @@ public final class WarriorFirstPersonPose {
         float partial=Minecraft.getInstance().getFrameTime();
         float t=active.progress(partial),weight=active.weight(partial);
         if(t>=1 || weight<=0)return;
-        var family=WarriorWeapons.family(stack);
         float raw=t;
         t=WarriorHeavyMotion.progress(active.animation(),family,false,t);
         boolean heavy=WarriorHeavyMotion.applies(active.animation(),family,false);
