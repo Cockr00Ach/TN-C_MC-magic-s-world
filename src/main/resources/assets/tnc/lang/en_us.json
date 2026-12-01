@@ -82,7 +82,7 @@
   "key.tnc.combo_right": "Longsword: Right Slash (default E)",
   "key.tnc.combo_step": "Combat Step - default Left Ctrl (press cancels your own action; tap=long dash; hold=short dash + sprint)",
   "entity.tnc.cava": "Cava the Smith",
-  "entity.tnc.dwarf_brom": "Brom the Hearthkeeper",
+  "entity.tnc.dwarf_brom": "Forging Master Brom",
   "entity.tnc.dwarf_kadi": "Kadi the Apprentice",
   "entity.tnc.dwarf_orn": "Orn the Quencher",
   "entity.tnc.dwarf_torvi": "Torvi the Old Miner",

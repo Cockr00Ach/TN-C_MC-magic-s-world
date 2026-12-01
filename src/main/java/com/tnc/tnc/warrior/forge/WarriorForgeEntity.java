@@ -49,6 +49,10 @@ public final class WarriorForgeEntity extends BlockEntity {
         return level != null && level.isClientSide ? visibleShelfCount : shelf.size();
     }
 
+    public boolean hasStoredWork(UUID maker) {
+        return shelf.contains(maker);
+    }
+
     public WarriorForgeEntity(BlockPos p, BlockState s) { super(WarriorForgeContent.ENTITY, p, s); }
     public WarriorForgeBlock.Kind kind() { return ((WarriorForgeBlock)getBlockState().getBlock()).kind; }
     public boolean mayUse(ServerPlayer p) {
@@ -328,7 +332,8 @@ public final class WarriorForgeEntity extends BlockEntity {
                 : inventorySlot(player, needed);
     }
     private void missingGrip(ServerPlayer p) {
-        p.displayClientMessage(net.minecraft.network.chat.Component.literal("装柄需要").append(grip().getDescription()), true);
+        ForgeTeaching.unlockRecipes(p);
+        tell(p, "装柄缺料 · " + ForgeGuidePages.gripRecipe(session.pattern));
     }
     public static int find(ServerPlayer p, Item item) { return inventorySlot(p, item); }
     private static int inventorySlot(Player player, Item item) {

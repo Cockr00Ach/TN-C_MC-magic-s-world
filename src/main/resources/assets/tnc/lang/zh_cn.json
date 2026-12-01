@@ -141,7 +141,7 @@
   "spell.tnc.flood_of_heaven.name": "天洪",
   "spell.tnc.flood_of_heaven.description": "半径32格的天洪神域：28格高双层天空雨冠、十二道细水帘与中心水冠，持续35秒；自己、同队友方和自己的宠物每秒恢复2颗心，域内抗性II。",
   "entity.tnc.cava": "铁匠师傅 · 卡瓦",
-  "entity.tnc.dwarf_brom": "矮人掌炉工 · 布罗姆",
+  "entity.tnc.dwarf_brom": "锻造师傅 · 布罗姆",
   "entity.tnc.dwarf_kadi": "矮人学徒 · 卡迪",
   "entity.tnc.dwarf_orn": "矮人淬火匠 · 奥恩",
   "entity.tnc.dwarf_torvi": "矮人矿工 · 托尔维",

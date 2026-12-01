@@ -61,6 +61,7 @@ public class NpcPlacementSavedData extends net.minecraft.world.level.saveddata.S
     private int defaultsVersion = 0;
     private Placement previousSelf;
     private static final Placement ORIGINAL_CAVA = new Placement("cava", "CENTER", 15, 0, -15);
+    private static final Placement ORIGINAL_BROM = new Placement("dwarf_brom", "CENTER", 19, 0, -12);
     private static final TicketType<ChunkPos> SMITH_MOVE = TicketType.create(
             "tnc_smith_workshop_move", Comparator.comparingLong(ChunkPos::toLong), 40);
     private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> SELF_MOVE = net.minecraft.server.level.TicketType.create("tnc_self_tavern_move",java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong),40);
@@ -291,7 +292,8 @@ public class NpcPlacementSavedData extends net.minecraft.world.level.saveddata.S
         //   这时放上去 NPC 会掉进虚空（而且生成器随后还会改地形，等于白放）。
         //   跳过这次；每 5 秒一次的自检会在岛 COMPLETE 之后自动把它放出来。
         boolean islandAnchor = !ABSOLUTE.equals(placement.anchor());
-        if (islandAnchor && placement.npcId().equals("cava") && level != SkyIslandWorlds.island(level.getServer())) {
+        if (islandAnchor && (placement.npcId().equals("cava") || placement.npcId().equals("dwarf_brom"))
+                && level != SkyIslandWorlds.island(level.getServer())) {
             return false;
         }
         if (islandAnchor && !SkyIslandAnchors.isComplete(level)) {
@@ -302,11 +304,12 @@ public class NpcPlacementSavedData extends net.minecraft.world.level.saveddata.S
         if (pos == null) {
             return false; // 锚点还没就绪（天空岛没生成完）—— 安静跳过，下次再试
         }
-        if (ORIGINAL_CAVA.equals(placement) && placement.equals(get("cava"))) {
+        BlockPos workshopOffset = workshopOffset(placement);
+        if (workshopOffset != null && placement.equals(get(placement.npcId()))) {
             BlockPos floor = IslandSmithy.floorCenter(level);
             if (floor != null) {
-                BlockPos post = floor.offset(-3, 1, 1);
-                if (!post.equals(pos)) return moveCavaToWorkshop(level, pos, post);
+                BlockPos post = floor.offset(workshopOffset);
+                if (!post.equals(pos)) return moveToWorkshop(level, placement, pos, post);
             }
         }
         // ★★ 别在"没在实体刻"的区块里放（2026-09-22 修，日志实锤）★★
@@ -373,14 +376,25 @@ public class NpcPlacementSavedData extends net.minecraft.world.level.saveddata.S
         return false;
     }
 
+    /** Only the untouched island defaults follow the workshop when it is first built. */
+    static BlockPos workshopOffset(Placement placement) {
+        if (ORIGINAL_CAVA.equals(placement)) return new BlockPos(-3, 1, 1);
+        if (ORIGINAL_BROM.equals(placement)) return new BlockPos(-2, 1, 3);
+        return null;
+    }
+
     /**
      * Keep the legacy registration as the pending move until both entity stores are ready.
      * A player visiting the workshop first must not cause a replacement for a still-unloaded smith.
      */
-    private boolean moveCavaToWorkshop(ServerLevel level, BlockPos oldPost, BlockPos post) {
-        if (!canHoldEntity(level, post) || !level.areEntitiesLoaded(new ChunkPos(post).toLong())) {
+    private boolean moveToWorkshop(ServerLevel level, Placement original, BlockPos oldPost, BlockPos post) {
+        if (!canHoldEntity(level, post) || !level.areEntitiesLoaded(new ChunkPos(post).toLong())
+                || !isStandable(level, post)) {
             return false;
         }
+        EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(
+                ResourceLocation.fromNamespaceAndPath(com.tnc.tnc.TNMod.MODID, original.npcId()));
+        if (type == null) return false;
         // Cover the same 24-block search used for normal restoration, including boxes at chunk edges.
         List<ChunkPos> oldArea = ChunkPos.rangeClosed(new ChunkPos(oldPost.offset(-25, 0, -25)),
                 new ChunkPos(oldPost.offset(25, 0, 25))).toList();
@@ -389,20 +403,20 @@ public class NpcPlacementSavedData extends net.minecraft.world.level.saveddata.S
                 || !level.areEntitiesLoaded(chunk.toLong()))) return false;
 
         try {
-            Entity smith = findNear(level, TNNpcs.CAVA.get(), oldPost, 24);
+            Entity smith = findNear(level, type, oldPost, 24);
             if (smith != null) {
                 // Face the open southern entrance. Moving the entity keeps its UUID and dialogue state.
                 smith.moveTo(post.getX() + 0.5, post.getY(), post.getZ() + 0.5, 0, 0);
-                if (smith instanceof CavaNpcEntity cava) {
-                    cava.setYHeadRot(0);
-                    cava.setYBodyRot(0);
+                if (smith instanceof TnDialogueNpc npc) {
+                    npc.setYHeadRot(0);
+                    npc.setYBodyRot(0);
                 }
             }
-            BlockPos offset = post.subtract(oldPost).offset(ORIGINAL_CAVA.dx(), ORIGINAL_CAVA.dy(), ORIGINAL_CAVA.dz());
-            Placement workshop = new Placement("cava", "CENTER", offset.getX(), offset.getY(), offset.getZ());
+            BlockPos offset = post.subtract(oldPost).offset(original.dx(), original.dy(), original.dz());
+            Placement workshop = new Placement(original.npcId(), original.anchor(), offset.getX(), offset.getY(), offset.getZ());
             put(workshop);
             if (smith == null) return ensureOne(level, workshop);
-            LOGGER.info("TN-C moved original Cava {} to the island workshop at {}", smith.getUUID(), post);
+            LOGGER.info("TN-C moved original {} {} to the island workshop at {}", original.npcId(), smith.getUUID(), post);
             return true;
         } finally {
             for (ChunkPos chunk : oldArea) level.getChunkSource().removeRegionTicket(SMITH_MOVE, chunk, 2, chunk);

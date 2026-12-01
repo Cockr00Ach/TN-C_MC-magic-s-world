@@ -282,7 +282,8 @@ public final class IslandSmithy {
         SEARCHES.remove(level.getServer());
         LogUtils.getLogger().info("Public island smithy at {} in {}", state.floor, level.dimension().location());
         level.players().forEach(player -> player.sendSystemMessage(Component.literal(
-                "天空岛铁匠工坊已开门。门口 " + door(state.floor).toShortString() + "，输入 /tncforge visit 可前往。")));
+                "天空岛铁匠工坊已开门。门口 " + door(state.floor).toShortString()
+                        + "，输入 /tncforge visit 可前往。门边的布罗姆师傅教锻造，右键可领取手记。")));
     }
 
     private static BlockPos findSurface(ServerLevel level, BlockPos candidate) {

@@ -57,7 +57,8 @@ public class CavaNpcEntity extends TnDialogueNpc {
                     var floor = IslandSmithy.floorCenter(visitor.serverLevel());
                     if (floor != null && blockPosition().closerThan(floor, 9)) {
                         var job = held.is(WarriorForgeContent.BILLET) ? ForgeJobData.from(held) : null;
-                        visitor.sendSystemMessage(Component.literal("卡瓦：" + workshopAdvice(job)));
+                        visitor.sendSystemMessage(Component.literal("卡瓦：" + workshopAdvice(job)
+                                + " 门口的布罗姆带入门课，右键他能看完整流程和柄件配方。"));
                         return InteractionResult.SUCCESS;
                     }
                 }
