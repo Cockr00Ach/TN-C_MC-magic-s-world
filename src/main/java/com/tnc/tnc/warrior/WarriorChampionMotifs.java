@@ -18,16 +18,7 @@ public final class WarriorChampionMotifs {
             // Basic beats in a weapon chain keep only the existing blade trails.
             if (cue.animation() != null || !strike.isUltimate() && cue.wavesLeft() != 1) return null;
         }
-        if ("crescent_guandao".equals(weapon)) return Motif.GUAN_YU;
-        if ("red_tassel_spear".equals(weapon)) return Motif.CRANE;
-        if ("dragon_sword".equals(weapon)) return Motif.DRAGON;
-        return switch (branch) {
-            case LONGSWORD -> Motif.CRANE;
-            case GREATSWORD, SPEAR, HALBERD -> Motif.DRAGON;
-            case HAMMER -> Motif.TORTOISE;
-            case SCYTHE -> Motif.MANTIS;
-            case BOW -> Motif.FALCON;
-        };
+        return WarriorLineMotifs.appearance(branch, weapon);
     }
 
     public static boolean visible(WeaponChampionCue cue, double now, boolean alive, int pose) {

@@ -34,26 +34,32 @@ public final class WarriorLineMotifs {
 
     public static Motif select(String weapon, WarriorWeaponFamily family, WarriorAnimation animation, boolean hold) {
         if (weapon == null || family == null || animation == null || hold) return null;
-        var rank = weapon.startsWith("tnc:") ? WarriorWeaponRanks.entry(weapon.substring(4)) : null;
-        if (rank != null && rank.branch() == WarriorWeaponRanks.Branch.SCYTHE) {
-            return switch (animation) {
-                case SCYTHE_EXECUTE, SCYTHE_REAP, SCYTHE_WHIRL, GS_SMASH, GS_RIFT -> Motif.MANTIS;
-                default -> null;
-            };
+        boolean finisher = animation == WarriorAnimation.SPIN_SLASH;
+        // Read accepted weapon clips from the real catalogue, including breakers and per-item adaptations.
+        for (var base : WarriorCombos.forFamily(family)) {
+            var skill = WarriorPerformance.forId(base, weapon);
+            if (skill.slot() != 1 && skill.animation() == animation) finisher = true;
         }
-        if (family == WarriorWeaponFamily.HAMMER
-                && (animation == WarriorAnimation.HM_QUAKE || animation == WarriorAnimation.HM_RUIN)) return Motif.TORTOISE;
-        if (family == WarriorWeaponFamily.BOW
-                && (animation == WarriorAnimation.BOW_AIM || animation == WarriorAnimation.BOW_VOLLEY)) return Motif.FALCON;
-        if ("tnc:crescent_guandao".equals(weapon)
-                && (animation == WarriorAnimation.GS_SMASH || animation == WarriorAnimation.GS_RIFT)) return Motif.GUAN_YU;
-        if (family == WarriorWeaponFamily.SPEAR
-                && (animation == WarriorAnimation.SPEAR_BREAK || animation == WarriorAnimation.THRUST_DASH
-                    || animation == WarriorAnimation.SPEAR_DRAGON)) return Motif.DRAGON;
-        if (family == WarriorWeaponFamily.LONGSWORD && !"tnc:dragon_sword".equals(weapon)
-                && (animation == WarriorAnimation.SWORD_BREAKER || animation == WarriorAnimation.SWORD_SWALLOW
-                    || animation == WarriorAnimation.SWORD_RETREAT)) return Motif.CRANE;
-        return null;
+        if (!finisher) return null;
+        var entry = weapon.startsWith("tnc:") ? WarriorWeaponRanks.entry(weapon.substring(4)) : null;
+        var branch = entry == null ? WarriorWeaponRanks.Branch.valueOf(family.name()) : entry.branch();
+        return appearance(branch, weapon);
+    }
+
+    /** Player and master use the same figure for the same authored weapon. */
+    public static Motif appearance(WarriorWeaponRanks.Branch branch, String weapon) {
+        if (branch == null || weapon == null) return null;
+        String local = weapon.startsWith("tnc:") ? weapon.substring(4) : weapon.indexOf(':') < 0 ? weapon : "";
+        if ("crescent_guandao".equals(local)) return Motif.GUAN_YU;
+        if ("red_tassel_spear".equals(local)) return Motif.CRANE;
+        if ("dragon_sword".equals(local)) return Motif.DRAGON;
+        return switch (branch) {
+            case LONGSWORD -> Motif.CRANE;
+            case GREATSWORD, SPEAR, HALBERD -> Motif.DRAGON;
+            case HAMMER -> Motif.TORTOISE;
+            case SCYTHE -> Motif.MANTIS;
+            case BOW -> Motif.FALCON;
+        };
     }
 
     public static float opacity(double progress) {
@@ -67,11 +73,11 @@ public final class WarriorLineMotifs {
     public static Vec3 offset(Motif motif) {
         return switch (motif) {
             case GUAN_YU -> new Vec3(0, 0, -1.15);
-            case DRAGON -> Vec3.ZERO;
-            case CRANE -> new Vec3(.8, 0, .7);
-            case TORTOISE -> new Vec3(0, 0, .9);
-            case FALCON -> new Vec3(0, .7, 1.2);
-            case MANTIS -> new Vec3(.75, 0, .8);
+            case DRAGON -> new Vec3(0, 0, 1.5);
+            case CRANE -> new Vec3(.65, 0, 2.1);
+            case TORTOISE -> new Vec3(0, 0, 1.8);
+            case FALCON -> new Vec3(0, .35, 2.1);
+            case MANTIS -> new Vec3(.65, 0, 2.1);
         };
     }
 

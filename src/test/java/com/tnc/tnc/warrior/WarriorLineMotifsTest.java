@@ -10,9 +10,13 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class WarriorLineMotifsTest {
-    @Test void actualPrimaryCombosSelectTheThreeFigures() {
+    @Test void actualPrimaryCombosSelectTheirWeaponFigures() {
         assertPrimary("tnc:crescent_guandao", WarriorWeaponFamily.GREATSWORD, Motif.GUAN_YU);
-        assertPrimary("tnc:red_tassel_spear", WarriorWeaponFamily.SPEAR, Motif.DRAGON);
+        assertPrimary("tnc:red_tassel_spear", WarriorWeaponFamily.SPEAR, Motif.CRANE);
+        assertPrimary("tnc:bronze_spear", WarriorWeaponFamily.SPEAR, Motif.DRAGON);
+        assertPrimary("tnc:sky_halberd", WarriorWeaponFamily.SPEAR, Motif.DRAGON);
+        assertPrimary("tnc:greatsword", WarriorWeaponFamily.GREATSWORD, Motif.DRAGON);
+        assertPrimary("tnc:dragon_sword", WarriorWeaponFamily.LONGSWORD, Motif.DRAGON);
         assertPrimary("tnc:han_iron_jian", WarriorWeaponFamily.LONGSWORD, Motif.CRANE);
         assertPrimary("tnc:earthshaker_hammer", WarriorWeaponFamily.HAMMER, Motif.TORTOISE);
         assertPrimary("tnc:storm_bow", WarriorWeaponFamily.BOW, Motif.FALCON);
@@ -23,8 +27,53 @@ class WarriorLineMotifsTest {
             assertNull(WarriorLineMotifs.select("minecraft:iron_axe", family, WarriorAnimation.SLASH_HORIZONTAL, false));
             assertNull(WarriorLineMotifs.select("tnc:crescent_guandao", family, WarriorAnimation.GS_SMASH, true));
         }
-        assertNull(WarriorLineMotifs.select("tnc:dragon_sword", WarriorWeaponFamily.LONGSWORD,
-                WarriorAnimation.SWORD_BREAKER, false));
+    }
+
+    @Test void everyPlayerOffensiveComboMatchesTheCorrespondingMaster() {
+        for (var entry : WarriorWeaponRanks.catalogue()) {
+            var family = switch (entry.branch()) {
+                case HALBERD -> WarriorWeaponFamily.SPEAR;
+                case SCYTHE -> WarriorWeaponFamily.GREATSWORD;
+                default -> WarriorWeaponFamily.valueOf(entry.branch().name());
+            };
+            String weapon = "tnc:" + entry.id();
+            for (var base : WarriorCombos.forFamily(family)) {
+                var skill = WarriorPerformance.forId(base, weapon);
+                var player = WarriorLineMotifs.select(weapon, family, skill.animation(), false);
+                String label = weapon + " " + skill.sequence();
+                if (skill.slot() == 1) {
+                    assertNull(player, label + " is a defensive hold");
+                    continue;
+                }
+                var cue = new WeaponChampionCue(WeaponChampion.Strike.COMBO_FINISH, Vec3.ZERO, Vec3.ZERO,
+                        new Vec3(0, 0, 1), 0, skill.animation().durationTicks(), 1, 1, 360, skill.animation());
+                var master = WarriorChampionMotifs.select(entry.branch(), entry.id(), cue);
+                assertNotNull(player, label);
+                assertEquals(master, player, label);
+                assertNull(WarriorLineMotifs.select(weapon, family, skill.animation(), true), label + " is still being held");
+            }
+        }
+    }
+
+    @Test void onlyAcceptedFinishersAndTheSuccessfulCounterHaveFigures() {
+        for (var family : WarriorWeaponFamily.values()) {
+            assertNotNull(WarriorLineMotifs.select("minecraft:iron_sword", family, WarriorAnimation.SPIN_SLASH, false));
+            for (var excluded : new WarriorAnimation[]{WarriorAnimation.SLASH_LEFT, WarriorAnimation.SLASH_RIGHT,
+                    WarriorAnimation.SLASH_HORIZONTAL, WarriorAnimation.BOW_CHARGE, WarriorAnimation.SWORD_CHARGE,
+                    WarriorAnimation.GS_CHARGE, WarriorAnimation.HM_CHARGE, WarriorAnimation.SPEAR_CHARGE,
+                    WarriorAnimation.ULTIMATE}) {
+                assertNull(WarriorLineMotifs.select("tnc:hammer", family, excluded, false), family + " " + excluded);
+            }
+        }
+        assertNull(WarriorLineMotifs.select("tnc:hammer", WarriorWeaponFamily.HAMMER, WarriorAnimation.BOW_AIM, false));
+    }
+
+    @Test void visibleWorldFiguresAreInFrontAndGuanYuKeepsHisRearPosition() {
+        for (var motif : Motif.values()) {
+            var at = WarriorLineMotifs.offset(motif);
+            if (motif == Motif.GUAN_YU) assertTrue(at.z < -1);
+            else assertTrue(at.z >= 1.5, motif + " should not be buried underneath the first-person camera");
+        }
     }
 
     private static void assertPrimary(String item, WarriorWeaponFamily family, Motif motif) {
