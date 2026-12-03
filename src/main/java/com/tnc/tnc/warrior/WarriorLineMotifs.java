@@ -43,6 +43,7 @@ public final class WarriorLineMotifs {
         if (!finisher) return null;
         var entry = weapon.startsWith("tnc:") ? WarriorWeaponRanks.entry(weapon.substring(4)) : null;
         var branch = entry == null ? WarriorWeaponRanks.Branch.valueOf(family.name()) : entry.branch();
+        if ("tnc:bronze_halberd".equals(weapon)) branch = WarriorWeaponRanks.Branch.HALBERD;
         return appearance(branch, weapon);
     }
 

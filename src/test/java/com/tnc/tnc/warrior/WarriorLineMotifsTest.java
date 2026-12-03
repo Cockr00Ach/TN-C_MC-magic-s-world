@@ -15,6 +15,7 @@ class WarriorLineMotifsTest {
         assertPrimary("tnc:red_tassel_spear", WarriorWeaponFamily.SPEAR, Motif.CRANE);
         assertPrimary("tnc:bronze_spear", WarriorWeaponFamily.SPEAR, Motif.DRAGON);
         assertPrimary("tnc:sky_halberd", WarriorWeaponFamily.SPEAR, Motif.DRAGON);
+        assertPrimary("tnc:bronze_halberd", WarriorWeaponFamily.LONGSWORD, Motif.DRAGON);
         assertPrimary("tnc:greatsword", WarriorWeaponFamily.GREATSWORD, Motif.DRAGON);
         assertPrimary("tnc:dragon_sword", WarriorWeaponFamily.LONGSWORD, Motif.DRAGON);
         assertPrimary("tnc:han_iron_jian", WarriorWeaponFamily.LONGSWORD, Motif.CRANE);
