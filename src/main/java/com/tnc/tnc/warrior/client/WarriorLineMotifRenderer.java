@@ -6,6 +6,9 @@ import com.tnc.tnc.warrior.WarriorLineMotifs;
 import com.tnc.tnc.warrior.WarriorLineMotifs.Motif;
 import com.tnc.tnc.warrior.WarriorWeaponFamily;
 import com.tnc.tnc.warrior.WarriorWeapons;
+import com.tnc.tnc.warrior.WarriorChampionMotifs;
+import com.tnc.tnc.warrior.WeaponChampionEntity;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -31,6 +34,8 @@ import net.minecraftforge.registries.ForgeRegistries;
 public final class WarriorLineMotifRenderer {
     private record Cue(int entityId, WarriorAnimationClient.Active animation, Motif motif,
                        WarriorWeaponFamily family, String weapon, Vec3 origin, Vec3 forward, Vec3 side) {}
+    private record Frame(Motif motif, Vec3 origin, Vec3 forward, Vec3 side,
+                         double progress, double motion, double scale, float alpha) {}
     private static final Map<UUID, Cue> CUES = new LinkedHashMap<>();
     private static final RenderType BODY = RenderType.entityTranslucentEmissive(
             ResourceLocation.fromNamespaceAndPath("tnc", "textures/entity/beam_white.png"));
@@ -100,7 +105,7 @@ public final class WarriorLineMotifRenderer {
     @SubscribeEvent public static void render(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER) return;
         syncWorld();
-        if (world == null || CUES.isEmpty()) return;
+        if (world == null) return;
         Vec3 camera = event.getCamera().getPosition();
         var mc = Minecraft.getInstance();
         VertexConsumer body = new WarriorEffectVertexConsumer(BUFFER.getBuffer(BODY));
@@ -112,33 +117,69 @@ public final class WarriorLineMotifRenderer {
             var cue = attached(source, event.getPartialTick());
             double distance = cue.origin().distanceTo(camera);
             if (distance >= 48) continue;
-            if (drawn++ >= MAX_DRAWN) break;
+            if (drawn >= MAX_DRAWN) break;
             double progress = (WarriorAnimationClient.clock() - cue.animation().startTick() + event.getPartialTick())
                     / cue.animation().durationTicks();
             float alpha = WarriorLineMotifs.opacity(progress) * (float) Math.min(1, (48 - distance) / 12);
             if (alpha <= 0) continue;
+            drawn++;
             double motion = WarriorHeavyMotion.progress(cue.animation().animation(), cue.family(), false, (float) progress);
             var offset = WarriorLineMotifs.offset(cue.motif());
-            Vec3 at = cue.origin().add(cue.forward().scale(offset.z)).add(cue.side().scale(offset.x));
+            Vec3 at = cue.origin().add(cue.forward().scale(offset.z)).add(cue.side().scale(offset.x)).add(0, offset.y, 0);
             double scale = cue.motif() == Motif.DRAGON ? .75 + .4 * WarriorLineMotifs.smooth(progress / .6) : 1;
             if (cue.motif() == Motif.CRANE) at = at.add(0, .45 * WarriorLineMotifs.smooth(progress), 0);
-            var model = WarriorLineMotifs.model(cue.motif());
-            int stride = distance > 24 ? 2 : 1;
-            for (var stroke : model.strokes()) {
-                double revealed = WarriorLineMotifs.reveal(progress) * (stroke.points().size() - 1);
-                for (int i = 0; i < stroke.points().size() - 1 && i < revealed; i += stride) {
-                    int end = Math.min(i + stride, stroke.points().size() - 1);
-                    Vec3 a = stroke.points().get(i), b = stroke.points().get(end);
-                    if (end > revealed) b = a.lerp(b, Math.max(0, (revealed - i) / (end - i)));
-                    Vec3 near = transform(cue, stroke.group(), a, motion, at, camera, scale);
-                    Vec3 far = transform(cue, stroke.group(), b, motion, at, camera, scale);
-                    tube(body, near, far, stroke.width() * scale, stroke.color(), alpha * .82f);
-                    if (stroke.width() >= .02) tube(glow, near, far, stroke.width() * scale * .28, 0xffedc6, alpha * .35f);
-                }
+            draw(body, glow, new Frame(cue.motif(), at, cue.forward(), cue.side(), progress, motion, scale, alpha), camera, distance);
+        }
+        var champions = new ArrayList<WeaponChampionEntity>();
+        for (var entity : world.entitiesForRendering()) {
+            if (entity instanceof WeaponChampionEntity boss && boss.isAlive() && boss.distanceToSqr(camera) < 48 * 48) {
+                champions.add(boss);
             }
+        }
+        champions.sort(Comparator.comparingDouble(boss -> boss.distanceToSqr(camera)));
+        double now = world.getGameTime() + event.getPartialTick();
+        for (var boss : champions) {
+            if (drawn >= MAX_DRAWN) break;
+            var impact = boss.impactCue();
+            boolean hit = WarriorChampionMotifs.visible(impact, now, boss.isAlive(), boss.weaponPose())
+                    && WarriorChampionMotifs.select(boss.champion(), impact) != null;
+            var cue = hit ? impact : boss.warning();
+            if (!WarriorChampionMotifs.visible(cue, now, boss.isAlive(), boss.weaponPose())) continue;
+            var motif = WarriorChampionMotifs.select(boss.champion(), cue);
+            if (motif == null) continue;
+            double distance = boss.position().distanceTo(camera);
+            double progress = cue.progress(now);
+            float alpha = WarriorChampionMotifs.opacity(progress, hit) * (float) Math.min(1, (48 - distance) / 12);
+            if (alpha <= 0) continue;
+            // Bows lock their target tile in cue.origin(). The spirit belongs behind the archer.
+            var forward = cue.forward().multiply(1, 0, 1).normalize();
+            var side = new Vec3(forward.z, 0, -forward.x);
+            var at = boss.getPosition(event.getPartialTick()).add(forward.scale(-1.35))
+                    .add(0, motif == Motif.FALCON ? .8 : .25, 0);
+            double scale = Math.min(1.2, .75 + boss.getBbHeight() * .12);
+            draw(body, glow, new Frame(motif, at, forward, side, hit ? 1 : progress,
+                    WarriorChampionMotifs.motion(progress, hit), scale, alpha), camera, distance);
+            drawn++;
         }
         BUFFER.endBatch(BODY);
         BUFFER.endBatch(WarriorUltimateRadianceRenderType.TYPE);
+    }
+
+    private static void draw(VertexConsumer body, VertexConsumer glow, Frame frame, Vec3 camera, double distance) {
+        var model = WarriorLineMotifs.model(frame.motif());
+        int stride = distance > 24 ? 2 : 1;
+        for (var stroke : model.strokes()) {
+            double revealed = WarriorLineMotifs.reveal(frame.progress()) * (stroke.points().size() - 1);
+            for (int i = 0; i < stroke.points().size() - 1 && i < revealed; i += stride) {
+                int end = Math.min(i + stride, stroke.points().size() - 1);
+                Vec3 a = stroke.points().get(i), b = stroke.points().get(end);
+                if (end > revealed) b = a.lerp(b, Math.max(0, (revealed - i) / (end - i)));
+                Vec3 near = transform(frame, stroke.group(), a, camera);
+                Vec3 far = transform(frame, stroke.group(), b, camera);
+                tube(body, near, far, stroke.width() * frame.scale(), stroke.color(), frame.alpha() * .82f);
+                if (stroke.width() >= .02) tube(glow, near, far, stroke.width() * frame.scale() * .28, 0xffedc6, frame.alpha() * .35f);
+            }
+        }
     }
 
     private static Cue attached(Cue cue, float partial) {
@@ -151,9 +192,9 @@ public final class WarriorLineMotifRenderer {
                 entity.getPosition(partial), forward, new Vec3(forward.z, 0, -forward.x));
     }
 
-    private static Vec3 transform(Cue cue, int group, Vec3 point, double progress, Vec3 origin, Vec3 camera, double scale) {
-        var local = WarriorLineMotifs.pose(cue.motif(), group, point, progress).scale(scale);
-        return origin.subtract(camera).add(cue.side().scale(local.x)).add(0, local.y, 0).add(cue.forward().scale(local.z));
+    private static Vec3 transform(Frame frame, int group, Vec3 point, Vec3 camera) {
+        var local = WarriorLineMotifs.pose(frame.motif(), group, point, frame.motion()).scale(frame.scale());
+        return frame.origin().subtract(camera).add(frame.side().scale(local.x)).add(0, local.y, 0).add(frame.forward().scale(local.z));
     }
 
     private static void tube(VertexConsumer out, Vec3 a, Vec3 b, double radius, int color, float alpha) {

@@ -6,7 +6,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Authored spatial contours shared by the combo renderer and offline geometry checks. */
 public final class WarriorLineMotifs {
-    public enum Motif { GUAN_YU, DRAGON, CRANE }
+    public enum Motif { GUAN_YU, DRAGON, CRANE, TORTOISE, FALCON, MANTIS }
     public record Stroke(int group, double width, int color, List<Vec3> points) {}
     public record Model(List<Stroke> strokes) {}
 
@@ -16,6 +16,9 @@ public final class WarriorLineMotifs {
         static final Model GUAN = WarriorGuanMotif.build();
         static final Model DRAGON = WarriorAnimalMotifs.dragon();
         static final Model CRANE = WarriorAnimalMotifs.crane();
+        static final Model TORTOISE = WarriorForgeMotifs.tortoise();
+        static final Model FALCON = WarriorForgeMotifs.falcon();
+        static final Model MANTIS = WarriorForgeMotifs.mantis();
     }
 
     public static Model model(Motif motif) {
@@ -23,11 +26,25 @@ public final class WarriorLineMotifs {
             case GUAN_YU -> Models.GUAN;
             case DRAGON -> Models.DRAGON;
             case CRANE -> Models.CRANE;
+            case TORTOISE -> Models.TORTOISE;
+            case FALCON -> Models.FALCON;
+            case MANTIS -> Models.MANTIS;
         };
     }
 
     public static Motif select(String weapon, WarriorWeaponFamily family, WarriorAnimation animation, boolean hold) {
         if (weapon == null || family == null || animation == null || hold) return null;
+        var rank = weapon.startsWith("tnc:") ? WarriorWeaponRanks.entry(weapon.substring(4)) : null;
+        if (rank != null && rank.branch() == WarriorWeaponRanks.Branch.SCYTHE) {
+            return switch (animation) {
+                case SCYTHE_EXECUTE, SCYTHE_REAP, SCYTHE_WHIRL, GS_SMASH, GS_RIFT -> Motif.MANTIS;
+                default -> null;
+            };
+        }
+        if (family == WarriorWeaponFamily.HAMMER
+                && (animation == WarriorAnimation.HM_QUAKE || animation == WarriorAnimation.HM_RUIN)) return Motif.TORTOISE;
+        if (family == WarriorWeaponFamily.BOW
+                && (animation == WarriorAnimation.BOW_AIM || animation == WarriorAnimation.BOW_VOLLEY)) return Motif.FALCON;
         if ("tnc:crescent_guandao".equals(weapon)
                 && (animation == WarriorAnimation.GS_SMASH || animation == WarriorAnimation.GS_RIFT)) return Motif.GUAN_YU;
         if (family == WarriorWeaponFamily.SPEAR
@@ -52,6 +69,9 @@ public final class WarriorLineMotifs {
             case GUAN_YU -> new Vec3(0, 0, -1.15);
             case DRAGON -> Vec3.ZERO;
             case CRANE -> new Vec3(.8, 0, .7);
+            case TORTOISE -> new Vec3(0, 0, .9);
+            case FALCON -> new Vec3(0, .7, 1.2);
+            case MANTIS -> new Vec3(.75, 0, .8);
         };
     }
 
@@ -74,7 +94,24 @@ public final class WarriorLineMotifs {
         if (motif == Motif.DRAGON && group == 1) {
             return rotateX(point, new Vec3(.78, .68, 1.40), -.12 * Math.sin(Math.PI * progress));
         }
+        if (motif == Motif.TORTOISE && group == 1) {
+            return rotateX(point, new Vec3(0, .62, 1), -.20 + .38 * smooth((progress - .28) / .38));
+        }
+        if (motif == Motif.FALCON && (group == 1 || group == 2)) {
+            return rotateZ(point, new Vec3(0, 1.4, 0), (group == 1 ? 1 : -1)
+                    * (.12 + .55 * smooth((progress - .25) / .6)));
+        }
+        if (motif == Motif.MANTIS && (group == 1 || group == 2)) {
+            return rotateX(point, new Vec3(group == 1 ? -.30 : .30, 1.65, .30),
+                    -.28 + 1.15 * smooth((progress - .22) / .5));
+        }
         return point;
+    }
+
+    private static Vec3 rotateZ(Vec3 point, Vec3 pivot, double angle) {
+        var d = point.subtract(pivot);
+        return new Vec3(d.x * Math.cos(angle) - d.y * Math.sin(angle),
+                d.x * Math.sin(angle) + d.y * Math.cos(angle), d.z).add(pivot);
     }
 
     private static Vec3 rotateX(Vec3 point, Vec3 pivot, double angle) {

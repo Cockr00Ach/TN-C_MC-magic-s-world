@@ -14,6 +14,10 @@ class WarriorLineMotifsTest {
         assertPrimary("tnc:crescent_guandao", WarriorWeaponFamily.GREATSWORD, Motif.GUAN_YU);
         assertPrimary("tnc:red_tassel_spear", WarriorWeaponFamily.SPEAR, Motif.DRAGON);
         assertPrimary("tnc:han_iron_jian", WarriorWeaponFamily.LONGSWORD, Motif.CRANE);
+        assertPrimary("tnc:earthshaker_hammer", WarriorWeaponFamily.HAMMER, Motif.TORTOISE);
+        assertPrimary("tnc:storm_bow", WarriorWeaponFamily.BOW, Motif.FALCON);
+        assertPrimary("tnc:doom_scythe", WarriorWeaponFamily.GREATSWORD, Motif.MANTIS);
+        assertPrimary("tnc:eclipse_scythe", WarriorWeaponFamily.GREATSWORD, Motif.MANTIS);
         assertNull(WarriorLineMotifs.select(null, null, null, false));
         for (var family : WarriorWeaponFamily.values()) {
             assertNull(WarriorLineMotifs.select("minecraft:iron_axe", family, WarriorAnimation.SLASH_HORIZONTAL, false));
