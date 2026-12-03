@@ -11,23 +11,32 @@ class WarriorChampionMotifsTest {
                 100, 20, waves, 3, 360, animation);
     }
 
-    @Test void everyMastersActualWeaponChainHasAContour() {
-        for (var style : WeaponChampion.values()) {
+    @Test void progressionWeaponsAndMasterFinishersHaveContours() {
+        int tested = 0;
+        for (var entry : WarriorWeaponRanks.catalogue()) {
+            if (entry.rank() < 2) continue;
+            tested++;
             var skill = WarriorPerformance.forId(WarriorCombos.bySlot(
-                    switch (style.branch()) {
+                    switch (entry.branch()) {
                         case HALBERD -> WarriorWeaponFamily.SPEAR;
                         case SCYTHE -> WarriorWeaponFamily.GREATSWORD;
-                        default -> WarriorWeaponFamily.valueOf(style.branch().name());
-                    }, 0), "tnc:" + style.weapon);
-            assertNotNull(WarriorChampionMotifs.select(style, cue(WeaponChampion.Strike.COMBO_FINISH, 1, skill.animation())), style.name());
-            assertNotNull(WarriorChampionMotifs.select(style, cue(style.ultimate(), 3, null)), style.name());
-            assertNull(WarriorChampionMotifs.select(style, cue(WeaponChampion.Strike.SWORD, 2, WarriorAnimation.SLASH_LEFT)));
+                        default -> WarriorWeaponFamily.valueOf(entry.branch().name());
+                    }, 0), "tnc:" + entry.id());
+            assertNotNull(WarriorChampionMotifs.select(entry.branch(), entry.id(),
+                    cue(WeaponChampion.Strike.COMBO_FINISH, 1, skill.animation())), entry.id());
+            for (var strike : WeaponChampion.Strike.values()) {
+                if (strike.isUltimate()) assertNotNull(WarriorChampionMotifs.select(entry.branch(), entry.id(),
+                        cue(strike, 3, null)), entry.id());
+            }
+            assertNull(WarriorChampionMotifs.select(entry.branch(), entry.id(),
+                    cue(WeaponChampion.Strike.SWORD, 2, WarriorAnimation.SLASH_LEFT)));
         }
-        assertEquals(Motif.GUAN_YU, WarriorChampionMotifs.select(WeaponChampion.GREATSWORD_MASTER,
+        assertTrue(tested >= 28);
+        assertEquals(Motif.GUAN_YU, WarriorChampionMotifs.select(WarriorWeaponRanks.Branch.GREATSWORD, "crescent_guandao",
                 cue(WeaponChampion.Strike.MOON_DIVIDE, 1, null)));
-        assertEquals(Motif.CRANE, WarriorChampionMotifs.select(WeaponChampion.SPEAR_ELITE,
+        assertEquals(Motif.CRANE, WarriorChampionMotifs.select(WarriorWeaponRanks.Branch.SPEAR, "red_tassel_spear",
                 cue(WeaponChampion.Strike.TURNING_THRUST, 1, null)));
-        assertEquals(Motif.TORTOISE, WarriorChampionMotifs.select(WeaponChampion.HAMMER_LEGEND,
+        assertEquals(Motif.TORTOISE, WarriorChampionMotifs.select(WarriorWeaponRanks.Branch.HAMMER, "thunder_bronze_hammer",
                 cue(WeaponChampion.Strike.SHELL_RESONANCE, 1, null)));
     }
 
@@ -40,7 +49,7 @@ class WarriorChampionMotifsTest {
         assertFalse(WarriorChampionMotifs.visible(cue, 105, true, 3));
         assertFalse(WarriorChampionMotifs.visible(cue, 105, false, 1));
         assertFalse(WarriorChampionMotifs.visible(null, 105, true, 1));
-        assertNull(WarriorChampionMotifs.select(WeaponChampion.LONGSWORD,
+        assertNull(WarriorChampionMotifs.select(WarriorWeaponRanks.Branch.LONGSWORD, "han_iron_jian",
                 cue(WeaponChampion.Strike.SWORD_GUARD, 1, null)));
     }
 

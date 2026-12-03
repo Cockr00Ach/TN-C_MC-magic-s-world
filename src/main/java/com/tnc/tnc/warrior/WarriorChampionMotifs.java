@@ -7,17 +7,21 @@ public final class WarriorChampionMotifs {
     private WarriorChampionMotifs() {}
 
     public static Motif select(WeaponChampion style, WeaponChampionCue cue) {
-        if (style == null || cue == null || cue.strike() == null) return null;
+        return style == null ? null : select(style.branch(), style.weapon, cue);
+    }
+
+    public static Motif select(WarriorWeaponRanks.Branch branch, String weapon, WeaponChampionCue cue) {
+        if (branch == null || weapon == null || cue == null || cue.strike() == null) return null;
         var strike = cue.strike();
         if (strike == WeaponChampion.Strike.SWORD_GUARD) return null;
         if (strike != WeaponChampion.Strike.COMBO_FINISH) {
             // Basic beats in a weapon chain keep only the existing blade trails.
             if (cue.animation() != null || !strike.isUltimate() && cue.wavesLeft() != 1) return null;
         }
-        if (style == WeaponChampion.GREATSWORD_MASTER) return Motif.GUAN_YU;
-        if (style == WeaponChampion.SPEAR_ELITE) return Motif.CRANE;
-        if (style == WeaponChampion.LONGSWORD_LEGEND) return Motif.DRAGON;
-        return switch (style.branch()) {
+        if ("crescent_guandao".equals(weapon)) return Motif.GUAN_YU;
+        if ("red_tassel_spear".equals(weapon)) return Motif.CRANE;
+        if ("dragon_sword".equals(weapon)) return Motif.DRAGON;
+        return switch (branch) {
             case LONGSWORD -> Motif.CRANE;
             case GREATSWORD, SPEAR, HALBERD -> Motif.DRAGON;
             case HAMMER -> Motif.TORTOISE;
