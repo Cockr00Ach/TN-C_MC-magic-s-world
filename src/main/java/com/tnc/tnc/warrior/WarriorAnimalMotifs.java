@@ -65,32 +65,35 @@ public final class WarriorAnimalMotifs {
         b.path(0, .014, PALE_JADE, -1.28, .14, 1.04, -1.45, .07, .82, -1.42, .12, .72);
 
         // Head coordinates are forward/up/side, facing diagonally out of the front coil.
+        headCurve(b, .035, JADE,
+                -.35, .03, -.18, -.05, .31, -.26, .30, .26, -.18, .70, .13, -.12);
         headCurve(b, .032, JADE,
-                -.35, .03, -.18, -.05, .15, -.26, .28, .12, -.18, .53, .02, -.12);
-        headCurve(b, .029, JADE,
-                -.35, .03, .18, -.05, .15, .26, .28, .12, .18, .53, .02, .12);
-        headCurve(b, .028, PALE_JADE,
-                .30, .07, -.18, .58, .08, -.14, .64, -.03, 0, .58, .08, .14, .30, .07, .18);
-        headCurve(b, .020, JADE,
-                .51, -.04, -.12, .35, -.17, -.18, .06, -.20, 0, .35, -.17, .18, .51, -.04, .12);
-        headCurve(b, .017, PALE_JADE, -.06, .11, -.22, .13, .14, -.20, .27, .09, -.13);
-        headCurve(b, .017, PALE_JADE, -.06, .11, .22, .13, .14, .20, .27, .09, .13);
-        headCurve(b, .011, PALE_JADE, .07, .07, -.23, .15, .065, -.245, .20, .08, -.20);
-        headCurve(b, .011, PALE_JADE, .07, .07, .23, .15, .065, .245, .20, .08, .20);
+                -.35, .03, .18, -.05, .31, .26, .30, .26, .18, .70, .13, .12);
+        headCurve(b, .033, PALE_JADE,
+                .30, .17, -.18, .74, .16, -.14, .83, .045, 0, .74, .16, .14, .30, .17, .18);
+        headCurve(b, .025, JADE,
+                .70, -.055, -.12, .43, -.23, -.20, .10, -.26, 0, .43, -.23, .20, .70, -.055, .12);
+        headCurve(b, .020, PALE_JADE, -.04, .25, -.23, .15, .31, -.23, .33, .21, -.15);
+        headCurve(b, .020, PALE_JADE, -.04, .25, .23, .15, .31, .23, .33, .21, .15);
+        headCurve(b, .013, PALE_JADE, .10, .22, -.245, .22, .205, -.25, .17, .17, -.22);
+        headCurve(b, .013, PALE_JADE, .10, .22, .245, .22, .205, .25, .17, .17, .22);
+        headPath(b, .015, JADE, -.12, .26, 0, .16, .36, 0, .39, .23, 0);
 
         // Branched antlers, long whiskers and a pointed lower beard remain fully hollow.
         for (int side : new int[]{-1, 1}) {
             headPath(b, .021, JADE,
-                    -.20, .12, side * .16, -.34, .27, side * .20, -.59, .30, side * .21);
+                    -.20, .12, side * .16, -.34, .31, side * .30, -.61, .35, side * .42);
             headPath(b, .014, PALE_JADE,
-                    -.34, .27, side * .20, -.38, .32, side * .11);
+                    -.34, .31, side * .30, -.32, .39, side * .19);
             headPath(b, .013, PALE_JADE,
-                    -.47, .29, side * .21, -.57, .32, side * .29);
+                    -.47, .33, side * .36, -.60, .39, side * .48);
             headCurve(b, .012, PALE_JADE,
-                    .44, .01, side * .13, .56, .03, side * .31,
-                    .35, .13, side * .44, .04, .19, side * .40);
+                    .58, .06, side * .13, .80, .12, side * .52,
+                    .55, .27, side * .78, .10, .34, side * .72);
             headPath(b, .016, JADE,
                     -.25, .06, side * .22, -.50, .08, side * .30, -.46, -.04, side * .20);
+            headPath(b, .016, PALE_JADE,
+                    .54, .12, side * .12, .48, -.08, side * .10, .40, .06, side * .14);
         }
         headCurve(b, .014, PALE_JADE, .20, -.13, 0, .10, -.28, .02, -.12, -.32, 0);
         return b.build();
@@ -161,9 +164,16 @@ public final class WarriorAnimalMotifs {
     private static double[] headPoints(double[] points) {
         double[] transformed = new double[points.length];
         for (int i = 0; i < points.length; i += 3) {
-            transformed[i] = .78 + points[i] * .9165 + points[i + 2] * .4;
-            transformed[i + 1] = .68 + points[i + 1];
-            transformed[i + 2] = 1.40 - points[i] * .4 + points[i + 2] * .9165;
+            // The rear collar stays attached while the face, jaw, antlers and whiskers open out.
+            double expansion = Math.min(1, Math.max(0, (points[i] + .35) / .23)
+                    + Math.max(0, (Math.abs(points[i + 1]) - .04) / .08));
+            double scale = 1 + .45 * expansion;
+            double forward = points[i] * scale;
+            double up = points[i + 1] * scale + .16 * Math.max(0, points[i]);
+            double side = points[i + 2] * scale;
+            transformed[i] = .78 + forward * .9165 + side * .4;
+            transformed[i + 1] = .68 + up + .10 * expansion;
+            transformed[i + 2] = 1.40 - forward * .4 + side * .9165;
         }
         return transformed;
     }
