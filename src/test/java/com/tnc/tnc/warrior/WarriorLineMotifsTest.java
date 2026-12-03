@@ -78,4 +78,26 @@ class WarriorLineMotifsTest {
         Files.createDirectories(output.getParent());
         Files.writeString(output, new Gson().toJson(models));
     }
+
+    @Test void translucentContoursAndGlowUseSeparateVertexBatches() throws Exception {
+        var type = new org.objectweb.asm.tree.ClassNode();
+        try (var input = getClass().getResourceAsStream("/com/tnc/tnc/warrior/client/WarriorLineMotifRenderer.class")) {
+            assertNotNull(input);
+            new org.objectweb.asm.ClassReader(input).accept(type, org.objectweb.asm.ClassReader.SKIP_DEBUG);
+        }
+        var initializer = type.methods.stream().filter(method -> method.name.equals("<clinit>")).findFirst().orElseThrow();
+        boolean separateBuffers = false, entityShader = false;
+        for (var instruction : initializer.instructions) {
+            if (instruction instanceof org.objectweb.asm.tree.MethodInsnNode call) {
+                if (call.owner.equals("net/minecraft/client/renderer/MultiBufferSource")) {
+                    assertNotEquals("immediate", call.name, "Switching one builder aliases the main contour consumer to the glow batch");
+                    separateBuffers |= call.name.equals("immediateWithBuffers");
+                }
+                entityShader |= call.owner.equals("net/minecraft/client/renderer/RenderType")
+                        && call.name.equals("entityTranslucentEmissive");
+            }
+        }
+        assertTrue(separateBuffers);
+        assertTrue(entityShader, "Spatial strokes use the standard textured entity shader path");
+    }
 }

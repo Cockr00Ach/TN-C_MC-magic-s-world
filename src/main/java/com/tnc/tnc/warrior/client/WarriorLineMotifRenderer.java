@@ -34,7 +34,9 @@ public final class WarriorLineMotifRenderer {
     private static final Map<UUID, Cue> CUES = new LinkedHashMap<>();
     private static final RenderType BODY = RenderType.entityTranslucentEmissive(
             ResourceLocation.fromNamespaceAndPath("tnc", "textures/entity/beam_white.png"));
-    private static final MultiBufferSource.BufferSource BUFFER = MultiBufferSource.immediate(new BufferBuilder(262144));
+    private static final MultiBufferSource.BufferSource BUFFER = MultiBufferSource.immediateWithBuffers(
+            Map.of(BODY, new BufferBuilder(262144),
+                    WarriorUltimateRadianceRenderType.TYPE, new BufferBuilder(131072)), new BufferBuilder(16384));
     private static ClientLevel world;
     private static final int MAX_CUES = 6;
     private static final int MAX_DRAWN = 4;
@@ -104,9 +106,10 @@ public final class WarriorLineMotifRenderer {
         VertexConsumer body = new WarriorEffectVertexConsumer(BUFFER.getBuffer(BODY));
         VertexConsumer glow = WarriorUltimateRadianceRenderType.buffer(BUFFER);
         int drawn = 0;
-        for (var cue : CUES.values().stream().sorted(Comparator.comparingDouble(
+        for (var source : CUES.values().stream().sorted(Comparator.comparingDouble(
                 cue -> mc.player != null && cue.entityId() == mc.player.getId() ? -1 : cue.origin().distanceToSqr(camera))).toList()) {
-            if (!live(cue)) continue;
+            if (!live(source)) continue;
+            var cue = attached(source, event.getPartialTick());
             double distance = cue.origin().distanceTo(camera);
             if (distance >= 48) continue;
             if (drawn++ >= MAX_DRAWN) break;
@@ -136,6 +139,16 @@ public final class WarriorLineMotifRenderer {
         }
         BUFFER.endBatch(BODY);
         BUFFER.endBatch(WarriorUltimateRadianceRenderType.TYPE);
+    }
+
+    private static Cue attached(Cue cue, float partial) {
+        if (cue.motif() == Motif.DRAGON) return cue;
+        var entity = world.getEntity(cue.entityId());
+        if (entity == null) return cue;
+        float yaw = net.minecraft.util.Mth.rotLerp(partial, entity.yRotO, entity.getYRot());
+        var forward = Vec3.directionFromRotation(0, yaw);
+        return new Cue(cue.entityId(), cue.animation(), cue.motif(), cue.family(), cue.weapon(),
+                entity.getPosition(partial), forward, new Vec3(forward.z, 0, -forward.x));
     }
 
     private static Vec3 transform(Cue cue, int group, Vec3 point, double progress, Vec3 origin, Vec3 camera, double scale) {
