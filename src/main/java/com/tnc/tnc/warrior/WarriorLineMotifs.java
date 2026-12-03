@@ -1,0 +1,128 @@
+package com.tnc.tnc.warrior;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.world.phys.Vec3;
+
+/** Authored spatial contours shared by the combo renderer and offline geometry checks. */
+public final class WarriorLineMotifs {
+    public enum Motif { GUAN_YU, DRAGON, CRANE }
+    public record Stroke(int group, double width, int color, List<Vec3> points) {}
+    public record Model(List<Stroke> strokes) {}
+
+    private WarriorLineMotifs() {}
+
+    private static final class Models {
+        static final Model GUAN = WarriorGuanMotif.build();
+        static final Model DRAGON = WarriorAnimalMotifs.dragon();
+        static final Model CRANE = WarriorAnimalMotifs.crane();
+    }
+
+    public static Model model(Motif motif) {
+        return switch (motif) {
+            case GUAN_YU -> Models.GUAN;
+            case DRAGON -> Models.DRAGON;
+            case CRANE -> Models.CRANE;
+        };
+    }
+
+    public static Motif select(String weapon, WarriorWeaponFamily family, WarriorAnimation animation, boolean hold) {
+        if (weapon == null || family == null || animation == null || hold) return null;
+        if ("tnc:crescent_guandao".equals(weapon)
+                && (animation == WarriorAnimation.GS_SMASH || animation == WarriorAnimation.GS_RIFT)) return Motif.GUAN_YU;
+        if (family == WarriorWeaponFamily.SPEAR
+                && (animation == WarriorAnimation.SPEAR_BREAK || animation == WarriorAnimation.THRUST_DASH
+                    || animation == WarriorAnimation.SPEAR_DRAGON)) return Motif.DRAGON;
+        if (family == WarriorWeaponFamily.LONGSWORD && !"tnc:dragon_sword".equals(weapon)
+                && (animation == WarriorAnimation.SWORD_BREAKER || animation == WarriorAnimation.SWORD_SWALLOW
+                    || animation == WarriorAnimation.SWORD_RETREAT)) return Motif.CRANE;
+        return null;
+    }
+
+    public static float opacity(double progress) {
+        return (float) (smooth(progress / .12) * smooth((1 - progress) / .23));
+    }
+
+    public static double reveal(double progress) {
+        return smooth(progress / .22);
+    }
+
+    public static Vec3 offset(Motif motif) {
+        return switch (motif) {
+            case GUAN_YU -> new Vec3(0, 0, -1.15);
+            case DRAGON -> Vec3.ZERO;
+            case CRANE -> new Vec3(.8, 0, .7);
+        };
+    }
+
+    public static double smooth(double value) {
+        double t = Math.max(0, Math.min(1, value));
+        return t * t * (3 - 2 * t);
+    }
+
+    public static Vec3 pose(Motif motif, int group, Vec3 point, double progress) {
+        if (motif == Motif.GUAN_YU && group == 1) {
+            return rotateX(point, new Vec3(.65, 2.15, 0), -.28 + 1.32 * smooth((progress - .16) / .53));
+        }
+        if (motif == Motif.CRANE && (group == 1 || group == 2)) {
+            double angle = (group == 1 ? 1 : -1) * (.22 + .36 * Math.sin(Math.PI * progress));
+            var pivot = new Vec3(0, 1.2, 0);
+            var d = point.subtract(pivot);
+            return new Vec3(d.x * Math.cos(angle) - d.y * Math.sin(angle),
+                    d.x * Math.sin(angle) + d.y * Math.cos(angle), d.z).add(pivot);
+        }
+        if (motif == Motif.DRAGON && group == 1) {
+            return rotateX(point, new Vec3(.78, .68, 1.40), -.12 * Math.sin(Math.PI * progress));
+        }
+        return point;
+    }
+
+    private static Vec3 rotateX(Vec3 point, Vec3 pivot, double angle) {
+        var d = point.subtract(pivot);
+        return new Vec3(d.x, d.y * Math.cos(angle) - d.z * Math.sin(angle),
+                d.y * Math.sin(angle) + d.z * Math.cos(angle)).add(pivot);
+    }
+
+    public static final class Builder {
+        private final List<Stroke> strokes = new ArrayList<>();
+
+        public void path(int group, double width, int color, double... coordinates) {
+            strokes.add(new Stroke(group, width, color, points(width, coordinates)));
+        }
+
+        public void curve(int group, double width, int color, double... coordinates) {
+            var controls = points(width, coordinates);
+            var samples = new ArrayList<Vec3>();
+            for (int i = 0; i < controls.size() - 1; i++) {
+                Vec3 a = controls.get(Math.max(0, i - 1)), b = controls.get(i);
+                Vec3 c = controls.get(i + 1), d = controls.get(Math.min(controls.size() - 1, i + 2));
+                for (int step = 0; step < 4; step++) {
+                    double t = step / 4.0, t2 = t * t, t3 = t2 * t;
+                    samples.add(a.scale(-t3 + 2 * t2 - t).add(b.scale(3 * t3 - 5 * t2 + 2))
+                            .add(c.scale(-3 * t3 + 4 * t2 + t)).add(d.scale(t3 - t2)).scale(.5));
+                }
+            }
+            samples.add(controls.get(controls.size() - 1));
+            strokes.add(new Stroke(group, width, color, List.copyOf(samples)));
+        }
+
+        private static List<Vec3> points(double width, double[] coordinates) {
+            if (width <= 0 || !Double.isFinite(width) || coordinates.length < 6 || coordinates.length % 3 != 0) {
+                throw new IllegalArgumentException("A contour needs a positive radius and at least two XYZ points");
+            }
+            var points = new ArrayList<Vec3>();
+            for (int i = 0; i < coordinates.length; i += 3) {
+                var point = new Vec3(coordinates[i], coordinates[i + 1], coordinates[i + 2]);
+                if (!Double.isFinite(point.x) || !Double.isFinite(point.y) || !Double.isFinite(point.z)) {
+                    throw new IllegalArgumentException("Contour coordinates must be finite");
+                }
+                points.add(point);
+            }
+            return List.copyOf(points);
+        }
+
+        public Model build() {
+            return new Model(List.copyOf(strokes));
+        }
+    }
+}
