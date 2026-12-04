@@ -42,7 +42,7 @@ final class ForgeAssemblyRenderer {
         p.translate(root.ridge().x(), 0, (root.far().z() + root.near().z()) * .5f);
         // Keep the original steel coordinates through the complete aiming region. Only the hidden root
         // becomes a narrow tang. Its exposed end disappears into the grip as the socket closes.
-        float tangStart = (float) session.pattern.workStart(session.strokes) - root.ridge().x();
+        float tangStart = (float) session.pattern.workStart(session.profileStep()) - root.ridge().x();
         bar(p, b, light, tangStart, .008f, .012f, .014f, .021f, .023f, IRON);
         float aligning = 1 - smooth(progress / .40f);
         p.translate(-.065f * (1 - seated), 0, .050f * aligning);

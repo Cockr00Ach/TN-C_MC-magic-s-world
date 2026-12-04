@@ -49,22 +49,33 @@ final class SanctumRelics {
             triangle(out,m,a,b,c,0xb56c58);triangle(out,m,b,d,c,0xde9a78);
         }
     }
-    static void rupture(MultiBufferSource buffers,Matrix4f base,float strain,float split,float gap){
+    static void rupture(MultiBufferSource buffers,Matrix4f base,float split,float gap,SanctumRupture.Lip[] lips){
         var out=buffers.getBuffer(STONE);
-        float y = SanctumRupture.CENTER_Y, h = SanctumRupture.HALF_HEIGHT;
-        var center = new Point(0, y, 1.84F);
-        var inside = new Point[]{new Point(-gap*.54F,y-h,1.84F),new Point(gap*.54F,y-h,1.84F),
-                new Point(gap,y,1.84F),new Point(gap*.54F,y+h,1.84F),
-                new Point(-gap*.54F,y+h,1.84F),new Point(-gap,y,1.84F)};
-        for (int i = 0; i < inside.length; i++)
-            triangle(out, base, center, inside[i], inside[(i+1)%inside.length], 0x200A11);
-        if (gap < 1.4F) {
-            var bottom=new Point(.12F,y-h,5.46F);
-            var top=new Point(-.17F,y+h,5.15F);
-            var left=new Point(-gap,y,5.52F+strain*.08F);
-            var right=new Point(gap,y+.25F,5.52F+strain*.08F);
-            triangle(out,base,bottom,right,left,0x280C16);
-            triangle(out,base,left,right,top,0x170A10);
+        for(int i=0;i<lips.length-1;i++){
+            var a=lips[i];
+            var b=lips[i+1];
+            var backL=lining(a,-1,1,i,gap);
+            var backR=lining(a,1,1,i,gap);
+            var nextL=lining(b,-1,1,i+1,gap);
+            var nextR=lining(b,1,1,i+1,gap);
+            quad(out,base,backL,backR,nextR,nextL,i%3==0?0x210910:0x13070C,0x16080F);
+            for(int side=-1;side<=1;side+=2){
+                var outerA=lining(a,side,0,i,gap);
+                var outerB=lining(b,side,0,i+1,gap);
+                var foldA=lining(a,side,.31F,i,gap);
+                var foldB=lining(b,side,.31F,i+1,gap);
+                quad(out,base,outerA,foldA,foldB,outerB,i%3==0?0x992832:0x63202B,
+                        i%4==1?0xB04A4B:0x771C2B);
+                quad(out,base,foldA,side<0?backL:backR,side<0?nextL:nextR,foldB,0x3B111D,0x571625);
+                if(gap>1.1F&&i%3==(side<0?1:2)){
+                    float width=.09F+.034F*(i%4);
+                    var start=new Point(outerA.x,outerA.y,outerA.z+.03F);
+                    var crease=new Point(foldA.x+side*.14F,foldA.y-.50F,foldA.z+.25F);
+                    var end=new Point(foldA.x-side*.42F,foldA.y-1.25F-(i%3)*.26F,foldA.z+.36F);
+                    triangle(out,base,start,crease,new Point(crease.x+side*width,crease.y,crease.z),0x9E343C);
+                    triangle(out,base,crease,end,new Point(crease.x+side*width,crease.y,crease.z),0x5F1321);
+                }
+            }
         }
         if(split<=0)return;
         for(int i=0;i<14;i++){
@@ -78,4 +89,19 @@ final class SanctumRelics {
             triangle(out,piece,a,b,d,0x4A3132);triangle(out,piece,b,c,d,0xD4C4A9);triangle(out,piece,c,a,d,0xA38B78);
         }
     }
+
+    private static Point lining(SanctumRupture.Lip lip,int side,float depth,int row,float gap){
+        float x=side<0?lip.left():lip.right();
+        float center=(lip.left()+lip.right())*.5F;
+        float face=3.64F-.041F*x*x+.13F*(float)Math.sin(row*1.8F);
+        float ripple=(float)Math.sin(row*2.14F)*Math.min(.42F,gap*.21F);
+        return new Point(x+(center-x)*depth*(.32F+ripple*.35F),
+                lip.y()+ripple*depth*.92F,face+(1.69F-face)*depth);
+    }
+
+    private static void quad(VertexConsumer out,Matrix4f base,Point a,Point b,Point c,Point d,int first,int second){
+        triangle(out,base,a,b,c,first);
+        triangle(out,base,a,c,d,second);
+    }
+
 }

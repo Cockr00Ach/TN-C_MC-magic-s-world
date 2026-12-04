@@ -15,7 +15,7 @@ import net.minecraft.world.phys.*;
 import net.minecraft.world.phys.shapes.*;
 
 public final class WarriorForgeBlock extends BaseEntityBlock {
-    public enum Kind { HEARTH, ANVIL, BATH }
+    public enum Kind { HEARTH, ANVIL, BATH, BELLOWS, PRESS }
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public final Kind kind;
     public WarriorForgeBlock(Kind kind) {
@@ -32,10 +32,16 @@ public final class WarriorForgeBlock extends BaseEntityBlock {
     @Override public VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
         boolean cross=s.getValue(FACING).getAxis()==Direction.Axis.X;
         return switch(kind) {
-            case ANVIL -> cross ? Block.box(1,0,-3,15,18,19) : Block.box(-3,0,1,19,18,15);
+            case BELLOWS -> Block.box(1,0,1,15,12,15);
+            case PRESS -> Block.box(2,0,2,14,15,14);
+            case ANVIL -> l.getBlockEntity(p) instanceof WarriorForgeEntity be ? be.anvilOutline()
+                    : ForgeAnvilShape.base(s.getValue(FACING));
             case HEARTH -> cross ? Block.box(-3,0,-4,19,25,20) : Block.box(-4,0,-3,20,25,19);
             case BATH -> cross ? Block.box(1,0,-5,15,14.4,21) : Block.box(-5,0,1,21,14.4,15);
         };
+    }
+    @Override public VoxelShape getCollisionShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
+        return kind == Kind.ANVIL ? ForgeAnvilShape.COLLISION : super.getCollisionShape(s,l,p,c);
     }
     public static double localX(BlockState s, BlockPos p, Vec3 hit) {
         double x=hit.x-p.getX(),z=hit.z-p.getZ();
@@ -56,14 +62,19 @@ public final class WarriorForgeBlock extends BaseEntityBlock {
     }
     @Override public InteractionResult use(BlockState s, Level l, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if(hand!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;
-        if(player.getMainHandItem().is(WarriorForgeContent.HAMMER)&&!player.isShiftKeyDown())return InteractionResult.PASS;
+        if((player.getMainHandItem().getItem() instanceof com.tnc.tnc.warrior.forge.ForgeHammerItem) && !player.isShiftKeyDown()
+                && kind != Kind.BELLOWS && kind != Kind.PRESS)return InteractionResult.PASS;
         if(player instanceof ServerPlayer p&&l.getBlockEntity(pos) instanceof WarriorForgeEntity be)be.interact(p,hit);
         return InteractionResult.sidedSuccess(l.isClientSide);
     }
     @Override public void onRemove(BlockState old,Level level,BlockPos pos,BlockState next,boolean moving) {
         if (old.getBlock() != next.getBlock() && level instanceof net.minecraft.server.level.ServerLevel server
                 && level.getBlockEntity(pos) instanceof WarriorForgeEntity be) {
-            if (old.is(WarriorForgeContent.ANVIL) && IslandSmithy.isPublicAnvilPosition(server, pos)) {
+            var floor = IslandSmithy.floorCenter(server);
+            if (floor != null && ((old.is(WarriorForgeContent.ANVIL) && pos.equals(floor.above()))
+                    || (old.is(WarriorForgeContent.HEARTH) && pos.equals(floor.offset(-3,1,-1)))
+                    || (old.is(WarriorForgeContent.BATH) && pos.equals(floor.offset(3,1,-1)))
+                    || (old.is(WarriorForgeContent.PRESS) && IslandSmithy.isPublicPressPosition(server,pos)))) {
                 IslandSmithy.recoverRemovedAnvil(server, be);
             } else {
                 be.dropWork();

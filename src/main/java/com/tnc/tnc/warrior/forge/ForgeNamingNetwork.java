@@ -15,8 +15,10 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 @Mod.EventBusSubscriber(modid="tnc",bus=Mod.EventBusSubscriber.Bus.MOD)
 public final class ForgeNamingNetwork {
-    public static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(WarriorForgeContent.id("warrior_forge"),()->"1","1"::equals,"1"::equals);
+    public static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(WarriorForgeContent.id("warrior_forge"),()->"4","4"::equals,"4"::equals);
     @SubscribeEvent public static void setup(FMLCommonSetupEvent event){
+        ForgeDesignNetwork.register();
+        ForgeResultBurst.register();
         CHANNEL.messageBuilder(Open.class,0,NetworkDirection.PLAY_TO_CLIENT).encoder(Open::encode).decoder(Open::decode).consumerMainThread(Open::handle).add();
         CHANNEL.messageBuilder(Name.class,1,NetworkDirection.PLAY_TO_SERVER).encoder(Name::encode).decoder(Name::decode).consumerMainThread(Name::handle).add();
     }

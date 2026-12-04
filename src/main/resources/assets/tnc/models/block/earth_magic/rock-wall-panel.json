@@ -1,0 +1,9 @@
+{
+  "loader": "forge:obj",
+  "model": "tnc:models/block/earth_magic/rock-wall-panel.obj",
+  "flip_v": false,
+  "automatic_culling": false,
+  "textures": {
+    "particle": "tnc:effects/free_earth/layered-shale"
+  }
+}

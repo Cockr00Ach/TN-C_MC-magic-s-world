@@ -15,6 +15,7 @@ final class ElementalTargets {
     static LivingEntity aimFriend(ServerPlayer owner,double range){Vec3 eye=owner.getEyePosition(),end=trace(owner,eye,eye.add(owner.getLookAngle().scale(range))).getLocation();return friends(owner,eye,range).stream().filter(t->t!=owner&&t.getBoundingBox().inflate(.3).clip(eye,end).isPresent()).min(Comparator.comparingDouble(t->t.distanceToSqr(owner))).orElse(owner);}
     static boolean space(ServerPlayer p,Vec3 feet){var l=p.serverLevel();var box=p.getBoundingBox().move(feet.subtract(p.position()));return l.hasChunkAt(BlockPos.containing(feet))&&!l.isOutsideBuildHeight(BlockPos.containing(feet))&&l.getWorldBorder().isWithinBounds(box)&&l.noCollision(p,box)&&!l.containsAnyLiquid(box);}
     static boolean enemy(ServerPlayer owner,LivingEntity target){
+        if (!MentorPracticeCast.permits(owner, target)) return false;
         return target!=owner&&target.isAlive()&&!target.isSpectator()&&target.level()==owner.level()
                 &&!owner.isAlliedTo(target)&&!target.isAlliedTo(owner)
                 &&(!(target instanceof Player player)||owner.getServer().isPvpAllowed()&&owner.canHarmPlayer(player));

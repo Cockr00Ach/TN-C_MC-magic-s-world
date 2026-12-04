@@ -16,7 +16,15 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid="tnc")
 public final class AcademyStations {
     public static BlockPos base(MinecraftServer server,String site){var p=SkyAcademyWorld.at(server,site);return p==null?null:p.offset(site.equals("farm")?-3:-5,0,site.equals("farm")?-10:-4);}
-    private static RouteNodeEntity node(ServerPlayer p,BlockPos pos,RouteKind kind){
+    static boolean farmCollectorSlot(BlockPos flower, BlockPos pos) {
+        return pos.getY() == flower.getY() && !pos.equals(flower)
+                && Math.abs(pos.getX() - flower.getX()) <= 1 && Math.abs(pos.getZ() - flower.getZ()) <= 1;
+    }
+
+    private static boolean demoCollector(RouteNodeEntity n) {
+        return n.getPersistentData().getBoolean("SkyAcademy") && !n.getPersistentData().hasUUID("AcademyPlacedBy");
+    }
+    static RouteNodeEntity node(ServerPlayer p,BlockPos pos,RouteKind kind){
         p.serverLevel().setBlock(pos,RouteContent.NODES.get(kind.id).get().defaultBlockState(),3);
         var n=(RouteNodeEntity)p.serverLevel().getBlockEntity(pos);n.owner=p.getUUID();n.getPersistentData().putBoolean("SkyAcademy",true);n.setChanged();return n;
     }
@@ -26,7 +34,20 @@ public final class AcademyStations {
         for(String id:ids){var stack=new ItemStack(RouteContent.item(id));if(!p.getInventory().add(stack))p.drop(stack,false);}
         data.putBoolean(key,true);AcademyLessons.dirty(p);
     }
-    public static boolean owned(ServerPlayer p,String site){var b=base(p.server,site);return b!=null&&p.serverLevel().getBlockEntity(site.equals("farm")?b.east(4):b) instanceof RouteNodeEntity n&&p.getUUID().equals(n.owner);}
+    public static boolean owned(ServerPlayer p,String site){
+        var b=base(p.server,site);
+        if (b==null) return false;
+        return site.equals("workshop") ? WorkshopCircuit.built(p,b)
+                : p.serverLevel().getBlockEntity(b.east(4)) instanceof RouteNodeEntity n && p.getUUID().equals(n.owner);
+    }
+
+    static boolean farmPracticeReady(ServerPlayer p) {
+        var b = base(p.server,"farm");
+        return b != null && p.serverLevel().getBlockEntity(b.east(4)) instanceof RouteNodeEntity n
+                && n.kind() == RouteKind.ANIMAL_COLLECTOR && p.getUUID().equals(n.owner)
+                && n.getPersistentData().contains("AcademyDemo")
+                && !n.getPersistentData().getBoolean("AcademyDemo");
+    }
     private static void clearPracticeSlot(ServerPlayer p,BlockPos pos){
         var l=p.serverLevel();
         if(l.getBlockEntity(pos) instanceof RouteNodeEntity old){
@@ -63,23 +84,96 @@ public final class AcademyStations {
             var plant=(BotanicalPlantEntity)l.getBlockEntity(b);plant.owner=p.getUUID();plant.wild=false;plant.growth=plant.species().firstTicks;
             plant.getPersistentData().putBoolean("SkyAcademy", true);
             plant.setChanged();
-            clearPracticeSlot(p,b.east());
-            if(demo)node(p,b.east(),RouteKind.COLLECTOR);else {AcademyLessons.data(p).putBoolean("PlantPlaced",false);}
-            var collector=node(p,b.east(4),RouteKind.ANIMAL_COLLECTOR);collector.mana=0;
-            for(var animal:l.getEntitiesOfClass(PastureAnimal.class,new AABB(b).inflate(14),a->a.getPersistentData().getBoolean("AcademyAnimal")))animal.discard();
-            var animal=PastureRegistry.TYPES.get("springhoof_strider").create(l);
-            if(animal!=null){animal.setPos(b.getX()+6.5,b.getY(),b.getZ()+1.5);animal.setPersistenceRequired();animal.setInvulnerable(true);animal.getPersistentData().putBoolean("AcademyAnimal",true);l.addFreshEntity(animal);
-                if(demo&&animal.bindManaWork(p,b.east(4)))collector.animal=animal.getUUID();
-                animal.getNavigation().moveTo(b.getX()+7.5,b.getY(),b.getZ()+.5,.65);
+            for (var pos : BlockPos.betweenClosed(b.offset(-1,0,-1),b.offset(1,0,1))) {
+                if (!farmCollectorSlot(b,pos) || !l.hasChunkAt(pos)) continue;
+                if (l.getBlockEntity(pos) instanceof RouteNodeEntity n && n.kind()==RouteKind.COLLECTOR) {
+                    var tag=n.getPersistentData();
+                    if (tag.hasUUID("AcademyPlacedBy") && !p.getUUID().equals(tag.getUUID("AcademyPlacedBy"))) {
+                        clearPracticeSlot(p,pos);
+                    }
+                }
             }
+            var demoSlot = b.east();
+            if (l.getBlockEntity(demoSlot) instanceof RouteNodeEntity n && demoCollector(n)) {
+                clearPracticeSlot(p, demoSlot);
+            }
+            if (demo && l.getBlockState(demoSlot).canBeReplaced()) node(p, demoSlot, RouteKind.COLLECTOR);
+            prepareFarmAnimal(p,b,demo);
+            FarmExhibits.tend(p,b,demo);
             if(!demo)kit(p,"FarmKit","dew_collector","pasture_staff");
         }else if(site.equals("workshop")){
-            var source=node(p,b,RouteKind.POOL);source.mana=40;source.setChanged();
-            node(p,b.east(),RouteKind.WIRE);node(p,b.east(3),RouteKind.WIRE);var lamp=node(p,b.east(4),RouteKind.LAMP);lamp.mana=lamp.inRate=lamp.outRate=0;lamp.setChanged();
-            clearPracticeSlot(p,b.east(2));
-            if(demo)node(p,b.east(2),RouteKind.WIRE);else {AcademyLessons.data(p).putBoolean("WirePlaced",false);kit(p,"WireKit","mana_thread");}
-            for(int x=0;x<5;x++)if(l.getBlockState(b.east(x)).getBlock() instanceof RouteWireBlock wire)wire.refresh(l,b.east(x));
+            var gap=b.east(WorkshopCircuit.gap(p));
+            for (var cell : WorkshopCircuit.cells()) {
+                var at=b.offset(cell.offset());
+                if (l.getBlockEntity(at) instanceof RouteNodeEntity n && n.getPersistentData().hasUUID("AcademyPlacedBy")) {
+                    clearPracticeSlot(p,at);
+                }
+                if (!demo && at.equals(gap)) {
+                    l.removeBlock(at,false);
+                    continue;
+                }
+                var machine=node(p,at,cell.kind());
+                machine.mana=cell.kind()==RouteKind.POOL ? 140 : 0;
+                machine.inRate=machine.outRate=0;
+                machine.reserve=0;
+                if (cell.kind()==RouteKind.POOL) machine.getPersistentData().putBoolean(WorkshopCircuit.BUILT,true);
+                machine.setChanged();
+            }
+            for (var cell : WorkshopCircuit.cells()) {
+                var at=b.offset(cell.offset());
+                if (l.getBlockState(at).getBlock() instanceof RouteWireBlock wire) wire.refresh(l,at);
+            }
+            var progress=AcademyLessons.data(p);
+            progress.putBoolean("WirePlaced",false);
+            progress.putInt("WorkshopLamps",0);
+            progress.remove("WorkshopIgnited");
+            progress.remove("WorkshopReceived");
+            if (!demo) {
+                if (!progress.getBoolean("WireKit")) kit(p,"WireKit","mana_thread");
+                if (!progress.getBoolean("LampRowKit")) {
+                    if (p.getInventory().countItem(RouteContent.item("mana_thread"))==0) {
+                        kit(p,"LampRowKit","mana_thread");
+                    } else progress.putBoolean("LampRowKit",true);
+                }
+                p.playNotifySound(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_BREAK,net.minecraft.sounds.SoundSource.BLOCKS,.8f,.74f);
+            }
         }
+    }
+
+    private static void prepareFarmAnimal(ServerPlayer player, BlockPos base, boolean demo) {
+        var level=player.serverLevel();
+        var at=base.east(4);
+        if (demo && AcademyLessons.data(player).getBoolean("FieldworkReplay")
+                && level.getBlockEntity(at) instanceof RouteNodeEntity previous && player.getUUID().equals(previous.owner)
+                && previous.animal!=null && level.getEntity(previous.animal) instanceof PastureAnimal beast && beast.isAlive()) return;
+
+        PastureAnimal animal=null;
+        var pen=new AABB(base.offset(4,-1,-2),base.offset(13,4,9));
+        for (var candidate:level.getEntitiesOfClass(PastureAnimal.class,pen,
+                beast -> beast.isAlive() && beast.getPersistentData().getBoolean("AcademyAnimal"))) {
+            if (animal==null && (candidate.owner()==null || player.getUUID().equals(candidate.owner()))) animal=candidate;
+            else candidate.discard();
+        }
+        if (animal==null) {
+            animal=PastureRegistry.TYPES.get("springhoof_strider").create(level);
+            if (animal!=null) {
+                animal.setPos(base.getX()+6.5,base.getY(),base.getZ()+1.5);
+                animal.setPersistenceRequired();
+                animal.setInvulnerable(true);
+                animal.getPersistentData().putBoolean("AcademyAnimal",true);
+                if (!level.addFreshEntity(animal)) animal=null;
+            }
+        }
+        var collector=node(player,at,RouteKind.ANIMAL_COLLECTOR);
+        collector.mana=0;
+        collector.animal=null;
+        collector.animalCharging=false;
+        collector.getPersistentData().putBoolean("AcademyDemo",demo);
+        if (animal!=null) {
+            if (demo && animal.bindManaWork(player,at)) collector.animal=animal.getUUID();
+            animal.getNavigation().moveTo(base.getX()+7.5,base.getY(),base.getZ()+.5,.65);
+        }
+        collector.setChanged();
     }
     /** Move an enrolled player's own practice piece out of the retired station. */
     private static void recoverOldPracticePiece(ServerPlayer p, String site) {
@@ -110,19 +204,91 @@ public final class AcademyStations {
             for(var animal:l.getEntitiesOfClass(PastureAnimal.class,new AABB(b).inflate(12),a->a.getPersistentData().getBoolean("AcademyAnimal"))){
                 if(animal.getNavigation().isDone()){boolean left=(l.getGameTime()/100)%2==0;animal.getNavigation().moveTo(b.getX()+(left?5.5:7.5),b.getY(),b.getZ()+1.5,.65);}
             }
-            boolean plant=t.getBoolean("PlantPlaced")&&l.getBlockEntity(b.east()) instanceof RouteNodeEntity n&&p.getUUID().equals(n.owner)&&n.kind()==RouteKind.COLLECTOR&&n.mana>0;
-            boolean animal=l.getBlockEntity(b.east(4)) instanceof RouteNodeEntity n&&p.getUUID().equals(n.owner)&&n.animal!=null&&n.mana>0;
-            if(plant)t.putBoolean("PlantLearned",true);if(animal)t.putBoolean("AnimalLearned",true);
-            return t.getBoolean("PlantLearned")&&t.getBoolean("AnimalLearned");
+            return observeFarm(p);
         }
-        return t.getBoolean("WirePlaced")&&l.getBlockEntity(b.east(4)) instanceof RouteNodeEntity lamp&&lamp.kind()==RouteKind.LAMP&&p.getUUID().equals(lamp.owner)&&lamp.inRate>0&&l.getBlockState(b.east(4)).getValue(RouteNodeBlock.LIT);
+        if (!t.getBoolean("WirePlaced")) return false;
+        if (!WorkshopCircuit.repaired(p,b)) {
+            t.putBoolean("WirePlaced",false);
+            t.putInt("WorkshopLamps",0);
+            t.remove("WorkshopReceived");
+            AcademyLessons.dirty(p);
+            return false;
+        }
+        boolean connected=WorkshopCircuit.connected(p,b);
+        int previousReceived=t.getInt("WorkshopReceived");
+        int received=connected ? previousReceived|WorkshopCircuit.receivingMask(p,b) : 0;
+        if (received!=previousReceived) {
+            t.putInt("WorkshopReceived",received);
+            AcademyLessons.dirty(p);
+        }
+        int litMask=WorkshopCircuit.litMask(p,b)&received;
+        int ignited=t.getInt("WorkshopIgnited");
+        int newlyLit=litMask & ~ignited;
+        int lit=Integer.bitCount(litMask);
+        if (newlyLit!=0) {
+            t.putInt("WorkshopIgnited",ignited|newlyLit);
+            var feedback=new net.minecraft.nbt.CompoundTag();
+            feedback.putString("Type","workshop_ignition");
+            feedback.putInt("Mask",newlyLit);
+            AcademyNetwork.send(p,feedback);
+            AcademyLessons.dirty(p);
+            p.playNotifySound(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,net.minecraft.sounds.SoundSource.BLOCKS,.8f,.78f+.17f*lit);
+        }
+        if (lit!=t.getInt("WorkshopLamps")) {
+            t.putInt("WorkshopLamps",lit);
+            AcademyLessons.dirty(p);
+        }
+        return lit==3 && connected;
     }
-    @SubscribeEvent public static void placed(net.minecraftforge.event.level.BlockEvent.EntityPlaceEvent e){
-        if(!(e.getEntity() instanceof ServerPlayer p)||!SkyAcademyWorld.available(p.server))return;
-        for(String site:java.util.List.of("farm","workshop")){
-            if(!AcademyLessons.leased(p,site)||!AcademyLessons.data(p).getBoolean("Practice"))continue;
-            var b=base(p.server,site);var at=site.equals("farm")?b.east():b.east(2);var kind=site.equals("farm")?RouteKind.COLLECTOR:RouteKind.WIRE;
-            if(e.getPos().equals(at)&&e.getPlacedBlock().is(RouteContent.NODES.get(kind.id).get())){if(p.serverLevel().getBlockEntity(at) instanceof RouteNodeEntity n)n.getPersistentData().putUUID("AcademyPlacedBy",p.getUUID());AcademyLessons.data(p).putBoolean(site.equals("farm")?"PlantPlaced":"WirePlaced",true);AcademyLessons.dirty(p);}
+
+    /** Validate the player's two setups from the world, even if the previous session lost its placement flag. */
+    static boolean observeFarm(ServerPlayer player) {
+        var progress = AcademyLessons.data(player);
+        var level = player.serverLevel();
+        var flower = base(player.server, "farm");
+        if (flower == null || !level.hasChunkAt(flower)) return false;
+        var owner = player.getUUID();
+        boolean plant = progress.getBoolean("PlantLearned");
+        boolean animal = progress.getBoolean("AnimalLearned");
+        if (!plant && level.getBlockEntity(flower) instanceof BotanicalPlantEntity crop
+                && crop.getPersistentData().getBoolean("SkyAcademy")) {
+            for (var pos : BlockPos.betweenClosed(flower.offset(-1, 0, -1), flower.offset(1, 0, 1))) {
+                if (!farmCollectorSlot(flower, pos) || !level.hasChunkAt(pos)) continue;
+                if (level.getBlockEntity(pos) instanceof RouteNodeEntity n && n.kind() == RouteKind.COLLECTOR
+                        && owner.equals(n.owner) && !demoCollector(n)) {
+                    plant = true;
+                    break;
+                }
+            }
+        }
+        var target = flower.east(4);
+        if (!animal && level.hasChunkAt(target) && level.getBlockEntity(target) instanceof RouteNodeEntity n
+                && n.kind() == RouteKind.ANIMAL_COLLECTOR && owner.equals(n.owner) && n.animal != null
+                && !n.getPersistentData().getBoolean("AcademyDemo")
+                && level.getEntity(n.animal) instanceof PastureAnimal beast && owner.equals(beast.owner())
+                && beast.getPersistentData().getBoolean("AcademyAnimal")) {
+            animal = true;
+        }
+        if (plant != progress.getBoolean("PlantLearned") || animal != progress.getBoolean("AnimalLearned")) {
+            progress.putBoolean("PlantLearned", plant);
+            progress.putBoolean("AnimalLearned", animal);
+            AcademyLessons.dirty(player);
+        }
+        return plant && animal;
+    }
+
+    @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.LOWEST)
+    public static void placed(net.minecraftforge.event.level.BlockEvent.EntityPlaceEvent e){
+        if (!(e.getEntity() instanceof ServerPlayer p) || !SkyAcademyWorld.available(p.server)) return;
+        var expected = AcademyPracticeAccess.expected(p,e.getPos());
+        if (expected == null || !e.getPlacedBlock().is(expected)) return;
+        if (p.serverLevel().getBlockEntity(e.getPos()) instanceof RouteNodeEntity n) {
+            n.getPersistentData().putUUID("AcademyPlacedBy", p.getUUID());
+            n.setChanged();
+        }
+        if (AcademyLessons.data(p).getString("Active").equals("workshop")) {
+            AcademyLessons.data(p).putBoolean("WirePlaced",true);
+            AcademyLessons.dirty(p);
         }
     }
 }

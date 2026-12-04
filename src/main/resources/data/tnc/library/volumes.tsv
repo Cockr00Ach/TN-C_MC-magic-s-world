@@ -1,0 +1,9 @@
+# 卷键	书名	可选教学类型（默认 voice；lesson 为入门教学，ritual 等为非语音）
+tutorial	咏唱入门	lesson
+water	水系术典
+fire	火系术典
+wind	风系术典
+earth	土系术典
+lightning	雷系术典
+light	光系术典
+dark	暗系术典

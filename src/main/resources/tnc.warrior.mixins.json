@@ -4,14 +4,20 @@
   "package": "com.tnc.tnc.mixin",
   "compatibilityLevel": "JAVA_17",
   "client": [
+    "ForgeAnvilAutoJumpMixin",
     "WarriorPoseMixin",
-    "WarriorHeldWeaponMixin"
+    "WarriorHeldWeaponMixin",
+    "WarriorInventoryGuiMixin",
+    "WarriorInventoryItemMixin"
   ],
   "injectors": {
     "defaultRequire": 1
   },
   "refmap": "tnc.warrior.refmap.json",
   "mixins": [
-    "ForgeDurabilityMixin"
+    "ForgeDurabilityMixin",
+    "ForgeRangedBowMixin",
+    "ForgeRangedCrossbowMixin",
+    "ForgeRangedTridentMixin"
   ]
 }

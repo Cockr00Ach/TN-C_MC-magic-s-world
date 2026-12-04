@@ -166,6 +166,8 @@ public class TNMod
             int damage, float speed, int durability) {
         return ITEMS.register(id, () -> new SwordItem(material, damage, speed, new Item.Properties().durability(durability)));
     }
+    public static final RegistryObject<Item> CRANE_WHISTLE = ITEMS.register("crane_whistle",
+            com.tnc.tnc.skyacademy.WaterfallHermit.CraneWhistle::new);
     public static final RegistryObject<Item> CHAOS_SEAL = ITEMS.register("chaos_seal",
             com.tnc.tnc.magic.water.ChaosSilence.SealItem::new);
 

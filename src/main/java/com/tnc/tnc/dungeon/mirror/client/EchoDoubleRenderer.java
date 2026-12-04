@@ -26,7 +26,7 @@ public final class EchoDoubleRenderer extends EntityRenderer<EchoDouble> {
         float age=actor.actionAge()+partial;
         boolean sinking=actor.isDeadOrDying() || "dissolve".equals(actor.actionName());
         float fraction=sinking ? 1-Mth.clamp(age/(actor.melee()?12f:32f),0,1)
-                : "rise".equals(actor.actionName()) ? Mth.clamp((age+1)/18f,.05f,1f) : 1;
+                : "rise".equals(actor.actionName()) ? Mth.clamp((age+1)/Math.max(18f,actor.actionDuration()-9f),.05f,1f) : 1;
         if(fraction>.015f) {
             var visible=buffers;
             if(fraction<1) {

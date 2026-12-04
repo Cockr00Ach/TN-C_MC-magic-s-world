@@ -91,6 +91,11 @@ final class FireCastVisuals {
                 double alpha = unit(1 - since / 10);
                 stroke(Vec3.ZERO, bend, .09 * size, RED, alpha);
                 stroke(bend, end, .06 * size, AMBER, alpha);
+                if(spell.ability()==Ability.SPREAD_FIRE){
+                    double front=motion(spell.ability(),unit(since/8));
+                    Vec3 ember=front<.5?bend.scale(front*2):bend.lerp(end,(front-.5)*2);
+                    flame(ember.x,ember.y,ember.z,.12*size,.38*size,packet.id(),alpha,false);
+                }
             }
         }
     }
@@ -141,7 +146,7 @@ final class FireCastVisuals {
             }
             case FIRE_SERPENT -> {
                 // Reveal a coiled side silhouette then turn the head down the cast direction.
-                snakePoised(build, size, 0);
+                snakePoised(build, size, 0,motion(a,q));
             }
             case FIRE_BREATH, MAGMA_SPRAY -> {
                 arcXY(.43 * size, .06, now * .09, now * .09 + TAU * build, .06, AMBER, alpha);
@@ -205,34 +210,34 @@ final class FireCastVisuals {
         switch (a) {
             case FIREBALL, FIREBLADE, FIRE_SERPENT, HEAT_WAVE -> {
                 orient(p.velocity());
-                if (a == Ability.HEAT_WAVE) waveFront(s, fade, age);
+                if (a == Ability.HEAT_WAVE) {pose.scale(1,1,(float)motion(a,age/p.duration()));waveFront(s, fade, age);}
                 else {
                     if (a == Ability.FIREBLADE) pose.mulPose(Axis.ZP.rotationDegrees(-19));
                     if (a == Ability.FIREBALL) pose.mulPose(Axis.ZP.rotation((float)(age * .13)));
                     if (a == Ability.FIRE_SERPENT) {
-                        snakePoised(1, s, smooth(age / 9));
+                        snakePoised(1, s, smooth(age / 9),motion(a,1));
                         if (age > 8) {
                             pose.translate(0, .25 * s, -2.95 * s);
                             streaks(s * .32, spell.has(FAST) ? 3.8 : 1.2, fade, false);
                         }
                     } else {
                         model(a == Ability.FIREBALL ? "fireball" : "fireblade", 1, 1.5 * s);
-                        streaks(s, spell.has(FAST) ? 5.4 : 2, fade, a == Ability.FIREBLADE);
+                        streaks(s, spell.has(FAST) ? 5.4 : 2, a==Ability.FIREBLADE?fade*motion(a,age/p.duration()):fade, a == Ability.FIREBLADE);
                     }
                 }
             }
             case MAGMA_SPRAY, FIRE_BREATH -> {
                 orient(p.velocity());
                 pilot(.8 * s, fade);
-                if (a == Ability.FIRE_BREATH) breath(spell, fade, age);
+                if (a == Ability.FIRE_BREATH) {model("breath-scroll",1,s);breath(spell, fade*(.65+.35*motion(a,fraction(age/(spell.has(FAST)?5:10)))), age);}
                 else {
                     double pulse = fraction(age / (spell.has(FAST) ? 3 : 6));
-                    nozzle(s, pulse, fade);
+                    nozzle(s, motion(a,pulse), fade);
                 }
             }
             case FIRE_COVER -> {
                 double progress = Math.min(1, .30 + age * .70 / 12);
-                fissures(3 * s, progress, RED, fade);
+                fissures(3 * s, progress, RED, fade*(.55+.45*motion(a,fraction(age/15))));
                 for (int n = 0; n < 16; n++) {
                     Vec3 pos = ground(n * 2.4, 3 * s * Math.sqrt((n + .5) / 16) * progress, .04);
                     flame(pos.x, pos.y, pos.z, .26 * s, (.7 + .35 * Math.sin(n)) * s, n, fade, false);
@@ -241,36 +246,45 @@ final class FireCastVisuals {
             case FIRE_WALL -> {
                 yaw(p.velocity());
                 double grown = smooth((age + 2) / 7);
+                for(int k=-2;k<=2;k++){pose.pushPose();pose.translate(k*1.5*s,0,0);model("wall-root",grown,s);pose.popPose();}
+                fissures(.44*s,1,GOLD,fade*motion(a,fraction(age/15)));
                 for (int n = -7; n <= 7; n++) {
                     double h = 3 * s * (.83 + .17 * Math.cos(n * .85 + now * .13)) * grown;
-                    flame(n * .54 * s, .03, 0, .47 * s, h, n * 1.9, fade, false);
+                    fieldTongue(n * .54 * s, 0, .48 * s, h, n * 1.9, fade);
                 }
             }
             case FLAME_COLUMN -> {
-                double height = (4.4 + 1.6 * Math.cos((age - 1) * TAU / 10)) * s;
+                double height = (3.2+2.8*motion(a,fraction(age/10))) * s;
                 fissures(1.8 * s, 1, GOLD, fade);
-                crown(1.15 * s, height, fade, 9, false);
-                flame(0, 0, 0, .68 * s, height * .9, age * .16, fade, false);
+                for(int n=0;n<7;n++){
+                    double theta=n*TAU/7+age*.035;
+                    fieldTongue(Math.cos(theta)*s*.81,Math.sin(theta)*s*.81,.51*s,
+                            height*(.73+.21*Math.sin(theta+age*.14)),n*.91,fade);
+                }
+                fieldTongue(0,0,.68*s,height,age*.16,fade);
             }
             case FIRE_RAIN -> {
                 pose.translate(0, 8, 0);
                 overheadSeal(3.5 * s, fade);
             }
-            case FIRE_RING -> crown(Math.min(7 * s, age * .25 * spell.speed()), 1.05 * s, fade, 21, false);
+            case FIRE_RING -> crown(s*motion(a,age*spell.speed()/s), 1.05 * s, fade, 21, false);
             case LAVA_VENT -> {
-                lavaPool(1.8 * s, fade);
+                model("vent-rim",1,s);
+                lavaPool(1.8 * s, fade*motion(a,fraction(age/(spell.has(FAST)?5:10))));
                 double beat = fraction(age / (spell.has(FAST) ? 5 : 10));
                 flame(0, 0, 0, .42 * s, (.5 + 1.4 * (1 - beat)) * s, 0, fade, false);
             }
             case KINDLE -> {
-                seed(1, s, fade);
+                seed(1, s, fade*(.5+.5*motion(a,fraction(age/20))));
                 brand(4 * s, .38, CINDER, fade * .65);
             }
             case FLASH_FIRE -> {
-                if (age < 6) fissures(2.4 * s, 1 - age / 8, GOLD, fade);
+                fissures(2.4 * s, 1, GOLD, fade*motion(a,age));
             }
             case DETONATE_BURN, EMBER_MARK -> {
                 double remaining = unit(1 - age / p.duration());
+                if(a==Ability.EMBER_MARK)remaining=motion(a,age/p.duration());
+                if(a==Ability.EMBER_MARK)model("ember-brand",1,s*(.6+remaining));
                 brand((.35 + remaining * .75) * s, 1, remaining < .22 ? GOLD : RED, fade);
             }
             case FLAME_CLOAK -> crown(.63 * s, 1.25 * s, fade * .75, 6, false);
@@ -305,16 +319,21 @@ final class FireCastVisuals {
         }
     }
 
+    private static double motion(Ability ability,double phase){
+        return SpellMotion.sample("fire",ability.name(),phase);
+    }
+
     private void burn(Ability ability, double heat, double fade) {
         boolean purple = ability == Ability.VIOLET_FIRE;
         if (purple) {
             pose.pushPose();
             pose.translate(0, -.21, 0);
+            pose.mulPose(Axis.YP.rotationDegrees((float)motion(ability,fraction(now/36))));
             violetPetals(.75 + .18 * heat, 1.75 + .55 * heat, fade);
             pose.popPose();
             return;
         }
-        crown(.34 + .18 * heat, .65 + .7 * heat, fade, 3 + (int)(heat * 4), purple);
+        crown(.34 + .18 * heat, (.65 + .7 * heat)*(ability==Ability.IGNITE?.6+motion(ability,heat):1), fade, 3 + (int)(heat * 4), purple);
     }
 
     private void impact(ElementalNetwork.Visual packet, Intent spell, double ticks) {
@@ -333,12 +352,14 @@ final class FireCastVisuals {
             default -> .85 * size;
         };
         double r = radius * (.12 + .88 * spread);
+        if(a==Ability.FIREBALL || a==Ability.DETONATE_BURN)r*=motion(a,q);
         boolean directional = a == Ability.FIRE_SERPENT || a == Ability.FIREBLADE || a == Ability.FIRE_BREATH;
         if (directional) orient(packet.velocity());
         int count = directional ? 7 : 13;
         for (int n = 0; n < count; n++) {
             double angle = n * 2.4;
             double h = (radius * (.35 + .65 * fraction(n * .618 + .12)) * Math.sin(q * Math.PI)) + .08;
+            if(a==Ability.FIRE_RAIN || a==Ability.FLAME_CLOAK)h=size*motion(a,q);
             Vec3 tip = directional ? polar(angle, r * .6, q * size + h * .45) : ground(angle, r, h);
             Vec3 tail = tip.scale(.5 + .27 * q);
             taper(tail, tip, (.15 - q * .09) * size, .015 * size, n % 3 == 0 ? GOLD : RED, alpha);
@@ -579,6 +600,35 @@ final class FireCastVisuals {
         }
     }
 
+    /** Opaque red-orange broad faces stay readable when an HDR shader blooms the narrow hot edge. */
+    private void fieldTongue(double x,double z,double width,double height,double seed,double alpha){
+        if(alpha<=.01)return;
+        double phase=now*.19+seed;
+        Vec3 prior=new Vec3(x,.03,z);
+        Vec3 fork=prior;
+        double priorWidth=width*.74;
+        // The shoulder swells and rolls before the narrow tip whips back through the updraft.
+        for(int i=1;i<=8;i++){
+            double t=i/8.0;
+            double roll=phase-t*6.5;
+            Vec3 next=new Vec3(x+width*t*(1.5+.55*t)*Math.sin(roll),
+                    .03+height*t,z+width*t*(.53+t*.32)*Math.cos(roll*.82));
+            double r=width*(.74+.63*Math.sin(t*Math.PI))*(1-t);
+            mineralStem(prior,next,priorWidth,r,0xD7490C,0xFFAA27);
+            Vec3 edge=new Vec3(r*.39,0,-r*.67);
+            taper(prior.add(0,0,-priorWidth*.7),next.add(edge),priorWidth*.24,r*.21,RED,alpha*.45);
+            if(i==3)fork=next;
+            prior=next;
+            priorWidth=r;
+        }
+        // A much thinner secondary tongue peels away from the moving main lobe.
+        Vec3 bend=fork.add(Math.cos(phase)*width*.92,height*.16,Math.sin(phase)*width*.95);
+        Vec3 flick=bend.add(Math.cos(phase-.95)*width*.92,height*(.14+.07*Math.sin(phase)),Math.sin(phase-.95)*width*.8);
+        mineralStem(fork,bend,width*.39,width*.23,0xE45A12,0xFFAF39);
+        mineralStem(bend,flick,width*.23,0,0xF47B25,0xFFBD51);
+        taper(bend,flick,width*.28,.004,AMBER,alpha*.38);
+    }
+
     private void flame(double x, double y, double z, double width, double height, double seed,
                        double alpha, boolean purple) {
         double phase = now * .19 + seed;
@@ -591,7 +641,7 @@ final class FireCastVisuals {
         taper(base, base.lerp(tip, .61), width * .37, .01, purple ? LILAC : AMBER, alpha);
     }
 
-    private void snakePoised(double growth, double size, double release) {
+    private void snakePoised(double growth, double size, double release,double coil) {
         // Show the fang and nearer eye in three-quarter view. The tail coils away from the
         // caster, into the space behind the head, then unrolls as the head actually travels.
         double rest = 1 - release;
@@ -599,7 +649,7 @@ final class FireCastVisuals {
         pose.translate(-.57 * Math.sqrt(size) * rest, -.14 * rest, .34 * size * rest);
         pose.mulPose(Axis.YP.rotationDegrees((float)(-116 * rest)));
         pose.mulPose(Axis.ZP.rotationDegrees((float)(-8 * rest)));
-        snake(growth, Math.pow(size, .79 + .21 * release), rest * 1.5);
+        snake(growth, Math.pow(size, .79 + .21 * release), rest * coil);
         pose.popPose();
     }
 

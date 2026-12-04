@@ -2,9 +2,25 @@ package com.tnc.tnc.life.routes;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import com.tnc.tnc.life.botanical.*;
 /** One shared per-root balance, saved with the root, so collectors cannot multiply output. */
 public final class RouteSources {
+    /** Mirrors the collector's 3×3×3 intake, including diagonal and vertical placement. */
+    public static boolean hasPlantCollector(Level level, BlockPos root) {
+        if (!level.hasChunkAt(root)) return false;
+        var plant=level.getBlockEntity(root);
+        UUID owner=plant instanceof BotanicalPlantEntity crop ? crop.owner
+                : plant instanceof RoutePlantEntity legacy ? legacy.owner : null;
+        if (owner==null) return false;
+        for (var at : BlockPos.betweenClosed(root.offset(-1,-1,-1),root.offset(1,1,1))) {
+            if (!level.hasChunkAt(at)) continue;
+            if (level.getBlockEntity(at) instanceof RouteNodeEntity node && node.kind()==RouteKind.COLLECTOR
+                    && owner.equals(node.owner)) return true;
+        }
+        return false;
+    }
+
     public static int draw(ServerLevel l,BlockPos p,UUID owner,int maximum){if(!com.tnc.tnc.arcana.ArcanaRealms.powered(l,p))return 0;var raw=l.getBlockEntity(p);
         if(raw instanceof RoutePlantEntity plant){if(!owner.equals(plant.owner)||!MagicSoilBlock.growing(l,p)||plant.growth<18000)return 0;var data=plant.getPersistentData();long sec=l.getGameTime()/20;if(data.getLong("DrawSecond")!=sec){data.putLong("DrawSecond",sec);data.putInt("DrawUsed",0);}int limit=plant.kind()==NewPlantKind.SHADOW||plant.kind()==NewPlantKind.PAGE?4:(int)Math.ceil(plant.kind().rate);limit=(int)Math.ceil(limit*com.tnc.tnc.arcana.ArcanaEcology.factor(l,plant));int got=plant.draw(Math.min(maximum,Math.max(0,limit-data.getInt("DrawUsed"))));data.putInt("DrawUsed",data.getInt("DrawUsed")+got);return got;}
         if(raw instanceof com.tnc.tnc.life.ecology.VerdantVeinBlockEntity plant){return owner.equals(plant.manaOwner())&&MagicSoilBlock.growing(l,p)?plant.drawMana(maximum):0;}

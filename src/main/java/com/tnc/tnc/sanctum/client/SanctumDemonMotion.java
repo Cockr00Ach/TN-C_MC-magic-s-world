@@ -37,7 +37,7 @@ final class SanctumDemonMotion {
         float push=cut?pulse(f,27,43,64,80):hook?pulse(f,21,38,58,74):0;
         float brake=cut?pulse(f,61,76,82,92):funeral?pulse(f,93,106,111,126):0;
         float land=cut?pulse(f,80,86,88,92):funeral?pulse(f,123,130,135,147):dance?pulse(f,107,112,118,135):0;
-        float dip=cut?pulse(f,34,44,64,77):0, twist=active*(26*load-32*push+14*brake);
+        float dip=cut?pulse(f,34,44,64,77):0, twist=active*(24*load-29*push+13*brake);
         float gait=sin(p.age()*.38F+side*1.57F)*p.speed()*(1-air);
         float beat=0;
         if(cut)beat=42*pulse(f,0,14,15,23)-34*pulse(f,15,24,25,32)+24*pulse(f,24,34,35,43);
@@ -46,12 +46,12 @@ final class SanctumDemonMotion {
         if(!bone.equals("pelvis") && (grab||dance) && SanctumClawPose.apply(a,t,bone,m))return;
         if(bone.equals("pelvis")){
             m.translate(0,-2.9F-.6F*load+1.5F*air,0)
-                .rotateY(RAD*twist*.48F).rotateZ(-RAD*active*(cut?26*dip:4*push));
+                .rotateY(RAD*twist*.48F).rotateZ(-RAD*active*(cut?19*dip:4*push));
         }else if(bone.equals("chest")){
-            float pitch=48+13*load+(cut?18:-20)*air+19*push+12*land+(stagger?12:0);
+            float pitch=43+11*load+(cut?10:-18)*air+14*push+10*land+(stagger?12:0);
             m.rotateYXZ(RAD*twist*.52F,RAD*pitch,-RAD*active*(cut?15*dip:8*push));
         }else if(bone.equals("head")){
-            m.rotateYXZ(-RAD*twist*.54F,RAD*(-40+(cut?-17:14)*air-8*load-11*push),RAD*active*16*dip);
+            m.rotateYXZ(-RAD*twist*.54F,RAD*(-35+(cut?-10:12)*air-7*load-9*push),RAD*active*16*dip);
         }else if(bone.equals("demon_mandible")){
             m.rotateX(-RAD*(3+turnOfBite(a,t)+9*push+2*sin(p.age()*.09F)));
         }else if(bone.startsWith("wing_")){
@@ -59,9 +59,9 @@ final class SanctumDemonMotion {
             float flap=8+beat+22*brake+side*active*(cut?-28*dip:6*push);
             m.rotateZ(RAD*side*flap).rotateY(RAD*side*raked).rotateX(RAD*(-8*air+10*dip));
         }else if(bone.startsWith("thigh_")){
-            m.rotateX(RAD*(-8+13*gait+(cut?-62:27)*air+12*load-12*land+side*active*8*push));
+            m.rotateX(RAD*(-8+13*gait+(cut?-48:23)*air+12*load-12*land+side*active*8*push));
         }else if(bone.startsWith("shin_")){
-            m.rotateX(RAD*(6-10*gait+(cut?101:-54)*air-22*load+25*land));
+            m.rotateX(RAD*(6-10*gait+(cut?74:-47)*air-22*load+25*land));
         }else if(bone.startsWith("foot_")){
             m.rotateX(RAD*(4+20*air+14*load-22*land-6*gait));
         }else if(bone.startsWith("vestment_")||bone.equals("burial_mantle")){
@@ -118,6 +118,7 @@ final class SanctumDemonMotion {
             if(horizontal<.001F||d.lengthSquared()<.001F)continue;
             float angle=(float)(Math.asin(Math.max(-1,Math.min(1,(.72F-hinge.y)/d.length())))-Math.atan2(d.y,horizontal));
             if(angle<=0)continue;
+            angle=Math.min(angle,55*RAD);
             var turn=new Matrix4f(frame).translate(hinge).rotate(angle,-d.z/horizontal,0,d.x/horizontal)
                 .translate(-hinge.x,-hinge.y,-hinge.z).mul(inverse);
             turn.mul(elbow,elbow);turn.mul(transforms[i],transforms[i]);

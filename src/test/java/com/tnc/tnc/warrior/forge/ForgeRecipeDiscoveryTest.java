@@ -22,15 +22,22 @@ class ForgeRecipeDiscoveryTest {
             JsonObject recipe = read("recipes/" + id + ".json");
             JsonObject advancement = read("advancements/recipes/" + id + ".json");
             assertEquals("minecraft:recipes/root", advancement.get("parent").getAsString(), id);
-            assertEquals("minecraft:crafting_shaped", recipe.get("type").getAsString(), id);
+            boolean grip = id.endsWith("_grip");
+            assertEquals(grip ? "minecraft:crafting_shapeless" : "minecraft:crafting_shaped",
+                    recipe.get("type").getAsString(), id);
             assertEquals("tnc:" + id, recipe.getAsJsonObject("result").get("item").getAsString(), id);
             var rewards = advancement.getAsJsonObject("rewards").getAsJsonArray("recipes");
             assertEquals(1, rewards.size(), id);
             assertEquals("tnc:" + id, rewards.get(0).getAsString(), id);
 
             Set<String> materials = new HashSet<>();
-            recipe.getAsJsonObject("key").entrySet().forEach(entry ->
-                    materials.add(entry.getValue().getAsJsonObject().get("item").getAsString()));
+            if (grip) {
+                recipe.getAsJsonArray("ingredients").forEach(ingredient ->
+                        materials.add(ingredient.getAsJsonObject().get("item").getAsString()));
+            } else {
+                recipe.getAsJsonObject("key").entrySet().forEach(entry ->
+                        materials.add(entry.getValue().getAsJsonObject().get("item").getAsString()));
+            }
 
             JsonObject criteria = advancement.getAsJsonObject("criteria");
             Set<String> unlockedBy = new HashSet<>();

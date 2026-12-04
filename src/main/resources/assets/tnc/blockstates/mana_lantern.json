@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "lit=false": {
       "model": "tnc:block/mana_lantern"
+    },
+    "lit=true": {
+      "model": "tnc:block/mana_lantern_lit"
     }
   }
 }

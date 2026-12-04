@@ -1,0 +1,10 @@
+{
+  "type": "tnc:astral_library",
+  "generator": {
+    "type": "tnc:astral_library",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "tnc:astral_library"
+    }
+  }
+}

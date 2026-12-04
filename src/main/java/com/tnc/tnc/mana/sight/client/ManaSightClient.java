@@ -23,6 +23,13 @@ public final class ManaSightClient {
  private static ClientLevel owner;private static boolean enabled;private static float entrance;
  public static boolean enabled(){return enabled;}
  public static int activeCount(){return FLOWS.size();}
+ public static boolean emittingAt(net.minecraft.core.BlockPos pos){
+     return FLOWS.values().stream().anyMatch(active -> {
+         var flow=active.flow();
+         return flow.kind()==ManaFlow.EMISSION
+                 && net.minecraft.core.BlockPos.containing(flow.from()).equals(pos);
+     });
+ }
  public static void setEnabled(boolean on){enabled=on;entrance=0;FLOWS.clear();ManaSightParticles.clear();var mc=Minecraft.getInstance();if(mc.player!=null)com.tnc.tnc.network.MagicStoneNetwork.CHANNEL.sendToServer(new ManaSightToggle(on));}
  public static void accept(ResourceLocation dimension,List<ManaFlow> flows){var mc=Minecraft.getInstance();if(!enabled||mc.level==null||!mc.level.dimension().location().equals(dimension))return;for(var f:flows){if(!f.valid())continue;var key=new Edge(f.from(),f.to(),f.color(),f.kind());FLOWS.put(key,new Active(f,mc.level.getGameTime()));while(FLOWS.size()>256)FLOWS.remove(FLOWS.keySet().iterator().next());}}
  @SubscribeEvent public static void tick(TickEvent.ClientTickEvent e){if(e.phase!=TickEvent.Phase.END)return;var mc=Minecraft.getInstance();if(mc.level!=owner){owner=mc.level;FLOWS.clear();ManaSightParticles.reloadClear();if(owner==null)enabled=false;else if(enabled&&mc.player!=null)com.tnc.tnc.network.MagicStoneNetwork.CHANNEL.sendToServer(new ManaSightToggle(true));}while(KEY.consumeClick())if(mc.player!=null&&mc.screen==null&&!com.tnc.tnc.skyacademy.client.FirstSightScene.consumeSightKey())setEnabled(!enabled);if(enabled)entrance=Math.min(1,entrance+.07f);if(owner!=null)FLOWS.values().removeIf(f->owner.getGameTime()-f.seen()>60);if(enabled&&owner!=null&&mc.player!=null&&!mc.isPaused())ManaSightParticles.update(owner,mc.gameRenderer.getMainCamera().getPosition(),FLOWS.values().stream().map(Active::flow).toList(),entrance);}

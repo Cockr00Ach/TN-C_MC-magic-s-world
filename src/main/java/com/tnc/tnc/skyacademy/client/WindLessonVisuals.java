@@ -209,7 +209,15 @@ final class WindLessonVisuals {
         return origin.add(radius*Math.cos(angle),radius*Math.sin(angle),.31+.10*Math.sin(angle));
     }
 
-    private record Frame(VertexConsumer out, Vec3 eye, Vec3 right, Vec3 up) {
+    static void withFrame(RenderLevelStageEvent event, java.util.function.Consumer<Frame> draw) {
+        var camera=event.getCamera();
+        var right=new Vector3f(1,0,0).rotate(camera.rotation());
+        var up=new Vector3f(0,1,0).rotate(camera.rotation());
+        draw.accept(new Frame(BUFFER.getBuffer(GLOW),camera.getPosition(),new Vec3(right.x,right.y,right.z),new Vec3(up.x,up.y,up.z)));
+        BUFFER.endBatch(GLOW);
+    }
+
+    record Frame(VertexConsumer out, Vec3 eye, Vec3 right, Vec3 up) {
         void spark(Vec3 center, double w, double h, int color, double alpha) {
             Vec3 a=right.scale(w), b=up.scale(h);
             vertex(center.subtract(a).subtract(b),0,1,color,alpha);

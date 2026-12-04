@@ -55,10 +55,14 @@ $forbidden = @(
 
 $problems = New-Object System.Collections.Generic.List[string]
 
+# The packaged Skyhaven template is a first-party runtime resource. Its exact
+# path is the only allowed archive, with a distinct size ceiling below.
+$skyhavenTemplate = 'src/main/resources/data/tnc/skyhaven/starter.zip'
 foreach ($f in $staged) {
     $path = $f -replace '\\', '/'
     foreach ($rule in $forbidden) {
         if ($path -match $rule[0]) {
+            if ($path -ceq $skyhavenTemplate -and $rule[1] -like 'archive -*') { continue }
             $problems.Add(("  [forbidden] {0}`n              -> {1}" -f $f, $rule[1]))
             break
         }
@@ -89,6 +93,12 @@ $authoredDragonAssets = @(
     'src/main/resources/assets/tnc/meshes/ink_celestial_dragon.mesh'
 )
 
+$authoredRuntimeLimits = @{
+    $skyhavenTemplate = 5MB
+    'src/main/resources/assets/tnc/animations/entity/warrior_signatures.json' = 48MB
+    'src/main/resources/assets/tnc/textures/entity/sanctum/seraph.png' = 3MB
+}
+
 $totalBytes = 0
 $mergeHead = @(& git -C $repoRoot rev-parse -q --verify MERGE_HEAD 2>$null)
 foreach ($f in $staged) {
@@ -98,6 +108,8 @@ foreach ($f in $staged) {
     $totalBytes += $len
     if (($f -replace '\\', '/') -match $sizeExempt) { continue }
     if (($authoredDragonAssets -contains ($f -replace '\\', '/')) -and $len -le 20MB) { continue }
+    $knownLimit = $authoredRuntimeLimits[$f -replace '\\', '/']
+    if ($knownLimit -and $len -le $knownLimit) { continue }
     if ($len -gt ($MaxMB * 1MB)) {
         # A merge may bring in assets already published by its other parent.
         # Identical staged blobs add no new large object; modified/new blobs

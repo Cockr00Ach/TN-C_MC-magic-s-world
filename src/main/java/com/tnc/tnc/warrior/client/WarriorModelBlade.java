@@ -26,6 +26,25 @@ final class WarriorModelBlade {
             return new Blade(grip,distance>1e-9?tip:grip.add(0,1,0));
         });
     }
+    // These geometry models predate tnc_grip. Both the held-item and phantom
+    // renderers need the same socket. On the spear, the far end of the butt cap
+    // is farther from the decorative guard than the actual forward point.
+    static Optional<Blade> legacyAxis(ResourceLocation id) {
+        if (!"tnc".equals(id.getNamespace())) return Optional.empty();
+        Blade axis = switch (id.getPath()) {
+            case "living_fish_sword" -> axis(8,-3.3,8,8,28.1,8);
+            case "metal_fish_sword" -> axis(8,-3.3,8,8,29.1192388,8);
+            case "wind_relic_sword" -> axis(8,8,-.8,8,8,25.11);
+            case "wind_relic_spear" -> axis(8,8,-6,8,8,25.11);
+            default -> null;
+        };
+        return Optional.ofNullable(axis);
+    }
+
+    private static Blade axis(double gx,double gy,double gz,double tx,double ty,double tz) {
+        return new Blade(new Vec3(gx,gy,gz).scale(1/16.0), new Vec3(tx,ty,tz).scale(1/16.0));
+    }
+
     static Optional<Blade> find(ResourceLocation item){return CACHE.computeIfAbsent(item,id->{
         try {
             ResourceLocation path=ResourceLocation.fromNamespaceAndPath(id.getNamespace(),"item/"+id.getPath());
@@ -43,8 +62,10 @@ final class WarriorModelBlade {
             }
             if(json==null || !json.has("elements"))return Optional.empty();
             if(grip==null){
-                if(!id.getNamespace().equals("tnc") || !(id.getPath().equals("spear") || id.getPath().startsWith("wind_relic_")))return Optional.empty();
-                grip=id.getPath().equals("wind_relic_sword")?new Vec3(8,8,-.8):new Vec3(8,8,8);
+                var axis=legacyAxis(id);
+                if(axis.isPresent()) return axis;
+                if(!id.getNamespace().equals("tnc") || !(id.getPath().equals("spear") || id.getPath().startsWith("wind_relic_"))) return Optional.empty();
+                grip=new Vec3(8,8,8);
             }
             Vec3 tip=grip;double distance=0;
             for(var value:json.getAsJsonArray("elements")){

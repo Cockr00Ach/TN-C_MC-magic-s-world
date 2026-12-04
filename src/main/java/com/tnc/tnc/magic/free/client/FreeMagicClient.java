@@ -28,7 +28,7 @@ public final class FreeMagicClient {
         @SubscribeEvent public static void register(RegisterKeyMappingsEvent event){event.register(KEY);event.register(STOP_KEY);}
     }
     private record Chant(long token,int shape,int count,long started,int duration,boolean confirmed,long seen,List<Vec3> targets,int modifiers,int chantPower){}
-    private record Shot(Event packet,long received,Vec3 previous){}
+    private record Shot(Event packet,long received,Vec3 previous,List<Vec3> trail){}
     private record Impact(Event packet,long received){}
     private static final Map<UUID,Chant> CHANTS=new HashMap<>();
     private static final Map<UUID,ChantCaption> CAPTIONS=new HashMap<>();
@@ -80,7 +80,17 @@ public final class FreeMagicClient {
                 if(event.shape()>=FreeMagicIntent.Shape.values().length)return;
                 var old=SHOTS.get(event.token());
                 if(old==null)receivedShots++;
-                SHOTS.put(event.token(),new Shot(event,now,old==null?null:position(old,now)));
+                List<Vec3> trail=List.of();
+                if(event.shape()==FreeMagicIntent.Shape.DRAGON.ordinal()){
+                    var path=new ArrayList<Vec3>();
+                    path.add(event.at());
+                    if(old!=null)for(Vec3 sample:old.trail()){
+                        if(path.size()>=14)break;
+                        if(sample.distanceToSqr(path.get(path.size()-1))>.0001)path.add(sample);
+                    }
+                    trail=List.copyOf(path);
+                }
+                SHOTS.put(event.token(),new Shot(event,now,old==null?null:position(old,now),trail));
                 while(SHOTS.size()>128)SHOTS.remove(SHOTS.keySet().iterator().next());
             }
             case HIT -> SHOTS.remove(event.token());
@@ -152,7 +162,7 @@ public final class FreeMagicClient {
         var mc=Minecraft.getInstance();if(mc.level==null||mc.player==null||(!recording&&!waiting))return;
         if(update.kind()==FreeMagicVoice.Kind.READY){microphoneReady=true;return;}
         if(update.kind()==FreeMagicVoice.Kind.ERROR){status=update.text();statusTicks=160;cancel();return;}
-        var context=ElementalRuntime.context(mc.player);
+        var context=com.tnc.tnc.library.mentor.MentorClient.speechElement(mc.player);
         String spoken=EquippedSpellVoice.containsName(update.text())?update.text():ElementalSpeech.resolve(update.text(),update.shapeHint(),context);
         boolean elemental=ElementalIntent.parse(spoken,context).isPresent();
         String raw=EquippedSpellVoice.containsName(update.text())||elemental?FreeMagicIntent.clean(spoken):FreeMagicIntent.resolve(update.text(),update.shapeHint());
@@ -215,13 +225,13 @@ public final class FreeMagicClient {
         }
         for(var shot:SHOTS.values()){
             var p=shot.packet();
-            WaterCastVisuals.attack(pose,BUFFER,camera,visualIntent(p),position(shot,now),p.velocity(),now-p.started(),p.duration(),now);
+            WaterCastVisuals.attack(pose,BUFFER,camera,visualIntent(p),position(shot,now),p.velocity(),now-p.started(),p.duration(),now,shot.trail());
         }
         for(var impact:IMPACTS.values()){
             var p=impact.packet();var anchor=p.anchor()<0?null:mc.level.getEntity(p.anchor());
             Vec3 at=anchor==null?p.at():anchor.getPosition(event.getPartialTick()).add(0,anchor.getBbHeight()*.5,0);
             if(p.anchor()==-2)WaterCastVisuals.residue(pose,BUFFER,camera,visualIntent(p),at,now-impact.received(),p.duration(),now);
-            else WaterCastVisuals.impact(pose,BUFFER,camera,visualIntent(p),at,now-impact.received(),p.duration(),now);
+            else WaterCastVisuals.impact(pose,BUFFER,camera,visualIntent(p),at,p.velocity(),now-impact.received(),p.duration(),now);
         }
         BUFFER.endBatch();
     }

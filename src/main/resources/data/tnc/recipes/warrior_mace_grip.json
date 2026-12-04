@@ -1,24 +1,16 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "equipment",
-  "pattern": [
-    " L ",
-    " S ",
-    " I "
-  ],
-  "key": {
-    "L": {
-      "item": "minecraft:leather"
-    },
-    "S": {
+  "ingredients": [
+    {
       "item": "minecraft:stick"
     },
-    "I": {
-      "item": "minecraft:iron_ingot"
+    {
+      "item": "minecraft:iron_nugget"
     }
-  },
+  ],
   "result": {
     "item": "tnc:warrior_mace_grip",
-    "count": 2
+    "count": 1
   }
 }

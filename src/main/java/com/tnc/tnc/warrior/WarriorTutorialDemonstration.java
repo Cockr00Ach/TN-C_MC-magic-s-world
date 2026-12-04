@@ -74,7 +74,11 @@ public final class WarriorTutorialDemonstration {
                 || slot < 0 || slot > 2) return;
         tutor.setTutorialActor(true);
         tutor.setHolding(slot == 1);
-        tutor.playAnimation(slot == 1 ? "block" : "attack");
+        tutor.playAnimation(switch (slot) {
+            case 1 -> "tutorial_parry";
+            case 2 -> "tutorial_breaker";
+            default -> "tutorial_main";
+        });
     }
 
     private static boolean valid(ServerPlayer learner, InstructorEntity tutor, Vec3 home) {

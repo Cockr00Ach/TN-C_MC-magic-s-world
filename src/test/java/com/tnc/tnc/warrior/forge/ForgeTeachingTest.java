@@ -4,25 +4,30 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ForgeTeachingTest {
-    @Test void firstLessonExplainsSuppliesToolsAndTheRealFirstInteraction() {
-        var text = String.join("", ForgeTeaching.lesson(null));
-        assertTrue(text.contains("铁锭七块"));
-        assertTrue(text.contains("木棍三根"));
-        assertTrue(text.contains("皮革两张"));
-        assertTrue(text.contains("皮革、木棍、皮革"));
-        assertTrue(text.contains("潜行空手右键左炉"));
+    @Test void firstLessonOffersOnlyTheFirstAction() {
+        var lesson = ForgeTeaching.lesson(null);
+        assertEquals(1, lesson.size());
+        var first = lesson.get(0);
+        assertTrue(first.contains("4块铁锭"));
+        assertTrue(first.contains("右键左边的赤膛炉"));
+        assertTrue(first.contains("就开始烧"));
+        assertFalse(first.contains("煤"));
+        assertFalse(first.contains("木棍"));
+        assertFalse(first.contains("柄"));
     }
 
-    @Test void anAlreadyQuenchedBilletGetsItsOwnHandleAndAssemblyLesson() {
+    @Test void oldAndNewQuenchedBilletsGetOnlyTheirMatchingGripHint() {
         for (var pattern : ForgePattern.values()) {
-            var job = new ForgeSession(pattern);
-            job.stage = ForgeSession.Stage.ASSEMBLY;
-            var text = String.join("", ForgeTeaching.lesson(job));
-            assertTrue(text.contains(ForgeGuidePages.gripRecipe(pattern)));
-            assertTrue(text.contains("副手或背包"));
-            assertTrue(text.contains("约一秒"));
-            assertTrue(text.contains("空手右键砧"));
-            assertEquals(ForgeSession.Stage.ASSEMBLY, job.stage);
+            for (boolean current : new boolean[]{false, true}) {
+                var job = new ForgeSession(pattern);
+                job.handForged = current;
+                job.stage = ForgeSession.Stage.ASSEMBLY;
+                var text = String.join("", ForgeTeaching.lesson(job));
+                assertTrue(text.contains(ForgeGuidePages.gripRecipe(pattern)));
+                assertTrue(text.contains("装配座"));
+                assertTrue(text.contains("插"));
+                assertEquals(ForgeSession.Stage.ASSEMBLY, job.stage);
+            }
         }
     }
 

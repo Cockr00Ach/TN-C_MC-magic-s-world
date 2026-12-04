@@ -3,6 +3,7 @@ package com.tnc.tnc.npc;
 import com.tnc.tnc.TNMod;
 import com.tnc.tnc.warrior.forge.ForgeJobData;
 import com.tnc.tnc.warrior.forge.ForgeSession;
+import com.tnc.tnc.warrior.forge.ForgeTeaching;
 import com.tnc.tnc.warrior.forge.IslandSmithy;
 import com.tnc.tnc.warrior.forge.WarriorForgeContent;
 import net.minecraft.network.chat.Component;
@@ -53,12 +54,12 @@ public class CavaNpcEntity extends TnDialogueNpc {
         if (!getTags().contains(PREVIEW_SMITH_TAG)) {
             if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer visitor) {
                 var held = visitor.getMainHandItem();
-                if (held.is(WarriorForgeContent.BILLET) || held.is(WarriorForgeContent.HAMMER)) {
+                if (held.is(WarriorForgeContent.BILLET) || held.getItem() instanceof com.tnc.tnc.warrior.forge.ForgeHammerItem) {
                     var floor = IslandSmithy.floorCenter(visitor.serverLevel());
                     if (floor != null && blockPosition().closerThan(floor, 9)) {
                         var job = held.is(WarriorForgeContent.BILLET) ? ForgeJobData.from(held) : null;
                         visitor.sendSystemMessage(Component.literal("卡瓦：" + workshopAdvice(job)
-                                + " 门口的布罗姆带入门课，右键他能看完整流程和柄件配方。"));
+                                + " 拿不准下一步，就问门边的布罗姆。"));
                         return InteractionResult.SUCCESS;
                     }
                 }
@@ -72,21 +73,6 @@ public class CavaNpcEntity extends TnDialogueNpc {
     }
 
     private static String workshopAdvice(ForgeSession job) {
-        if (job == null) return "头一炉做剑，带四块铁锭和一块煤。面向铺子，左手是炉，中间是砧，右手是水槽。拿着坯子来，我给你看下一手。";
-        return switch (job.stage) {
-            case HEATING -> "把坯子送进左炉，空手鼓风。烧到六百五十至八百五十之间就夹出来。";
-            case SHAPING -> job.heat < 650 ? "坯子凉了。放回左炉，等钢烧热再落锤。"
-                    : "把" + job.pattern.title + "放上中间的砧。照亮起的那一段打，还差" + (12 - job.strokes) + "锤。";
-            case QUENCHING -> "把坯放进右手水槽。潜行持锤右键，调到「" + job.pattern.poseName() + "」。站直，持锤按住入水，水纹收紧再松手。";
-            case ASSEMBLY -> {
-                var grip = switch (job.pattern) {
-                    case JIAN -> "剑柄";
-                    case MACE -> "锤柄";
-                    default -> "长柄";
-                };
-                yield "火色退净了。带上" + grip + "回砧，对准中段，持锤压住约一秒再松开。";
-            }
-            case READY -> "做好了，空手从砧上取回来。";
-        };
+        return String.join(" ", ForgeTeaching.lesson(job));
     }
 }

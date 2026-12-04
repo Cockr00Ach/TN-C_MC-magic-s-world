@@ -20,6 +20,8 @@ public final class TNStructures {
 
     public static final RegistryObject<StructureType<StonecrestStructure>> STONECREST = STRUCTURES.register(
             "stonecrest_fortress", () -> () -> StonecrestStructure.CODEC);
+    public static final RegistryObject<StructureType<DwarfVillageStructure>> DWARF_VILLAGE = STRUCTURES.register(
+            "dwarf_village", () -> () -> DwarfVillageStructure.CODEC);
     public static final RegistryObject<StructureType<ImportedBuildingStructure>> IMPORTED_BUILDING = STRUCTURES.register(
             "imported_building", () -> () -> ImportedBuildingStructure.CODEC);
     public static final RegistryObject<StructureType<AbyssCitadelStructure>> ABYSS_CITADEL = STRUCTURES.register(

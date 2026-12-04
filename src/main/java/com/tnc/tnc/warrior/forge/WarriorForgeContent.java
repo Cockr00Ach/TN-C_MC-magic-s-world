@@ -16,12 +16,14 @@ import net.minecraftforge.registries.RegisterEvent;
 public final class WarriorForgeContent {
     public static SimpleParticleType HOT_SCALE, STEAM;
     public static SoundEvent LIGHT_STRIKE, HEAVY_STRIKE;
-    public static Block HEARTH, ANVIL, BATH;
+    public static Block HEARTH, ANVIL, BATH, BELLOWS, PRESS;
+    public static DwarfWorkbenchBlock DWARF_WORKBENCH;
+    public static BlockEntityType<DwarfWorkbenchEntity> DWARF_WORKBENCH_ENTITY;
     /** 氏族道具（2026-11-25）：工坊周围的矿堆、煤堆、酒桶，纯装饰，没有方块实体。 */
     public static Block ORE_HEAP, COAL_HEAP, ALE_BARREL;
     /** 氏族旗：薄板 + 旗杆，可穿过（不挡路），只做识别与氛围。 */
     public static Block CLAN_BANNER;
-    public static Item HAMMER, BILLET, SWORD_GRIP, LONG_GRIP, MACE_GRIP;
+    public static Item HAMMER, FINE_HAMMER, BILLET, SWORD_GRIP, LONG_GRIP, MACE_GRIP;
     public static BlockEntityType<WarriorForgeEntity> ENTITY;
     public static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath("tnc", path); }
 
@@ -35,15 +37,22 @@ public final class WarriorForgeContent {
             h.register(id("workshop.heavy_strike"), HEAVY_STRIKE = SoundEvent.createVariableRangeEvent(id("workshop.heavy_strike")));
         });
         e.register(Registries.BLOCK, h -> {
+            h.register(id("dwarf_workbench"), DWARF_WORKBENCH = new DwarfWorkbenchBlock());
             h.register(id("warrior_hearth"), HEARTH = new WarriorForgeBlock(WarriorForgeBlock.Kind.HEARTH));
             h.register(id("warrior_anvil"), ANVIL = new WarriorForgeBlock(WarriorForgeBlock.Kind.ANVIL));
             h.register(id("warrior_quench_bath"), BATH = new WarriorForgeBlock(WarriorForgeBlock.Kind.BATH));
+            h.register(id("forge_bellows"), BELLOWS = new WarriorForgeBlock(WarriorForgeBlock.Kind.BELLOWS));
+            h.register(id("forge_assembly_stand"), PRESS = new WarriorForgeBlock(WarriorForgeBlock.Kind.PRESS));
             h.register(id("dwarf_ore_heap"), ORE_HEAP = heap(net.minecraft.world.level.block.SoundType.STONE, 2.0F, 9));
             h.register(id("dwarf_coal_heap"), COAL_HEAP = heap(net.minecraft.world.level.block.SoundType.STONE, 1.6F, 8));
             h.register(id("dwarf_ale_barrel"), ALE_BARREL = barrel(net.minecraft.world.level.block.SoundType.WOOD, 1.4F));
             h.register(id("clan_banner"), CLAN_BANNER = banner());
         });
         e.register(Registries.ITEM, h -> {
+            h.register(id("dwarf_workbench"), new BlockItem(DWARF_WORKBENCH, new Item.Properties()));
+            h.register(id("forge_bellows"), new BlockItem(BELLOWS, new Item.Properties()));
+            h.register(id("forge_assembly_stand"), new BlockItem(PRESS, new Item.Properties()));
+            h.register(id("fine_forge_hammer"), FINE_HAMMER = new ForgeHammerItem());
             h.register(id("warrior_hearth"), new BlockItem(HEARTH, new Item.Properties()));
             h.register(id("warrior_anvil"), new BlockItem(ANVIL, new Item.Properties()));
             h.register(id("warrior_quench_bath"), new BlockItem(BATH, new Item.Properties()));
@@ -58,7 +67,9 @@ public final class WarriorForgeContent {
             h.register(id("warrior_mace_grip"), MACE_GRIP = new Item(new Item.Properties()));
         });
         e.register(Registries.BLOCK_ENTITY_TYPE, h -> {
-            ENTITY = BlockEntityType.Builder.of(WarriorForgeEntity::new, HEARTH, ANVIL, BATH).build(null);
+            DWARF_WORKBENCH_ENTITY = BlockEntityType.Builder.of(DwarfWorkbenchEntity::new,DWARF_WORKBENCH).build(null);
+            h.register(id("dwarf_workbench"),DWARF_WORKBENCH_ENTITY);
+            ENTITY = BlockEntityType.Builder.of(WarriorForgeEntity::new, HEARTH, ANVIL, BATH, BELLOWS, PRESS).build(null);
             h.register(id("warrior_workbench"), ENTITY);
         });
     }
@@ -90,7 +101,7 @@ public final class WarriorForgeContent {
 
     @SubscribeEvent public static void creative(net.minecraftforge.event.BuildCreativeModeTabContentsEvent e) {
         if (e.getTabKey().equals(com.tnc.tnc.TNMod.TNC_TAB.getKey())) {
-            e.accept(HEARTH); e.accept(ANVIL); e.accept(BATH); e.accept(HAMMER);
+            e.accept(DWARF_WORKBENCH); e.accept(HEARTH); e.accept(ANVIL); e.accept(BATH); e.accept(HAMMER); e.accept(FINE_HAMMER); e.accept(BELLOWS); e.accept(PRESS);
             e.accept(SWORD_GRIP); e.accept(LONG_GRIP); e.accept(MACE_GRIP);
             e.accept(ORE_HEAP); e.accept(COAL_HEAP); e.accept(ALE_BARREL); e.accept(CLAN_BANNER);
         }

@@ -238,7 +238,7 @@ final class FalseGodFightMoves {
             fastMarked.clear();
             for(var p:f.players)if(withinFastReach(p) && segment(p,origin,end)<=1.1) {
                 fastMarked.add(p.getUUID());
-                p.displayClientMessage(net.minecraft.network.chat.Component.literal("腕上浮现血线　·　快刀已锁定，举盾！"),true);
+                p.displayClientMessage(net.minecraft.network.chat.Component.literal("腕上浮现血线　·　斜掌已锁定，举盾！"),true);
             }
         }
         if(f.phase==3) {
@@ -285,7 +285,10 @@ final class FalseGodFightMoves {
         if(t>=SanctumTimings.LOCK_HEAVY && t<SanctumTimings.HEAVY_IMPACT && t%4==0)f.ring(aim,3.7,22,BLOOD);
         if(t==SanctumTimings.HEAVY_IMPACT) {
             f.frenzyImpact();
-            f.expose(aim,65);f.burst(aim,true);f.sound(SoundEvents.IRON_GOLEM_DAMAGE,1,.6f);
+            f.expose(aim,65);f.burst(aim,true);
+            f.sound(SoundEvents.WARDEN_ATTACK_IMPACT,1.2f,.57f);
+            f.level.playSound(null,net.minecraft.core.BlockPos.containing(aim),SoundEvents.IRON_GOLEM_DAMAGE,
+                    net.minecraft.sounds.SoundSource.HOSTILE,1.4f,.49f);
             f.line(f.feet.add(toward(f.feet,aim).scale(7)).add(0,11,0),aim,.75,EMBER);
             for(var p:f.players)if(flat(aim,p.position())<=3.7 && Math.abs(p.getY()-aim.y)<=3.2)f.hit(p,8,true);
         }

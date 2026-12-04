@@ -30,6 +30,14 @@ public final class WarriorForgeClient {
     private static final int BRASS = 0xffe4b462, AQUA = 0xff8bc8c3, WARNING = 0xffffac72;
     private static final WeakHashMap<WarriorForgeEntity, HammerStroke> STROKES = new WeakHashMap<>();
 
+    private static net.minecraft.resources.ResourceLocation personalDesign = WarriorForgeContent.id(ForgePattern.JIAN.item);
+    private static ForgeMaterial personalMaterial = ForgeMaterial.SPIRIT;
+
+    public static void updatePreferences(net.minecraft.resources.ResourceLocation design, ForgeMaterial material) {
+        personalDesign = design;
+        personalMaterial = material;
+    }
+
     private static WarriorForgeEntity focused(Minecraft mc) {
         if (mc.level == null || mc.player == null || mc.player.isSpectator()
                 || !(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return null;
@@ -45,12 +53,12 @@ public final class WarriorForgeClient {
         var mc = Minecraft.getInstance();
         var be = focused(mc);
         if (be == null || be.session == null || otherMaker(be, mc)
-                || !mc.player.getMainHandItem().is(WarriorForgeContent.HAMMER)) return;
+                || !(mc.player.getMainHandItem().getItem() instanceof com.tnc.tnc.warrior.forge.ForgeHammerItem)) return;
         boolean bath = be.kind() == WarriorForgeBlock.Kind.BATH;
         boolean assembling = be.kind() == WarriorForgeBlock.Kind.ANVIL && be.session.stage == ForgeSession.Stage.ASSEMBLY;
         int gripSlot = assembling ? be.gripSlot(mc.player) : -1;
         if (assembling && gripSlot < 0) return;
-        boolean hammering = be.session.stage == ForgeSession.Stage.SHAPING && be.session.strokes < 12;
+        boolean hammering = be.session.stage == ForgeSession.Stage.SHAPING && be.session.strokes < be.session.limit();
         float partial = event.getPartialTick();
         double now = mc.level.getGameTime() + (double) partial;
         var stroke = STROKES.get(be);
@@ -65,7 +73,7 @@ public final class WarriorForgeClient {
         var buffers = event.getMultiBufferSource();
         int light = event.getPackedLight();
         int ticks = ForgeClientClock.held(be);
-        float hold = mc.player.isUsingItem() && mc.player.getUseItem().is(WarriorForgeContent.HAMMER) ? ticks + partial : 0;
+        float hold = mc.player.isUsingItem() && (mc.player.getUseItem().getItem() instanceof com.tnc.tnc.warrior.forge.ForgeHammerItem) ? ticks + partial : 0;
         if (bath) {
             float dip = ease(hold / 30);
             float liftAge = (mc.level.getGameTime() - be.lastLift) + partial;
@@ -246,15 +254,16 @@ public final class WarriorForgeClient {
         if (be == null) return;
         var s = be.session;
         boolean foreign = otherMaker(be, mc);
-        int stored = be.kind() == WarriorForgeBlock.Kind.ANVIL ? be.storedWorkCount() : 0;
+        int stored = be.storedWorkCount();
         boolean assembling = !foreign && s != null && be.kind() == WarriorForgeBlock.Kind.ANVIL
                 && s.stage == ForgeSession.Stage.ASSEMBLY;
         int gripSlot = assembling ? be.gripSlot(mc.player) : -1;
         int sw = event.getWindow().getGuiScaledWidth(), sh = event.getWindow().getGuiScaledHeight();
         boolean live = !foreign && s != null && switch (be.kind()) {
+            case BELLOWS, PRESS -> false;
             case HEARTH -> s.stage == ForgeSession.Stage.HEATING;
-            case ANVIL -> assembling && gripSlot >= 0 && mc.player.getMainHandItem().is(WarriorForgeContent.HAMMER)
-                    || s.stage == ForgeSession.Stage.SHAPING && s.heat >= 650 && s.strokes < 12;
+            case ANVIL -> assembling && gripSlot >= 0 && (mc.player.getMainHandItem().getItem() instanceof com.tnc.tnc.warrior.forge.ForgeHammerItem)
+                    || s.stage == ForgeSession.Stage.SHAPING && s.heat >= 650 && s.strokes < s.limit();
             case BATH -> be.water > 0 && (!s.quenched || ForgeClientClock.held(be) > 0);
         };
         int height = live ? 63 : 44;
@@ -266,13 +275,15 @@ public final class WarriorForgeClient {
         var g = event.getGuiGraphics();
         frame(g, x, y, width, height, accent);
         int left = x + 9, right = x + width - 9, top = y + 5;
-        String station = switch (be.kind()) { case HEARTH -> "赤膛炉"; case ANVIL -> "百锻砧"; case BATH -> "淬锋槽"; };
-        String work = s == null ? station : s.pattern.title + "  /  " + s.material.title;
+        int limit = s == null ? 12 : s.handForged && s.strokes == 0 && mc.player.getMainHandItem().is(WarriorForgeContent.FINE_HAMMER) ? 16 : s.limit();
+        String station = switch (be.kind()) { case HEARTH -> "赤膛炉"; case ANVIL -> "百锻砧"; case BATH -> "淬锋槽"; case BELLOWS -> "鼓风箱"; case PRESS -> "最终装配座"; };
+        String work = s == null ? station : s.title() + "  /  " + s.material.title;
         String phase = foreign ? "工位使用中" : s == null ? (stored > 0 ? "寄存 " + stored + " 件" : "待开工") : switch (be.kind()) {
+            case BELLOWS, PRESS -> station;
             case HEARTH -> s.stage == ForgeSession.Stage.HEATING ? "烧坯" : "复热";
             case BATH -> "淬火  " + be.water + "/10";
             case ANVIL -> switch (s.stage) {
-                case SHAPING -> s.strokes < 12 ? "第 " + (s.strokes + 1) + " / 12 锤" : "定形";
+                case SHAPING -> s.strokes < s.limit() ? "第 " + (s.strokes + 1) + " / " + limit + " 锤" : "定形";
                 case READY -> "成品";
                 default -> "装柄";
             };
@@ -288,17 +299,36 @@ public final class WarriorForgeClient {
             hints(g, left, right, y, "空手" + use + "取回自己的寄存件",
                     foreign ? "砧面有人作业 · 寄存 " + stored + " 件" : "持坯" + use + "放上砧面");
         } else if (foreign) {
-            hints(g, left, right, y, "工件由原制作者保管", be.isPublicAnvil()
-                    ? "制作者离开约一分钟后，工件自动寄存" : "取走工件后，这里可以再次开工");
+            String next = be.kind() == WarriorForgeBlock.Kind.HEARTH ? sneak + " + 空手" + use + " 选自己的下一张图样"
+                    : be.isPublicAnvil() ? "制作者离开约一分钟后，工件自动寄存" : "取走工件后，这里可以再次开工";
+            hints(g, left, right, y, "工件由原制作者保管", next);
         } else if (s == null) {
             switch (be.kind()) {
                 case HEARTH -> {
-                    ForgePattern selected = ForgePattern.values()[be.selected];
+                    var design = ForgeWeaponCatalog.find(personalDesign);
+                    ForgePattern selected = design == null ? ForgePattern.JIAN : design.pattern();
+                    String name = design == null ? selected.title : design.title().getString();
                     boolean spirit = mc.player.getMainHandItem().is(net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(WarriorForgeContent.id("spirit_iron")));
-                    boolean gold = spirit && be.selectedMaterial == ForgeMaterial.RADIANT;
-                    String cost = (spirit ? "灵纹铁 " : "铁锭 ") + selected.iron + " + 煤 1" + (gold ? " + 曜纹金 2" : "");
-                    hints(g, left, right, y, selected.title + "  /  " + cost,
-                            spirit ? sneak + " + " + use + " 切换灵导 / 曜纹" : sneak + " + 空手" + use + " 切换坯型");
+                    boolean gold = spirit && personalMaterial == ForgeMaterial.RADIANT;
+                    String cost = (spirit ? "灵纹铁 " : "铁锭 ") + selected.iron + (gold ? " + 曜纹金 2" : "");
+                    hints(g, left, right, y, name + "  /  持" + cost + "，" + use + "投炉",
+                            spirit ? sneak + " + " + use + " 切换灵导 / 曜纹" : sneak + " + 空手" + use + " 打开武器名单");
+                }
+                case BELLOWS -> {
+                    var furnace=be.adjacentHearth();
+                    hints(g,left,right,y,use+"压下 · 松柄回弹",
+                            furnace==null || furnace.session==null ? "先在相邻炉口投料" : "炉温 "+furnace.session.heat+"° · 回炉口对亮芯夹坯");
+                }
+                case PRESS -> {
+                    var held = mc.player.getMainHandItem();
+                    var billet = held.is(WarriorForgeContent.BILLET) ? ForgeJobData.from(held) : null;
+                    if (!be.work.isEmpty()) {
+                        hints(g, left, right, y, "持淬好的坯子" + use + "插入", "已夹好" + be.work.getHoverName().getString());
+                    } else if (billet != null && billet.stage == ForgeSession.Stage.ASSEMBLY) {
+                        hints(g, left, right, y, "先做这把兵器的柄，持柄" + use + "放入", ForgeGuidePages.gripRecipe(billet.pattern));
+                    } else {
+                        hints(g, left, right, y, "持柄" + use + "夹好，再插入淬好的坯子", "带淬好的坯子来可查看所需的柄");
+                    }
                 }
                 case ANVIL -> hints(g, left, right, y, "将热坯放上砧面", "持坯" + use + "放下，再换锻造锤");
                 case BATH -> hints(g, left, right, y, be.water == 0 ? "用水桶添满淬液" : "持定形坯" + use + "放入",
@@ -306,8 +336,15 @@ public final class WarriorForgeClient {
             }
         } else if (be.kind() == WarriorForgeBlock.Kind.HEARTH) {
             if (s.stage != ForgeSession.Stage.HEATING) {
-                hints(g, left, right, y, "复热完成，空手" + use + "夹出", "送回百锻砧，接着第 " + Math.min(12, s.strokes + 1) + " 锤");
+                hints(g, left, right, y, "复热完成，空手" + use + "夹出", "送回百锻砧，接着第 " + Math.min(limit, s.strokes + 1) + " 锤");
             } else {
+                if (s.handForged) {
+                    text(g,s.heat<650?"正在自动加热 · 650°可夹坯":"空手右键炉口 · 对亮芯夹坯",left,right,y+21,TEXT);
+                    float firePhase=(s.firePhase+ForgeClientClock.offset(be,event.getPartialTick())*(.006f+s.heat*s.heat/45_000_000f))%2;
+                    precisionRail(g,left,right,y+36,1-Math.abs(firePhase-1),.45f,.55f,.485f,.515f);
+                    text(g,"炉温 "+s.heat+"° · 压风箱调到700～800°更稳",left,right,y+50,STEEL);
+                    return;
+                }
                 String cue = s.heat < 650 ? (s.pumps < 2 ? "空手" + use + "压风箱" : "风箱已压足，等待升温")
                         : s.heat < 700 ? "可夹出，等到金带火候更好" : s.heat > 800 ? "火候过旺，空手" + use + "夹出" : "火候正好，空手" + use + "夹出";
                 text(g, cue, left, right, y + 21, s.heat > 850 ? WARNING : TEXT);
@@ -320,7 +357,9 @@ public final class WarriorForgeClient {
             hints(g, left, right, y, s.quality().title + " · 装柄 " + Math.round(s.assemblyScore) + " 分", "空手" + use + "领取");
         } else if (s.stage == ForgeSession.Stage.ASSEMBLY) {
             assemblyGuide(g, mc, be, gripSlot, left, right, y, use);
-        } else if (s.strokes == 12) {
+        } else if (s.handForged && s.strokes == s.limit()) {
+            hints(g,left,right,y,"覆盖 "+Math.round(s.shapeScore)+"% · 末锤 +"+s.lastBonus,"空手右键取下，移至淬锋槽");
+        } else if (!s.handForged && s.strokes == 12) {
             int repair = -1;
             for (int i = 0; i < s.deviation.length; i++)
                 if (s.deviation[i] > 0 && (repair < 0 || s.deviation[i] > s.deviation[repair])) repair = i;
@@ -336,6 +375,13 @@ public final class WarriorForgeClient {
     private static void strikeGuide(GuiGraphics g, Minecraft mc, WarriorForgeEntity be, int left, int right,
                                     int y, float partial, String use) {
         ForgeSession s = be.session;
+        if (s.handForged) {
+            int held=ForgeClientClock.held(be), ideal=s.heavyThresholdTicks();
+            text(g,s.strokes+1==s.limit()?"最后一锤 · 对准厚处，金带松手":"瞄准较厚的坯身 · 按住右键，金带松手",left,right,y+21,TEXT);
+            rail(g,left,right,y+36,held/(ideal*2f),(ideal-2)/(ideal*2f),(ideal+2)/(ideal*2f),BRASS);
+            text(g,"覆盖 "+Math.round(s.shapeScore)+"% · 剩余 "+((s.strokes==0 && mc.player.getMainHandItem().is(WarriorForgeContent.FINE_HAMMER)?16:s.limit())-s.strokes)+" 锤",left,right,y+50,STEEL);
+            return;
+        }
         int target = s.pattern.zone(s.strokes), held = ForgeClientClock.held(be);
         var hit = (BlockHitResult) mc.hitResult;
         int aim = s.pattern.zoneAt(WarriorForgeBlock.localX(be.getBlockState(), be.getBlockPos(), hit.getLocation()), s.strokes);
@@ -347,7 +393,7 @@ public final class WarriorForgeClient {
         int liftTick = 28 - s.heavyThresholdTicks();
         float liftAt = liftTick / 56f;
         boolean liftNow = timedHeavy && held == 0 && Math.abs(cursor * 56 - liftTick) <= s.rhythmToleranceTicks();
-        boolean hasHammer = mc.player.getMainHandItem().is(WarriorForgeContent.HAMMER);
+        boolean hasHammer = (mc.player.getMainHandItem().getItem() instanceof com.tnc.tnc.warrior.forge.ForgeHammerItem);
         boolean beat = ForgeClientClock.ready(be, partial);
         boolean release = hasHammer && aim == target && charged == heavy && beat;
         String cue;
@@ -407,7 +453,7 @@ public final class WarriorForgeClient {
             hints(g, left, right, y, "缺少" + grip + " ×1", "副手持柄，或将柄件放在背包中");
             return;
         }
-        if (!mc.player.getMainHandItem().is(WarriorForgeContent.HAMMER)) {
+        if (!(mc.player.getMainHandItem().getItem() instanceof com.tnc.tnc.warrior.forge.ForgeHammerItem)) {
             hints(g, left, right, y, "主手换锻造锤", grip + "已备好，瞄准工件中段");
             return;
         }
@@ -444,8 +490,10 @@ public final class WarriorForgeClient {
     private static void bathGuide(GuiGraphics g, WarriorForgeEntity be, int left, int right, int y, String use, String sneak) {
         var s = be.session;
         int held = ForgeClientClock.held(be);
-        if (be.water == 0) {
+        if (be.water == 0 && !s.quenched) {
             hints(g, left, right, y, "槽液已用尽，先空手取出工件", "用水桶添液，再放回工件");
+        } else if (s.handForged && s.quenched) {
+            hints(g,left,right,y,"淬成 "+s.enchantCount+" 项附魔 · 空手取坯","先放柄，再把坯插入最终装配座");
         } else if (s.quenched && held == 0) {
             hints(g, left, right, y, "出水完成，空手" + use + "取去装柄", "也可持锤按住重新淬火");
         } else {
@@ -456,9 +504,19 @@ public final class WarriorForgeClient {
             else if (held <= high) cue = "水纹收束，现在松开提起";
             else cue = "已过收束点，松开提起";
             text(g, cue, left, right, y + 21, s.quenchReady(held) ? AQUA : TEXT);
-            rail(g, left, right, y + 36, held / 120f, low / 120f, high / 120f, AQUA);
+            precisionRail(g,left,right,y+36,held/120f,low/120f,high/120f,78/120f,82/120f);
             text(g, ForgePattern.values()[be.pose].poseName() + "  /  " + sneak + " + 持锤" + use + "切换", left, right, y + 50, STEEL);
         }
+    }
+
+    private static void precisionRail(GuiGraphics g,int left,int right,int y,float cursor,float lo,float hi,float innerLo,float innerHi) {
+        rail(g,left,right,y,cursor,lo,hi,BRASS);
+        g.fill(left,y+3,left+Math.round((right-left-1)*lo),y+5,0xffb6bab8);
+        g.fill(left+Math.round((right-left-1)*hi)+1,y+3,right,y+5,0xffb6bab8);
+        int span=right-left-1;
+        g.fill(left+Math.round(span*innerLo),y+2,left+Math.round(span*innerHi)+1,y+6,0xffffefab);
+        int pos=left+Math.round(span*Mth.clamp(cursor,0,1));
+        g.fill(pos,y-2,pos+1,y+9,TEXT);
     }
 
     private static void hints(GuiGraphics g, int left, int right, int y, String cue, String detail) {

@@ -3,24 +3,35 @@ package com.tnc.tnc.warrior.client;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.tnc.tnc.TNMod;
 import com.tnc.tnc.warrior.WarriorWavePacket;
+import com.tnc.tnc.warrior.WarriorAnimation;
+import com.tnc.tnc.warrior.WarriorCombos;
+import com.tnc.tnc.warrior.WarriorMove;
+import com.tnc.tnc.warrior.WarriorWeaponFamily;
+import com.tnc.tnc.warrior.WarriorWeapons;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
+import org.lwjgl.glfw.GLFW;
 
 /** Solid, tapered crescent ribbons: no dust, smoke, sprites or particle settings dependency. */
 @Mod.EventBusSubscriber(modid = TNMod.MODID, value = Dist.CLIENT)
 public final class WarriorWaveRenderer {
     private record Visible(WarriorWavePacket packet,long receivedAt) {}
+    private static final WeakHashMap<Player,WarriorAnimationClient.Active> RELEASED=new WeakHashMap<>();
+    private static long horizontalInput = -1000;
     private static final List<Visible> WAVES = new ArrayList<>();
     private static ClientLevel world;
     private static final net.minecraft.client.renderer.MultiBufferSource.BufferSource BUFFERS =
@@ -33,11 +44,64 @@ public final class WarriorWaveRenderer {
         if (WAVES.size() >= 128) WAVES.remove(0);
         WAVES.add(new Visible(packet,level.getGameTime()));
     }
+    // Keyboard Z and attack clicks have the same network action. Only the independent Z
+    // binding can safely add a particle; native / Better Combat clicks own their sweep.
+    @SubscribeEvent public static void key(InputEvent.Key e) {
+        var mc=Minecraft.getInstance();
+        if(mc.screen!=null || mc.level==null || e.getAction()!=GLFW.GLFW_PRESS)return;
+        if(mc.options.keyAttack.matches(e.getKey(),e.getScanCode()))horizontalInput=-1000;
+        else if(WarriorComboKeys.BOW_HORIZONTAL.matches(e.getKey(),e.getScanCode()))
+            horizontalInput=WarriorAnimationClient.clock();
+    }
+    @SubscribeEvent public static void mouse(InputEvent.MouseButton.Pre e) {
+        var mc=Minecraft.getInstance();
+        if(mc.screen!=null || mc.level==null || e.getAction()!=GLFW.GLFW_PRESS)return;
+        if(e.getButton()==GLFW.GLFW_MOUSE_BUTTON_LEFT || mc.options.keyAttack.matchesMouse(e.getButton()))horizontalInput=-1000;
+        else if(WarriorComboKeys.BOW_HORIZONTAL.matchesMouse(e.getButton()))
+            horizontalInput=WarriorAnimationClient.clock();
+    }
     @SubscribeEvent public static void tick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         var level = Minecraft.getInstance().level;
-        if (world != level) { WAVES.clear(); world = level; }
-        if (level != null) WAVES.removeIf(w -> level.getGameTime() - w.receivedAt() > w.packet().range() / w.packet().speed() + 1);
+        if (world != level) { WAVES.clear(); RELEASED.clear(); horizontalInput=-1000; world = level; }
+        if(level==null || Minecraft.getInstance().isPaused())return;
+        WAVES.removeIf(w -> level.getGameTime() - w.receivedAt() > w.packet().range() / w.packet().speed() + 1);
+        var eye=Minecraft.getInstance().getCameraEntity();
+        if(eye==null)return;
+        for(var p:level.players()){
+            if(!p.isAlive() || p.isInvisible() || p.distanceToSqr(eye)>48*48)continue;
+            var active=WarriorAnimationClient.active(p.getId());
+            if(active==null || active.hold() || RELEASED.get(p)==active)continue;
+            var clip=WarriorMartialClips.clip(active,p.getMainHandItem());
+            if(clip==null || !clip.moves("bladeWave")){RELEASED.put(p,active);continue;}
+            float[] beat=clip.rotation("bladeWave",0);
+            var family=WarriorWeapons.family(p.getMainHandItem());
+            float t=WarriorHeavyMotion.progress(active.animation(),family,false,active.progress(0));
+            if(t<beat[0])continue;
+            RELEASED.put(p,active);
+            if(t>beat[0]+.24f || beat[2]>1.5f || !independentCut(p,active,family))continue;
+            // Same position and zero velocity as Player.sweepAttack's vanilla particle packet.
+            float yaw=p.getYRot()*Mth.DEG_TO_RAD;
+            level.addParticle(ParticleTypes.SWEEP_ATTACK,p.getX()-Mth.sin(yaw),
+                    p.getY(.5),p.getZ()+Mth.cos(yaw),0,0,0);
+        }
+    }
+    private static boolean independentCut(Player player,WarriorAnimationClient.Active active,WarriorWeaponFamily family){
+        WarriorAnimation action=active.animation();
+        if(action==WarriorAnimation.SLASH_LEFT || action==WarriorAnimation.SLASH_RIGHT)return true;
+        long delay=active.startTick()-horizontalInput;
+        boolean standaloneZ=player==Minecraft.getInstance().player && delay>=0 && delay<=10;
+        if(action==WarriorAnimation.SLASH_HORIZONTAL)return standaloneZ;
+        // Several skill IDs share an animation. If any matching sequence ends in a native
+        // attack, defer to it unless this client observed a separate horizontal binding.
+        boolean found=false;
+        for(var skill:WarriorCombos.forFamily(family)){
+            if(skill.animation()!=action)continue;
+            found=true;
+            var steps=skill.sequence();
+            if(steps.get(steps.size()-1)==WarriorMove.HORIZONTAL)return standaloneZ;
+        }
+        return found || standaloneZ;
     }
     @SubscribeEvent public static void render(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER || WAVES.isEmpty()) return;

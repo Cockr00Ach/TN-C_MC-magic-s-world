@@ -126,17 +126,25 @@ public final class SanctumFigures {
         float elapsed=world.getGameTime()-s.started()+partial;
         String action=elapsed>=0&&elapsed<s.duration()?s.action():"";
         float t=action.isEmpty()?0:elapsed/s.duration();
-        if(s.model().startsWith("bleeding") && SanctumGazeView.extending(e,partial))action="gaze_trunk";
+        boolean hideHead=s.model().startsWith("bleeding") && !action.equals("rupture")
+                && SanctumGazeView.extending(e,partial);
         float age=e.tickCount+partial,speed=Math.min(1,e.walkAnimation.speed(partial)*1.8F);
         if(s.model().equals("shade"))age=SanctumSentinelPose.stride(e,partial);
         if(s.model().equals("gate_left")||s.model().equals("gate_right")||s.model().equals("gargoyle"))speed=SanctumSentinelPose.injury(e,partial);
         var lock=action.equals("combo")?SanctumProjectedBlade.target(e.getUUID(),e.getPosition(partial),yaw,s.started()):null;
         var reach=s.model().equals("demon")?SanctumDemonReach.lock(e.getUUID(),action,t,s.started(),e.getPosition(partial),yaw,base):null;
-        draw(s.model(),action,t,age,speed,base,buffers,light,lock,reach);
+        double distance=e.getPosition(partial).distanceToSqr(mc.gameRenderer.getMainCamera().getPosition());
+        boolean detail=switch(s.model()){
+            case "angel","bleeding","bleeding_feral" -> distance<16*16;
+            case "demon" -> distance<27*27;
+            case "gate","gate_left","gate_right" -> distance<28*28;
+            default -> false;
+        };
+        draw(s.model(),action,t,age,speed,base,buffers,light,lock,reach,hideHead,detail);
     }
     private static String meshKey(String form){
         return switch(form){
-            case "wrist","wrist_right","gate_left","gate_right" -> "gate";case "wound" -> "demon";case "bleeding_feral" -> "bleeding";default -> form;};
+            case "wrist","wrist_right" -> "gate_wrist";case "gate_left","gate_right" -> "gate";case "wound" -> "demon";case "bleeding_feral" -> "bleeding";default -> form;};
     }
     private static String overview(String form){
         return switch(form){case "gate","angel","bleeding","demon" -> form+"_view";default -> form;};
@@ -146,7 +154,7 @@ public final class SanctumFigures {
         if(detail){var sharp=SanctumMesh.get(key);if(sharp!=null)return sharp;}
         return SanctumMesh.get(overview(key));
     }
-    private static void draw(String form,String action,float t,float age,float speed,Matrix4f base,MultiBufferSource buffers,int light,SanctumProjectedBlade.Strike lock,SanctumDemonReach reach){
+    private static void draw(String form,String action,float t,float age,float speed,Matrix4f base,MultiBufferSource buffers,int light,SanctumProjectedBlade.Strike lock,SanctumDemonReach reach,boolean hideHead,boolean detail){
         if(form.startsWith("wrist")||form.equals("wound")){
             boolean claw=form.equals("wound"),right=form.equals("wrist_right");
             var body=mesh(form,false);
@@ -164,9 +172,9 @@ public final class SanctumFigures {
                     buffers, base, t, age, light);
             return;
         }
-        var mesh=mesh(form,awaken||rupture);
+        var mesh=mesh(form,detail||awaken||rupture);
         if(mesh==null)return;
-        var pose=new SanctumPose(form,action,t,age,speed,false);
+        var pose=new SanctumPose(form,action,t,age,speed,false,hideHead);
         if(form.equals("demon")){
             SanctumDemonMotion.frame(pose,base);
         }

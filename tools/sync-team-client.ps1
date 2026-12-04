@@ -115,6 +115,62 @@ function Move-OldWarriorOverlays([string]$dir) {
     }
 }
 
+function Assert-WarriorLocalPath([string]$dir, [string]$path) {
+    $root = [IO.Path]::GetFullPath($dir).TrimEnd('\', '/')
+    for ($cursor = [IO.Path]::GetFullPath($path); $cursor -ne $root; $cursor = [IO.Path]::GetDirectoryName($cursor)) {
+        if (!$cursor) { throw "Path outside target instance: $path" }
+        if (([IO.File]::Exists($cursor) -or [IO.Directory]::Exists($cursor)) -and
+            ([IO.File]::GetAttributes($cursor) -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Review the linked weapon overlay or backup directory before syncing: $cursor"
+        }
+    }
+}
+
+function Move-OldWarriorModels([string]$dir) {
+    $manifest = Join-Path $PSScriptRoot 'tnc-warrior-model-migration.json'
+    $legacy = (Get-Content -Raw -Encoding UTF8 -LiteralPath $manifest | ConvertFrom-Json).PSObject.Properties
+    $overlay = Join-Path $dir 'config/openloader/resources/TN-C'
+    if (![IO.Directory]::Exists($overlay)) { return }
+    Assert-WarriorLocalPath $dir $overlay
+
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $jar = [IO.Compression.ZipFile]::OpenRead((Join-Path $dir 'mods/tnc-1.0.0.jar'))
+    $backupRoot = Join-Path $dir ("backups/tnc-team/" + [guid]::NewGuid().ToString('N') + '/warrior-models')
+    try {
+        foreach ($item in $legacy) {
+            $relative = $item.Name
+            if ($relative -cnotmatch '^assets/tnc/models/item/(warrior_ghost/)?[a-z0-9_]+\.json$') {
+                throw "Invalid warrior model migration path: $relative"
+            }
+            $path = Join-Path $overlay $relative
+            if (![IO.File]::Exists($path)) { continue }
+            Assert-WarriorLocalPath $dir $path
+            $entry = $jar.GetEntry($relative)
+            if (!$entry) { throw "The installed team JAR lacks the warrior model: $relative" }
+
+            $current = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+            $stream = $entry.Open()
+            try { $wanted = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash }
+            finally { $stream.Dispose() }
+            if ($current -eq $wanted) { continue }
+            if ($current -notin $item.Value) {
+                Write-Warning "A locally modified model may override the team weapon: $relative"
+                continue
+            }
+            if ($VerifyOnly) { throw "An old team weapon model is still active: $relative" }
+            $backup = Join-Path $backupRoot $relative
+            Assert-WarriorLocalPath $dir $backup
+            [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($backup))
+            if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $current) {
+                throw "Weapon overlay changed during sync: $relative"
+            }
+            [IO.File]::Move($path, $backup)
+        }
+    } finally {
+        $jar.Dispose()
+    }
+}
+
 function Sync-AcademyQuestChapter([string]$dir) {
     if (!(Get-ChildItem -LiteralPath (Join-Path $dir 'mods') -Filter 'ftb-quests*.jar' -File)) { return }
     $source = Join-Path $TncRepoRoot 'questbook/ftbquests/chapters/tnc_sky_academy.snbt'
@@ -164,5 +220,6 @@ if (!$?) { throw 'Client install or verification failed.' }
 if (!$?) { throw 'Team wand resource verification failed.' }
 Sync-ModernFix $dir
 Move-OldWarriorOverlays $dir
+Move-OldWarriorModels $dir
 Sync-AcademyQuestChapter $dir
 Write-Host "Verified team runtime $($lock.sourceCommit) SHA256 $($lock.entry.sha256), dependencies, wands, ModernFix and the Academy chapter if FTB Quests is installed."

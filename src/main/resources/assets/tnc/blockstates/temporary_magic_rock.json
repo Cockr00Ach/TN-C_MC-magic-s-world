@@ -1,13 +1,117 @@
 {
   "variants": {
-    "crack=0": {
+    "crack=0,form=0": {
       "model": "tnc:block/temporary_magic_rock_0"
     },
-    "crack=1": {
+    "crack=1,form=0": {
       "model": "tnc:block/temporary_magic_rock_1"
     },
-    "crack=2": {
+    "crack=2,form=0": {
       "model": "tnc:block/temporary_magic_rock_2"
+    },
+    "form=1": {
+      "model": "tnc:block/earth_magic/crown_1"
+    },
+    "form=2": {
+      "model": "tnc:block/earth_magic/crown_2"
+    },
+    "form=3": {
+      "model": "tnc:block/earth_magic/crown_3"
+    },
+    "form=4": {
+      "model": "tnc:block/earth_magic/crown_4"
+    },
+    "form=5": {
+      "model": "tnc:block/earth_magic/rock-rise-shaft"
+    },
+    "form=6": {
+      "model": "tnc:block/earth_magic/rock-rise-shaft-2"
+    },
+    "form=7": {
+      "model": "tnc:block/earth_magic/rock-rise-shaft-3"
+    },
+    "form=13": {
+      "model": "tnc:block/earth_magic/pillar-base"
+    },
+    "form=8,facing=south": {
+      "model": "tnc:block/earth_magic/rock-wall-panel",
+      "y": 0
+    },
+    "form=8,facing=west": {
+      "model": "tnc:block/earth_magic/rock-wall-panel",
+      "y": 90
+    },
+    "form=8,facing=north": {
+      "model": "tnc:block/earth_magic/rock-wall-panel",
+      "y": 180
+    },
+    "form=8,facing=east": {
+      "model": "tnc:block/earth_magic/rock-wall-panel",
+      "y": 270
+    },
+    "form=9,facing=south": {
+      "model": "tnc:block/earth_magic/stone-step",
+      "y": 0
+    },
+    "form=9,facing=west": {
+      "model": "tnc:block/earth_magic/stone-step",
+      "y": 90
+    },
+    "form=9,facing=north": {
+      "model": "tnc:block/earth_magic/stone-step",
+      "y": 180
+    },
+    "form=9,facing=east": {
+      "model": "tnc:block/earth_magic/stone-step",
+      "y": 270
+    },
+    "form=10,facing=south": {
+      "model": "tnc:block/earth_magic/rock-bridge-deck",
+      "y": 0
+    },
+    "form=10,facing=west": {
+      "model": "tnc:block/earth_magic/rock-bridge-deck",
+      "y": 90
+    },
+    "form=10,facing=north": {
+      "model": "tnc:block/earth_magic/rock-bridge-deck",
+      "y": 180
+    },
+    "form=10,facing=east": {
+      "model": "tnc:block/earth_magic/rock-bridge-deck",
+      "y": 270
+    },
+    "form=11,facing=south": {
+      "model": "tnc:block/earth_magic/stone-arch-abutment",
+      "y": 0
+    },
+    "form=11,facing=west": {
+      "model": "tnc:block/earth_magic/stone-arch-abutment",
+      "y": 90
+    },
+    "form=11,facing=north": {
+      "model": "tnc:block/earth_magic/stone-arch-abutment",
+      "y": 180
+    },
+    "form=11,facing=east": {
+      "model": "tnc:block/earth_magic/stone-arch-abutment",
+      "y": 270
+    },
+    "form=12,facing=south": {
+      "model": "tnc:block/earth_magic/stone-arch-crown",
+      "y": 0
+    },
+    "form=12,facing=west": {
+      "model": "tnc:block/earth_magic/stone-arch-crown",
+      "y": 90
+    },
+    "form=12,facing=north": {
+      "model": "tnc:block/earth_magic/stone-arch-crown",
+      "y": 180
+    },
+    "form=12,facing=east": {
+      "model": "tnc:block/earth_magic/stone-arch-crown",
+      "y": 270
     }
   }
 }

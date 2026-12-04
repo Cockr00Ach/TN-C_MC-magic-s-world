@@ -106,6 +106,7 @@ public final class TNNpcAttributes {
         event.put(TNNpcs.CAVA.get(), TnDialogueNpc.attributes().build());
         // 矮人同乡（2026-11-25）：和卡瓦同一副属性表；漏了这条，生成即崩 "Entity ... has no attributes"
         event.put(TNNpcs.DWARF_BROM.get(), TnDialogueNpc.attributes().build());
+        TNNpcs.CLAN_RESIDENTS.values().forEach(type -> event.put(type.get(), TnDialogueNpc.attributes().build()));
         event.put(TNNpcs.DWARF_KADI.get(), TnDialogueNpc.attributes().build());
         event.put(TNNpcs.DWARF_ORN.get(), TnDialogueNpc.attributes().build());
         event.put(TNNpcs.DWARF_TORVI.get(), TnDialogueNpc.attributes().build());

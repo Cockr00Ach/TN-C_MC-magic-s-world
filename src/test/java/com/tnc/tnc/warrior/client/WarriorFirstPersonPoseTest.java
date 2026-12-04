@@ -54,6 +54,14 @@ public class WarriorFirstPersonPoseTest {
         return new WarriorAnimationClient.Active(WarriorAnimation.SWORD_CHARGE, 0, 20, true);
     }
 
+    // The charge regression uses neither authored swings nor live walk/stance data.
+    public static WarriorComboAnimations.Clip noSwing(WarriorAnimationClient.Active active, ItemStack stack) {
+        return null;
+    }
+
+    public static void stillAvatar(LivingEntity entity, ItemStack stack, ItemDisplayContext context,
+                                   boolean left, WarriorWeaponFamily family, float influence, PoseStack pose) {}
+
     private static void replay(WarriorWeaponFamily family, boolean left, ItemDisplayContext context,
                                PoseStack pose) throws Exception {
         var writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
@@ -99,6 +107,12 @@ public class WarriorFirstPersonPoseTest {
                             } else if (owner.equals("com/tnc/tnc/warrior/client/WarriorChargeVisual") && name.equals("scale")) {
                                 super.visitInsn(Opcodes.POP2);
                                 super.visitInsn(Opcodes.FCONST_1);
+                            } else if (owner.equals("com/tnc/tnc/warrior/client/WarriorMartialClips") && name.equals("clip")) {
+                                super.visitMethodInsn(Opcodes.INVOKESTATIC, Type.getInternalName(WarriorFirstPersonPoseTest.class),
+                                        "noSwing", desc, false);
+                            } else if (owner.equals("com/tnc/tnc/warrior/client/WarriorCarryView") && name.equals("apply")) {
+                                super.visitMethodInsn(Opcodes.INVOKESTATIC, Type.getInternalName(WarriorFirstPersonPoseTest.class),
+                                        "stillAvatar", desc, false);
                             } else if (owner.equals("net/minecraft/world/item/ItemStack") && name.equals("getItem")) {
                                 super.visitInsn(Opcodes.POP);
                                 super.visitInsn(Opcodes.ACONST_NULL);
@@ -111,10 +125,8 @@ public class WarriorFirstPersonPoseTest {
                 }
             }, 0);
         }
-        byte[] bytes = writer.toByteArray();
-        Class<?> replay = new ClassLoader(WarriorFirstPersonPose.class.getClassLoader()) {
-            Class<?> loadReplay() { return defineClass(WarriorFirstPersonPose.class.getName(), bytes, 0, bytes.length); }
-        }.loadReplay();
+        Class<?> replay = java.lang.invoke.MethodHandles.lookup()
+                .defineHiddenClass(writer.toByteArray(),true).lookupClass();
         replay.getMethod("apply", LivingEntity.class, ItemStack.class, ItemDisplayContext.class, boolean.class, PoseStack.class)
                 .invoke(null, null, null, context, left, pose);
     }

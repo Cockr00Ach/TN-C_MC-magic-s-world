@@ -6,7 +6,7 @@ public final class SanctumTimings {
     public static final int RUPTURE = 160, FINGERS = 28, ARM_OUT = 76, SHELL_SPLIT = 108, BLACK_END = 120, REVEALED = 144;
     public static final int COMBO = 88, CUT_ONE = 14, LOCK_TWO = 18, CUT_TWO = 31, LOCK_HEAVY = 38, HEAVY_IMPACT = 70;
     public static final double FAST_CUT_RANGE = 32;
-    public static final int GAZE_CONTACT = 19, GAZE_HOLD = 5 * 20;
+    public static final int GAZE_CONTACT = 19, GAZE_HOLD = 3 * 20;
     public static final int GAZE_STAIN_START = GAZE_CONTACT + GAZE_HOLD;
     public static final int GAZE_HEAD_END = GAZE_STAIN_START + 15, GAZE_END = GAZE_STAIN_START + 10 * 20;
     public static final int MOUTH_START = 46, TEARS_START = 72;

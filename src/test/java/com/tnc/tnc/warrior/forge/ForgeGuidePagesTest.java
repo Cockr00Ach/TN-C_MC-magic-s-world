@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ForgeGuidePagesTest {
     private static final Map<String, String> ITEMS = Map.of(
-            "铁", "minecraft:iron_ingot", "棍", "minecraft:stick", "皮", "minecraft:leather");
+            "铁", "minecraft:iron_ingot", "棍", "minecraft:stick");
 
     @Test void pagesFitTheVanillaBookAndCoverTheWholeFirstSword() {
         var pages = ForgeGuidePages.pages();
@@ -23,62 +23,61 @@ class ForgeGuidePagesTest {
             assertTrue(page.length() <= 90, page.lines().findFirst().orElse("") + " exceeds a book page");
         }
         String complete = String.join("\n", pages);
-        for (String instruction : List.of("铁锭4、煤1", "铁锭7、煤1、木棍3、皮革2", "650～850",
-                "12锤", "空手右键水槽取坯", "坯身中段", "约1秒", "金线松手", "右键百锻砧领取")) {
+        assertTrue(pages.get(0).contains("4块铁锭"));
+        assertFalse(pages.get(0).contains("木棍"));
+        assertFalse(pages.get(0).contains("柄"));
+        for (String instruction : List.of("300度", "随时可取坯", "8锤", "10锤", "再淬", "空手右键水槽取坯", "坯身厚处",
+                "金带松手", "装配座", "最高值")) {
             assertTrue(complete.contains(instruction), instruction);
         }
     }
 
-    @Test void everyPrintedCraftingGridMatchesItsRealRecipe() throws IOException {
-        for (String id : List.of("warrior_forge_hammer", "warrior_sword_grip",
-                "warrior_long_grip", "warrior_mace_grip")) {
-            JsonObject recipe = recipe(id);
-            String title = switch (id) {
-                case "warrior_forge_hammer" -> "锻造锤";
-                case "warrior_sword_grip" -> "剑柄";
-                case "warrior_long_grip" -> "长柄";
-                default -> "锤柄";
-            };
-            String page = ForgeGuidePages.pages().stream().filter(text -> text.startsWith(title + "\n"))
-                    .findFirst().orElseThrow();
-            List<String> rows = page.lines().filter(line -> line.matches("[空铁棍皮] [空铁棍皮] [空铁棍皮]")).toList();
-            assertEquals(3, rows.size(), title);
-            JsonObject key = recipe.getAsJsonObject("key");
-            for (int y = 0; y < 3; y++) {
-                String pattern = recipe.getAsJsonArray("pattern").get(y).getAsString();
-                String[] printed = rows.get(y).split(" ");
-                for (int x = 0; x < 3; x++) {
-                    String symbol = String.valueOf(pattern.charAt(x));
-                    if (symbol.equals(" ")) assertEquals("空", printed[x], title);
-                    else assertEquals(key.getAsJsonObject(symbol).get("item").getAsString(),
-                            ITEMS.get(printed[x]), title + " grid position " + x + "," + y);
-                }
+    @Test void printedHammerGridMatchesItsRealRecipe() throws IOException {
+        JsonObject recipe = recipe("warrior_forge_hammer");
+        String page = ForgeGuidePages.pages().stream().filter(text -> text.startsWith("锻造锤\n"))
+                .findFirst().orElseThrow();
+        List<String> rows = page.lines().filter(line -> line.matches("[空铁棍] [空铁棍] [空铁棍]")).toList();
+        assertEquals(3, rows.size());
+        JsonObject key = recipe.getAsJsonObject("key");
+        for (int y = 0; y < 3; y++) {
+            String pattern = recipe.getAsJsonArray("pattern").get(y).getAsString();
+            String[] printed = rows.get(y).split(" ");
+            for (int x = 0; x < 3; x++) {
+                String symbol = String.valueOf(pattern.charAt(x));
+                if (symbol.equals(" ")) assertEquals("空", printed[x]);
+                else assertEquals(key.getAsJsonObject(symbol).get("item").getAsString(), ITEMS.get(printed[x]));
             }
-            int count = recipe.getAsJsonObject("result").get("count").getAsInt();
-            assertTrue(page.contains("得到" + title + count), title + " output quantity");
         }
+        assertTrue(page.contains("得到锻造锤1把"));
     }
 
-    @Test void liveGripHintsMatchTheCraftingGridAndWeapon() throws IOException {
+    @Test void handlesEachUseTwoUnorderedIngredientsAndYieldOne() throws IOException {
         for (ForgePattern pattern : ForgePattern.values()) {
-            String id = pattern == ForgePattern.JIAN ? "warrior_sword_grip"
-                    : pattern == ForgePattern.MACE ? "warrior_mace_grip" : "warrior_long_grip";
+            String id = switch (pattern) {
+                case JIAN -> "warrior_sword_grip";
+                case GUANDAO, SPEAR -> "warrior_long_grip";
+                case MACE -> "warrior_mace_grip";
+            };
             JsonObject recipe = recipe(id);
-            StringBuilder column = new StringBuilder();
-            Map<String, String> names = Map.of(
-                    "minecraft:leather", "皮革", "minecraft:stick", "木棍", "minecraft:iron_ingot", "铁锭");
-            for (var row : recipe.getAsJsonArray("pattern")) {
-                String symbol = row.getAsString().trim();
-                if (!column.isEmpty()) column.append("/");
-                column.append(names.get(recipe.getAsJsonObject("key").getAsJsonObject(symbol).get("item").getAsString()));
-            }
-            assertTrue(ForgeGuidePages.gripRecipe(pattern).contains(column.toString()), pattern.name());
-            assertTrue(ForgeGuidePages.gripRecipe(pattern).endsWith(" → 2个"), pattern.name());
+            assertEquals("minecraft:crafting_shapeless", recipe.get("type").getAsString());
+            var ingredients = recipe.getAsJsonArray("ingredients").asList().stream()
+                    .map(ingredient -> ingredient.getAsJsonObject().get("item").getAsString())
+                    .sorted().toList();
+            var expected = switch (pattern) {
+                case JIAN -> List.of("minecraft:leather", "minecraft:stick");
+                case GUANDAO, SPEAR -> List.of("minecraft:stick", "minecraft:stick");
+                case MACE -> List.of("minecraft:iron_nugget", "minecraft:stick");
+            };
+            assertEquals(expected, ingredients);
+            assertEquals(1, recipe.getAsJsonObject("result").get("count").getAsInt());
+            String description = switch (pattern) {
+                case JIAN -> "剑柄：木棍＋皮革";
+                case GUANDAO, SPEAR -> "长柄：两根木棍分放两格";
+                case MACE -> "锤柄：木棍＋铁粒";
+            };
+            assertEquals(description, ForgeGuidePages.gripRecipe(pattern));
+            assertTrue(ForgeGuidePages.pages().stream().anyMatch(page -> page.contains(description)));
         }
-        assertTrue(ForgeGuidePages.pages().stream().anyMatch(page -> page.startsWith("长柄\n")
-                && page.contains("偃月刀和红缨枪")));
-        assertTrue(ForgeGuidePages.pages().stream().anyMatch(page -> page.startsWith("锤柄\n")
-                && page.contains("四棱铁锏")));
     }
 
     private static JsonObject recipe(String id) throws IOException {

@@ -27,7 +27,9 @@ public final class WarriorArrowEntity extends Arrow {
     }
     public static WarriorArrowEntity create(Level level,LivingEntity owner,ItemStack ammo,ItemStack bow){
         int style=ammo.getItem() instanceof WarriorArrowItem item?item.style():bowStyle(bow);
-        return new WarriorArrowEntity(level,owner,style);
+        var arrow = new WarriorArrowEntity(level,owner,style);
+        com.tnc.tnc.warrior.forge.ForgeRangedCraft.record(arrow, bow);
+        return arrow;
     }
     @Override public void addAdditionalSaveData(CompoundTag tag){super.addAdditionalSaveData(tag);tag.putInt("TncArrowStyle",style());}
     @Override public void readAdditionalSaveData(CompoundTag tag){super.readAdditionalSaveData(tag);setStyle(tag.getInt("TncArrowStyle"));}

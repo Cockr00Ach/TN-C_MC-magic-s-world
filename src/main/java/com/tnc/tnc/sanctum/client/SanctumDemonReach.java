@@ -116,7 +116,7 @@ record SanctumDemonReach(int side,boolean wing,boolean palm,float weight,Vector3
         if(wing){
             // Present the leading edge on the wing's own side. The nail completes the sweep at the ground lock.
             bodyTip.fma(7*bank,worldUp);
-            turn(hand,new Matrix4f[]{hand},0,hand.transformPosition(nail,new Vector3f()),bodyTip,130);
+            turn(hand,new Matrix4f[]{hand},0,hand.transformPosition(nail,new Vector3f()),bodyTip,112);
             if(bank>0)hand.rotate((float)Math.toRadians(-24*side*weight*bank),new Vector3f(nail).normalize());
         }else if(shoulder>=0&&elbow>=0){
             Matrix4f[] limb={transforms[shoulder],transforms[elbow],hand};
@@ -134,7 +134,7 @@ record SanctumDemonReach(int side,boolean wing,boolean palm,float weight,Vector3
             }else for(int i=1;i<=3;i++)points[i].set(bodyTip);
             for(int i=0;i<3;i++){
                 Vector3f end=i<2?limb[i+1].getTranslation(new Vector3f()):hand.transformPosition(nail,new Vector3f());
-                turn(limb[i],limb,i,end,points[i+1],i==0?97:i==1?132:95);
+                turn(limb[i],limb,i,end,points[i+1],i==0?86:i==1?107:76);
             }
         }
         return hand;

@@ -98,6 +98,16 @@ public final class TNNpcs {
     public static final RegistryObject<EntityType<DwarfHarginEntity>> DWARF_HARGIN =
             dwarf("dwarf_hargin", DwarfHarginEntity::new, 0.82F, 1.74F); // 族长
 
+    public static final java.util.Map<DwarfTrade, RegistryObject<EntityType<DwarfResident>>> CLAN_RESIDENTS = residents();
+
+    private static java.util.Map<DwarfTrade, RegistryObject<EntityType<DwarfResident>>> residents() {
+        var types = new java.util.EnumMap<DwarfTrade, RegistryObject<EntityType<DwarfResident>>>(DwarfTrade.class);
+        for (DwarfTrade trade : DwarfTrade.values()) {
+            types.put(trade, dwarf(trade.id, (type, level) -> new DwarfResident(type, level, trade), .8F, 1.7F));
+        }
+        return java.util.Collections.unmodifiableMap(types);
+    }
+
     private static <T extends DwarfNpcEntity> RegistryObject<EntityType<T>> dwarf(
             String id, EntityType.EntityFactory<T> factory, float width, float height) {
         return ENTITY_TYPES.register(id, () -> EntityType.Builder

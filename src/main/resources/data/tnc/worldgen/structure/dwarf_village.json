@@ -1,0 +1,6 @@
+{
+  "type": "tnc:dwarf_village",
+  "biomes": "#tnc:has_structure/dwarf_village",
+  "step": "underground_structures",
+  "spawn_overrides": {}
+}

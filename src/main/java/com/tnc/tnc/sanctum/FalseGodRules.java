@@ -11,7 +11,7 @@ final class FalseGodRules {
         GAZE("gaze","深渊凝视 · 立即背对双眼",46),
         TEARS("tears","血泪倾泻 · 离开滴血处",47),
         SCREAM("scream","裂口尖啸 · 远离血池和口部",50),
-        COMBO("combo","错乱连斩 · 刀印锁身时举盾，重掌落下前撤开",SanctumTimings.COMBO),
+        COMBO("combo","失律三击 · 斜掌锁身时举盾，重掌落下前撤开",SanctumTimings.COMBO),
         FIRE("fire","堕天业火 · 引开五柱，跳过余波",145),
         GRAB("grab","血肉献祭 · 横移避开爪线",67),
         FUNERAL("funeral","千翼葬礼 · 穿过弹雨，退至外圈",147),

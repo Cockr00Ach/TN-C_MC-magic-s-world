@@ -42,7 +42,24 @@ public class WarriorBasicAttackSoundTest {
     public static class State {
         public WarriorAnimation lastAnimation;
         public long lastAnimationAt=Long.MIN_VALUE,lastSlash=Long.MIN_VALUE;
+        public long interruptedUntil, finisherUntil;
+        public PendingCut pendingCut;
         public Map<WarriorMove,Long> lastSlashByMove=new EnumMap<>(WarriorMove.class);
+    }
+    public static class PendingCut {
+        public WarriorMove next;
+        public PendingCut(Stack stack,WarriorMove move,long tick) {}
+    }
+    public static class Weapons {
+        public static WarriorWeaponFamily family(Stack stack) {
+            if (!(stack.getItem() instanceof BronzeItem weapon)) return null;
+            return switch (weapon.profile) {
+                case DAO -> WarriorWeaponFamily.LONGSWORD;
+                case GREATSWORD -> WarriorWeaponFamily.GREATSWORD;
+                case HALBERD -> WarriorWeaponFamily.SPEAR;
+                default -> null;
+            };
+        }
     }
     public static class Network {
         static int animations;
@@ -64,6 +81,7 @@ public class WarriorBasicAttackSoundTest {
         String generated="com/tnc/tnc/warrior/BasicAttackSoundReplay";
         Map<String,String> map=new HashMap<>();
         map.put(owner,generated);map.put(owner+"$State",Type.getInternalName(State.class));
+        map.put(owner+"$PendingCut",Type.getInternalName(PendingCut.class));
         map.put("net/minecraft/server/level/ServerPlayer",Type.getInternalName(Player.class));
         map.put("net/minecraft/world/entity/player/Player",Type.getInternalName(Player.class));
         map.put("net/minecraft/server/level/ServerLevel",Type.getInternalName(Level.class));
@@ -75,6 +93,7 @@ public class WarriorBasicAttackSoundTest {
         map.put("net/minecraft/sounds/SoundEvent",Type.getInternalName(Sound.class));
         map.put("net/minecraft/sounds/SoundSource",Type.getInternalName(Source.class));
         map.put("com/tnc/tnc/warrior/WarriorAnimationPacket",Type.getInternalName(Network.class));
+        map.put("com/tnc/tnc/warrior/WarriorWeapons",Type.getInternalName(Weapons.class));
         Remapper names=new SimpleRemapper(map);ClassWriter result=new ClassWriter(ClassWriter.COMPUTE_MAXS);
         result.visit(Opcodes.V17,Opcodes.ACC_PUBLIC|Opcodes.ACC_SUPER,generated,null,Type.getInternalName(Boundary.class),null);
         body.accept(new MethodRemapper(result.visitMethod(Opcodes.ACC_PUBLIC|Opcodes.ACC_STATIC,body.name,names.mapMethodDesc(body.desc),null,null),names));

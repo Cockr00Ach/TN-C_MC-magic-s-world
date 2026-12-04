@@ -41,7 +41,34 @@ public final class SixElementGameTests {
     @GameTest(template="building_test_empty",batch="six_pvp_disable") public static void disabledPvpRejectsHarmfulStates(GameTestHelper h){var p=player(h,Element.DARK);var other=AdventureGameTests.player(h);other.setPos(p.position().add(0,0,3));boolean old=h.getLevel().getServer().isPvpAllowed();h.getLevel().getServer().setPvpAllowed(false);boolean enemy=ElementalTargets.enemy(p,other);h.getLevel().getServer().setPvpAllowed(old);clean(p);clean(other);h.assertTrue(!enemy,"PvP disabled players still considered hostile for curses");h.succeed();}
     @GameTest(template="building_test_empty",batch="six_buffs_consume") public static void storedChargeConsumedOncePerCast(GameTestHelper h){var p=player(h,Element.LIGHTNING);var e=effect(p,Ability.STORE_CHARGE,null);ElementalStates.mark(e,p,Ability.STORE_CHARGE,80,1.7);float first=ElementalStates.attackPower(p,Element.LIGHTNING),next=ElementalStates.attackPower(p,Element.LIGHTNING);clean(p);h.assertTrue(first>1.6&&next==1,"Stored lightning charge leaked across casts");h.succeed();}
     @GameTest(template="building_test_empty",batch="six_cc_diminish") public static void repeatedControlHasDiminishingDuration(GameTestHelper h){var p=player(h,Element.DARK);var t=target(h,p,0,5);int first=ElementalStates.controlDuration(t,80),second=ElementalStates.controlDuration(t,80),third=ElementalStates.controlDuration(t,80);clean(p,t);h.assertTrue(first>second&&second>third,"Repeated controls did not diminish");h.succeed();}
-    @GameTest(template="building_test_empty",batch="six_pillar_lifts",timeoutTicks=140) public static void rockPillarLiftsEightBlocksWithRealCollision(GameTestHelper h){var p=player(h,Element.EARTH);BlockPos base=p.blockPosition().below();h.getLevel().setBlockAndUpdate(base,Blocks.STONE.defaultBlockState());p.setOnGround(false);double y=p.getY();String failure=ElementalRuntime.prepare(p,960,new Intent(Ability.ROCK_RISE,0,0,0));h.assertTrue(failure.isEmpty(),"Real ground rejected by onGround flag: "+failure);h.runAfterDelay(90,()->{double height=p.getY()-y;boolean top=h.getLevel().getBlockState(base.above(8)).is(TemporaryRock.BLOCK);int mana=MagicStone.getOrNull(p).getMana();for(var pos:TemporaryRock.owned(p,p.position(),20))TemporaryRock.remove(h.getLevel(),pos);h.getLevel().setBlockAndUpdate(base,Blocks.AIR.defaultBlockState());clean(p);h.assertTrue(height==8&&top&&mana==472,"Pillar must lift 8 real blocks, got height="+height+" mana="+mana);h.succeed();});}
+    @GameTest(template="building_test_empty",batch="six_pillar_lifts",timeoutTicks=140) public static void rockPillarLiftsThreeBlocksWithRealCollision(GameTestHelper h){var p=player(h,Element.EARTH);BlockPos base=p.blockPosition().below();h.getLevel().setBlockAndUpdate(base,Blocks.STONE.defaultBlockState());p.setOnGround(false);double y=p.getY();String failure=ElementalRuntime.prepare(p,960,new Intent(Ability.ROCK_RISE,0,0,0));h.assertTrue(failure.isEmpty(),"Real ground rejected by onGround flag: "+failure);h.runAfterDelay(90,()->{double height=p.getY()-y;boolean top=h.getLevel().getBlockState(base.above(3)).is(TemporaryRock.BLOCK);int mana=MagicStone.getOrNull(p).getMana();for(var pos:TemporaryRock.owned(p,p.position(),20))TemporaryRock.remove(h.getLevel(),pos);h.getLevel().setBlockAndUpdate(base,Blocks.AIR.defaultBlockState());clean(p);h.assertTrue(height==3&&top&&mana==472,"Pillar must lift 3 real blocks, got height="+height+" mana="+mana);h.succeed();});}
+    @GameTest(template="building_test_empty",batch="six_partial_rock") public static void partialRockCollisionMatchesDeck(GameTestHelper h){
+        var p=player(h,Element.EARTH);
+        BlockPos pos=p.blockPosition().offset(3,0,0);
+        for(int q=1;q<=4;q++){
+            h.assertTrue(TemporaryRock.place(p,pos,60,q),"Rising deck place failed");
+            double top=h.getLevel().getBlockState(pos).getCollisionShape(h.getLevel(),pos).max(net.minecraft.core.Direction.Axis.Y);
+            h.assertTrue(Math.abs(top-q*.25)<1e-6,"Unexpected deck height "+top);
+            TemporaryRock.remove(h.getLevel(),pos);
+        }
+        clean(p);h.succeed();
+    }
+    @GameTest(template="building_test_empty",batch="six_rise_ceiling",timeoutTicks=110)
+    public static void lowCeilingStopsDeck(GameTestHelper h){
+        var p=player(h,Element.EARTH);
+        BlockPos feet=p.blockPosition();
+        h.getLevel().setBlockAndUpdate(feet.below(),Blocks.STONE.defaultBlockState());
+        h.getLevel().setBlockAndUpdate(feet.above(3),Blocks.STONE.defaultBlockState());
+        String rejected=ElementalRuntime.prepare(p,962,new Intent(Ability.ROCK_RISE,0,0,0));
+        h.assertTrue(rejected.isEmpty(),rejected);
+        h.runAfterDelay(75,()->{
+            double y=p.getY()-feet.getY();
+            boolean safe=y>=1 && p.getBoundingBox().maxY<=feet.getY()+3;
+            for(var pos:TemporaryRock.owned(p,p.position(),16))TemporaryRock.remove(h.getLevel(),pos);
+            h.getLevel().removeBlock(feet.above(3),false);h.getLevel().removeBlock(feet.below(),false);
+            clean(p);h.assertTrue(safe,"Deck lifted player into ceiling, deltaY="+y);h.succeed();
+        });
+    }
     @GameTest(template="building_test_empty",batch="six_pillar_moving") public static void movedPillarCasterIsRejectedBeforeDebit(GameTestHelper h){var p=player(h,Element.EARTH);BlockPos base=p.blockPosition().below();for(int x=0;x<=2;x++)h.getLevel().setBlockAndUpdate(base.offset(x,0,0),Blocks.STONE.defaultBlockState());String failure=ElementalRuntime.prepare(p,961,new Intent(Ability.ROCK_RISE,0,0,0));h.assertTrue(failure.isEmpty(),failure);p.setPos(p.position().add(1,0,0));h.runAfterDelay(40,()->{int mana=MagicStone.getOrNull(p).getMana();for(int x=0;x<=2;x++)h.getLevel().setBlockAndUpdate(base.offset(x,0,0),Blocks.AIR.defaultBlockState());clean(p);h.assertTrue(mana==500,"Moving away from pillar charged for no action");h.succeed();});}
     @GameTest(template="building_test_empty",batch="six_silence_cleanup") public static void silenceCarrierClearsWithOwnerLogout(GameTestHelper h){var p=player(h,Element.DARK);var t=target(h,p,0,5);ElementalStates.mark(effect(p,Ability.SILENCE,t),t,Ability.SILENCE,60,1);h.assertTrue(ElementalStates.silenced(t),"Silence did not block new casts");ElementalStates.removeOwner(p.getUUID());boolean leftover=ElementalStates.silenced(t);clean(p,t);h.assertTrue(!leftover,"Silence carrier remained after owner cleanup");h.succeed();}
     @GameTest(template="building_test_empty",batch="six_blind_cleanse") public static void cleanseRemovesWholeBlindCurse(GameTestHelper h){var p=player(h,Element.DARK);var t=target(h,p,0,5);ElementalStates.mark(effect(p,Ability.BLIND,t),t,Ability.BLIND,60,1);t.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.BLINDNESS,15));ElementalStates.cleanse(t,1);ElementalStates.tick();boolean marked=ElementalStates.has(t,Ability.BLIND),blind=t.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS);clean(p,t);h.assertTrue(!marked&&!blind,"Single cleanse removed carrier but left reapplying curse");h.succeed();}

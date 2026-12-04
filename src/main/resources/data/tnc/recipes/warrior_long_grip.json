@@ -1,21 +1,16 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "equipment",
-  "pattern": [
-    " S ",
-    " S ",
-    " L "
-  ],
-  "key": {
-    "L": {
-      "item": "minecraft:leather"
+  "ingredients": [
+    {
+      "item": "minecraft:stick"
     },
-    "S": {
+    {
       "item": "minecraft:stick"
     }
-  },
+  ],
   "result": {
     "item": "tnc:warrior_long_grip",
-    "count": 2
+    "count": 1
   }
 }

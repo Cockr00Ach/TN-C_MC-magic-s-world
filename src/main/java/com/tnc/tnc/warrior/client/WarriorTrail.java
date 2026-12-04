@@ -150,6 +150,20 @@ public final class WarriorTrail {
         if(key==null || family==null || family==WarriorWeaponFamily.BOW || !wielder.isAlive() || wielder.isSpectator()){
             STATES.remove(wielder.getId());return;
         }
+        // These authored cuts use the real held model with a short vanilla sweep at release.
+        // Clear history before both renderHeldTrail and the enlarged weapon's ghostVisibility.
+        if (wielder instanceof AbstractClientPlayer player
+                && (family==WarriorWeaponFamily.LONGSWORD || family==WarriorWeaponFamily.GREATSWORD)) {
+            var active=WarriorAnimationClient.active(player.getId());
+            if (active!=null || player.swinging) {
+                var action=active==null?com.tnc.tnc.warrior.WarriorAnimation.SLASH_LEFT:active.animation();
+                var clip=active==null?WarriorMartialClips.clip(action,stack):WarriorMartialClips.clip(active,stack);
+                if (clip!=null && clip.moves("bodyTravel")) {
+                    STATES.remove(player.getId());
+                    return;
+                }
+            }
+        }
         Vec3 camera=mc.gameRenderer.getMainCamera().getPosition();
         if(camera.distanceToSqr(wielder.position())>1024){STATES.remove(wielder.getId());return;}
         double time=now();

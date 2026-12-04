@@ -12,24 +12,11 @@
           }
         ]
       }
-    },
-    "has_leather": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": [
-              "minecraft:leather"
-            ]
-          }
-        ]
-      }
     }
   },
   "requirements": [
     [
-      "has_stick",
-      "has_leather"
+      "has_stick"
     ]
   ],
   "rewards": {

@@ -2,12 +2,15 @@ package com.tnc.tnc.warrior;
 
 import com.google.gson.JsonParser;
 import java.io.StringReader;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.client.renderer.block.model.BlockModel;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -26,6 +29,10 @@ class WarriorWeaponModelValidityTest {
                     assertTrue(obj.startsWith("tnc:models/") && Files.isRegularFile(models.getParent().getParent().resolve(obj.substring(4))),obj);
                 }
                 var model=BlockModel.fromStream(new StringReader(raw.toString()));
+                if (model.getElements().isEmpty() && raw.has("parent")) {
+                    Path assets=models.getParent().getParent().getParent();
+                    model.resolveParents(id->parent(assets,id));
+                }
                 assertFalse(model.getElements().isEmpty(),path+" has no grip fallback geometry");
                 for(var element:model.getElements())
                     assertTrue(element.faces.size()>=1&&element.faces.size()<=6,
@@ -36,5 +43,16 @@ class WarriorWeaponModelValidityTest {
         assertTrue(checked.containsAll(Set.of("dragon_sword.json","crimson_warblade.json",
                 "doom_scythe.json","sky_halberd.json")),"All four previously missing weapons must be validated");
         assertTrue(checked.size()>=7,"Validate the complete authored warrior batch");
+    }
+
+    private static BlockModel parent(Path assets, ResourceLocation id) {
+        Path path=assets.resolve(id.getNamespace()).resolve("models").resolve(id.getPath()+".json");
+        try (var reader=Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+            var model=BlockModel.fromStream(reader);
+            model.name=id.toString();
+            return model;
+        } catch (IOException error) {
+            throw new UncheckedIOException(error);
+        }
     }
 }

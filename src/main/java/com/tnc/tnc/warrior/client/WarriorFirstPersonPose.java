@@ -13,14 +13,44 @@ import net.minecraft.world.item.ItemStack;
 public final class WarriorFirstPersonPose {
     private WarriorFirstPersonPose() {}
     public static void apply(LivingEntity entity,ItemStack stack,ItemDisplayContext context,boolean left,PoseStack pose){
-        if(!context.firstPerson() || entity!=Minecraft.getInstance().player || !WarriorWeapons.bladed(stack)
+        WarriorBladeJoint.apply(entity,stack,context,left,pose);
+        if(!context.firstPerson() || entity!=Minecraft.getInstance().player
                 || left!=(entity.getMainArm()==HumanoidArm.LEFT)&&!com.tnc.tnc.bronze.BronzeTwinWeapon.active(entity))return;
         var family=WarriorWeapons.family(stack);
-        if(family==null)return;
+        var transition=WarriorViewTransition.hand(left);
+        if(family==null){transition.clear();return;}
+        boolean bow = family==com.tnc.tnc.warrior.WarriorWeaponFamily.BOW;
         var active=WarriorAnimationClient.active(entity.getId());
-        if(active==null)return;
+        boolean guardOrBreak=active!=null && (active.slot()==1 || active.slot()==2);
+        boolean explicitBow=bow && active!=null && (guardOrBreak || com.tnc.tnc.warrior.WarriorActionCue.of(active.slot())!=null);
+        boolean drawing=bow && entity.isUsingItem() && entity.getUsedItemHand()==net.minecraft.world.InteractionHand.MAIN_HAND
+                && entity.getUseItem().getItem()==stack.getItem();
+        if(drawing && !explicitBow){
+            transition.clear();
+            WarriorBowView.draw(entity,stack,context,left,pose);
+            WarriorBowView.remember(entity,stack,left,pose);
+            return;
+        }
+        float pending=bow?WarriorBowView.pendingDraw(entity,stack,left,active):0;
+        if(pending>0) {
+            transition.clear();
+            WarriorBowView.keepDraw(entity,stack,context,left,pose,pending);
+            return;
+        }
+        if(active==null || bow && !drawing && active.animation()==com.tnc.tnc.warrior.WarriorAnimation.BOW_CHARGE){
+            transition.clear();WarriorCarryView.apply(entity,stack,context,left,family,1,pose);return;
+        }
+        var clip=WarriorMartialClips.clip(active,stack);
+        boolean cameraTrack=clip!=null && clip.moves("viewStrength");
+        if(!cameraTrack)transition.clear();
+        boolean authored=cameraTrack || clip!=null && clip.moves("viewAngles");
+        boolean sword=family==com.tnc.tnc.warrior.WarriorWeaponFamily.LONGSWORD
+                || family==com.tnc.tnc.warrior.WarriorWeaponFamily.GREATSWORD;
+        if((sword && authored || cameraTrack) && (!entity.isUsingItem() || guardOrBreak || explicitBow))
+            WarriorSwordView.removeVanillaSwing(stack,left,pose);
+        WarriorCarryView.apply(entity,stack,context,left,family,1-active.weight(Minecraft.getInstance().getFrameTime()),pose);
         float charge=WarriorChargeVisual.scale(entity.getId(),Minecraft.getInstance().getFrameTime());
-        if(charge>0){
+        if(charge>0 && !authored){
             float t=active.progress(Minecraft.getInstance().getFrameTime());
             var key=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
             var profile=com.tnc.tnc.warrior.WeaponChargeRules.profile(key==null?"":key.getPath(),family);
@@ -33,24 +63,52 @@ public final class WarriorFirstPersonPose {
             pose.mulPose(Axis.ZP.rotationDegrees((sweep?-28+65*strike:8)*hand));
             return;
         }
-        if(active.hold())return;
+        if(active.hold() && !authored)return;
         float partial=Minecraft.getInstance().getFrameTime();
         float t=active.progress(partial),weight=active.weight(partial);
-        if(t>=1 || weight<=0)return;
+        if(cameraTrack) {
+            var blade=WarriorSwordView.blade(entity,stack,context,left);
+            var id=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
+            if(blade!=null && id!=null) {
+                if(bow && WarriorBowView.loose(entity,stack,left,active,blade,partial,pose)){
+                    transition.clear();return;
+                }
+                var grip=new org.joml.Vector3f();
+                var rotation=new org.joml.Quaternionf();
+                transition.sample(entity,id,family,left,active,clip,blade,partial,grip,rotation);
+                pose.translate(grip.x,grip.y,grip.z);
+                pose.mulPose(rotation);
+                var pivot=blade.grip();
+                pose.translate(-pivot.x,-pivot.y,-pivot.z);
+                return;
+            }
+            transition.clear();
+        }
         float raw=t;
-        t=WarriorHeavyMotion.progress(active.animation(),family,false,t);
-        boolean heavy=WarriorHeavyMotion.applies(active.animation(),family,false);
+        t=WarriorHeavyMotion.progress(active.animation(),family,active.hold(),t);
+        boolean heavy=WarriorHeavyMotion.applies(active.animation(),family,active.hold());
         if(heavy){
             float load=WarriorHeavyMotion.brace(raw)*weight;
             pose.translate(0,-load*.55,-Math.max(0,load)*.30);
         }
-        var clip=WarriorMartialClips.clip(active.animation(),stack);
-        if(clip!=null && WarriorMartialViewMotion.supports(clip.name())) {
-            var motion=WarriorMartialViewMotion.sample(clip,t,left);
-            pose.translate(motion.x()*weight,motion.y()*weight,motion.z()*weight);
-            pose.mulPose(Axis.XP.rotationDegrees(motion.pitch()*weight));
-            pose.mulPose(Axis.YP.rotationDegrees(motion.yaw()*weight));
-            pose.mulPose(Axis.ZP.rotationDegrees(motion.roll()*weight));
+        if(bow && !authored)return;
+        if(clip!=null && (cameraTrack || WarriorMartialViewMotion.supports(clip.name()))) {
+            var blade=authored && !cameraTrack?WarriorSwordView.blade(entity,stack,context,left):null;
+            var pivot=blade==null?new org.joml.Vector3f():blade.grip();
+            var hilt=new org.joml.Vector3f();
+            var rotation=new org.joml.Quaternionf();
+            var frame=WarriorMartialViewMotion.sample(clip,t,left);
+            if(sword && blade!=null)frame=WarriorSwordView.stroke(active.animation(),stack,t,left,blade,frame);
+            float degrees=net.minecraft.util.Mth.DEG_TO_RAD*weight;
+            rotation.rotationXYZ(frame.pitch()*degrees,frame.yaw()*degrees,frame.roll()*degrees);
+            hilt.set(pivot);
+            if(!sword)hilt.rotate(rotation);
+            hilt.add((float)frame.x()*weight,(float)frame.y()*weight,(float)frame.z()*weight);
+            var id=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
+            if(id!=null)WarriorHandoff.view(entity,left,id,active,hilt,rotation);
+            pose.translate(hilt.x,hilt.y,hilt.z);
+            pose.mulPose(rotation);
+            pose.translate(-pivot.x,-pivot.y,-pivot.z);
             return;
         }
         float x,y,z;
@@ -74,4 +132,5 @@ public final class WarriorFirstPersonPose {
     static float compress(float degrees,float limit){
         return (float)(limit*Math.tanh(degrees/100.0));
     }
+
 }

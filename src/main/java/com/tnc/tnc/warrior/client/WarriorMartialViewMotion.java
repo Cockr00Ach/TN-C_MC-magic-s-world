@@ -13,6 +13,14 @@ public final class WarriorMartialViewMotion {
                  clip.startsWith("iron_jian_mace_") || clip.startsWith("monk_spade_") || clip.startsWith("qimei_staff_"));
     }
     public static Frame sample(WarriorComboAnimations.Clip clip,float t,boolean left) {
+        if (clip.moves("viewAngles") && clip.moves("viewOffset")) {
+            float seconds = t * clip.lengthSeconds();
+            float[] rotation = clip.rotation("viewAngles", seconds);
+            float[] offset = clip.rotation("viewOffset", seconds);
+            int hand = left ? -1 : 1;
+            return new Frame(hand * offset[0] / 16, offset[1] / 16, offset[2] / 16,
+                    rotation[0], hand * rotation[1], hand * rotation[2]);
+        }
         var arm=clip.rotation("armRight",t*clip.lengthSeconds());
         var rest=clip.rotation("armRight",0);
         var root=clip.rotation("bone",t*clip.lengthSeconds());

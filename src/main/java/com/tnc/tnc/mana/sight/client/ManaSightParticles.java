@@ -81,7 +81,14 @@ public final class ManaSightParticles {
             RANDOM.setSeed(ManaHabitats.viewerSeed(viewer,world.dimension().location().hashCode())^world.getGameTime());
         }
         fade=entrance;while(OWNED.size()+EFFECTS.size()+SCENIC.size()>limit()){var list=!OWNED.isEmpty()?OWNED:!EFFECTS.isEmpty()?EFFECTS:SCENIC;list.remove(0).remove();}
-        OWNED.removeIf(p->{boolean expired=!p.isAlive()||world.getGameTime()-p.born>200||p.distanceToSqr(eye)>110*110;if(expired)p.remove();return expired;});
+        var collected=new HashMap<BlockPos,Boolean>();
+        OWNED.removeIf(p->{
+            var root=p.emissionRoot();
+            boolean expired=!p.isAlive()||world.getGameTime()-p.born>200||p.distanceToSqr(eye)>110*110
+                    ||root!=null&&collected.computeIfAbsent(root,at->com.tnc.tnc.life.routes.RouteSources.hasPlantCollector(world,at));
+            if(expired)p.remove();
+            return expired;
+        });
         if(sprites==null)return;
         boolean dead=com.tnc.tnc.arcana.client.ArcanaClient.deadMana||(world.dimension().equals(com.tnc.tnc.world.skyhaven.SkyhavenContent.KEY)&&eye.y<120);int quality=limit(), fill=ticks++==0?1800:0;double reach=range()-6;
         ManaHabitats.update(world,eye,sprites,dead);
@@ -90,7 +97,7 @@ public final class ManaSightParticles {
         if(dead&&!wasDead){OWNED.forEach(ManaSightParticle::remove);OWNED.clear();}wasDead=dead;
         int ambientBudget=Math.max(0,quality*3/4-EFFECTS.size()-SCENIC.size());
         if(!dead)ambient(eye,fill,reach,ambientBudget);
-        transfers(eye,flows,quality);
+        transfers(eye,flows,quality,collected);
     }
 
     private static void ambient(Vec3 eye,int fill,double reach,int ambientBudget){
@@ -124,12 +131,14 @@ public final class ManaSightParticles {
             if((ticks+hash)%17==0||fill>0){Vec3 at=heart.add((unit()-.5)*8,(unit()-.5)*8,(unit()-.5)*8);add(at,heart,color,2,0,(float)(2.0+unit()*2.8),.65f,95+RANDOM.nextInt(45),unit()*30);}
         }
     }
-    private static void transfers(Vec3 eye,Collection<ManaFlow> flows,int quality){
+    private static void transfers(Vec3 eye,Collection<ManaFlow> flows,int quality,Map<BlockPos,Boolean> collected){
         // Flow packets describe accepted energy only. Discrete grains always move source -> sink.
         var visible=flows.stream().filter(f->Math.min(eye.distanceToSqr(f.from()),eye.distanceToSqr(f.to()))<range()*range()).toList();
         int budget=quality/75;
         for(int i=0;i<visible.size()&&budget>0;i++){
             var f=visible.get(Math.floorMod(cursor+i,visible.size()));
+            if(f.kind()==ManaFlow.EMISSION && collected.computeIfAbsent(BlockPos.containing(f.from()),
+                    at->com.tnc.tnc.life.routes.RouteSources.hasPlantCollector(level,at)))continue;
             int n=Math.min(budget,f.kind()==ManaFlow.EMISSION?8:Math.min(22,7+f.amount()/3));
             for(int j=0;j<n;j++){
                 if(f.kind()==ManaFlow.EMISSION){double a=unit()*Math.PI*2;Vec3 end=f.from().add(Math.cos(a)*(1+unit()),.5+unit()*1.2,Math.sin(a)*(1+unit()));add(f.from(),end,f.color(),j==0?1:0,3,(float)(.10+unit()*.08),.95f,22+RANDOM.nextInt(18),unit()*30);}

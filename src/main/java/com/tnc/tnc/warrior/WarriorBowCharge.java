@@ -48,7 +48,12 @@ public final class WarriorBowCharge {
             if(move!=charge.move){if(mode==WarriorComboInputPacket.TAP){cancel(p);INTERRUPTED.remove(id);return false;}return true;}
             if(mode==WarriorComboInputPacket.HOLD && !charge.activated){activate(p,charge);return true;}
             if(mode==WarriorComboInputPacket.KEEPALIVE){charge.pulse=p.serverLevel().getGameTime();return true;}
-            if(mode==WarriorComboInputPacket.RELEASE){ACTIVE.remove(id);p.stopUsingItem();if(charge.activated)fire(p,charge);if(charge.family==WarriorWeaponFamily.BOW)WarriorAnimationPacket.release(p,charge.animation,20);return true;}
+            if(mode==WarriorComboInputPacket.RELEASE){
+                ACTIVE.remove(id);p.stopUsingItem();
+                if(charge.family==WarriorWeaponFamily.BOW)WarriorAnimationPacket.release(p,charge.animation,20);
+                if(charge.activated)fire(p,charge);
+                return true;
+            }
             return true;
         }
         var family=WarriorWeapons.family(p.getMainHandItem());
@@ -98,6 +103,7 @@ public final class WarriorBowCharge {
         }
         c.bow.hurtAndBreak(1,p,owner->owner.broadcastBreakEvent(net.minecraft.world.InteractionHand.MAIN_HAND));
         NEXT_SHOT.put(p.getUUID(),p.serverLevel().getGameTime()+10);
+        WarriorActionCue.BOW_LOOSE.play(p,7);
         p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.ARROW_SHOOT,SoundSource.PLAYERS,1,.7f+.4f*power);
         p.displayClientMessage(Component.literal(c.move==WarriorMove.HORIZONTAL?String.format(java.util.Locale.ROOT,"震荡箭 · 蓄力 %.1f×",WeaponChargeRules.multiplier(p.level().getGameTime()-c.start)):BowChargeRules.name(c.move)+" · "+Math.round(power*100)+"%"),true);
     }
@@ -107,7 +113,7 @@ public final class WarriorBowCharge {
         double mult=WeaponChargeRules.multiplier(p.level().getGameTime()-c.start);
         var profile=WeaponChargeRules.profile(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(c.bow.getItem()).getPath(),c.family);
         var attack=profile.release();
-        WarriorAnimationPacket.broadcast(p,attack,attack.durationTicks());
+        WarriorAnimationPacket.broadcast(p,attack,9,WarriorAnimationPacket.START,WarriorActionCue.CHARGE_RELEASE.id);
         double radius=profile.radius();
         int arc=profile.arc();
         var base=WarriorCombos.bySlot(c.family,0);

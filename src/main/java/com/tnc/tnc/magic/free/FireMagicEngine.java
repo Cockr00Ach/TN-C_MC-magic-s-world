@@ -359,7 +359,7 @@ public final class FireMagicEngine {
         if(reflecting||!(event.getSource().is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)||event.getSource().is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK))||!(event.getEntity() instanceof ServerPlayer owner)||!(event.getSource().getDirectEntity() instanceof LivingEntity attacker)||!ElementalTargets.enemy(owner,attacker)||owner.distanceToSqr(attacker)>25)return;
         for(var e:EFFECTS)if(e.owner==owner&&e.intent.ability()==Ability.FLAME_CLOAK&&e.age()<e.duration){
             long now=e.level.getGameTime();if(e.contacts.getOrDefault(attacker.getId(),0L)>now)continue;e.contacts.put(attacker.getId(),now+20);
-            reflecting=true;try{hurt(owner,attacker,e.intent,e.intent.damage());ignite(owner,attacker,e.intent,80);e.show(ElementalNetwork.IMPACT);}finally{reflecting=false;}break;
+            reflecting=true;try{hurt(owner,attacker,e.intent,e.intent.damage());ignite(owner,attacker,e.intent,80);Vec3 direction=attacker.getBoundingBox().getCenter().subtract(e.at).normalize();impact(e,e.at.add(direction.scale(owner.getBbWidth()*.5)),direction);}finally{reflecting=false;}break;
         }
     }
     private FireMagicEngine(){}
