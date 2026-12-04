@@ -1,18 +1,22 @@
 package com.tnc.tnc.warrior.forge.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.tnc.tnc.warrior.forge.BenchMenu;
 import com.tnc.tnc.warrior.forge.BenchNetwork;
 import com.tnc.tnc.warrior.forge.ForgeMaterial;
 import com.tnc.tnc.warrior.forge.ForgeWeaponCatalog;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.UUID;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -22,23 +26,35 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
-@Mod.EventBusSubscriber(modid="tnc",value=Dist.CLIENT,bus=Mod.EventBusSubscriber.Bus.MOD)
+@Mod.EventBusSubscriber(modid = "tnc", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
-    private static final int PAPER = 0xffe7decd, MUTED = 0xffb7b5a7, BRASS = 0xffedc579;
-    private static final int ROWS = 3;
-    private final List<Button> main = new ArrayList<>(), list = new ArrayList<>();
-    private final Button[] rows = new Button[ROWS];
-    private Button choose, materialButton, submit, collect, cancel, unbind, back, prev, next, refresh;
+    private static final int PAPER = 0xffeee5d5, MUTED = 0xffb8b8aa, BRASS = 0xffedc579;
+    private static final int ROW_COUNT = 3;
+    private static final int INFO_X = 10, INFO_WIDTH = 146;
+    private static final int ACTION_X = 162, ACTION_WIDTH = 70;
+    private static final int MATERIAL_LABEL_Y = BenchMenu.MATERIAL_Y - 11;
+
+    private enum View { LOADING, WORKERS, ORDERS, DESIGNS }
+    private enum ButtonStyle { NEUTRAL, PRIMARY, ROW }
+
+    private final WorkbenchButton[] rows = new WorkbenchButton[ROW_COUNT];
+    private List<AbstractWidget> orderControls = List.of(), mounted = List.of();
+    private WorkbenchButton choose, materialButton, minus, plus, submit, collect, cancel;
+    private WorkbenchButton back, previous, next, refresh;
     private EditBox search, amount;
-    private int quantity=1;
+    private int quantity = 1;
+    private int page, matchCount;
     private BenchMenu.Estimate estimate;
     private boolean picking;
-    private int page;
+    private View view;
     private ForgeMaterial material = ForgeMaterial.BASE;
     private ForgeWeaponCatalog.Entry design;
     private List<ForgeWeaponCatalog.Entry> matches = List.of();
     private List<BenchNetwork.Worker> workers = List.of();
     private UUID priorBound;
+    private String clippedHover;
+    private long hoverStarted;
+    private boolean overClippedText;
 
     public BenchScreen(BenchMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -47,73 +63,117 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     }
 
     @SubscribeEvent public static void register(FMLClientSetupEvent event) {
-        event.enqueueWork(()->MenuScreens.register(BenchNetwork.MENU,BenchScreen::new));
+        event.enqueueWork(() -> MenuScreens.register(BenchNetwork.MENU, BenchScreen::new));
     }
 
     public static void update(BenchNetwork.State state) {
-        var p = Minecraft.getInstance().player;
-        if (p != null && p.containerMenu instanceof BenchMenu view) view.update(state);
+        var player = Minecraft.getInstance().player;
+        if (player != null && player.containerMenu instanceof BenchMenu menu) menu.update(state);
     }
 
-    private Button button(int x, int y, int w, int h, String label, Button.OnPress action) {
-        return addRenderableWidget(Button.builder(Component.literal(label),action)
-                .bounds(leftPos+x,topPos+y,w,h).build());
+    private WorkbenchButton button(int x, int y, int width, int height, String title, ButtonStyle style, Runnable action) {
+        return new WorkbenchButton(leftPos+x, topPos+y, width, height, title, style, action);
+    }
+
+    private EditBox input(int x, int y, int width, String label) {
+        var box = new EditBox(font,leftPos+x,topPos+y+4,width,12,Component.literal(label));
+        box.setBordered(false);
+        box.setTextColor(PAPER);
+        return box;
     }
 
     @Override protected void init() {
         super.init();
-        main.clear();
-        list.clear();
+        mounted = List.of();
+        view = null;
         if (design == null) design = ForgeWeaponCatalog.ordered().stream().findFirst().orElse(null);
-        choose = button(8,23,104,18,"选择图样",b->{picking=true; resetList();});
-        materialButton = button(114,23,58,18,"",b->material=ForgeMaterial.values()[(material.ordinal()+1)%ForgeMaterial.values().length]);
-        var minus=button(175,23,16,18,"−",b->setQuantity(quantity-1));
-        var plus=button(216,23,16,18,"+",b->setQuantity(quantity+1));
-        amount=addRenderableWidget(new EditBox(font,leftPos+193,topPos+26,21,13,Component.literal("排单数量")));
+
+        choose = button(8,26,102,17,"选择图样",ButtonStyle.NEUTRAL,() -> {
+            picking = true;
+            resetPicker();
+        });
+        materialButton = button(114,26,56,17,"",ButtonStyle.NEUTRAL,() ->
+                material = ForgeMaterial.values()[(material.ordinal()+1)%ForgeMaterial.values().length]);
+        minus = button(174,26,16,17,"−",ButtonStyle.NEUTRAL,() -> setQuantity(quantity-1));
+        plus = button(216,26,16,17,"+",ButtonStyle.NEUTRAL,() -> setQuantity(quantity+1));
+        amount = input(198,26,14,"排单数量");
         amount.setMaxLength(2);
-        amount.setFilter(v->v.isEmpty() || v.matches("[0-9]{1,2}") && Integer.parseInt(v)<=64);
-        amount.setResponder(v->quantity=v.isEmpty()?0:Integer.parseInt(v));
+        amount.setFilter(value -> value.isEmpty() || value.matches("[0-9]{1,2}") && Integer.parseInt(value) <= 64);
+        amount.setResponder(value -> quantity = value.isEmpty() ? 0 : Integer.parseInt(value));
         setQuantity(quantity);
-        submit = button(165,45,67,17,"排单",b->menu.request(BenchNetwork.Kind.ORDER,null,design.id(),material,quantity));
-        collect = button(165,65,67,17,"领取成品",b->{var state=menu.state(); if(state!=null && state.readyOrder()!=null)
-            menu.request(BenchNetwork.Kind.CLAIM,state.readyOrder(),null,material);});
-        cancel=button(165,85,67,15,"撤回待工单",b->{var state=menu.state(); if (state!=null && state.cancelOrder()!=null)
-            menu.request(BenchNetwork.Kind.CANCEL,state.cancelOrder(),null,material);});
-        cancel.setTooltip(Tooltip.create(Component.literal("撤回最早尚未开工的一件")));
-        unbind = button(197,4,35,15,"解绑",b->menu.request(BenchNetwork.Kind.UNBIND,null,null,material));
-        unbind.setTooltip(Tooltip.create(Component.literal("领完订单并取空材料后可解绑")));
-        main.addAll(List.of(choose,materialButton,minus,plus,submit,collect,cancel,unbind));
-        search = addRenderableWidget(new EditBox(font,leftPos+10,topPos+25,137,14,Component.literal("搜索")));
+
+        submit = button(ACTION_X,47,ACTION_WIDTH,16,"排单",ButtonStyle.PRIMARY,() ->
+                menu.request(BenchNetwork.Kind.ORDER,null,design.id(),material,quantity));
+        collect = button(ACTION_X,68,ACTION_WIDTH,16,"领取成品",ButtonStyle.NEUTRAL,() -> {
+            var state = menu.state();
+            if (state != null && state.readyOrder() != null)
+                menu.request(BenchNetwork.Kind.CLAIM,state.readyOrder(),null,material);
+        });
+        cancel = button(ACTION_X,87,ACTION_WIDTH,15,"撤回待工单",ButtonStyle.NEUTRAL,() -> {
+            var state = menu.state();
+            if (state != null && state.cancelOrder() != null)
+                menu.request(BenchNetwork.Kind.CANCEL,state.cancelOrder(),null,material);
+        });
+        help(cancel,"撤回最早尚未开工的一件");
+        var unbind = button(196,5,36,15,"解绑",ButtonStyle.NEUTRAL,() ->
+                menu.request(BenchNetwork.Kind.UNBIND,null,null,material));
+        help(unbind,"领完订单并取空材料后可解绑");
+        orderControls = List.of(choose,materialButton,minus,amount,plus,submit,collect,cancel,unbind);
+
+        search = input(13,26,135,"搜索");
         search.setMaxLength(64);
-        search.setResponder(value->page=0);
-        prev = button(152,22,23,19,"‹",b->page=Math.max(0,page-1));
-        next = button(209,22,23,19,"›",b->page++);
-        back = button(194,4,38,15,"返回",b->{picking=false; resetList();});
-        refresh = button(194,4,38,15,"刷新",b->menu.request(BenchNetwork.Kind.REFRESH,null,null,material));
-        list.addAll(List.of(prev,next,back,refresh));
-        for (int i=0; i<ROWS; i++) {
-            final int line=i;
-            rows[i]=button(8,44+i*18,224,17,"",b->select(line));
-            list.add(rows[i]);
+        search.setResponder(value -> page = 0);
+        previous = button(155,26,18,17,"‹",ButtonStyle.NEUTRAL,() -> page--);
+        next = button(214,26,18,17,"›",ButtonStyle.NEUTRAL,() -> page++);
+        back = button(196,5,36,15,"返回",ButtonStyle.NEUTRAL,() -> {
+            picking = false;
+            resetPicker();
+        });
+        refresh = button(196,5,36,15,"刷新",ButtonStyle.NEUTRAL,() ->
+                menu.request(BenchNetwork.Kind.REFRESH,null,null,material));
+        for (int i=0; i<ROW_COUNT; i++) {
+            final int row = i;
+            rows[i] = button(8,47+i*19,224,16,"",ButtonStyle.ROW,() -> select(row));
         }
+        refreshLayout();
     }
 
-    private void setQuantity(int value) { amount.setValue(Integer.toString(Math.max(1,Math.min(64,value)))); }
+    private static void help(AbstractWidget control, String text) {
+        control.setTooltip(Tooltip.create(Component.literal(text)));
+        control.setTooltipDelay(450);
+    }
 
-    private void resetList() {
-        page=0;
+    private void setQuantity(int value) {
+        amount.setValue(Integer.toString(Math.max(1,Math.min(64,value))));
+    }
+
+    private void resetPicker() {
+        page = 0;
         search.setValue("");
-        search.setFocused(false);
+    }
+
+    private void mount(View nextView) {
+        if (view == nextView) return;
         setFocused(null);
+        mounted.forEach(this::removeWidget);
+        view = nextView;
+        // Some container overlays discover widgets from the screen. Register only controls on the current page.
+        mounted = switch (view) {
+            case LOADING -> List.of();
+            case ORDERS -> orderControls;
+            case WORKERS, DESIGNS -> List.of(search,previous,next,rows[0],rows[1],rows[2],
+                    view == View.WORKERS ? refresh : back);
+        };
+        mounted.forEach(this::addRenderableWidget);
     }
 
     private void select(int row) {
-        int index=page*ROWS+row;
-        if (picking && index<matches.size()) {
-            design=matches.get(index);
-            picking=false;
-            resetList();
-        } else if (menu.state()!=null && menu.state().bound()==null && index<workers.size()) {
+        int index = page*ROW_COUNT+row;
+        if (view == View.DESIGNS && index < matches.size()) {
+            design = matches.get(index);
+            picking = false;
+            resetPicker();
+        } else if (view == View.WORKERS && index < workers.size()) {
             menu.request(BenchNetwork.Kind.BIND,workers.get(index).id(),null,material);
         }
     }
@@ -123,138 +183,223 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     }
 
     private String fit(String text, int width) {
-        return font.width(text)<=width ? text : font.plainSubstrByWidth(text,width-font.width("…"))+"…";
+        return font.width(text) <= width ? text : font.plainSubstrByWidth(text,width-font.width("…"))+"…";
     }
 
     private void refreshLayout() {
-        var state=menu.state();
-        boolean bound=state!=null && state.bound()!=null;
-        if (state!=null && !java.util.Objects.equals(priorBound,state.bound())) {
-            picking=false; priorBound=state.bound(); resetList();
-        }
-        boolean selecting=state!=null && (!bound || picking);
-        main.forEach(b->b.visible=bound && !picking);
-        list.forEach(b->b.visible=selecting);
-        search.visible=selecting;
-        amount.visible=bound && !picking;
-        back.visible=selecting && bound;
-        refresh.visible=selecting && !bound;
-        if (bound && !picking) {
-            choose.setMessage(Component.literal(design==null?"无可用图样":fit("图样  "+design.title().getString(),97)));
-            choose.active=design!=null;
-            materialButton.setMessage(Component.literal(material.title+" ›"));
-            submit.active=design!=null && quantity>=1 && quantity<=64;
-            submit.setMessage(Component.literal(quantity<1?"输入数量":"排 "+quantity+" 件"));
-            estimate=design==null || quantity<1?null:menu.estimate(design,material,quantity);
-            cancel.active=state.cancelOrder()!=null;
-            collect.active=state.readyOrder()!=null;
+        var state = menu.state();
+        if (state == null) {
+            mount(View.LOADING);
             return;
         }
-        if (!selecting) return;
-        String query=search.getValue().strip().toLowerCase(Locale.ROOT);
-        search.setHint(Component.literal(bound?"搜兵器名称、种类或 ID":"搜索已雇工匠"));
-        if (bound) matches=ForgeWeaponCatalog.ordered().stream()
-                .filter(e->includes(e.title().getString(),query)||includes(e.id().toString(),query)||includes(e.group().title,query)).toList();
-        else workers=state.candidates().stream().filter(w->includes(w.name().getString(),query)||includes(w.id().toString(),query)).toList();
-        int count=bound?matches.size():workers.size();
-        page=Math.max(0,Math.min(page,Math.max(0,(count-1)/ROWS)));
-        prev.active=page>0;
-        next.active=(page+1)*ROWS<count;
-        for (int i=0;i<ROWS;i++) {
-            int index=page*ROWS+i;
-            rows[i].visible=index<count;
-            if (index<count) {
-                String name=bound?matches.get(index).title().getString()+"  ·  "+matches.get(index).group().title
-                        :workers.get(index).name().getString()+"  ·  "+workers.get(index).id().toString().substring(0,6);
-                rows[i].setMessage(Component.literal(fit(name,214)));
+        if (!Objects.equals(priorBound,state.bound())) {
+            priorBound = state.bound();
+            picking = false;
+            resetPicker();
+        }
+        mount(state.bound() == null ? View.WORKERS : picking ? View.DESIGNS : View.ORDERS);
+        if (view == View.ORDERS) {
+            choose.setMessage(Component.literal(design == null ? "无可用图样" : design.title().getString()+" ›"));
+            choose.active = design != null;
+            materialButton.setMessage(Component.literal(material.title+" ›"));
+            submit.active = design != null && quantity >= 1 && quantity <= 64;
+            submit.setMessage(Component.literal(quantity < 1 ? "输入数量" : "排单 "+quantity+" 件"));
+            minus.active = quantity > 1;
+            plus.active = quantity < 64;
+            estimate = submit.active ? menu.estimate(design,material,quantity) : null;
+            collect.active = state.readyOrder() != null;
+            cancel.active = state.cancelOrder() != null;
+            return;
+        }
+
+        String query = search.getValue().strip().toLowerCase(Locale.ROOT);
+        boolean designs = view == View.DESIGNS;
+        if (designs) {
+            matches = ForgeWeaponCatalog.ordered().stream()
+                    .filter(entry -> includes(entry.title().getString(),query)
+                            || includes(entry.id().toString(),query) || includes(entry.group().title,query)).toList();
+        } else {
+            workers = state.candidates().stream().filter(worker -> includes(worker.name().getString(),query)
+                    || includes(worker.id().toString(),query)).toList();
+        }
+        matchCount = designs ? matches.size() : workers.size();
+        page = Math.max(0,Math.min(page,pageCount()-1));
+        previous.active = page > 0;
+        next.active = page+1 < pageCount();
+        for (int i=0; i<ROW_COUNT; i++) {
+            int index = page*ROW_COUNT+i;
+            rows[i].active = rows[i].visible = index < matchCount;
+            if (rows[i].visible) {
+                String label = designs ? matches.get(index).title().getString()+"  ·  "+matches.get(index).group().title
+                        : workers.get(index).name().getString()+"  ·  "+workers.get(index).id().toString().substring(0,6);
+                rows[i].setMessage(Component.literal(label));
             }
         }
     }
 
+    private int pageCount() {
+        return Math.max(1,(matchCount+ROW_COUNT-1)/ROW_COUNT);
+    }
+
     @Override public boolean mouseScrolled(double x, double y, double scroll) {
-        if (search.visible && x>=leftPos && x<leftPos+imageWidth && y>=topPos+22 && y<topPos+100 && scroll!=0) {
-            page+=scroll<0?1:-1;
+        if ((view == View.WORKERS || view == View.DESIGNS) && x >= leftPos+8 && x < leftPos+232
+                && y >= topPos+26 && y < topPos+102 && scroll != 0) {
+            page += scroll < 0 ? 1 : -1;
             refreshLayout();
             return true;
         }
         return super.mouseScrolled(x,y,scroll);
     }
 
-    @Override public boolean keyPressed(int key,int scan,int mods) {
-        if (search.visible && search.isFocused() && key!=256) {
-            search.keyPressed(key,scan,mods);
-            return true;
-        }
-        if (amount.visible && amount.isFocused() && key!=256) {
-            amount.keyPressed(key,scan,mods);
+    @Override public boolean keyPressed(int key, int scan, int mods) {
+        if (getFocused() instanceof EditBox field && key != InputConstants.KEY_ESCAPE && key != InputConstants.KEY_TAB) {
+            field.keyPressed(key,scan,mods);
             return true;
         }
         return super.keyPressed(key,scan,mods);
     }
 
-    @Override public void render(GuiGraphics g,int mouseX,int mouseY,float partial) {
+    @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partial) {
         refreshLayout();
-        renderBackground(g);
-        super.render(g,mouseX,mouseY,partial);
-        renderTooltip(g,mouseX,mouseY);
-        var state=menu.state();
-        int x=mouseX-leftPos, y=mouseY-topPos;
-        if (state!=null && x>=74 && x<imageWidth && y>=106 && y<119 && !state.feedback().getString().isEmpty()) {
-            g.renderTooltip(font,state.feedback(),mouseX,mouseY);
-        } else if (state!=null && state.bound()!=null && !picking && x>=8 && x<160 && y>=43 && y<66 && estimate!=null) {
-            g.renderTooltip(font,Component.literal(y<55?"每件用料  "+estimate.recipe():stockPreview()),mouseX,mouseY);
-        } else if (state!=null && state.bound()!=null && !picking && x>=8 && x<160 && y>=65 && y<87) {
-            g.renderTooltip(font,Component.literal(state.condition()+"  ").append(state.product()),mouseX,mouseY);
+        overClippedText = false;
+        renderBackground(graphics);
+        super.render(graphics,mouseX,mouseY,partial);
+        if (!overClippedText) clippedHover = null;
+        renderTooltip(graphics,mouseX,mouseY);
+    }
+
+    private void fill(GuiGraphics graphics, int x, int y, int width, int height, int color) {
+        graphics.fill(leftPos+x,topPos+y,leftPos+x+width,topPos+y+height,color);
+    }
+
+    private void fieldBackground(GuiGraphics graphics, int x, int y, int width, EditBox field) {
+        fill(graphics,x,y,width,17,0xff171c19);
+        fill(graphics,x,y+16,width,1,field.isFocused() ? BRASS : 0xff555b50);
+    }
+
+    @Override protected void renderBg(GuiGraphics graphics, float partial, int mouseX, int mouseY) {
+        fill(graphics,0,0,imageWidth,imageHeight,0xff101513);
+        fill(graphics,1,1,imageWidth-2,imageHeight-2,0xff333b36);
+        fill(graphics,4,4,imageWidth-8,101,0xff232b26);
+        fill(graphics,4,6,2,13,BRASS);
+        fill(graphics,8,22,224,1,0xff44493e);
+        fill(graphics,8,104,224,1,0xff6b624d);
+        if (view == View.ORDERS) {
+            fieldBackground(graphics,193,26,20,amount);
+            fill(graphics,8,65,148,1,0xff454b3f);
+        } else if (view == View.WORKERS || view == View.DESIGNS) {
+            fieldBackground(graphics,8,26,143,search);
         }
-    }
-
-    private void well(GuiGraphics g,int x,int y) {
-        g.fill(x-1,y-1,x+17,y+17,0xff555950);
-        g.fill(x,y,x+16,y+16,0xff272c29);
-    }
-
-    @Override protected void renderBg(GuiGraphics g,float partial,int mouseX,int mouseY) {
-        int x=leftPos,y=topPos;
-        g.fill(x,y,x+imageWidth,y+imageHeight,0xff101514);
-        g.fill(x+1,y+1,x+imageWidth-1,y+imageHeight-1,0xff343a36);
-        g.fill(x+3,y+3,x+imageWidth-3,y+102,0xff202623);
-        g.fill(x+3,y+3,x+5,y+18,BRASS);
-        g.fill(x+7,y+103,x+imageWidth-7,y+104,0xff766448);
-        for (var slot:menu.slots) well(g,x+slot.x,y+slot.y);
+        for (var slot : menu.slots) {
+            fill(graphics,slot.x-1,slot.y-1,18,18,0xff555b50);
+            fill(graphics,slot.x,slot.y,16,16,0xff262c28);
+        }
     }
 
     private String stockPreview() {
-        return "可做 "+estimate.possible()+"/"+quantity+" 件"+(estimate.shortage().isEmpty()?"":" · 缺 "+estimate.shortage());
+        return "可做 "+estimate.possible()+"/"+quantity+" 件"
+                +(estimate.shortage().isEmpty() ? "" : " · 缺 "+estimate.shortage());
     }
 
-    @Override protected void renderLabels(GuiGraphics g,int mouseX,int mouseY) {
-        var state=menu.state();
-        String heading = state==null?"矮人工坊":state.bound()==null?"选择驻台工匠"
-                :picking?"选择兵器图样":"矮人工坊  ·  "+state.workerName().getString();
-        g.drawString(font,fit(heading,180),10,8,BRASS,false);
-        if (state==null) g.drawString(font,"正在读取工位…",10,48,MUTED,false);
-        else if (!search.visible) {
-            if (estimate!=null) {
-                g.drawString(font,fit("每件  "+estimate.recipe(),151),10,45,PAPER,false);
-                g.drawString(font,fit(stockPreview(),151),10,56,estimate.shortage().isEmpty()?MUTED:BRASS,false);
-            }
-            g.drawString(font,fit(state.condition()+"  "+state.product().getString(),148),10,69,PAPER,false);
-            int t=Math.min(60,Math.max(0,state.seconds()));
-            g.fill(10,82,156,85,0xff485048);
-            if (t>0) g.fill(10,82,10+146*t/60,85,BRASS);
-            g.drawString(font,"排队 "+state.waiting()+"   待领 "+state.ready()
-                    +(state.product().getString().isEmpty()?"":"   进度 "+(100*t/60)+"%"),10,90,MUTED,false);
+    @Override protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        var state = menu.state();
+        String heading = switch (view) {
+            case LOADING -> "矮人工坊";
+            case WORKERS -> "选择驻台工匠";
+            case DESIGNS -> "选择兵器图样";
+            case ORDERS -> "矮人工坊  ·  "+state.workerName().getString();
+        };
+        label(graphics,heading,10,9,179,BRASS,mouseX,mouseY);
+        if (view == View.LOADING) {
+            graphics.drawString(font,"正在读取工位…",10,53,MUTED,false);
+        } else if (view == View.ORDERS) {
+            drawOrders(graphics,state,mouseX,mouseY);
         } else {
-            int count=picking?matches.size():workers.size();
-            g.drawCenteredString(font,(page+1)+"/"+Math.max(1,(count+ROWS-1)/ROWS),192,28,MUTED);
-            if(count==0) g.drawString(font,state.bound()==null && search.getValue().isBlank()
-                    ?"暂无可绑定工匠，先雇佣一名矮人":"没有匹配的结果",10,53,PAPER,false);
+            if (search.getValue().isEmpty() && !search.isFocused()) {
+                String hint = view == View.DESIGNS ? "搜兵器名称、种类或 ID" : "搜索已雇工匠";
+                graphics.drawString(font,hint,13,31,MUTED,false);
+            }
+            String counter = (page+1)+"/"+pageCount();
+            graphics.drawString(font,counter,193-font.width(counter)/2,31,MUTED,false);
+            if (matchCount == 0) graphics.drawString(font,view == View.WORKERS && search.getValue().isBlank()
+                    ? "暂无可绑定工匠，先雇佣一名矮人" : "没有匹配的结果",10,53,PAPER,false);
         }
-        g.drawString(font,"材料仓",BenchMenu.SLOT_X,109,PAPER,false);
-        if (state!=null && !state.feedback().getString().isEmpty()) {
-            String message=state.feedback().getString();
-            g.drawString(font,fit(message,159),74,109,BRASS,false);
+        graphics.drawString(font,"材料仓",BenchMenu.SLOT_X,MATERIAL_LABEL_Y,PAPER,false);
+        if (state != null) label(graphics,state.feedback().getString(),74,MATERIAL_LABEL_Y,158,BRASS,mouseX,mouseY);
+        graphics.drawString(font,"背包",BenchMenu.SLOT_X,BenchMenu.INVENTORY_Y-11,MUTED,false);
+    }
+
+    private void drawOrders(GuiGraphics graphics, BenchNetwork.State state, int mouseX, int mouseY) {
+        if (estimate != null) {
+            label(graphics,"每件  "+estimate.recipe(),INFO_X,47,INFO_WIDTH,PAPER,mouseX,mouseY);
+            label(graphics,stockPreview(),INFO_X,57,INFO_WIDTH,estimate.shortage().isEmpty() ? MUTED : BRASS,mouseX,mouseY);
         }
-        g.drawString(font,"背包",BenchMenu.SLOT_X,142,MUTED,false);
+        String product = state.product().getString();
+        boolean waitingForMaterials = state.condition().startsWith("待料");
+        String status = state.condition()+(product.isEmpty() ? "" : "  ·  "+product);
+        label(graphics,status,INFO_X,71,INFO_WIDTH,waitingForMaterials ? BRASS : PAPER,mouseX,mouseY);
+
+        int progress = Math.min(60,Math.max(0,state.seconds()));
+        graphics.fill(INFO_X,83,INFO_X+INFO_WIDTH,86,0xff404b41);
+        if (progress > 0) graphics.fill(INFO_X,83,INFO_X+INFO_WIDTH*progress/60,86,BRASS);
+        String totals = "排队 "+state.waiting()+"  ·  待领 "+state.ready();
+        label(graphics,totals,INFO_X,91,108,MUTED,mouseX,mouseY);
+        if (!product.isEmpty()) {
+            String percent = (100*progress/60)+"%";
+            graphics.drawString(font,percent,INFO_X+INFO_WIDTH-font.width(percent),91,MUTED,false);
+        }
+    }
+
+    private void label(GuiGraphics graphics, String text, int x, int y, int width, int color, int mouseX, int mouseY) {
+        graphics.drawString(font,fit(text,width),x,y,color,false);
+        showClippedText(text,width,leftPos+x,topPos+y,font.lineHeight,mouseX,mouseY);
+    }
+
+    private void showClippedText(String text, int width, int x, int y, int height, int mouseX, int mouseY) {
+        if (mouseX < x || mouseX >= x+width || mouseY < y || mouseY >= y+height || font.width(text) <= width
+                || !menu.getCarried().isEmpty()) return;
+        overClippedText = true;
+        long now = Util.getMillis();
+        if (!text.equals(clippedHover)) {
+            clippedHover = text;
+            hoverStarted = now;
+        }
+        if (now-hoverStarted >= 450) setTooltipForNextRenderPass(font.split(Component.literal(text),176));
+    }
+
+    private final class WorkbenchButton extends AbstractButton {
+        private final ButtonStyle style;
+        private final Runnable action;
+
+        private WorkbenchButton(int x, int y, int width, int height, String title, ButtonStyle style, Runnable action) {
+            super(x,y,width,height,Component.literal(title));
+            this.style = style;
+            this.action = action;
+        }
+
+        @Override public void onPress() { action.run(); }
+
+        @Override protected void updateWidgetNarration(NarrationElementOutput output) {
+            defaultButtonNarrationText(output);
+        }
+
+        @Override protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partial) {
+            boolean highlighted = active && isHoveredOrFocused();
+            boolean primary = active && style == ButtonStyle.PRIMARY;
+            int surface = !active ? 0xff2e352f : primary ? (highlighted ? 0xffffd98e : BRASS)
+                    : highlighted ? 0xff48564b : 0xff36423a;
+            int edge = primary ? 0xff9b713a : highlighted ? BRASS : 0xff4e584b;
+            int textColor = !active ? 0xffa1a597 : primary ? 0xff2c2217 : PAPER;
+            int x = getX(), y = getY(), width = getWidth(), height = getHeight();
+            graphics.fill(x,y,x+width,y+height,surface);
+            if (active) graphics.fill(x,y+height-1,x+width,y+height,edge);
+            if (isFocused() && active) graphics.renderOutline(x,y,width,height,edge);
+
+            String full = getMessage().getString();
+            String caption = fit(full,width-8);
+            int textX = style == ButtonStyle.ROW ? x+6 : x+(width-font.width(caption))/2;
+            graphics.drawString(font,caption,textX,y+(height-font.lineHeight)/2,textColor,false);
+            showClippedText(full,width-8,x+4,y,height,mouseX,mouseY);
+        }
     }
 }
