@@ -161,6 +161,12 @@ public class TNMod
     public static final RegistryObject<Item> ECLIPSE_SCYTHE = warriorBlade("eclipse_scythe", Tiers.NETHERITE, 6, -2.9F, 1800);
     public static final RegistryObject<Item> LAMINATED_HORN_BOW = ITEMS.register("laminated_horn_bow",
             () -> new com.tnc.tnc.warrior.WarriorOrnateBowItem(0, 730));
+    public static final RegistryObject<Item> MYTHIC_ZHULONG = warriorBlade("mythic_zhulong", Tiers.IRON, 6, -2.5F, 1400);
+    public static final RegistryObject<Item> MYTHIC_SUMERU = warriorBlade("mythic_sumeru", Tiers.IRON, 6, -3.0F, 1000);
+    public static final RegistryObject<Item> MYTHIC_THUNDER = warriorBlade("mythic_thunder", Tiers.IRON, 5, -3.2F, 1200);
+    public static final RegistryObject<Item> MYTHIC_YINGLONG = warriorBlade("mythic_yinglong", Tiers.NETHERITE, 5, -2.5F, 1750);
+    public static final RegistryObject<Item> MYTHIC_SOLAR_BOW = ITEMS.register("mythic_solar_bow",
+            () -> new com.tnc.tnc.warrior.WarriorOrnateBowItem(2, 800));
 
     private static RegistryObject<Item> warriorBlade(String id, net.minecraft.world.item.Tier material,
             int damage, float speed, int durability) {

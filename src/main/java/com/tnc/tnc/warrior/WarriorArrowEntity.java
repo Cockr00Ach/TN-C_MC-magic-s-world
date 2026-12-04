@@ -23,7 +23,12 @@ public final class WarriorArrowEntity extends Arrow {
     public void setStyle(int style){entityData.set(STYLE,Math.max(0,Math.min(2,style)));}
     public static int bowStyle(ItemStack bow){
         var id=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(bow.getItem());
-        return id!=null&&id.getPath().equals("ember_bow")?2:id!=null&&id.getPath().equals("moon_bow")?1:0;
+        if (id == null) return 0;
+        return switch (id.getPath()) {
+            case "ember_bow", "mythic_solar_bow" -> 2;
+            case "moon_bow" -> 1;
+            default -> 0;
+        };
     }
     public static WarriorArrowEntity create(Level level,LivingEntity owner,ItemStack ammo,ItemStack bow){
         int style=ammo.getItem() instanceof WarriorArrowItem item?item.style():bowStyle(bow);

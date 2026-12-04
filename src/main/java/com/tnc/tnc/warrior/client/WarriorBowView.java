@@ -2,8 +2,6 @@ package com.tnc.tnc.warrior.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.tnc.tnc.warrior.WarriorActionCue;
-import com.tnc.tnc.warrior.WarriorWeaponFamily;
-import com.tnc.tnc.warrior.WarriorWeapons;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -24,20 +22,42 @@ final class WarriorBowView {
     private static int lastDrawAge;
     private static boolean drawnLeft;
 
-    /** A camera rig for the five approved 3-D bows. Their arrows point along local -X. */
+    private record DrawAnchors(float lineY, float restingNock, float[] nocks, float[] tips) {
+        float nock(int age) { return nocks[pullStage(age)]; }
+        float tip(int age) { return tips[pullStage(age)]; }
+    }
+
+    private static final DrawAnchors STANDARD = new DrawAnchors(7.916665f, 11.17f,
+            new float[]{12f, 13.5f, 14.66667f}, new float[]{-1.16667f, .33333f, 1.5f});
+    private static final DrawAnchors HORN = new DrawAnchors(7.916665f, 9.45f,
+            new float[]{10.5f, 12.16667f, 13.5f}, new float[]{-2.66667f, -1f, .5f});
+    // Centres of the string and the arrow tip in the four exported solar OBJ states.
+    private static final DrawAnchors SOLAR = new DrawAnchors(8f, 11.9585f,
+            new float[]{14.06974f, 16.74398f, 18.99597f}, new float[]{-.45687f, 2.21737f, 4.46936f});
+
+    private static int pullStage(int age) { return age >= 18 ? 2 : age >= 13 ? 1 : 0; }
+
+    private static DrawAnchors anchors(ItemStack stack) {
+        var id = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        if (id == null || !id.getNamespace().equals("tnc")) return null;
+        return switch (id.getPath()) {
+            case "bow", "moon_bow", "storm_bow", "ember_bow" -> STANDARD;
+            case "laminated_horn_bow" -> HORN;
+            case "mythic_solar_bow" -> SOLAR;
+            default -> null;
+        };
+    }
+
+    /** Camera-relative aim for the authored 3-D bows, with arrows along local -X. */
     static void draw(LivingEntity entity,ItemStack stack,ItemDisplayContext context,boolean left,PoseStack pose) {
-        var id=ForgeRegistries.ITEMS.getKey(stack.getItem());
-        if(id==null || !id.getNamespace().equals("tnc"))return;
-        boolean horn=id.getPath().equals("laminated_horn_bow");
-        if(!horn && !id.getPath().equals("bow") && !id.getPath().equals("moon_bow")
-                && !id.getPath().equals("storm_bow") && !id.getPath().equals("ember_bow"))return;
+        var geometry = anchors(stack);
+        if (geometry == null) return;
         int age=entity.getTicksUsingItem();
         float time=age+Minecraft.getInstance().getFrameTime();
         float u=Mth.clamp(time/18f,0,1);
         float pull=u*u*(3-2*u);
         float side=left?-1:1;
-        // The three pull models move both ends of the shaft. Centre the exposed tip face.
-        float tip=age>=18?(horn?.5f:1.5f):age>=13?(horn?-1f:.33333f):(horn?-2.66667f:-1.16667f);
+        float tip = geometry.tip(age);
         var display=modelDisplay(entity,stack,context,left);
 
         // The nock lies on the near, lower side of the sightline, clear of the optical axis.
@@ -48,7 +68,7 @@ final class WarriorBowView {
         var sight=new org.joml.Matrix3f().setColumn(0,back).setColumn(1,up).setColumn(2,normal);
         var desired=new Matrix4f().translation(side*.21f*(1-pull),-.20f*(1-pull),-1.52f-.055f*pull)
                 .rotate(new Quaternionf().setFromNormalized(sight)).scale(.96f)
-                .translate(-(tip-8)/16f,-(7.916665f-8)/16f,0)
+                .translate(-(tip-8)/16f,-(geometry.lineY()-8)/16f,0)
                 .mul(new Matrix4f(display).invert());
         // Cancel just the model display transform. The baked renderer applies it again after
         // this hook, so the same matrix places the real model, weapon hand and string hand.
@@ -132,29 +152,21 @@ final class WarriorBowView {
         return true;
     }
 
-    private static float nockX(boolean horn,int age) {
-        return age>=18?(horn?13.5f:14.66667f):age>=13?(horn?12.16667f:13.5f):(horn?10.5f:12f);
-    }
-
     static Vector3f stringGrip(LivingEntity entity,ItemStack stack,ItemDisplayContext context,boolean left,PoseStack item,
                                boolean drawing,WarriorAnimationClient.Active action,float pluck) {
-        var key=ForgeRegistries.ITEMS.getKey(stack.getItem());
-        if(key==null || !key.getNamespace().equals("tnc"))return null;
-        String id=key.getPath();
-        if(!(id.equals("bow") || id.equals("moon_bow") || id.equals("storm_bow") || id.equals("ember_bow")
-                || id.equals("laminated_horn_bow")))return null;
-        boolean horn=id.equals("laminated_horn_bow");
-        float nock=horn?9.45f:11.17f;
+        var geometry = anchors(stack);
+        if (geometry == null) return null;
+        float nock = geometry.restingNock();
         float pending=pendingDraw(entity,stack,left,action);
-        if(drawing)nock=nockX(horn,entity.getTicksUsingItem());
-        else if(pending>0)nock=Mth.lerp(pending,nock,nockX(horn,lastDrawAge));
+        if(drawing)nock=geometry.nock(entity.getTicksUsingItem());
+        else if(pending>0)nock=Mth.lerp(pending,nock,geometry.nock(lastDrawAge));
         else if(action!=null && action.slot()==WarriorActionCue.BOW_LOOSE.id && entity.getUUID().equals(shooter)
                 && left==drawnLeft && stack.getItem()==drawnItem.getItem() && Math.abs(action.startTick()-lastDraw)<=3) {
             float t=action.progress(Minecraft.getInstance().getFrameTime());
-            nock=Mth.lerp(Math.min(1,t/.55f),nockX(horn,lastDrawAge),nock);
+            nock=Mth.lerp(Math.min(1,t/.55f),geometry.nock(lastDrawAge),nock);
         }
         var display=modelDisplay(entity,stack,context,left);
-        var hand=display.transformPosition(new Vector3f((nock-8)/16f,(7.916665f-8)/16f,0));
+        var hand=display.transformPosition(new Vector3f((nock-8)/16f,(geometry.lineY()-8)/16f,0));
         item.last().pose().transformPosition(hand).add((left?1:-1)*.045f*pluck,.025f*pluck,.115f*pluck);
         if(pending>0 && pending<1)hand.lerp(new Vector3f(left?.52f:-.52f,-.80f,-.22f),1-pending);
         return hand;

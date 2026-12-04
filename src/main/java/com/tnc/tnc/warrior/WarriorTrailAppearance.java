@@ -36,6 +36,11 @@ public final class WarriorTrailAppearance {
             case "white_bone_scythe" -> 0xE9D4AF;
             case "eclipse_scythe" -> 0xCD7CC3;
             case "laminated_horn_bow" -> 0xD9AC72;
+            case "mythic_zhulong" -> 0xE35053;
+            case "mythic_sumeru" -> 0x7FA4F0;
+            case "mythic_thunder" -> 0x62D8ED;
+            case "mythic_yinglong" -> 0x4BD5C8;
+            case "mythic_solar_bow" -> 0xFFC166;
             default->0x70B7ED;
         };
         int core=switch(element){

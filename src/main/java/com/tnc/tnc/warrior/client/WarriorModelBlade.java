@@ -57,6 +57,14 @@ final class WarriorModelBlade {
                 if(grip==null && json.has("tnc_grip")){
                     var g=json.getAsJsonArray("tnc_grip");grip=new Vec3(g.get(0).getAsDouble(),g.get(1).getAsDouble(),g.get(2).getAsDouble());
                 }
+                // A Forge OBJ can supply its own axis without a Java cuboid list.
+                if (grip != null && json.has("tnc_blade_tip")) {
+                    var point = json.getAsJsonArray("tnc_blade_tip");
+                    var tip = new Vec3(point.get(0).getAsDouble(), point.get(1).getAsDouble(), point.get(2).getAsDouble());
+                    if (Double.isFinite(tip.lengthSqr()) && tip.distanceToSqr(grip) > 1e-9) {
+                        return Optional.of(new Blade(grip.scale(1/16.0), tip.scale(1/16.0)));
+                    }
+                }
                 if(json.has("elements"))break;
                 if(!json.has("parent"))return Optional.empty();path=ResourceLocation.parse(json.get("parent").getAsString());
             }
