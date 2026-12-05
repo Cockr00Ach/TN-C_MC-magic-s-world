@@ -1,15 +1,30 @@
-newmtl m0
+newmtl haft
 Ka 0 0 0
 Kd 1 1 1
 map_Kd tnc:item/weapon_surfaces/crescent_guandao_haft
 
-newmtl m1
+newmtl steel
 Ka 0 0 0
 Kd 1 1 1
 map_Kd tnc:item/weapon_surfaces/crescent_guandao_body
 
-newmtl m2
+newmtl edge
 Ka 0 0 0
 Kd 1 1 1
-map_Kd tnc:item/arsenal_26/crescent_guandao
+map_Kd tnc:item/weapon_surfaces/crescent_guandao_body
+
+newmtl spine
+Ka 0 0 0
+Kd 1 1 1
+map_Kd tnc:item/weapon_surfaces/crescent_guandao_body
+
+newmtl bronze
+Ka 0 0 0
+Kd 1 1 1
+map_Kd tnc:item/weapon_surfaces/crescent_guandao_body
+
+newmtl silk
+Ka 0 0 0
+Kd 1 1 1
+map_Kd tnc:item/weapon_surfaces/crescent_guandao_body
 
