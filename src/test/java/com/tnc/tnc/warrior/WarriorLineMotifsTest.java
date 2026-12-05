@@ -129,8 +129,7 @@ class WarriorLineMotifsTest {
         for (var motif : Motif.values()) {
             var model = WarriorLineMotifs.model(motif);
             assertFalse(model.plates().isEmpty(), motif.name());
-            int maxPlates = motif == Motif.GUAN_YU ? 2400 : 600;
-            assertTrue(model.plates().size() <= maxPlates, motif.name());
+            assertTrue(model.plates().size() <= 600, motif.name());
             var groups = model.strokes().stream().map(WarriorLineMotifs.Stroke::group)
                     .collect(java.util.stream.Collectors.toSet());
             for (var plate : model.plates()) {
