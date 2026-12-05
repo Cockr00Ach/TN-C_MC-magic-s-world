@@ -40,8 +40,7 @@ public final class WarriorLineMotifRenderer {
     private static final RenderType BODY = RenderType.entityTranslucentEmissive(
             ResourceLocation.fromNamespaceAndPath("tnc", "textures/entity/beam_white.png"));
     private static final MultiBufferSource.BufferSource BUFFER = MultiBufferSource.immediateWithBuffers(
-            Map.of(BODY, new BufferBuilder(262144),
-                    WarriorUltimateRadianceRenderType.TYPE, new BufferBuilder(131072)), new BufferBuilder(16384));
+            Map.of(BODY, new BufferBuilder(393216)), new BufferBuilder(16384));
     private static ClientLevel world;
     private static final int MAX_CUES = 6;
     private static final int MAX_DRAWN = 4;
@@ -109,7 +108,6 @@ public final class WarriorLineMotifRenderer {
         Vec3 camera = event.getCamera().getPosition();
         var mc = Minecraft.getInstance();
         VertexConsumer body = new WarriorEffectVertexConsumer(BUFFER.getBuffer(BODY));
-        VertexConsumer glow = WarriorUltimateRadianceRenderType.buffer(BUFFER);
         int drawn = 0;
         for (var source : CUES.values().stream().sorted(Comparator.comparingDouble(
                 cue -> mc.player != null && cue.entityId() == mc.player.getId() ? -1 : cue.origin().distanceToSqr(camera))).toList()) {
@@ -128,7 +126,7 @@ public final class WarriorLineMotifRenderer {
             Vec3 at = cue.origin().add(cue.forward().scale(offset.z)).add(cue.side().scale(offset.x)).add(0, offset.y, 0);
             double scale = cue.motif() == Motif.DRAGON ? .75 + .4 * WarriorLineMotifs.smooth(progress / .6) : 1;
             if (cue.motif() == Motif.CRANE) at = at.add(0, .45 * WarriorLineMotifs.smooth(progress), 0);
-            draw(body, glow, new Frame(cue.motif(), at, cue.forward(), cue.side(), progress, motion, scale, alpha), camera, distance);
+            draw(body, new Frame(cue.motif(), at, cue.forward(), cue.side(), progress, motion, scale, alpha), camera, distance);
         }
         var champions = new ArrayList<WeaponChampionEntity>();
         for (var entity : world.entitiesForRendering()) {
@@ -157,15 +155,14 @@ public final class WarriorLineMotifRenderer {
             var at = boss.getPosition(event.getPartialTick()).add(forward.scale(-1.35))
                     .add(0, motif == Motif.FALCON ? .8 : .25, 0);
             double scale = Math.min(1.2, .75 + boss.getBbHeight() * .12);
-            draw(body, glow, new Frame(motif, at, forward, side, hit ? 1 : progress,
+            draw(body, new Frame(motif, at, forward, side, hit ? 1 : progress,
                     WarriorChampionMotifs.motion(progress, hit), scale, alpha), camera, distance);
             drawn++;
         }
         BUFFER.endBatch(BODY);
-        BUFFER.endBatch(WarriorUltimateRadianceRenderType.TYPE);
     }
 
-    private static void draw(VertexConsumer body, VertexConsumer glow, Frame frame, Vec3 camera, double distance) {
+    private static void draw(VertexConsumer body, Frame frame, Vec3 camera, double distance) {
         var model = WarriorLineMotifs.model(frame.motif());
         int stride = distance > 24 ? 2 : 1;
         double reveal = WarriorLineMotifs.reveal(frame.progress());
@@ -187,6 +184,10 @@ public final class WarriorLineMotifRenderer {
             // Keep incised lines dark. Only the broad, light-coloured accents get an emissive core.
             int color = stroke.color();
             boolean lit = stroke.width() >= .020 && ((color >> 16 & 255) + (color >> 8 & 255) + (color & 255)) >= 490;
+            int coreRed = (color >> 16 & 255) * 4 / 5 + 51;
+            int coreGreen = (color >> 8 & 255) * 4 / 5 + 51;
+            int coreBlue = (color & 255) * 4 / 5 + 51;
+            int coreColor = coreRed << 16 | coreGreen << 8 | coreBlue;
             for (int i = 0; i < stroke.points().size() - 1 && i < revealed; i += stride) {
                 int end = Math.min(i + stride, stroke.points().size() - 1);
                 Vec3 a = stroke.points().get(i), b = stroke.points().get(end);
@@ -194,7 +195,8 @@ public final class WarriorLineMotifRenderer {
                 Vec3 near = transform(frame, stroke.group(), a, camera);
                 Vec3 far = transform(frame, stroke.group(), b, camera);
                 tube(body, near, far, stroke.width() * frame.scale(), stroke.color(), frame.alpha() * .82f);
-                if (lit) tube(glow, near, far, stroke.width() * frame.scale() * .24, color, frame.alpha() * .25f);
+                // Share the pigment's depth sorting so a rear accent cannot shine through a front panel.
+                if (lit) tube(body, near, far, stroke.width() * frame.scale() * .24, coreColor, frame.alpha() * .65f);
             }
         }
     }

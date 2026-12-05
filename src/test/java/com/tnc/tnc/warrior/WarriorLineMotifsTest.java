@@ -157,25 +157,34 @@ class WarriorLineMotifsTest {
         Files.writeString(output, new Gson().toJson(models));
     }
 
-    @Test void translucentContoursAndGlowUseSeparateVertexBatches() throws Exception {
+    @Test void pigmentAndBrightContoursShareASortedEntityBatch() throws Exception {
         var type = new org.objectweb.asm.tree.ClassNode();
         try (var input = getClass().getResourceAsStream("/com/tnc/tnc/warrior/client/WarriorLineMotifRenderer.class")) {
             assertNotNull(input);
             new org.objectweb.asm.ClassReader(input).accept(type, org.objectweb.asm.ClassReader.SKIP_DEBUG);
         }
         var initializer = type.methods.stream().filter(method -> method.name.equals("<clinit>")).findFirst().orElseThrow();
-        boolean separateBuffers = false, entityShader = false;
+        boolean fixedBuffer = false, entityShader = false;
         for (var instruction : initializer.instructions) {
             if (instruction instanceof org.objectweb.asm.tree.MethodInsnNode call) {
                 if (call.owner.equals("net/minecraft/client/renderer/MultiBufferSource")) {
-                    assertNotEquals("immediate", call.name, "Switching one builder aliases the main contour consumer to the glow batch");
-                    separateBuffers |= call.name.equals("immediateWithBuffers");
+                    fixedBuffer |= call.name.equals("immediateWithBuffers");
                 }
                 entityShader |= call.owner.equals("net/minecraft/client/renderer/RenderType")
                         && call.name.equals("entityTranslucentEmissive");
             }
         }
-        assertTrue(separateBuffers);
+        assertTrue(fixedBuffer);
         assertTrue(entityShader, "Spatial strokes use the standard textured entity shader path");
+        var render = type.methods.stream().filter(method -> method.name.equals("render")).findFirst().orElseThrow();
+        int consumers = 0;
+        for (var instruction : render.instructions) {
+            if (instruction instanceof org.objectweb.asm.tree.MethodInsnNode call) {
+                assertFalse(call.owner.endsWith("WarriorUltimateRadianceRenderType"),
+                        "A separate additive pass draws rear contours through the front pigment");
+                if (call.name.equals("getBuffer")) consumers++;
+            }
+        }
+        assertEquals(1, consumers, "Pigment and bright cores must enter one sorted translucent batch");
     }
 }
