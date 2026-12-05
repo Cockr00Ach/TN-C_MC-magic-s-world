@@ -5,7 +5,7 @@
     "metal": "tnc:block/art_copper",
     "iron": "tnc:block/art_iron",
     "cloth": "tnc:block/art_linen",
-    "glass": "tnc:block/energy_glass",
+    "glass": "tnc:block/mana_lantern_glass_dark",
     "green": "tnc:block/art_leaf",
     "paper": "tnc:block/art_paper",
     "stone": "tnc:block/energy_stone",
@@ -89,22 +89,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#glass"
+          "texture": "#glass",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "south": {
-          "texture": "#glass"
+          "texture": "#glass",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "east": {
-          "texture": "#glass"
+          "texture": "#glass",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "west": {
-          "texture": "#glass"
+          "texture": "#glass",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "up": {
-          "texture": "#glass"
+          "texture": "#glass",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "down": {
-          "texture": "#glass"
+          "texture": "#glass",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         }
       }
     },

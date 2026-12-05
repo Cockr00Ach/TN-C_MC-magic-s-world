@@ -87,6 +87,10 @@ public final class ForgePreviewCommand {
         } else {
             upgradePreviewSmith(level, state.floorY);
         }
+        for (var pos : java.util.List.of(new BlockPos(-1,state.floorY+1,-1),new BlockPos(2,state.floorY+1,1))) {
+            if (level.isEmptyBlock(pos)) station(level,pos.getX(),pos.getY(),pos.getZ(),
+                    pos.getX()<0 ? WarriorForgeContent.BELLOWS : WarriorForgeContent.PRESS);
+        }
         if (state.supplied.add(player.getUUID())) {
             giveStarterKit(player);
             state.setDirty();
@@ -101,9 +105,9 @@ public final class ForgePreviewCommand {
                 ? "预览工坊已就绪：左炉、中砧、右槽；身后展示廊有四种可直接试打的热坯。"
                 : "已回到预览工坊；保留现有坯料、成品和箱中物资，没有重置或重复发放。"), false);
         player.sendSystemMessage(Component.literal(
-                "主工位可完整走一遍：铁锭入炉 → 空手取热坯上砧 → 持锤落锤 → 空手取去淬火 → 回砧装柄。"));
+                "先到左侧炉口，手持四块铁锭右键投入。放好后去炉旁压风箱。"));
         player.sendSystemMessage(Component.literal(hasHammer
-                ? "主手已装备锻造锤。先看坯料上的引导，短按轻敲、按住后松开重击。"
+                ? "主手已装备锻造锤。看坯身的厚处，按住，到金带松手。"
                 : "未找到背包中的锻造锤；请从左侧物资箱取备用锤。"));
         return 1;
     }
@@ -263,6 +267,7 @@ public final class ForgePreviewCommand {
             tag.putString("MakerName", player.getGameProfile().getName());
             tag.putUUID("WorkId", UUID.randomUUID());
             ForgeSession session = new ForgeSession(ForgePattern.values()[i]);
+            session.handForged = true; session.firePhase = ForgeSession.FIRE_TARGET;
             session.heat = 750;
             session.takeFromFire();
             session.strokes = 0;
@@ -278,7 +283,7 @@ public final class ForgePreviewCommand {
         if (!(level.getBlockEntity(new BlockPos(-4, y + 1, 2)) instanceof Container chest)) return;
         ItemStack[] contents = {
                 new ItemStack(WarriorForgeContent.HAMMER), new ItemStack(Items.IRON_INGOT, 64),
-                new ItemStack(Items.COAL, 32), new ItemStack(Items.WATER_BUCKET),
+                new ItemStack(Items.WATER_BUCKET),
                 new ItemStack(WarriorForgeContent.SWORD_GRIP, 4),
                 new ItemStack(WarriorForgeContent.LONG_GRIP, 4),
                 new ItemStack(WarriorForgeContent.MACE_GRIP, 4),
@@ -292,7 +297,6 @@ public final class ForgePreviewCommand {
     private static void giveStarterKit(ServerPlayer player) {
         give(player, new ItemStack(WarriorForgeContent.HAMMER));
         give(player, new ItemStack(Items.IRON_INGOT, 32));
-        give(player, new ItemStack(Items.COAL, 16));
         give(player, new ItemStack(Items.WATER_BUCKET));
         give(player, new ItemStack(WarriorForgeContent.SWORD_GRIP, 2));
         give(player, new ItemStack(WarriorForgeContent.LONG_GRIP, 2));

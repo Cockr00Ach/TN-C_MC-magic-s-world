@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "tnc:block/forge_assembly_stand",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "tnc:block/forge_assembly_stand",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "tnc:block/forge_assembly_stand",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "tnc:block/forge_assembly_stand",
+      "y": 270
+    }
+  }
+}

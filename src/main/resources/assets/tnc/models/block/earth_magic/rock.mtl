@@ -1,0 +1,19 @@
+newmtl compressed-seam
+Kd 1 1 1
+map_Kd tnc:effects/free_earth/compressed-seam
+
+newmtl layered-shale
+Kd 1 1 1
+map_Kd tnc:effects/free_earth/layered-shale
+
+newmtl lithic-core
+Kd 1 1 1
+map_Kd tnc:effects/free_earth/lithic-core
+
+newmtl mica-fracture
+Kd 1 1 1
+map_Kd tnc:effects/free_earth/mica-fracture
+
+newmtl walkable-slab
+Kd 1 1 1
+map_Kd tnc:effects/free_earth/walkable-slab

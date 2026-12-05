@@ -5,7 +5,8 @@ public record ForgeBilletSection(ForgeBilletSection.Point far, ForgeBilletSectio
                                  ForgeBilletSection.Point ridge, ForgeBilletSection.Point belly,
                                  ForgeBilletSection.Point near, ForgeBilletSection.Point underNear,
                                  ForgeBilletSection.Point underFar) {
-    public static final float ANVIL_TOP = 1.127f;
+    public static final float ANVIL_FACE = 13f / 16;
+    public static final float ANVIL_TOP = ANVIL_FACE + .002f;
     private static final float[] STATIONS = {0, .09f, .18f, .24f, .32f, .42f, .54f, .66f, .77f, .87f, .94f, 1};
 
     public record Point(float x, float y, float z) {
@@ -54,9 +55,9 @@ public record ForgeBilletSection(ForgeBilletSection.Point far, ForgeBilletSectio
     }
 
     private static ForgeBilletSection profile(ForgeSession s, float u) {
-        float length = (float)s.pattern.workLength(s.strokes);
-        float x = (float)s.pattern.workStart(s.strokes) + length*u;
-        float phase = clamp(s.strokes/12f), h = height(s.pattern,phase);
+        float length = (float)s.pattern.workLength(s.profileStep());
+        float x = (float)s.pattern.workStart(s.profileStep()) + length*u;
+        float phase = clamp(s.profileStep()/12f), h = height(s.pattern,phase);
         float stock = switch(s.pattern) {
             case MACE -> .115f;
             case GUANDAO -> .137f;
@@ -89,6 +90,14 @@ public record ForgeBilletSection(ForgeBilletSection.Point far, ForgeBilletSectio
                 far=near=.093f-.033f*u+.014f*smooth((u-.83f)/.11f);
                 bevel=.085f;h*=1-.29f*phase*u;
             }
+        }
+        if (s.handForged) {
+            float position = Math.max(0,Math.min(s.worked.length-1,u*s.worked.length-.5f));
+            int index = (int)position;
+            float local = lerp(s.worked[index],s.worked[Math.min(index+1,s.worked.length-1)],position-index) / 100f;
+            phase = local;
+            h = lerp(.17f, h * .68f, local);
+            stock *= 1 - .23f * local;
         }
         float shape=.32f+.68f*phase;
         far=lerp(stock,far,shape);near=lerp(stock,near,shape);

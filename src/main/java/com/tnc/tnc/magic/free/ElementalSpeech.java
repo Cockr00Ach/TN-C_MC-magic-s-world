@@ -24,8 +24,26 @@ public final class ElementalSpeech {
         var ability = candidate.get().ability();
         if (text.isBlank()) return ability.label;
         String heard = text.replaceAll("\\s+", "");
+        // Under a matching elemental keyword, accept a dropped syllable only when
+        // two other syllables of the entire short command still corroborate it.
+        if (heard.length() >= 2) {
+            for (String alias : ability.aliases) {
+                if (alias.length() != heard.length() + 1) continue;
+                for (int gap = 0; gap < alias.length(); gap++) {
+                    if (samePronunciation(heard, alias.substring(0,gap) + alias.substring(gap+1))) {
+                        return ability.label;
+                    }
+                }
+            }
+        }
+        // Whole transcript only. These pairs have a detected acoustic keyword and
+        // differ by an onset or nasal coda; neither spelling is a standalone alias.
+        if (ability == ElementalIntent.Ability.SHATTER_ROCK && heard.equals("风严")
+                || ability == ElementalIntent.Ability.CONDUCTIVE && heard.equals("搞电影")) {
+            return ability.label;
+        }
         for (String alias : ability.aliases) {
-            if (heard.length() == 1 && alias.length() >= 2
+            if (heard.length() == 1 && !heard.equals("影") && !heard.equals("印") && alias.length() >= 2
                     && (samePronunciation(heard, alias.substring(0, 1))
                     || samePronunciation(heard, alias.substring(alias.length() - 1)))) return ability.label;
             for (int at = 0; at + alias.length() <= heard.length(); at++) {

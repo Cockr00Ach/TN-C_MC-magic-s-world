@@ -1,8 +1,8 @@
 {
-  "sourceCommit": "6214f441a54574b44e543fff61f927fb00151bf5",
+  "sourceCommit": "0888f30fed1d99856a95cec27c4f9d98340f45de",
   "sourceTrees": {
-    "src/main": "5a38a8af5e872750511db62552f5ffb5043c26b8",
-    "build.gradle": "a02305ae5e54a9ab03cf44e7666531e64b933845",
+    "src/main": "0e3e8bcd95f6b23092be24dd6509450181dc62eb",
+    "build.gradle": "b2a455b89e92f9e76013b28fe520834c63eb1313",
     "gradle.properties": "221940de3a996a25dde293417d320a6c184b2f36",
     "settings.gradle": "758df8b3aff684c767e6121a5549e4f0d934d2b4",
     "gradle/wrapper": "70acb378054fe4fa598ea78e240dc3fa18cd63ee"
@@ -11,8 +11,8 @@
     "id": "tnc",
     "folder": "mods",
     "name": "tnc-1.0.0.jar",
-    "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-6214f441a545/tnc-1.0.0.jar",
-    "size": 170029676,
-    "sha256": "fd54cf655115053dabf14dc2dd689832cb65401fafe118c9b94705bad8a0cfac"
+    "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-0888f30fed1d/tnc-1.0.0.jar",
+    "size": 203965674,
+    "sha256": "cdbf99b441911ba39868c24c94fa743233add84fa0c628f45201259c872ae445"
   }
 }

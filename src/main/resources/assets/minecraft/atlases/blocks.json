@@ -3,6 +3,11 @@
     {
       "type": "minecraft:single",
       "resource": "tnc:spell_projectile/wind_tornado"
+    },
+    {
+      "type": "minecraft:directory",
+      "source": "effects/free_earth",
+      "prefix": "effects/free_earth/"
     }
   ]
 }

@@ -1,0 +1,593 @@
+{
+ "version": 1,
+ "interpolation": "linear",
+ "spells": {
+  "BALL": {
+   "clock": "contact",
+   "anchor": "contact",
+   "channel": "radial_splash",
+   "keys": [
+    [
+     0.0,
+     0.12
+    ],
+    [
+     0.38,
+     0.66
+    ],
+    [
+     1.0,
+     0.94
+    ]
+   ],
+   "meshes": []
+  },
+  "BLADE": {
+   "clock": "contact",
+   "anchor": "contact",
+   "channel": "edge_break",
+   "keys": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.28,
+     0.37
+    ],
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "meshes": []
+  },
+  "SPEAR": {
+   "clock": "form",
+   "anchor": "projectile",
+   "channel": "tip_front",
+   "keys": [
+    [
+     0.0,
+     0.08
+    ],
+    [
+     0.48,
+     0.46
+    ],
+    [
+     0.86,
+     0.94
+    ],
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "meshes": []
+  },
+  "CANNON": {
+   "clock": "contact",
+   "anchor": "contact",
+   "channel": "crown_height",
+   "keys": [
+    [
+     0.0,
+     0.08
+    ],
+    [
+     0.31,
+     0.91
+    ],
+    [
+     0.7,
+     0.53
+    ],
+    [
+     1.0,
+     0.06
+    ]
+   ],
+   "meshes": []
+  },
+  "SWORD": {
+   "clock": "form",
+   "anchor": "projectile",
+   "channel": "spine_front",
+   "keys": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.28,
+     0.16
+    ],
+    [
+     0.75,
+     0.84
+    ],
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "meshes": []
+  },
+  "ARROW": {
+   "clock": "contact",
+   "anchor": "contact",
+   "channel": "spray_alpha",
+   "keys": [
+    [
+     0.0,
+     0.92
+    ],
+    [
+     0.27,
+     0.58
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ],
+   "meshes": []
+  },
+  "DISC": {
+   "clock": "active",
+   "anchor": "projectile",
+   "channel": "rim_turn_deg",
+   "keys": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     1080.0
+    ]
+   ],
+   "meshes": []
+  },
+  "SHURIKEN": {
+   "clock": "contact",
+   "anchor": "contact",
+   "channel": "tip_fold_deg",
+   "keys": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.28,
+     23.0
+    ],
+    [
+     0.72,
+     72.0
+    ],
+    [
+     1.0,
+     86.0
+    ]
+   ],
+   "meshes": []
+  },
+  "AXE": {
+   "clock": "contact",
+   "anchor": "contact",
+   "channel": "sheet_spread",
+   "keys": [
+    [
+     0.0,
+     0.09
+    ],
+    [
+     0.3,
+     0.76
+    ],
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "meshes": []
+  },
+  "HAMMER": {
+   "clock": "contact",
+   "anchor": "contact",
+   "channel": "face_depth_scale",
+   "keys": [
+    [
+     0.0,
+     1.0
+    ],
+    [
+     0.18,
+     0.32
+    ],
+    [
+     0.44,
+     0.64
+    ],
+    [
+     1.0,
+     0.09
+    ]
+   ],
+   "meshes": []
+  },
+  "WHIP": {
+   "clock": "active",
+   "anchor": "sweep_segment",
+   "channel": "tip_lag_ticks",
+   "keys": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.3,
+     2.2
+    ],
+    [
+     0.64,
+     1.0
+    ],
+    [
+     0.84,
+     0.25
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ],
+   "meshes": [
+    "water/whip-tip"
+   ],
+   "additionalTracks": [
+    {
+     "clock": "active",
+     "anchor": "sweep_segment",
+     "channel": "root_yaw_deg",
+     "keys": [
+      [
+       0,
+       -48
+      ],
+      [
+       0.5,
+       0
+      ],
+      [
+       1,
+       48
+      ]
+     ]
+    },
+    {
+     "clock": "active",
+     "anchor": "sweep_segment",
+     "channel": "mid_lag_ticks",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       0.38,
+       1.15
+      ],
+      [
+       0.8,
+       0.48
+      ],
+      [
+       1,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  "TENTACLE": {
+   "clock": "active",
+   "anchor": "sweep_segment",
+   "channel": "curl_deg",
+   "keys": [
+    [
+     0.0,
+     42.0
+    ],
+    [
+     0.32,
+     68.0
+    ],
+    [
+     0.66,
+     25.0
+    ],
+    [
+     1.0,
+     37.0
+    ]
+   ],
+   "meshes": [],
+   "additionalTracks": [
+    {
+     "clock": "active",
+     "anchor": "sweep_segment",
+     "channel": "mid_lift_blocks",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       0.25,
+       0.23
+      ],
+      [
+       0.54,
+       0.32
+      ],
+      [
+       0.83,
+       0.07
+      ],
+      [
+       1,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  "DRILL": {
+   "clock": "loop",
+   "anchor": "projectile",
+   "channel": "axial_roll_deg",
+   "keys": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     360.0
+    ]
+   ],
+   "meshes": []
+  },
+  "WAVE": {
+   "clock": "loop",
+   "anchor": "wave_front",
+   "channel": "lip_pitch_deg",
+   "keys": [
+    [
+     0.0,
+     -8.0
+    ],
+    [
+     0.42,
+     14.0
+    ],
+    [
+     0.74,
+     5.0
+    ],
+    [
+     1.0,
+     -8.0
+    ]
+   ],
+   "meshes": []
+  },
+  "TSUNAMI": {
+   "clock": "loop",
+   "anchor": "wave_front",
+   "channel": "crown_pitch_deg",
+   "keys": [
+    [
+     0.0,
+     -12.0
+    ],
+    [
+     0.24,
+     3.0
+    ],
+    [
+     0.62,
+     36.0
+    ],
+    [
+     0.86,
+     20.0
+    ],
+    [
+     1.0,
+     -12.0
+    ]
+   ],
+   "meshes": [
+    "water/wave-crown"
+   ]
+  },
+  "GEYSER": {
+   "clock": "pulse",
+   "anchor": "ground",
+   "channel": "plume_height_scale",
+   "keys": [
+    [
+     0.0,
+     0.21
+    ],
+    [
+     0.29,
+     1.0
+    ],
+    [
+     0.64,
+     0.87
+    ],
+    [
+     1.0,
+     0.21
+    ]
+   ],
+   "meshes": []
+  },
+  "VORTEX": {
+   "clock": "loop",
+   "anchor": "ground",
+   "channel": "spiral_turn_deg",
+   "keys": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     360.0
+    ]
+   ],
+   "meshes": []
+  },
+  "DRAGON": {
+   "clock": "contact",
+   "anchor": "dragon_head",
+   "channel": "jaw_deg",
+   "keys": [
+    [
+     0.0,
+     3.0
+    ],
+    [
+     0.24,
+     28.0
+    ],
+    [
+     0.46,
+     34.0
+    ],
+    [
+     0.62,
+     1.0
+    ],
+    [
+     1.0,
+     3.0
+    ]
+   ],
+   "meshes": [
+    "water/dragon-jaw"
+   ],
+   "additionalTracks": [
+    {
+     "clock": "active",
+     "anchor": "dragon_spine",
+     "channel": "sample_lag_ticks_by_body_fraction",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       0.15,
+       0.5
+      ],
+      [
+       0.4,
+       2.4
+      ],
+      [
+       0.72,
+       4.8
+      ],
+      [
+       1,
+       7.2
+      ]
+     ]
+    }
+   ]
+  },
+  "BUBBLE": {
+   "clock": "contact",
+   "anchor": "target_center",
+   "channel": "closure",
+   "keys": [
+    [
+     0.0,
+     0.04
+    ],
+    [
+     0.33,
+     0.48
+    ],
+    [
+     0.72,
+     0.94
+    ],
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "meshes": [
+    "water/bubble-seam"
+   ],
+   "additionalTracks": [
+    {
+     "clock": "contact",
+     "anchor": "target_center",
+     "channel": "shell_opacity",
+     "keys": [
+      [
+       0,
+       0.05
+      ],
+      [
+       0.25,
+       0.28
+      ],
+      [
+       0.72,
+       0.48
+      ],
+      [
+       1,
+       0.23
+      ]
+     ]
+    }
+   ]
+  },
+  "NET": {
+   "clock": "contact",
+   "anchor": "contact",
+   "channel": "lateral_scale",
+   "keys": [
+    [
+     0.0,
+     0.12
+    ],
+    [
+     0.34,
+     0.59
+    ],
+    [
+     0.72,
+     1.05
+    ],
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "meshes": []
+  }
+ }
+}

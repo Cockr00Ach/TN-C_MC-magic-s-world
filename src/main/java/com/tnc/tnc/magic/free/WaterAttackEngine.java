@@ -79,7 +79,7 @@ final class WaterAttackEngine {
             this.shape = intent.shape();
             this.aim = aim;
             this.position = eye;
-            this.velocity = aim.scale(intent.speed());
+            this.velocity = shape.behavior==Behavior.SWEEP ? Vec3.ZERO : aim.scale(intent.speed());
         }
     }
 
@@ -159,7 +159,7 @@ final class WaterAttackEngine {
             case SEEK -> seeking(attack, age);
             default -> advanceSegment(attack, attack.position.add(attack.velocity), false);
         };
-        if (!finished && age % UPDATE_INTERVAL == 0) track(attack);
+        if (!finished && (attack.shape.behavior==Behavior.SWEEP || age % UPDATE_INTERVAL == 0)) track(attack);
         return finished;
     }
 
@@ -211,6 +211,7 @@ final class WaterAttackEngine {
             track(attack);
             return false;
         }
+        if(attack.shape.behavior==Behavior.BOLT || attack.shape.behavior==Behavior.SEEK)impact(attack,stop,12,-1);
         return finish(attack, stop);
     }
 
@@ -234,6 +235,7 @@ final class WaterAttackEngine {
     }
 
     private static boolean eligible(ServerPlayer owner, LivingEntity target) {
+        if (!MentorPracticeCast.permits(owner, target)) return false;
         return target != owner && target.isAlive() && !target.isSpectator()
                 && !target.isAlliedTo(owner) && !owner.isAlliedTo(target)
                 && (!(target instanceof Player player) || owner.canHarmPlayer(player));
@@ -251,7 +253,7 @@ final class WaterAttackEngine {
         } else {
             double strength = attack.shape.behavior == Behavior.WAVE ? 1.25 : .28;
             knockback(attack, target, attack.velocity, strength * attack.intent.knockback());
-            if (attack.shape.behavior == Behavior.WAVE || attack.shape.behavior == Behavior.PIERCE) {
+            if (attack.shape.behavior == Behavior.WAVE || attack.shape.behavior == Behavior.PIERCE || attack.shape.behavior == Behavior.BOLT || attack.shape.behavior == Behavior.SEEK) {
                 impact(attack, at, 12, -1);
             }
         }
@@ -405,11 +407,11 @@ final class WaterAttackEngine {
         if(attack.intent.has(DURABLE)&&age%20==0)attack.struck.clear();
         double yaw = Math.toRadians(Mth.lerp((double) age / duration, -48, 48));
         Vec3 direction = attack.aim.yRot((float) yaw);
-        attack.velocity = direction.scale(attack.intent.speed());
         double reach = (attack.shape == Shape.TENTACLE ? 1.8 : 2.1) * scaleMultiplier(attack);
         Vec3 end = attack.position.add(direction.scale(reach));
         BlockHitResult wall = trace(attack, attack.position, end);
         if (wall.getType() != HitResult.Type.MISS) end = beforeWall(attack.position, wall.getLocation());
+        attack.velocity=end.subtract(attack.position); // Sweep packets carry the wall-clipped span.
         for (Contact hit : contacts(attack, attack.position, end, attack.intent.radius() * .65)) {
             strike(attack, hit.target(), hit.at());
         }
@@ -525,7 +527,7 @@ final class WaterAttackEngine {
     }
 
     private static void impact(Attack attack, Vec3 at, int duration, int anchor) {
-        showNearby(attack.level, attack.viewers, event(attack, IMPACT, at, Vec3.ZERO, duration, anchor));
+        showNearby(attack.level, attack.viewers, event(attack, IMPACT, at, attack.velocity, duration, anchor));
     }
 
     private static boolean finish(Attack attack, Vec3 at) {

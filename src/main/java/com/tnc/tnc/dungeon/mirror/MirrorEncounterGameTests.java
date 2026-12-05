@@ -189,6 +189,8 @@ public final class MirrorEncounterGameTests {
                     var row=members.getCompound(p.getStringUUID());
                     var copy=(EchoDouble)l.getEntity(row.getUUID("Entity"));
                     h.assertTrue(copy!=null&&copy.ownerId().equals(p.getUUID())&&copy.getName().getString().equals(p.getGameProfile().getName()),"Correct profile and name");
+                    h.assertTrue(MirrorFight.target(copy)==null&&!copy.hurt(l.damageSources().playerAttack(p),2),
+                            "Both reflections stay still and protected while the shared introduction begins");
                     if(phase==MirrorFight.MAGIC)h.assertTrue(copy.getMainHandItem().is(p==a?Items.STICK:Items.BONE),"Real held equipment reflected");
                     else h.assertTrue(copy.getOffhandItem().is(Items.SHIELD)&&p.getOffhandItem().is(Items.SHIELD)&&MirrorFight.silent(p),"Both sides have duel kit and silence");
                     copy.die(l.damageSources().playerAttack(p));
@@ -201,6 +203,7 @@ public final class MirrorEncounterGameTests {
                 throw new GameTestAssertException("Reflections returning");
             }
             h.assertTrue(core.exposed(),"Wait for shutters");
+            h.assertTrue(l.getGameTime()>=s.getLong("Opened"),"Wait for the shared core closeup to finish");
             h.assertTrue(core.hurt(l.damageSources().playerAttack(b),1),"One point breaks the exposed mirror");
             h.assertTrue(!core.hurt(l.damageSources().playerAttack(a),1)&&r.state().clear(room.id()),"Exactly one settlement");
             for(var p:party){

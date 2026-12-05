@@ -25,7 +25,7 @@ public final class WarriorModelGrip {
             if (resource.isEmpty()) return Optional.empty();
             try (var reader = resource.get().openAsReader()) {
                 var json = JsonParser.parseReader(reader).getAsJsonObject();
-                if (!json.has("tnc_grip")) return Optional.empty();
+                if (!json.has("tnc_grip")) return WarriorModelBlade.legacyAxis(id).map(WarriorModelBlade.Blade::grip);
                 var v = json.getAsJsonArray("tnc_grip");
                 if (v.size()!=3) return Optional.empty();
                 var grip = new Vec3(v.get(0).getAsDouble()/16, v.get(1).getAsDouble()/16, v.get(2).getAsDouble()/16);

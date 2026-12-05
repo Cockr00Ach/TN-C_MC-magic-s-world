@@ -25,7 +25,8 @@ public final class TownProtection {
         if(com.tnc.tnc.skyacademy.AcademyLessons.trainingProtected(p,pos))return true;
         var level=p.serverLevel();
         if(HousingService.plotAt(level,pos)!=null||HousingService.isOwnedPosition(level,pos))return !HousingService.mayDecorate(p,pos);
-        return town(level,pos)&&!com.tnc.tnc.skyacademy.AcademyPracticeAccess.circuit(p,pos);
+        return town(level,pos)&&!com.tnc.tnc.skyacademy.AcademyPracticeAccess.circuit(p,pos)
+                && !com.tnc.tnc.skyacademy.AcademyPracticeAccess.farmMachine(p,pos);
     }
     public static boolean hazard(net.minecraft.world.level.BlockGetter world,BlockPos pos){return world instanceof ServerLevel l&&((com.tnc.tnc.npc.SkyIslandAnchors.isComplete(l)&&town(l,pos))||HousingService.isOwnedPosition(l,pos));}
     @SubscribeEvent public static void breaking(BlockEvent.BreakEvent e) {

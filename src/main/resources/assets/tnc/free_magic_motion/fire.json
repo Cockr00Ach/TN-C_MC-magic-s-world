@@ -1,0 +1,519 @@
+{
+ "version": 1,
+ "interpolation": "linear",
+ "spells": {
+  "FIREBALL": {
+   "clock": "contact",
+   "anchor": "contact",
+   "channel": "shell_scale",
+   "keys": [
+    [
+     0.0,
+     1.0
+    ],
+    [
+     0.15,
+     0.71
+    ],
+    [
+     0.57,
+     1.32
+    ],
+    [
+     1.0,
+     0.12
+    ]
+   ],
+   "meshes": []
+  },
+  "FIREBLADE": {
+   "clock": "active",
+   "anchor": "projectile",
+   "channel": "trailing_alpha",
+   "keys": [
+    [
+     0.0,
+     0.87
+    ],
+    [
+     0.55,
+     0.72
+    ],
+    [
+     1.0,
+     0.26
+    ]
+   ],
+   "meshes": []
+  },
+  "FIRE_SERPENT": {
+   "clock": "form",
+   "anchor": "projectile",
+   "channel": "coil_rad_per_block",
+   "keys": [
+    [
+     0.0,
+     0.94
+    ],
+    [
+     0.56,
+     0.84
+    ],
+    [
+     0.8,
+     0.48
+    ],
+    [
+     1.0,
+     0.02
+    ]
+   ],
+   "meshes": [],
+   "additionalTracks": [
+    {
+     "clock": "contact",
+     "anchor": "serpent_head",
+     "channel": "jaw_deg",
+     "keys": [
+      [
+       0,
+       11
+      ],
+      [
+       0.19,
+       31
+      ],
+      [
+       0.46,
+       4
+      ],
+      [
+       1,
+       11
+      ]
+     ]
+    }
+   ]
+  },
+  "FIRE_COVER": {
+   "clock": "pulse",
+   "anchor": "ground",
+   "channel": "hot_front",
+   "keys": [
+    [
+     0.0,
+     0.1
+    ],
+    [
+     0.54,
+     0.56
+    ],
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "meshes": []
+  },
+  "IGNITE": {
+   "clock": "active",
+   "anchor": "target_chest",
+   "channel": "flame_height",
+   "keys": [
+    [
+     0.0,
+     0.04
+    ],
+    [
+     0.22,
+     0.32
+    ],
+    [
+     0.65,
+     0.58
+    ],
+    [
+     1.0,
+     0.48
+    ]
+   ],
+   "meshes": []
+  },
+  "MAGMA_SPRAY": {
+   "clock": "pulse",
+   "anchor": "nozzle",
+   "channel": "thread_length",
+   "keys": [
+    [
+     0.0,
+     0.08
+    ],
+    [
+     0.53,
+     0.85
+    ],
+    [
+     0.69,
+     1.0
+    ],
+    [
+     0.76,
+     0.07
+    ],
+    [
+     1.0,
+     0.08
+    ]
+   ],
+   "meshes": []
+  },
+  "VIOLET_FIRE": {
+   "clock": "loop",
+   "anchor": "target_center",
+   "channel": "veil_twist_deg",
+   "keys": [
+    [
+     0.0,
+     -7.0
+    ],
+    [
+     0.38,
+     11.0
+    ],
+    [
+     0.74,
+     2.0
+    ],
+    [
+     1.0,
+     -7.0
+    ]
+   ],
+   "meshes": []
+  },
+  "FIRE_BREATH": {
+   "clock": "pulse",
+   "anchor": "nozzle",
+   "channel": "tongue_scale",
+   "keys": [
+    [
+     0.0,
+     0.55
+    ],
+    [
+     0.24,
+     1.0
+    ],
+    [
+     0.7,
+     0.89
+    ],
+    [
+     1.0,
+     0.55
+    ]
+   ],
+   "meshes": [
+    "fire/breath-scroll"
+   ]
+  },
+  "FIRE_WALL": {
+   "clock": "pulse",
+   "anchor": "ground",
+   "channel": "root_glow",
+   "keys": [
+    [
+     0.0,
+     0.33
+    ],
+    [
+     0.26,
+     0.8
+    ],
+    [
+     0.62,
+     0.58
+    ],
+    [
+     1.0,
+     0.33
+    ]
+   ],
+   "meshes": [
+    "fire/wall-root"
+   ]
+  },
+  "FIRE_RING": {
+   "clock": "tick",
+   "anchor": "center",
+   "channel": "front_radius",
+   "keys": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     8.0,
+     2.0
+    ],
+    [
+     16.0,
+     4.0
+    ],
+    [
+     28.0,
+     7.0
+    ]
+   ],
+   "meshes": []
+  },
+  "FLASH_FIRE": {
+   "clock": "tick",
+   "anchor": "ground",
+   "channel": "flare_alpha",
+   "keys": [
+    [
+     0.0,
+     0.08
+    ],
+    [
+     5.0,
+     0.21
+    ],
+    [
+     6.0,
+     1.0
+    ],
+    [
+     9.0,
+     0.47
+    ],
+    [
+     12.0,
+     0.0
+    ]
+   ],
+   "meshes": []
+  },
+  "DETONATE_BURN": {
+   "clock": "contact",
+   "anchor": "target_center",
+   "channel": "brand_radius_scale",
+   "keys": [
+    [
+     0.0,
+     1.0
+    ],
+    [
+     0.22,
+     0.07
+    ],
+    [
+     0.37,
+     1.34
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ],
+   "meshes": []
+  },
+  "FIRE_RAIN": {
+   "clock": "contact",
+   "anchor": "contact",
+   "channel": "splash_height",
+   "keys": [
+    [
+     0.0,
+     0.06
+    ],
+    [
+     0.26,
+     0.46
+    ],
+    [
+     0.63,
+     0.23
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ],
+   "meshes": []
+  },
+  "FLAME_COLUMN": {
+   "clock": "pulse",
+   "anchor": "ground",
+   "channel": "vertical_front",
+   "keys": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.32,
+     0.84
+    ],
+    [
+     0.55,
+     1.0
+    ],
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "meshes": []
+  },
+  "LAVA_VENT": {
+   "clock": "pulse",
+   "anchor": "ground",
+   "channel": "molten_lip_glow",
+   "keys": [
+    [
+     0.0,
+     0.31
+    ],
+    [
+     0.32,
+     0.96
+    ],
+    [
+     0.62,
+     0.55
+    ],
+    [
+     1.0,
+     0.31
+    ]
+   ],
+   "meshes": [
+    "fire/vent-rim"
+   ]
+  },
+  "SPREAD_FIRE": {
+   "clock": "pulse",
+   "anchor": "arc_segment",
+   "channel": "ember_front",
+   "keys": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.3,
+     0.21
+    ],
+    [
+     0.68,
+     0.84
+    ],
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "meshes": []
+  },
+  "FLAME_CLOAK": {
+   "clock": "contact",
+   "anchor": "hit_on_body",
+   "channel": "response_length",
+   "keys": [
+    [
+     0.0,
+     0.09
+    ],
+    [
+     0.24,
+     0.85
+    ],
+    [
+     0.64,
+     0.37
+    ],
+    [
+     1.0,
+     0.03
+    ]
+   ],
+   "meshes": []
+  },
+  "HEAT_WAVE": {
+   "clock": "active",
+   "anchor": "projectile",
+   "channel": "crest_depth_scale",
+   "keys": [
+    [
+     0.0,
+     0.72
+    ],
+    [
+     0.48,
+     1.0
+    ],
+    [
+     0.84,
+     0.81
+    ],
+    [
+     1.0,
+     0.63
+    ]
+   ],
+   "meshes": []
+  },
+  "EMBER_MARK": {
+   "clock": "status",
+   "anchor": "target_chest",
+   "channel": "ember_remaining",
+   "keys": [
+    [
+     0.0,
+     1.0
+    ],
+    [
+     0.7,
+     0.43
+    ],
+    [
+     0.9,
+     0.2
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ],
+   "meshes": [
+    "fire/ember-brand"
+   ]
+  },
+  "KINDLE": {
+   "clock": "pulse",
+   "anchor": "seed_to_target",
+   "channel": "rekindle_front",
+   "keys": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.42,
+     0.41
+    ],
+    [
+     0.83,
+     0.95
+    ],
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "meshes": []
+  }
+ }
+}

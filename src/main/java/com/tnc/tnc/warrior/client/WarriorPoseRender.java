@@ -3,7 +3,6 @@ package com.tnc.tnc.warrior.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.tnc.tnc.TNMod;
-import com.tnc.tnc.mount.LandMount;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.world.entity.player.Player;
@@ -38,16 +37,31 @@ public final class WarriorPoseRender {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void pre(RenderPlayerEvent.Pre event) {
-        if (event.getEntity().getVehicle() instanceof LandMount) {
+        if (event.getEntity().isPassenger()) {
             // Rotating the entire rider would lift the braced legs off the mount.
             return;
         }
-        float yaw = WarriorAnimationClient.rootYawDegrees(event.getEntity());
-        if (yaw == 0f) {
+        float yaw = rootYaw(event.getEntity());
+        var player=event.getEntity();
+        var active=WarriorAnimationClient.active(player.getId());
+        var clip=active==null?null:WarriorMartialClips.clip(active,player.getMainHandItem());
+        boolean step=clip!=null && clip.moves("bodyTravel") && player.onGround() && !player.isPassenger();
+        if (yaw == 0f && !step) {
             return;
         }
         PoseStack poseStack = event.getPoseStack();
         poseStack.pushPose();
+        if(step){
+            float partial=event.getPartialTick();
+            float t=active.poseProgress(player,active.progress(partial));
+            float[] offset=clip.rotation("bodyTravel",t*clip.lengthSeconds());
+            WarriorHandoff.step(player,active,offset,active.weight(partial));
+            float w=1/16f;
+            double a=Math.toRadians(net.minecraft.util.Mth.rotLerp(partial,player.yBodyRotO,player.yBodyRot));
+            double side=offset[0]*(player.getMainArm()==net.minecraft.world.entity.HumanoidArm.LEFT?-1:1);
+            poseStack.translate(w*(-Math.cos(a)*side-Math.sin(a)*offset[2]),w*offset[1],
+                    w*(-Math.sin(a)*side+Math.cos(a)*offset[2]));
+        }
         poseStack.mulPose(Axis.YP.rotationDegrees(-yaw));
         PUSHED.add(event.getEntity().getId());
     }
@@ -61,6 +75,6 @@ public final class WarriorPoseRender {
 
     /** 只给排查用：当前这一帧这个玩家的根骨骼角度。 */
     public static float rootYaw(Player player) {
-        return WarriorAnimationClient.rootYawDegrees(player);
+        return WarriorHandoff.turn(player,WarriorAnimationClient.rootYawDegrees(player));
     }
 }

@@ -172,6 +172,7 @@ public final class DungeonScreen extends Screen {
     }
     @Override public boolean isPauseScreen(){return false;}
     @SubscribeEvent public static void hud(RenderGuiEvent.Post e){
+        if(com.tnc.tnc.dungeon.mirror.client.MirrorScene.active())return;
         var mc=Minecraft.getInstance();if(mc.player==null||mc.level==null||!DungeonRealm.inside(mc.level)||mc.options.hideGui||mc.screen!=null||mc.player.tickCount-received>160||latest.getInt("Floor")==0||mc.getOverlay()!=null)return;
         if(introPending){introPending=false;introUntil=net.minecraft.Util.getMillis()+6000;}
         if(net.minecraft.Util.getMillis()>introUntil)return;

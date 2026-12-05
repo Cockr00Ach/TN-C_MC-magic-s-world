@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "": {
+      "model": "tnc:block/astral_plate_water",
+      "y": 270
+    }
+  }
+}

@@ -29,10 +29,10 @@ public enum ForgePattern {
     public double workLength(int strokes) {
         double p = Math.max(0, Math.min(12, strokes)) / 12.;
         return switch (this) {
-            case JIAN -> .56 + .68 * p;
-            case GUANDAO -> .50 + .55 * p;
+            case JIAN -> .56 + .40 * p;
+            case GUANDAO -> .50 + .48 * p;
             case SPEAR -> .28 + .28 * p;
-            case MACE -> .62 + .55 * p;
+            case MACE -> .62 + .34 * p;
         };
     }
     public double workStart(int strokes) { return .5 - workLength(strokes) / 2; }

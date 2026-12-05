@@ -56,11 +56,12 @@ public final class QuestMarkerHud {
             return;
         }
 
+        if (com.tnc.tnc.skyacademy.client.AcademyClient.cinematic()
+                || com.tnc.tnc.dungeon.mirror.client.MirrorScene.active()
+                || com.tnc.tnc.warrior.client.WarriorTutorialScene.cinematic()) return;
+        var academy = com.tnc.tnc.skyacademy.client.AcademyClient.waypoint(mc);
         Optional<QuestMarkerTarget.Marker> found = QuestMarkerTarget.resolve(mc);
-        if (found.isEmpty()) {
-            return;
-        }
-        QuestMarkerTarget.Marker marker = found.get();
+        if (found.isEmpty() && academy == null) return;
 
         GuiGraphics graphics = event.getGuiGraphics();
         int width = mc.getWindow().getGuiScaledWidth();
@@ -69,6 +70,12 @@ public final class QuestMarkerHud {
         pose.pushPose();
         pose.translate(0.0F, 0.0F, HUD_Z);
 
+        found.ifPresent(marker -> drawMarker(graphics,mc,marker,width,height));
+        if (academy != null) drawMarker(graphics,mc,academy,width,height);
+        pose.popPose();
+    }
+
+    private static void drawMarker(GuiGraphics graphics, Minecraft mc, QuestMarkerTarget.Marker marker, int width, int height) {
         int[] screen = projectToScreen(mc, marker.position(), width, height);
         if (screen != null) {
             drawOnScreenMarker(graphics, mc, marker, screen[0], screen[1]);
@@ -76,7 +83,6 @@ public final class QuestMarkerHud {
             drawEdgeArrow(graphics, mc, marker, width, height);
         }
 
-        pose.popPose();
     }
 
     /**

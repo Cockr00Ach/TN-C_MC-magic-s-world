@@ -97,6 +97,7 @@ public final class FreeMagicServer {
     }
 
     public static void input(ServerPlayer player, Input input) {
+        if (com.tnc.tnc.library.mentor.MentorLessons.voice(player, input)) return;
         long now = player.serverLevel().getGameTime();
         long serverTick = player.getServer().getTickCount();
         UUID id = player.getUUID();

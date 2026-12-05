@@ -1,0 +1,128 @@
+{
+  "loader": "forge:obj",
+  "model": "tnc:models/item/mythic/zhulong.obj",
+  "flip_v": false,
+  "automatic_culling": false,
+  "shade_quads": true,
+  "emissive_ambient": true,
+  "textures": {
+    "particle": "tnc:item/mythic/metal",
+    "atlas": "tnc:item/mythic/metal"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        -74,
+        33,
+        -5
+      ],
+      "translation": [
+        0.502827,
+        -0.10959,
+        -6.388197
+      ],
+      "scale": [
+        0.834259,
+        0.834259,
+        0.834259
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        -79,
+        0,
+        89
+      ],
+      "translation": [
+        -11.22298,
+        7.15602,
+        1.63079
+      ],
+      "scale": [
+        1.45,
+        1.5,
+        1.5
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -79,
+        0,
+        -89
+      ],
+      "translation": [
+        11.22298,
+        7.15602,
+        1.63079
+      ],
+      "scale": [
+        1.45,
+        1.5,
+        1.5
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        40,
+        -180,
+        94
+      ],
+      "translation": [
+        6,
+        4.75,
+        0
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -133,
+        0,
+        39
+      ],
+      "translation": [
+        -9.25,
+        3.75,
+        0
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        4.5,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        -9.5
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    }
+  },
+  "tnc_grip": [
+    7.0,
+    0.5,
+    2.05
+  ],
+  "tnc_blade_tip": [
+    7.0,
+    0.5,
+    20.5
+  ]
+}

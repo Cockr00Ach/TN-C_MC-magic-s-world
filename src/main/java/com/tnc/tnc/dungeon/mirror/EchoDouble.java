@@ -118,6 +118,10 @@ public final class EchoDouble extends PathfinderMob {
     @Override protected boolean shouldDropLoot() { return false; }
     @Override public boolean shouldDropExperience() { return false; }
     @Override protected void dropEquipment() {}
+    @Override public boolean hurt(DamageSource source,float amount) {
+        return (!MirrorFight.protectedRise(this) || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY))
+                && super.hurt(source,amount);
+    }
     @Override public void die(DamageSource source) {
         if (reported) return;
         super.die(source);

@@ -50,6 +50,9 @@ public final class TNNpcClientEvents {
             event.registerEntityRenderer(com.tnc.tnc.npc.TNNpcs.SELF.get(), provider);
         }
         event.registerEntityRenderer(com.tnc.tnc.npc.TNNpcs.CAVA.get(), CavaSmithRenderer::create);
+        com.tnc.tnc.npc.TNNpcs.CLAN_RESIDENTS.forEach((trade, type) -> event.registerEntityRenderer(type.get(),
+                ctx -> CavaSmithRenderer.create(ctx, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                        "tnc", "textures/entity/" + trade.id + ".png"), dwarfGeometry(trade.id))));
         // 矮人同乡（2026-11-25）：同一个矮人模型，四张不同的皮。皮肤名 = NPC id + "_bedrock"。
         event.registerEntityRenderer(com.tnc.tnc.npc.TNNpcs.DWARF_BROM.get(),
                 ctx -> CavaSmithRenderer.create(ctx, dwarfSkin("dwarf_brom"), dwarfGeometry("dwarf_brom")));

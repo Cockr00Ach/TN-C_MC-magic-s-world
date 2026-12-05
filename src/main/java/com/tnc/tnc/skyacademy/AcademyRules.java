@@ -18,6 +18,14 @@ public final class AcademyRules {
         case "workshop"->(completed&FARM)!=0;
         default->false;
     };}
+    public static int flag(String site) { return switch (site) {
+        case "arrival" -> ARRIVAL;
+        case "stargaze" -> NIGHT;
+        case "wind" -> WIND;
+        case "farm" -> FARM;
+        case "workshop" -> WORKSHOP;
+        default -> 0;
+    }; }
     public static final int WIND_DEMO_TICKS = 160;
     private static final int[] WIND_ROUTE = {1, 0, 2};
 

@@ -20,7 +20,7 @@ import java.util.zip.GZIPInputStream;
 
 /** Indexed rigid geometry. Standard entity vertices carry UV, overlay, light and normals to the active shader. */
 final class SanctumMesh {
-    private static final Set<String> KEYS=Set.of("angel","bleeding","demon","gate","gargoyle","shade","angel_view","bleeding_view","demon_view","gate_view");
+    private static final Set<String> KEYS=Set.of("angel","bleeding","demon","gate","gargoyle","shade","angel_view","bleeding_view","demon_view","gate_view","gate_wrist");
     private static final Map<String,CompletableFuture<SanctumMesh>> READING=new HashMap<>();
     private static final Map<String,SanctumMesh> READY=new HashMap<>();
     private static final Set<String> FAILED=new HashSet<>();
@@ -34,8 +34,9 @@ final class SanctumMesh {
         float[][] cutVertices;
         final int[] corners;
         final Matrix4f previous=new Matrix4f();
+        final Matrix4f previousAnchor=new Matrix4f();
         ByteBuffer packed;
-        boolean fresh=true, dark;
+        boolean fresh=true, dark, anchored;
         int packedLight=-1;
         Layer(boolean blend,float[] data,int[] triangles){
             this.blend=blend;source=data;transformed=new float[data.length/STRIDE*6];
@@ -135,6 +136,8 @@ final class SanctumMesh {
                 : null;
         Matrix4f faceAnchor = null;
         var transforms=new Matrix4f[bones.size()];
+        var drapeAnchors=new Matrix4f[bones.size()];
+        boolean braced=pose.action().equals("combo")||rupture!=null&&!pose.handOnly();
         boolean[] visible=new boolean[bones.size()],selected=new boolean[bones.size()];
         for(int i=0;i<bones.size();i++){
             var b=bones.get(i);boolean root=b.parent()<0;
@@ -142,13 +145,16 @@ final class SanctumMesh {
             selected[i]=subtree==null||b.name().equals(subtree)||(!root&&selected[b.parent()]);
             if(!visible[i])continue;
             Matrix4f parent=root?base:transforms[b.parent()];
-            // The sculptor parented both feet under the gown. Let the upper body fold at the waist
-            // while the skirt and feet retain the exact rest transform above the stone plinth.
-            if(pose.action().equals("combo")&&b.name().equals("skirts")){
-                var waist=bones.get(b.parent());
-                parent=new Matrix4f(transforms[waist.parent()]).translate(waist.x(),waist.y(),waist.z());
-            }
             transforms[i]=new Matrix4f(parent).translate(b.x(),b.y(),b.z());
+            if(braced&&(b.name().equals("skirts")||b.name().equals("girdle"))){
+                var waist=bones.get(b.parent());
+                drapeAnchors[i]=new Matrix4f(transforms[waist.parent()]).translate(waist.x(),waist.y(),waist.z())
+                        .translate(b.x(),b.y(),b.z());
+            }
+            if(braced&&(b.name().equals("foot_L")||b.name().equals("foot_R"))){
+                var anchor=drapeAnchors[b.parent()];
+                if(anchor!=null)transforms[i].set(anchor).translate(b.x(),b.y(),b.z());
+            }
             pose.animate(b.name(),transforms[i]);
             if(face != null && b.name().equals("head")) faceAnchor = transforms[i];
         }
@@ -169,7 +175,7 @@ final class SanctumMesh {
                 for(var layer:bones.get(i).layers())if(layer.blend==blend){
                     if(consumer==null)consumer=buffers.getBuffer(blend?RenderType.entityTranslucent(atlas):RenderType.entityCutoutNoCull(atlas));
                     var near=reach!=null&&SanctumNearClaw.broad(bones.get(i).name())?reach.near():null;
-                    if (cut == null) submit(consumer,layer,transforms[i],light,subtree!=null&&subtree.startsWith("wing_"),near);
+                    if (cut == null) submit(consumer,layer,transforms[i],drapeAnchors[i],light,subtree!=null&&subtree.startsWith("wing_"),near);
                     else cut.draw(consumer, layer, transforms[i], light);
                 }
             }
@@ -187,21 +193,40 @@ final class SanctumMesh {
             }
         }
     }
-    private static void submit(VertexConsumer out,Layer layer,Matrix4f m,int light,boolean darkWing,SanctumDemonReach.Near near){
+    private static void submit(VertexConsumer out,Layer layer,Matrix4f m,Matrix4f anchor,int light,boolean darkWing,SanctumDemonReach.Near near){
         float[] source=layer.source,result=layer.transformed;
-        boolean moved=layer.fresh||!layer.previous.equals(m);
+        boolean moved=layer.fresh||!layer.previous.equals(m)||layer.anchored!=(anchor!=null)
+                ||anchor!=null&&!layer.previousAnchor.equals(anchor);
         if(moved){
             layer.previous.set(m);layer.fresh=false;
+            layer.anchored=anchor!=null;
+            if(anchor!=null)layer.previousAnchor.set(anchor);
             var normal=m.normal(new Matrix3f());
+            var fixedNormal=anchor==null?null:anchor.normal(new Matrix3f());
             for(int a=0,b=0;a<source.length;a+=STRIDE,b+=6){
                 float x=source[a],y=source[a+1],z=source[a+2];
                 result[b]=m.m00()*x+m.m10()*y+m.m20()*z+m.m30();
                 result[b+1]=m.m01()*x+m.m11()*y+m.m21()*z+m.m31();
                 result[b+2]=m.m02()*x+m.m12()*y+m.m22()*z+m.m32();
+                // Lower cloth stays on the planted stance. Near the girdle it follows the entire torso transform.
+                float planted=anchor==null?0:1-SanctumPose.ease(y,-18,-1.4F);
+                if(planted>0){
+                    float sx=anchor.m00()*x+anchor.m10()*y+anchor.m20()*z+anchor.m30();
+                    float sy=anchor.m01()*x+anchor.m11()*y+anchor.m21()*z+anchor.m31();
+                    float sz=anchor.m02()*x+anchor.m12()*y+anchor.m22()*z+anchor.m32();
+                    result[b]+=(sx-result[b])*planted;
+                    result[b+1]+=(sy-result[b+1])*planted;
+                    result[b+2]+=(sz-result[b+2])*planted;
+                }
                 x=source[a+6];y=source[a+7];z=source[a+8];
                 float nx=normal.m00()*x+normal.m10()*y+normal.m20()*z;
                 float ny=normal.m01()*x+normal.m11()*y+normal.m21()*z;
                 float nz=normal.m02()*x+normal.m12()*y+normal.m22()*z;
+                if(planted>0&&fixedNormal!=null){
+                    nx+=(fixedNormal.m00()*x+fixedNormal.m10()*y+fixedNormal.m20()*z-nx)*planted;
+                    ny+=(fixedNormal.m01()*x+fixedNormal.m11()*y+fixedNormal.m21()*z-ny)*planted;
+                    nz+=(fixedNormal.m02()*x+fixedNormal.m12()*y+fixedNormal.m22()*z-nz)*planted;
+                }
                 float length=(float)Math.sqrt(nx*nx+ny*ny+nz*nz);
                 float inv=length>1e-6F?1/length:1;
                 result[b+3]=nx*inv;result[b+4]=ny*inv;result[b+5]=nz*inv;

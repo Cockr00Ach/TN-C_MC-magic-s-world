@@ -15,7 +15,7 @@ final class ElementalMeshes {
     private record Face(float[] vertices,Vector3f normal,String material,float reveal,boolean jaw){}
     private static final Map<String,List<Face>> CACHE=new HashMap<>();
     private static final Map<String,RenderType> PASSES=new HashMap<>();
-    static void clear(){CACHE.clear();PASSES.clear();}
+    static void clear(){CACHE.clear();PASSES.clear();SpellMotion.clear();}
     static void draw(PoseStack pose,MultiBufferSource buffers,String model,double progress,double time){
         draw(pose, buffers, model, progress, time, 0);
     }
@@ -25,7 +25,8 @@ final class ElementalMeshes {
         if(progress<=0)return;float amount=(float)Math.min(1,progress);boolean snake=model.equals("fire-snake");
         for(var face:CACHE.computeIfAbsent(model,ElementalMeshes::load)){
             float open=Math.max(0,Math.min(1,(amount-face.reveal*.7f)/.3f));if(open<=0)continue;
-            boolean translucent=face.material.equals("flame")||face.material.equals("violet")||face.material.equals("veil")||open<.99f;
+            float opacity=switch(face.material){case "aerial-opal"->.44f;case "tidal-glass","opal"->.55f;case "smoke","flame-film"->.67f;default->1;};
+            boolean translucent=opacity<1||face.material.equals("flame")||face.material.equals("violet")||face.material.equals("veil")||open<.99f;
             String element=model.contains("/")?model.substring(0,model.indexOf('/')):"fire";
             String key=element+"/"+face.material+(translucent?"_fade":"_solid");
             var pass=PASSES.computeIfAbsent(key,k->{var texture=ResourceLocation.fromNamespaceAndPath("tnc","textures/effects/free_"+element+"/"+face.material+".png");return translucent?WaterEffectPass.create(texture):RenderType.entityCutoutNoCull(texture);});
@@ -71,7 +72,7 @@ final class ElementalMeshes {
                     green = .66f + .34f * heat;
                     blue = .50f + .50f * heat;
                 }
-                out.vertex(pose.last().pose(),x*grow,y*grow,z*grow).color(1f,green,blue,open*.94f)
+                out.vertex(pose.last().pose(),x*grow,y*grow,z*grow).color(1f,green,blue,open*.94f*opacity)
                         .uv(v[n+3],v[n+4]).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light)
                         .normal(pose.last().normal(),nx,ny,nz).endVertex();
             }
@@ -95,7 +96,10 @@ final class ElementalMeshes {
                     float center=(vertices[2]+vertices[7]+vertices[12]+vertices[17])*.25f;
                     result.add(new Face(vertices,normal,material,(max-center)/Math.max(.001f,max-min),jaw));
                 }
-            }return List.copyOf(result);
+            }
+            // Keep opaque rock materials contiguous so hundreds of facets share a buffer submission.
+            if(element.equals("earth"))result.sort(Comparator.comparing(Face::material));
+            return List.copyOf(result);
         }catch(IOException error){throw new UncheckedIOException("Cannot load authored fire form "+name,error);}
     }
     private ElementalMeshes(){}

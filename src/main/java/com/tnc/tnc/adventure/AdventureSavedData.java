@@ -8,6 +8,7 @@ import java.util.*;
 public final class AdventureSavedData extends SavedData {
     public long activeTicks;
     public CompoundTag housing = new CompoundTag();
+    public CompoundTag dwarfContracts = new CompoundTag();
     final Map<UUID, AdventureProfile> players = new LinkedHashMap<>();
     public static AdventureSavedData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(AdventureSavedData::load,AdventureSavedData::new,"tnc_adventure_v1");
@@ -15,6 +16,7 @@ public final class AdventureSavedData extends SavedData {
     public static AdventureSavedData load(CompoundTag root) {
         var data = new AdventureSavedData(); data.activeTicks = Math.max(0,root.getLong("ActiveTicks"));
         data.housing=root.getCompound("Housing").copy();
+        data.dwarfContracts=root.getCompound("DwarfContracts").copy();
         for (Tag entry : root.getList("Players",Tag.TAG_COMPOUND)) {
             var t = (CompoundTag) entry;
             if (!t.hasUUID("UUID")) continue;
@@ -59,6 +61,7 @@ public final class AdventureSavedData extends SavedData {
     }
     private static ListTag strings(Collection<String> values) {var list=new ListTag();values.forEach(v->list.add(StringTag.valueOf(v)));return list;}
     @Override public CompoundTag save(CompoundTag root) {
+        root.put("DwarfContracts",dwarfContracts.copy());
         root.putLong("ActiveTicks",activeTicks);root.put("Housing",housing.copy());var list=new ListTag();
         players.forEach((id,p)->{var t=writeProfile(p);t.putUUID("UUID",id);list.add(t);});root.put("Players",list);return root;
     }

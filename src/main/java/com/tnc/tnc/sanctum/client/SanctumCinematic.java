@@ -69,7 +69,7 @@ public final class SanctumCinematic {
             anchor=entity.position();lockedYaw=entity.getYRot();double yaw=Math.toRadians(lockedYaw);
             front=new Vec3(-Math.sin(yaw),0,Math.cos(yaw));right=new Vec3(Math.cos(yaw),0,Math.sin(yaw));
             Vec3 focus=anchor.add(0,rupture?30.4:52.0,0).add(front.scale(rupture?6:4));
-            Vec3 eye=focus.add(front.scale(rupture?27.5:11.8)).add(right.scale(rupture?7.4:1.0)).add(0,rupture?-1.8:.8,0);
+            Vec3 eye=focus.add(front.scale(rupture?21.5:11.8)).add(right.scale(rupture?5.6:1.0)).add(0,rupture?-1.8:.8,0);
             pin(focus,eye);mc.setCameraEntity(camera);
         }
         if(rupture&&!revealAngle&&elapsed>=SanctumTimings.SHELL_SPLIT+8){

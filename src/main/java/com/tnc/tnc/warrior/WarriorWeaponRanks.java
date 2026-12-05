@@ -28,11 +28,13 @@ public final class WarriorWeaponRanks {
             new Entry("frost_katana", Branch.LONGSWORD, 4),
             new Entry("cloudridge_jian", Branch.LONGSWORD, 4),
             new Entry("dragon_sword", Branch.LONGSWORD, 5),
+            new Entry("mythic_zhulong", Branch.LONGSWORD, 5),
             new Entry("bronze_greatsword", Branch.GREATSWORD, 1),
             new Entry("greatsword", Branch.GREATSWORD, 2),
             new Entry("monk_spade", Branch.GREATSWORD, 3),
             new Entry("crescent_guandao", Branch.GREATSWORD, 4),
             new Entry("crimson_warblade", Branch.GREATSWORD, 5),
+            new Entry("mythic_sumeru", Branch.GREATSWORD, 5),
             new Entry("ironwood_mallet", Branch.HAMMER, 1),
             new Entry("hammer", Branch.HAMMER, 2),
             new Entry("iron_jian_mace", Branch.HAMMER, 2),
@@ -40,6 +42,7 @@ public final class WarriorWeaponRanks {
             new Entry("ring_flange_hammer", Branch.HAMMER, 4),
             new Entry("thunder_bronze_hammer", Branch.HAMMER, 5),
     new Entry("stone_anvil_maul", Branch.HAMMER, 5),   // 天空岛石砧氏族的重锤（2026-11-25）
+            new Entry("mythic_thunder", Branch.HAMMER, 5),
             new Entry("militia_spear", Branch.SPEAR, 1),
             new Entry("qimei_staff", Branch.SPEAR, 1),
             new Entry("bronze_spear", Branch.SPEAR, 2),
@@ -47,6 +50,7 @@ public final class WarriorWeaponRanks {
             new Entry("spear", Branch.SPEAR, 4),
             new Entry("silver_hook_spear", Branch.SPEAR, 4),
             new Entry("coiled_dragon_spear", Branch.SPEAR, 5),
+            new Entry("mythic_yinglong", Branch.SPEAR, 5),
             new Entry("bronze_ge_halberd", Branch.HALBERD, 1),
             new Entry("single_crescent_halberd", Branch.HALBERD, 2),
             new Entry("fangtian_ji", Branch.HALBERD, 3),
@@ -61,7 +65,8 @@ public final class WarriorWeaponRanks {
             new Entry("storm_bow", Branch.BOW, 2),
             new Entry("moon_bow", Branch.BOW, 3),
             new Entry("laminated_horn_bow", Branch.BOW, 4),
-            new Entry("ember_bow", Branch.BOW, 5));
+            new Entry("ember_bow", Branch.BOW, 5),
+            new Entry("mythic_solar_bow", Branch.BOW, 5));
 
     private static final java.util.Map<String, Entry> BY_ID = CATALOG.stream().collect(
             java.util.stream.Collectors.toUnmodifiableMap(Entry::id, entry -> entry));

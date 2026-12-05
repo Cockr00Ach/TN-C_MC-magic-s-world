@@ -9,7 +9,7 @@ public final class WarriorNamedUltimates {
  public static void swordFinale(ServerPlayer player,LivingEntity target){
   var id=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(player.getMainHandItem().getItem());if(id==null)return;
   switch(id.getPath()){
-   case "dragon_sword" -> target.setSecondsOnFire(4);
+   case "dragon_sword", "mythic_zhulong" -> target.setSecondsOnFire(4);
    case "frost_katana" -> target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,80,2));
    case "star_rapier" -> target.addEffect(new MobEffectInstance(MobEffects.GLOWING,100));
    default -> {}

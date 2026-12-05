@@ -6,6 +6,7 @@
 #       libs/spell_power-0.12.0+1.20.1_mapped_srg_1.20.1.jar     (from mods\.connector)
 #       libs/touhoulittlemaid-1.5.2.jar                          (from mods, renamed)
 #       libs/geckolib-4.8.4.jar                                  (from mods, renamed)
+#       libs/player-animation-lib-forge-1.0.2-rc1+1.20.jar      (from mods)
 #     None of them are in version control (see .gitignore), so every clone has to
 #     fetch them once from the local modpack.
 #
@@ -99,14 +100,15 @@ foreach ($pattern in $wanted) {
 # (the '+' in the pack's file name would be read as a dynamic version by flatDir)
 $renamed = @(
     @{ pattern = 'touhoulittlemaid-*.jar'; as = 'touhoulittlemaid-1.5.2.jar' },
-    @{ pattern = 'geckolib-forge-*.jar';   as = 'geckolib-4.8.4.jar' }
+    @{ pattern = 'geckolib-forge-*.jar';   as = 'geckolib-4.8.4.jar' },
+    @{ pattern = 'player-animation-lib-forge-1.0.2-rc1+1.20.jar'; as = 'player-animation-lib-forge-1.0.2-rc1+1.20.jar' }
 )
 if ($modsDir) {
     foreach ($r in $renamed) {
         $src = Get-ChildItem $modsDir -Filter $r.pattern -ErrorAction SilentlyContinue |
                Sort-Object Length -Descending | Select-Object -First 1
         if (-not $src) {
-            Write-Host ("  [MISSING] {0}  (needed only for the maid-model NPC)" -f $r.pattern)
+            Write-Host ("  [MISSING] {0}  (compile-only dependency)" -f $r.pattern)
             continue
         }
         $dest = Join-Path $libsDir $r.as
@@ -117,6 +119,11 @@ if ($modsDir) {
 }
 
 if ($copied -eq 0) { Write-Host 'ERROR: nothing copied.'; exit 1 }
+if (!(Test-Path -LiteralPath (Join-Path $libsDir 'player-animation-lib-forge-1.0.2-rc1+1.20.jar'))) {
+    Write-Host 'ERROR: Player Animator 1.0.2-rc1 is required to compile the warrior client adapter.'
+    Write-Host '       Pass -PackDir pointing at the official PCL instance with Player Animator installed.'
+    exit 1
+}
 
 Write-Host ''
 Write-Host "libs\ now holds:"

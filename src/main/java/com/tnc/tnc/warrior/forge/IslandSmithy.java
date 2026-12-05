@@ -62,13 +62,17 @@ public final class IslandSmithy {
 
     private static final class State extends SavedData {
         BlockPos floor;
-        boolean built;
+        boolean built, fitted;
+        BlockPos bellows, press;
         final Map<UUID, ArrayDeque<ItemStack>> recovered = new HashMap<>();
 
         static State get(ServerLevel level) {
             return level.getDataStorage().computeIfAbsent(tag -> {
                 State state = new State();
                 if (tag.contains("Floor", 4)) state.floor = BlockPos.of(tag.getLong("Floor"));
+                state.press = tag.contains("Press",4) ? BlockPos.of(tag.getLong("Press")) : null;
+                state.bellows = tag.contains("Bellows",4) ? BlockPos.of(tag.getLong("Bellows")) : null;
+                state.fitted = tag.getBoolean("FittedForge");
                 state.built = state.floor != null && tag.getBoolean("Built");
                 ListTag queue = tag.getList("RecoveredWork", Tag.TAG_COMPOUND);
                 for (int i = 0; i < queue.size(); i++) {
@@ -84,7 +88,9 @@ public final class IslandSmithy {
 
         @Override public CompoundTag save(CompoundTag tag) {
             if (floor != null) tag.putLong("Floor", floor.asLong());
-            tag.putBoolean("Built", built);
+            if (press != null) tag.putLong("Press",press.asLong());
+            if (bellows != null) tag.putLong("Bellows",bellows.asLong());
+            tag.putBoolean("Built", built); tag.putBoolean("FittedForge", fitted);
             ListTag queue = new ListTag();
             recovered.forEach((owner,items) -> {
                 for (ItemStack stack : items) {
@@ -146,7 +152,7 @@ public final class IslandSmithy {
         }
     }
 
-    private static ServerLevel island(MinecraftServer server) {
+    static ServerLevel island(MinecraftServer server) {
         return SkyIslandWorlds.separate(server) ? server.getLevel(SkyhavenContent.KEY) : server.overworld();
     }
 
@@ -158,7 +164,9 @@ public final class IslandSmithy {
 
     public static boolean isPublicStation(ServerLevel level, BlockPos pos) {
         BlockPos floor = floorCenter(level);
-        return floor != null && ((pos.equals(floor.offset(-3, 1, -1)) && level.getBlockState(pos).is(WarriorForgeContent.HEARTH))
+        return floor != null && ((pos.equals(State.get(level).bellows) && level.getBlockState(pos).is(WarriorForgeContent.BELLOWS))
+                || (pos.equals(State.get(level).press) && level.getBlockState(pos).is(WarriorForgeContent.PRESS))
+                || (pos.equals(floor.offset(-3, 1, -1)) && level.getBlockState(pos).is(WarriorForgeContent.HEARTH))
                 || (pos.equals(floor.above()) && level.getBlockState(pos).is(WarriorForgeContent.ANVIL))
                 || (pos.equals(floor.offset(3, 1, -1)) && level.getBlockState(pos).is(WarriorForgeContent.BATH)));
     }
@@ -167,6 +175,19 @@ public final class IslandSmithy {
     public static boolean isPublicAnvilPosition(ServerLevel level, BlockPos pos) {
         BlockPos floor = floorCenter(level);
         return floor != null && floor.above().equals(pos);
+    }
+
+    static BlockPos publicPress(ServerLevel level) {
+        return floorCenter(level) == null ? null : State.get(level).press;
+    }
+
+    static BlockPos publicBellows(ServerLevel level) {
+        return floorCenter(level) == null ? null : State.get(level).bellows;
+    }
+
+    static boolean isPublicPressPosition(ServerLevel level, BlockPos pos) {
+        BlockPos floor = floorCenter(level);
+        return floor != null && pos.equals(State.get(level).press);
     }
 
     static void recoverRemovedAnvil(ServerLevel level, WarriorForgeEntity anvil) {
@@ -228,6 +249,14 @@ public final class IslandSmithy {
             return;
         }
         State state = State.get(level);
+        if (state.built && !state.fitted && server.getTickCount()%40 == 0) {
+            if (state.bellows == null) state.bellows = fit(level,WarriorForgeContent.BELLOWS,state.floor,
+                    new int[][]{{-2,-1},{-3,0},{-4,-1},{-3,-2}});
+            if (state.press == null) state.press = fit(level,WarriorForgeContent.PRESS,state.floor,
+                    new int[][]{{3,1},{2,0},{2,1},{1,1}});
+            state.fitted = state.bellows != null && state.press != null;
+            state.setDirty();
+        }
         if (state.built || !SkyLandscapeUpgrade.complete(server) || !SkyAcademyWorld.ready(server)) return;
         if (search == null) {
             search = new Search(arrival, center);
@@ -261,6 +290,17 @@ public final class IslandSmithy {
         if (state.floor != null || ++search.index == search.candidates.size()) {
             search.retryAt = level.getGameTime() + 6000;
         }
+    }
+
+    private static BlockPos fit(ServerLevel level, net.minecraft.world.level.block.Block block, BlockPos floor,int[][] offsets) {
+        for (var offset : offsets) {
+            BlockPos pos = floor.offset(offset[0],1,offset[1]);
+            if (!level.hasChunkAt(pos)) continue;
+            if (level.getBlockState(pos).is(block)) return pos;
+            if (level.isEmptyBlock(pos) && level.setBlockAndUpdate(pos,block.defaultBlockState().setValue(
+                    WarriorForgeBlock.FACING,net.minecraft.core.Direction.SOUTH))) return pos;
+        }
+        return null;
     }
 
     private static boolean installed(ServerLevel level, BlockPos floor) {

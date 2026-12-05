@@ -1,18 +1,6 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_leather": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": [
-              "minecraft:leather"
-            ]
-          }
-        ]
-      }
-    },
     "has_stick": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
@@ -25,13 +13,13 @@
         ]
       }
     },
-    "has_iron_ingot": {
+    "has_iron_nugget": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
             "items": [
-              "minecraft:iron_ingot"
+              "minecraft:iron_nugget"
             ]
           }
         ]
@@ -40,9 +28,8 @@
   },
   "requirements": [
     [
-      "has_leather",
       "has_stick",
-      "has_iron_ingot"
+      "has_iron_nugget"
     ]
   ],
   "rewards": {

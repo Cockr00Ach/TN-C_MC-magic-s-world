@@ -1,0 +1,5 @@
+newmtl m0
+Ka 0 0 0
+Kd 1 1 1
+map_Kd tnc:item/weapon_surfaces/stone_anvil_maul_hammer_forged
+

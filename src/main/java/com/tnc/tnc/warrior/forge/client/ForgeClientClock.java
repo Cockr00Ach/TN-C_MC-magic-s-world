@@ -1,6 +1,6 @@
 package com.tnc.tnc.warrior.forge.client;
 
-import com.tnc.tnc.warrior.forge.WarriorForgeContent;
+import com.tnc.tnc.warrior.forge.ForgeSession;
 import com.tnc.tnc.warrior.forge.WarriorForgeEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.BlockHitResult;
@@ -21,14 +21,15 @@ final class ForgeClientClock {
             old = new Sample(be.session.activeTicks, now);
             SAMPLES.put(be, old);
         }
-        return Math.max(0, Math.min(4, now - old.received() + partial));
+        int interval = be.session.handForged && be.session.stage == ForgeSession.Stage.HEATING ? ForgeSession.FIRE_SYNC_TICKS : 4;
+        return Math.max(0, Math.min(interval, now - old.received() + partial));
     }
 
     static int held(WarriorForgeEntity be) {
         var mc = Minecraft.getInstance();
         if (mc.player != null && mc.player.getUUID().equals(be.owner)) {
             // As soon as the local player lets go, stop showing the previous server hold.
-            if (mc.player.isUsingItem() && mc.player.getUseItem().is(WarriorForgeContent.HAMMER)
+            if (mc.player.isUsingItem() && (mc.player.getUseItem().getItem() instanceof com.tnc.tnc.warrior.forge.ForgeHammerItem)
                     && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
                     && hit.getBlockPos().equals(be.getBlockPos())) return mc.player.getTicksUsingItem();
             return 0;

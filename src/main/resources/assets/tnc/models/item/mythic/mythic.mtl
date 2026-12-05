@@ -1,0 +1,64 @@
+newmtl bronze
+Ka 0 0 0
+Kd 1 1 1
+map_Kd tnc:item/mythic/metal
+
+newmtl gold
+Ka 0 0 0
+Kd 1 1 1
+map_Kd tnc:item/mythic/metal
+
+newmtl ice
+Ka 0.57 0.57 0.57
+Kd 1 1 1
+map_Kd tnc:item/mythic/metal
+
+newmtl indigo
+Ka 0 0 0
+Kd 1 1 1
+map_Kd tnc:item/mythic/metal
+
+newmtl iron
+Ka 0 0 0
+Kd 1 1 1
+map_Kd tnc:item/mythic/metal
+
+newmtl ivory
+Ka 0 0 0
+Kd 1 1 1
+map_Kd tnc:item/mythic/metal
+
+newmtl leather
+Ka 0 0 0
+Kd 1 1 1
+map_Kd tnc:item/mythic/metal
+
+newmtl red
+Ka 0 0 0
+Kd 1 1 1
+map_Kd tnc:item/mythic/metal
+
+newmtl ruby
+Ka 0.52 0.52 0.52
+Kd 1 1 1
+map_Kd tnc:item/mythic/metal
+
+newmtl silver
+Ka 0 0 0
+Kd 1 1 1
+map_Kd tnc:item/mythic/metal
+
+newmtl stone
+Ka 0 0 0
+Kd 1 1 1
+map_Kd tnc:item/mythic/metal
+
+newmtl sun
+Ka 0.7 0.7 0.7
+Kd 1 1 1
+map_Kd tnc:item/mythic/metal
+
+newmtl teal
+Ka 0 0 0
+Kd 1 1 1
+map_Kd tnc:item/mythic/metal

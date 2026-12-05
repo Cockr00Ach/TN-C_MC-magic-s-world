@@ -98,6 +98,14 @@ public final class MirrorFight {
         return level.players().stream().filter(p->eligible(p,level,records,m.center()))
                 .min(Comparator.comparingDouble(m::distanceToSqr)).orElse(null);
     }
+
+    static boolean protectedRise(EchoDouble m) {
+        if (!(m.level() instanceof ServerLevel level) || m.runId()==null) return false;
+        var run=DungeonData.get(level.getServer()).runs.get(m.runId());
+        if (!current(run)) return false;
+        var state=state(run);
+        return state.getInt("Phase")== (m.melee()?DUEL:MAGIC) && state.getInt("Grace")>0;
+    }
     private static boolean eligible(ServerPlayer p,ServerLevel level,CompoundTag people,BlockPos c) {
         return p!=null && p.level()==level && p.isAlive() && !p.isSpectator() && !p.isCreative()
                 && people.contains(p.getStringUUID()) && inRoom(p,c)
@@ -127,11 +135,16 @@ public final class MirrorFight {
         var people=new CompoundTag();
         var ids=new ListTag();
         List<EchoDouble> pending=new ArrayList<>();
+        var front=MirrorArena.entrance(r,room);
         for(var p:party){
             var m=MirrorEntities.DOUBLE.get().create(l);
             if(m==null)return false;
             m.bind(p,r.id,c);
-            place(m,c,p.position(),people.size(),party.size());
+            if (party.size()==1) placeSolo(m,c,p.position());
+            else {
+                Vec3 position=MirrorShot.lineup(c,front,people.size(),party.size());
+                m.moveTo(position.x,position.y,position.z,front.toYRot(),0);
+            }
             var record=new CompoundTag();
             record.put("Original",m.saveWithoutId(new CompoundTag()));
             record.putUUID("Entity",m.getUUID());
@@ -143,7 +156,7 @@ public final class MirrorFight {
         s.putInt("Room",room.id());
         s.putLong("Origin",c.asLong());
         s.putInt("Phase",MAGIC);
-        s.putInt("Grace",30);
+        s.putInt("Grace",MirrorShot.Cue.MAGIC_RISE.ticks+7);
         for(var m:pending){
             if(!l.addFreshEntity(m)){
                 pending.forEach(Entity::discard);
@@ -151,24 +164,46 @@ public final class MirrorFight {
                 dirty(l);
                 return false;
             }
-            m.action("rise",30);
+            m.action("rise",MirrorShot.Cue.MAGIC_RISE.ticks-4);
             snapshot(m,people.getCompound(m.ownerId().toString()));
         }
         f.started|=1<<room.id();
         f.participants.put(Integer.toString(room.id()),ids);
         DungeonRealm.doors(l,r,room,true);
+        riseShot(l,r,room,s,pending,MirrorShot.Cue.MAGIC_RISE);
         signal(l,c,SoundEvents.AMETHYST_BLOCK_RESONATE,0.6f);
         party.forEach(p->DungeonService.message(p,"银纹掠过脚下，石镜里映出了你的名字。"));
         dirty(l);
         return true;
     }
 
-    private static void place(EchoDouble m,BlockPos c,Vec3 player,int index,int count){
-        // At the six-block entry mark this puts the solo reflection 33° beside the core on screen.
-        double angle=count==1 ? Math.atan2(c.getZ()+.5-player.z,c.getX()+.5-player.x)+Math.toRadians(66)
-                : 2*Math.PI*index/count;
-        double x=c.getX()+.5+6*Math.cos(angle),z=c.getZ()+.5+6*Math.sin(angle);
-        m.moveTo(x,c.getY()+1,z,(float)Math.toDegrees(Math.atan2(-(player.x-x),player.z-z)),0);
+    private static void placeSolo(EchoDouble mirror, BlockPos center, Vec3 player) {
+        double angle=Math.atan2(center.getZ()+.5-player.z,center.getX()+.5-player.x)+Math.toRadians(66);
+        double x=center.getX()+.5+6*Math.cos(angle),z=center.getZ()+.5+6*Math.sin(angle);
+        mirror.moveTo(x,center.getY()+1,z,(float)Math.toDegrees(Math.atan2(x-player.x,player.z-z)),0);
+    }
+
+    private static void riseShot(ServerLevel l, DungeonData.Run r, DungeonGraph.Room room, CompoundTag state,
+                                 List<EchoDouble> wave, MirrorShot.Cue cue) {
+        Vec3 front=wave.size()==1 ? Vec3.directionFromRotation(0,wave.get(0).getYRot())
+                : MirrorShot.facing(MirrorArena.entrance(r,room));
+        Vec3 center=Vec3.atBottomCenterOf(origin(r,state).above());
+        Vec3 subject=wave.stream().map(Entity::position).reduce(Vec3.ZERO,Vec3::add).scale(1.0/wave.size());
+        playShot(l,r,room,state,new MirrorShot(cue,subject,front,center,wave.size()));
+    }
+
+    private static void playShot(ServerLevel l, DungeonData.Run r, DungeonGraph.Room room, CompoundTag state,
+                                 MirrorShot shot) {
+        var people=state.getCompound("People");
+        var c=origin(r,state);
+        var payload=shot.save();
+        for (var player : DungeonService.online(l.getServer(),r)) {
+            if (player.level()==l && inRoom(player,c) && people.contains(player.getStringUUID())
+                    && player.isAlive() && !player.isSpectator() && !DownedCombat.isDowned(player)
+                    && !DungeonService.recovering(player)) {
+                DungeonNetwork.mirrorShot(player,r,room,payload);
+            }
+        }
     }
     private static EchoCore ensureCore(ServerLevel l,DungeonData.Run r,DungeonGraph.Room room,CompoundTag s){
         var c=DungeonRealm.center(r,room);
@@ -237,7 +272,7 @@ public final class MirrorFight {
         if(phase==RETURNING){
             int left=s.getInt("Wait")-1;
             s.putInt("Wait",left);
-            if(left<=0)startDuel(l,r,c,s,party);
+            if(left<=0)startDuel(l,r,room,c,s,party);
         }else if(phase==MAGIC || phase==DUEL){
             for(var key:people.getAllKeys()){
                 var record=people.getCompound(key);
@@ -250,16 +285,21 @@ public final class MirrorFight {
         if(l.getGameTime()%20==0)dirty(l);
     }
 
-    private static void startDuel(ServerLevel l,DungeonData.Run r,BlockPos c,CompoundTag s,List<ServerPlayer> party) {
+    private static void startDuel(ServerLevel l,DungeonData.Run r,DungeonGraph.Room room,BlockPos c,CompoundTag s,List<ServerPlayer> party) {
         var people=s.getCompound("People");
         List<EchoDouble> actors=new ArrayList<>();
-        for(String id:people.getAllKeys()){
+        var front=MirrorArena.entrance(r,room);
+        for(String id:people.getAllKeys().stream().sorted().toList()){
             var record=people.getCompound(id);
             var m=MirrorEntities.DOUBLE.get().create(l);
             if(m==null)return;
             m.load(record.getCompound("Original"));
             m.setUUID(UUID.randomUUID());
             m.enterMelee();
+            if (people.size()>1) {
+                Vec3 spawn=MirrorShot.lineup(c,front,actors.size(),people.size());
+                m.moveTo(spawn.x,spawn.y,spawn.z,front.toYRot(),0);
+            }
             MirrorArena.liftFromOldFloor(l,r,c,m);
             actors.add(m);
         }
@@ -272,16 +312,17 @@ public final class MirrorFight {
         for(var m:actors){
             var record=people.getCompound(m.ownerId().toString());
             record.putUUID("Entity",m.getUUID());record.remove("Down");snapshot(m,record);
-            m.action("rise",14);
+            m.action("rise",MirrorShot.Cue.DUEL_RISE.ticks-4);
         }
         s.putInt("Phase",DUEL);
-        s.putInt("Grace",20);
+        s.putInt("Grace",MirrorShot.Cue.DUEL_RISE.ticks+7);
         for(var p:party)if(people.contains(p.getStringUUID())){
             MirrorKit.equip(p,actors.get(0).runId());
             DungeonService.message(p,"镜域静默 · 铁甲、剑与盾已就位");
         }
         signal(l,c,SoundEvents.GLASS_BREAK,0.65f);
         l.sendParticles(ParticleTypes.REVERSE_PORTAL,c.getX()+.5,c.getY()+1,c.getZ()+.5,160,8,.35,8,.08);
+        riseShot(l,r,room,s,actors,MirrorShot.Cue.DUEL_RISE);
         dirty(l);
     }
 
@@ -299,13 +340,21 @@ public final class MirrorFight {
         var c=m.center();
         mercuryReturn(l,m.position().add(0,.3,0),Vec3.atCenterOf(c).add(0,.55,0));
         if(people.getAllKeys().stream().allMatch(k->people.getCompound(k).getBoolean("Down"))){
+            var room=guardian(r);
+            var front=MirrorShot.facing(MirrorArena.entrance(r,room));
+            Vec3 center=Vec3.atBottomCenterOf(c.above());
             if(phase==MAGIC){
                 s.putInt("Phase",RETURNING);s.putInt("Wait",46);
+                var last=Vec3.directionFromRotation(0,m.yBodyRot);
+                playShot(l,r,room,s,new MirrorShot(MirrorShot.Cue.MAGIC_FALL,m.position(),last,center,1));
             }else{
-                s.putInt("Phase",OPEN);s.putLong("Opened",l.getGameTime()+36);
+                s.putInt("Phase",OPEN);s.putLong("Opened",l.getGameTime()+MirrorShot.Cue.CORE.ticks+3);
                 MirrorMelee.cleanup(l,r.id);
                 DungeonService.online(l.getServer(),r).forEach(MirrorKit::restore);
-                if(l.getEntity(s.getUUID("Core")) instanceof EchoCore core)core.expose();
+                if(l.getEntity(s.getUUID("Core")) instanceof EchoCore core) {
+                    core.expose();
+                    playShot(l,r,room,s,new MirrorShot(MirrorShot.Cue.CORE,core.position(),front,center,1));
+                }
                 signal(l,c,SoundEvents.AMETHYST_CLUSTER_BREAK,.55f);
             }
         }

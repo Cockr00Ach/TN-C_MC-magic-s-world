@@ -37,14 +37,17 @@ public final class AcademyLessons {
     public static void finish(ServerPlayer p,int flag,String key){
         var t=data(p);if((t.getInt("Completed")&flag)!=0)return;
         t.putInt("Completed",t.getInt("Completed")|flag);dirty(p);AdventureService.milestone(p,"academy_"+key);
-        p.sendSystemMessage(Component.literal("§b现场研习完成："+title(key)+"。下一段邀请已加入旅途指引。"));sync(p);
+        String next = NAMES.get(AcademyRules.next(t.getInt("Completed")));
+        p.sendSystemMessage(Component.literal("§b现场研习完成："+title(key)+"。"
+                +(next == null ? "云溪实地研习已全部完成。" : "跟随屏幕上的指引去找"+next+"。")));
+        sync(p);
     }
-    public static String title(String site){return switch(site){case "arrival"->"云上初见";case "stargaze"->"今夜，看看世界的另一面";case "wind"->"出发前，读懂无形的路";case "farm"->"田庄里的两种呼吸";case "workshop"->"让第一盏灯亮起来";default->"云溪实地研习";};}
+    public static String title(String site){return switch(site){case "arrival"->"云上初见";case "stargaze"->"今夜，看看世界的另一面";case "wind"->"出发前，读懂无形的路";case "farm"->"田庄里的两种呼吸";case "workshop"->"让灯渠重新亮起来";default->"云溪实地研习";};}
     public static String lesson(String site){return switch(site){
         case "stargaze"->"先看看山下的暖灯、湖泊与树冠。等真正的夜晚到来，我会把视线交还给你；亲手按F8，看见流动在风里的魔力。不要急着赶路，让它从近处一直展开到星空。";
         case "wind"->"听见了吗？只有一阵风，三只铃却前后响了三声。站在这里，跟我看它从哪一只铃里钻出来，又往哪里去。等风绕回来，打开魔力视野，沿着它的来路，依次右键触碰三座风铃。";
-        case "farm"->"风帆花在露天迎风产魔，成熟的根要在魔法土和流动魔力旁。把集露盏放在它相邻的一格。另一边的跃泉蹄兽通过活动产魔：手持牧务杖，先右键动物，再右键集息器。无需驯养和喂食，喂食只是最多20%的加成。开启F8看真实流向。";
-        case "workshop"->"装置自己不会凭空有魔力。先看储池→晶纤→灯的演示。轮到你时，中间会留一个缺口，把青辉导魔晶纤放进去；用F8观察传输，等灯真正亮起。以后折光镜负责跨越远距离，这条最小回路是它的基础。";
+        case "farm"->"你看，风铃帆草等的是风，回声豆记的是音，蜜簇要等一次授粉。打开魔力视野，看看这些魔力各从哪里来。轮到你时，把集露盏放在帆草同层的相邻格，再用牧务杖把跃泉蹄兽绑定到集息器。它活动就能产魔，不用先驯养。";
+        case "workshop"->"傍晚一到，这三盏灯都得亮。若它们一起熄了，先别急着怪灯。打开魔力视野，从浅魔池跟着晶纤走。魔力能走到哪儿，毛病就得从哪儿找。找到散流的位置，补一截青辉导魔晶纤，看看三盏灯能不能重新亮起来。";
         default->"沿着山路来找我们。每次只练习一种新本领。";
     };}
     public static void open(ServerPlayer p,String site){
@@ -53,16 +56,31 @@ public final class AcademyLessons {
     public static void replayFirstSight(ServerPlayer p){open(p,"stargaze",true);}
     private static void open(ServerPlayer p,String site,boolean replay){
         if(!NAMES.containsKey(site)||!SkyAcademyWorld.available(p.server)||!near(p,site,8))return;
+        var progress = data(p);
+        if (!replay && !site.equals("stargaze") && site.equals(progress.getString("Active"))) {
+            if (site.equals("farm") || site.equals("workshop")) advanceStation(p, site, progress);
+            if (site.equals(progress.getString("Active"))) {
+                p.displayClientMessage(Component.literal(NAMES.get(site)+" · "+practiceHint(site, progress)),true);
+                sync(p);
+            }
+            return;
+        }
         if (!site.equals("stargaze") && !LessonClearings.ready(p.server, site)) return;
         if(site.equals("stargaze")&&!replay){
             if((completed(p)&AcademyRules.NIGHT)!=0){greetStargazer(p);return;}
             if(firstSightLesson(p))return;
         }
+        boolean repeatFieldwork=(site.equals("farm")||site.equals("workshop"))&&(completed(p)&AcademyRules.flag(site))!=0;
+        if (!replay && !repeatFieldwork && (completed(p)&AcademyRules.flag(site))!=0) {
+            p.displayClientMessage(Component.literal(NAMES.get(site)+" · 这一课你已经完成了。"), true);
+            return;
+        }
         if(site.equals("stargaze")&&!FirstSightPeak.ready(p.server))return;
         if(site.equals("stargaze")){ensureMentors(p.server);var at=SkyAcademyWorld.at(p.server,site);if(at!=null)for(var npc:p.serverLevel().getEntitiesOfClass(TownServiceNpc.class,new AABB(at).inflate(8),n->n.role().equals("academy_stargaze"))){float yaw=(float)Math.toDegrees(Math.atan2(npc.getX()-p.getX(),p.getZ()-npc.getZ()));npc.setYRot(yaw);npc.setYHeadRot(yaw);npc.setYBodyRot(yaw);}}
         var packet=new CompoundTag();packet.putString("Type","dialogue");packet.putString("Site",site);packet.putString("Title",title(site));packet.putString("Name",NAMES.get(site));packet.putString("Text",lesson(site));
         boolean allowed=AcademyRules.unlocked(completed(p),site);packet.putBoolean("Allowed",allowed);packet.putBoolean("Night",AcademyRules.night(p.level().getDayTime()));
-        long id=++token;SESSIONS.put(p.getUUID(),new Session(site,id,now(p)+2400,replay));packet.putLong("Token",id);packet.putString("Next",AcademyRules.next(completed(p)));if(site.equals("stargaze")&&allowed){action(p,id,"begin");return;}AcademyNetwork.send(p,packet);
+        packet.putBoolean("RepeatFieldwork",repeatFieldwork);
+        long id=++token;SESSIONS.put(p.getUUID(),new Session(site,id,now(p)+2400,replay||repeatFieldwork));packet.putLong("Token",id);packet.putString("Next",AcademyRules.next(completed(p)));if(site.equals("stargaze")&&allowed){action(p,id,"begin");return;}AcademyNetwork.send(p,packet);
     }
     private static void greetStargazer(ServerPlayer p){
         String line=AcademyRules.night(p.level().getDayTime())?"你来得正好。陪我再看一会儿星星吧。":"上回我们数过的星星，白天也还在那儿。";
@@ -77,6 +95,16 @@ public final class AcademyLessons {
         }
     }
     public static void action(ServerPlayer p,long id,String action){
+        if (action.equals("fieldwork_skip")) {
+            var progress=data(p);
+            String site=progress.getString("Active");
+            if ((site.equals("farm") || site.equals("workshop")) && near(p,site,28)
+                    && leased(p,site) && now(p)<progress.getLong("DemoUntil")) {
+                progress.putLong("DemoUntil",now(p));
+                dirty(p);
+            }
+            return;
+        }
         if (action.equals("wind_skip")) {
             var lesson = data(p);
             if (lesson.getString("Active").equals("wind") && near(p, "wind", 28)
@@ -110,6 +138,7 @@ public final class AcademyLessons {
             default -> 240;
         };
         var t=data(p);t.putString("Active",site);t.putBoolean("Practice",false);t.putLong("DemoUntil",now(p)+duration);t.putBoolean("SawOff",!ManaSightServer.enabled(p));t.remove("Exposure");
+        t.putBoolean("FieldworkReplay",session.replay&&(site.equals("farm")||site.equals("workshop")));
         if (site.equals("wind")) {
             t.putInt("Rune", 0);
             t.remove("WindLastTouch");
@@ -135,8 +164,7 @@ public final class AcademyLessons {
         for(String site:List.of("farm","workshop")){
             var at=AcademyStations.base(p.server,site);
             if(at!=null&&new AABB(at.offset(-2,-2,-2),at.offset(10,6,6)).contains(net.minecraft.world.phys.Vec3.atCenterOf(pos))){
-                var t=data(p);var slot=site.equals("farm")?at.east():at.east(2);
-                return !leased(p,site)||!t.getBoolean("Practice")||!site.equals(t.getString("Active"))||!pos.equals(slot);
+                return AcademyPracticeAccess.expected(p,pos)==null;
             }
         }
         return false;
@@ -150,7 +178,78 @@ public final class AcademyLessons {
         packet.putLong("Origin", SkyAcademyWorld.origin(player.server).asLong());
     }
     static void shot(ServerPlayer p,String site,int ticks,boolean replay){var t=new CompoundTag();t.putString("Type","shot");t.putString("PlayerName",playerName(p));t.putBoolean("FirstSight",replay||(!data(p).getBoolean("FirstSightOpened")&&(completed(p)&AcademyRules.NIGHT)==0));t.putString("Site",site);putLocation(p,t);t.putInt("Ticks",ticks);AcademyNetwork.send(p,t);}
-    static void sync(ServerPlayer p){var t=new CompoundTag();t.putString("Type","state");t.putInt("Completed",completed(p));putLocation(p,t);t.putString("Active",data(p).getString("Active"));t.putInt("Rune",data(p).getInt("Rune"));t.putInt("Exposure",data(p).getInt("Exposure"));t.putBoolean("Practice",data(p).getBoolean("Practice"));AcademyNetwork.send(p,t);}
+    static void sync(ServerPlayer p){
+        var t=new CompoundTag();
+        var progress=data(p);
+        t.putString("Type","state");t.putInt("Completed",completed(p));putLocation(p,t);
+        t.putString("Dimension", com.tnc.tnc.world.SkyIslandWorlds.island(p.server).dimension().location().toString());
+        t.putString("Active",progress.getString("Active"));
+        t.putInt("Rune",progress.getInt("Rune"));t.putInt("Exposure",progress.getInt("Exposure"));
+        t.putBoolean("Practice",progress.getBoolean("Practice"));
+        t.putBoolean("PlantLearned",progress.getBoolean("PlantLearned"));
+        t.putBoolean("AnimalLearned",progress.getBoolean("AnimalLearned"));
+        if (progress.getString("Active").equals("workshop") && progress.getBoolean("Practice") && leased(p,"workshop")) {
+            t.putInt("WorkshopGap",WorkshopCircuit.gap(p));
+            t.putBoolean("WirePlaced",progress.getBoolean("WirePlaced"));
+            t.putInt("WorkshopLamps",progress.getInt("WorkshopLamps"));
+        }
+        AcademyNetwork.send(p,t);
+    }
+
+    private static String practiceHint(String site, CompoundTag progress) {
+        return switch (site) {
+            case "farm" -> !progress.getBoolean("PlantLearned")
+                    ? "把集露盏放在风帆花旁同一高度。"
+                    : "用牧务杖先右键跃泉蹄兽，再右键集息器。";
+            case "wind" -> "打开魔力视野，顺着风经过的次序轻触三只风铃。";
+            default -> "打开魔力视野，从浅魔池沿着晶纤追查断点。";
+        };
+    }
+
+    private static void advanceStation(ServerPlayer p, String site, CompoundTag progress) {
+        boolean replay=progress.getBoolean("FieldworkReplay");
+        if ((completed(p)&AcademyRules.flag(site))!=0 && !replay || !claim(p,site)) return;
+        boolean farm = site.equals("farm");
+        if (farm && replay) {
+            if (now(p)<progress.getLong("DemoUntil")) return;
+            progress.putString("Active","");
+            progress.remove("FieldworkReplay");
+            LEASES.get(p.server).put(site,new Lease(p.getUUID(),now(p)+240));
+            dirty(p);
+            sync(p);
+            p.displayClientMessage(Component.literal("莉禾：按 F8（默认）再看看吧。风、音和蜜还在慢慢积攒。"),true);
+            return;
+        }
+        // Repair old active lessons before any setup can replace the player's existing work.
+        if (farm && progress.getBoolean("FarmKit")) {
+            var base=AcademyStations.base(p.server,site);
+            if (base!=null && p.serverLevel().hasChunkAt(base)) FarmExhibits.tend(p,base);
+            if (AcademyStations.observeFarm(p)) {
+                finishStation(p, site, progress);
+                return;
+            }
+        }
+        if (now(p) < progress.getLong("DemoUntil") || !LessonClearings.ready(p.server, site)) return;
+        if (!progress.getBoolean("Practice") || !AcademyStations.owned(p,site)) {
+            if (!farm || !AcademyStations.farmPracticeReady(p)) AcademyStations.setup(p,site,false);
+            progress.putBoolean("Practice",true);
+            dirty(p);
+        }
+        if (AcademyStations.complete(p,site)) finishStation(p,site,progress);
+    }
+
+    private static void finishStation(ServerPlayer p, String site, CompoundTag progress) {
+        progress.putString("Active","");
+        progress.putBoolean("Practice",false);
+        if (site.equals("workshop")) LEASES.get(p.server).put(site,new Lease(p.getUUID(),now(p)+160));
+        else LEASES.get(p.server).remove(site);
+        if (progress.getBoolean("FieldworkReplay")) {
+            progress.remove("FieldworkReplay");
+            dirty(p);
+            sync(p);
+            p.displayClientMessage(Component.literal("诺恩：三盏都亮了，灯渠又能用了。"),true);
+        } else finish(p, AcademyRules.flag(site),site);
+    }
     @SubscribeEvent public static void tick(net.minecraftforge.event.TickEvent.ServerTickEvent event){
         if(event.phase!=net.minecraftforge.event.TickEvent.Phase.END||event.getServer().getTickCount()%10!=0)return;
         var server=event.getServer();if(!SkyAcademyWorld.available(server))return;
@@ -177,17 +276,13 @@ public final class AcademyLessons {
                 p.fallDistance=0;
             }
 
-            if(!site.isEmpty()&&near(p,site,28)&&now(p)>=demo){
-                if(site.equals("stargaze")&&AcademyRules.night(p.level().getDayTime())){
-                    if(!ManaSightServer.enabled(p)){t.putBoolean("SawOff",true);t.putInt("Exposure",0);}
-                    else if(t.getBoolean("SawOff")){t.putBoolean("FirstSightOpened",true);t.remove("ReplayFirstSight");int exposure=t.getInt("Exposure")+10;t.putInt("Exposure",exposure);if(exposure>=200){finish(p,AcademyRules.NIGHT,"stargaze");t.putString("Active","");}}
-                }
-                if((site.equals("farm")||site.equals("workshop"))&&LessonClearings.ready(server, site)&&claim(p,site)){
-                    if(t.getBoolean("Practice")&&!AcademyStations.owned(p,site)){AcademyStations.setup(p,site,false);}
-                    if(!t.getBoolean("Practice")){AcademyStations.setup(p,site,false);t.putBoolean("Practice",true);}
-                    if(AcademyStations.complete(p,site)){finish(p,site.equals("farm")?AcademyRules.FARM:AcademyRules.WORKSHOP,site);t.putString("Active","");t.putBoolean("Practice",false);}
-                }
+            if(site.equals("stargaze")&&near(p,site,28)&&now(p)>=demo&&AcademyRules.night(p.level().getDayTime())){
+                if(!ManaSightServer.enabled(p)){t.putBoolean("SawOff",true);t.putInt("Exposure",0);}
+                else if(t.getBoolean("SawOff")){t.putBoolean("FirstSightOpened",true);t.remove("ReplayFirstSight");int exposure=t.getInt("Exposure")+10;t.putInt("Exposure",exposure);if(exposure>=200){t.putString("Active","");finish(p,AcademyRules.NIGHT,"stargaze");}}
                 dirty(p);
+            }
+            if ((site.equals("farm") || site.equals("workshop")) && near(p,site,28)) {
+                advanceStation(p,site,t);
             }
             if(server.getTickCount()%40==0)sync(p);
         }

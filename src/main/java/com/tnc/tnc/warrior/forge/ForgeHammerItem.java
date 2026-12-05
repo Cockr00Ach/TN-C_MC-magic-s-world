@@ -12,6 +12,12 @@ import net.minecraft.world.level.Level;
 public final class ForgeHammerItem extends Item {
     private static final String HOLD = "TncForgeHold";
     public ForgeHammerItem() { super(new Properties().stacksTo(1)); }
+    public int strikeBudget() { return this == WarriorForgeContent.FINE_HAMMER ? ForgeSession.FINE_STRIKES : ForgeSession.STANDARD_STRIKES; }
+    @Override public void appendHoverText(ItemStack stack, @javax.annotation.Nullable Level level,
+            java.util.List<net.minecraft.network.chat.Component> lines, TooltipFlag flags) {
+        lines.add(net.minecraft.network.chat.Component.literal("首锤定额 · 每坯 " + strikeBudget() + " 锤")
+                .withStyle(net.minecraft.ChatFormatting.GRAY));
+    }
     @Override public int getUseDuration(ItemStack stack) { return 72000; }
     @Override public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.NONE; }
     @Override public InteractionResult useOn(UseOnContext c) {
@@ -23,8 +29,9 @@ public final class ForgeHammerItem extends Item {
             return InteractionResult.CONSUME;
         }
         if (c.getLevel().isClientSide && c.getPlayer() != null && be.canHoldHammer(c.getPlayer())
+                && be.billetHit(c.getClickLocation())
                 && (be.kind() != WarriorForgeBlock.Kind.ANVIL || be.session.pattern.zoneAt(
-                        WarriorForgeBlock.localX(be.getBlockState(), be.getBlockPos(), c.getClickLocation()), be.session.strokes) >= 0)) {
+                        WarriorForgeBlock.localX(be.getBlockState(), be.getBlockPos(), c.getClickLocation()), be.session.profileStep()) >= 0)) {
             c.getPlayer().startUsingItem(c.getHand());
         }
         if (c.getPlayer() instanceof ServerPlayer p && be.beginHold(p)) {

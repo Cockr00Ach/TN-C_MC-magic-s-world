@@ -1,5 +1,7 @@
 package com.tnc.tnc.magic.free.client;
 
+import com.mojang.math.Axis;
+
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.renderer.*;
 import net.minecraft.world.phys.Vec3;
@@ -41,7 +43,10 @@ final class WaterCastVisuals {
             pose.popPose();
             if(confirmed&&intent!=null&&progress>.17){
                 Vec3 flourish=direction.yRot((float)(.38*(1-progress)));
-                model(pose,buffers,camera,spell,at,flourish,Math.min(1,(progress-.17)/.68),now);
+                double growth=Math.min(1,(progress-.17)/.68);
+                if(effective==FreeMagicIntent.Shape.SPEAR || effective==FreeMagicIntent.Shape.SWORD)
+                    growth=motion(effective,growth);
+                model(pose,buffers,camera,spell,at,flourish,growth,now);
             }
         }
     }
@@ -85,11 +90,59 @@ final class WaterCastVisuals {
         }
     }
     private static Vec3 thread(double a,double r,double q){double turn=a+q*2.4;return new Vec3(Math.cos(turn)*r*(1-q),Math.sin(turn)*r*(1-q),-.45+q*.45);}
+    private static double motion(FreeMagicIntent.Shape shape,double phase){
+        return SpellMotion.sample("water",shape.name(),phase);
+    }
+
     static void attack(PoseStack pose,MultiBufferSource buffers,Vec3 camera,FreeMagicIntent.Intent intent,
-                       Vec3 at,Vec3 velocity,double age,int duration,double now){
+                       Vec3 at,Vec3 velocity,double age,int duration,double now,java.util.List<Vec3> trail){
         var shape=intent.shape();
         Vec3 dir=velocity.lengthSqr()<.00001?new Vec3(0,0,1):velocity.normalize();
-        model(pose,buffers,camera,intent,at,dir,Math.min(1,(duration-age)/6),now);
+        if(shape==FreeMagicIntent.Shape.DRAGON && !trail.isEmpty()){
+            local(pose,at,camera,dir);
+            float scale=(float)intent.scale();
+            pose.scale(scale,scale,scale);
+            var inverse=new Quaternionf().rotationTo(0,0,1,(float)dir.x,(float)dir.y,(float)dir.z).conjugate();
+            float[] offsets=new float[21];
+            for(int i=1;i<=6;i++){
+                double wanted=i*.3*scale;
+                Vec3 cursor=at,tangent=dir.scale(-1);
+                for(Vec3 point:trail){
+                    Vec3 delta=point.subtract(cursor);
+                    if(delta.lengthSqr()<1e-7)continue;
+                    tangent=delta.normalize();
+                    double travelled=Math.min(delta.length(),wanted);
+                    cursor=cursor.add(tangent.scale(travelled));wanted-=travelled;
+                    if(wanted<.0001)break;
+                }
+                Vec3 relative=cursor.add(tangent.scale(wanted)).subtract(at).scale(1/scale);
+                var local=inverse.transform(new org.joml.Vector3f((float)relative.x,(float)relative.y,(float)relative.z));
+                offsets[3*i]=local.x;offsets[3*i+1]=local.y;offsets[3*i+2]=local.z+i*.3f;
+            }
+            WaterShapeVisuals.draw(pose,buffers,shape.ordinal(),1,now,offsets);
+            pose.popPose();
+            return;
+        }
+        if(shape.behavior==FreeMagicIntent.Behavior.SWEEP){
+            double reach=velocity.length();
+            if(reach<.01)return;
+            local(pose,at,camera,dir);
+            boolean whip=shape==FreeMagicIntent.Shape.WHIP;
+            float bodyLength=whip?2.69f:2.43f;
+            pose.scale((float)intent.scale(),(float)intent.scale(),(float)reach/bodyLength);
+            pose.translate(0,0,whip?1.1:1.05);
+            double sweepPhase=(age%12)/12;
+            double poseTime=whip?now-motion(shape,sweepPhase):now;
+            if(!whip)pose.mulPose(Axis.ZP.rotationDegrees((float)motion(shape,sweepPhase)));
+            WaterShapeVisuals.draw(pose,buffers,shape.ordinal(),1,poseTime);
+            if(whip){
+                pose.translate(0,0,1.59-.64);
+                ElementalMeshes.draw(pose,buffers,"water/whip-tip",1,now);
+            }
+            pose.popPose();
+            return;
+        }
+        model(pose,buffers,camera,intent,at,dir,Math.min(1,(duration-age)/6),now,age,duration);
         if(shape.stationary()){
             local(pose,at,camera,new Vec3(0,1,0));circle(pose,buffers,intent.radius(),now*.02,.6,0);
             if(shape.behavior==FreeMagicIntent.Behavior.VORTEX)circle(pose,buffers,intent.radius()*2.4,-now*.012,.16,0);
@@ -111,14 +164,49 @@ final class WaterCastVisuals {
         }
     }
     static void impact(PoseStack pose,MultiBufferSource buffers,Vec3 camera,FreeMagicIntent.Intent intent,
-                       Vec3 at,double age,int duration,double now){
+                       Vec3 at,Vec3 velocity,double age,int duration,double now){
         var shape=intent.shape();
         double fade=Math.max(0,Math.min(1,(duration-age)/12));if(fade<=0)return;
         if(shape.behavior==FreeMagicIntent.Behavior.PRISON||shape.behavior==FreeMagicIntent.Behavior.NET)
-            model(pose,buffers,camera,intent,at,new Vec3(0,0,1),Math.min(fade,age/4),now);
+            model(pose,buffers,camera,intent,at,new Vec3(0,0,1),Math.min(fade,motion(shape,Math.min(1,age/8))),now);
+        if(shape==FreeMagicIntent.Shape.DRAGON && velocity.lengthSqr()>.0001){
+            local(pose,at,camera,velocity.normalize());
+            pose.mulPose(Axis.XP.rotationDegrees((float)motion(shape,age/12)));
+            pose.scale((float)fade,(float)fade,(float)fade);
+            ElementalMeshes.draw(pose,buffers,"water/dragon-jaw",1,now);
+            pose.popPose();
+        }
         local(pose,at,camera,new Vec3(0,1,0));
         double radius=shape.behavior==FreeMagicIntent.Behavior.EXPLODE?intent.radius()*3.6:1.74;
-        circle(pose,buffers,.3+Math.min(age/16,1)*(radius-.3),now*.025,fade*.45,0);
+        double q=Math.min(1,age/12);
+        switch(shape.behavior){
+            case EXPLODE->{
+                int spokes=shape==FreeMagicIntent.Shape.HAMMER?14:10;
+                double authored=motion(shape,q);
+                double spread=radius*(shape==FreeMagicIntent.Shape.AXE?authored:1-Math.pow(1-q,2));
+                for(int n=0;n<spokes;n++){
+                    double a=n*2*Math.PI/spokes,r=spread*(.84+.16*Math.cos(n*2.4));
+                    Vec3 base=new Vec3(Math.cos(a)*r*.65,Math.sin(a)*r*.65,0);
+                    Vec3 rim=new Vec3(Math.cos(a)*r,Math.sin(a)*r,(shape==FreeMagicIntent.Shape.AXE?.6*Math.sin(q*Math.PI):authored));
+                    line(pose,buffers,base,rim,.045,fade);
+                }
+            }
+            case PIERCE,BOLT->{
+                int count=shape==FreeMagicIntent.Shape.BALL?8:5;
+                for(int n=0;n<count;n++){
+                    double a=n*2*Math.PI/count;
+                    double extent=switch(shape){
+                        case BALL,BLADE->motion(shape,q);
+                        default->q;
+                    };
+                    if(shape==FreeMagicIntent.Shape.SHURIKEN)a+=Math.toRadians(motion(shape,q));
+                    Vec3 from=new Vec3(Math.cos(a)*extent*.7,Math.sin(a)*extent*.7,0);
+                    line(pose,buffers,from,from.scale(1.6).add(0,0,.3*Math.sin(q*Math.PI)),.03,shape==FreeMagicIntent.Shape.ARROW?fade*motion(shape,q):fade);
+                }
+            }
+            case PRISON,NET->{ /* The closed restraint itself marks the contact. */ }
+            default->circle(pose,buffers,.3+Math.min(age/16,1)*(radius-.3),now*.025,fade*.45,0);
+        }
         if(intent.has(FreeMagicIntent.SHOCK))for(int ring=0;ring<3;ring++){
             double r=.4+age*.32-ring*.6;
             if(r>0)coloredRing(pose,buffers,r,-now*.02,fade*.9,ring*.35,.7f,.95f,1f,.05);
@@ -127,6 +215,9 @@ final class WaterCastVisuals {
         pose.popPose();
     }
     private static void model(PoseStack pose,MultiBufferSource buffers,Vec3 camera,FreeMagicIntent.Intent intent,Vec3 at,Vec3 dir,double growth,double now){
+        model(pose,buffers,camera,intent,at,dir,growth,now,0,0);
+    }
+    private static void model(PoseStack pose,MultiBufferSource buffers,Vec3 camera,FreeMagicIntent.Intent intent,Vec3 at,Vec3 dir,double growth,double now,double age,int duration){
         if(growth<=0)return;var shape=intent.shape();
         Vec3 facing=shape.stationary()?new Vec3(0,0,1):dir;
         if(shape.behavior==FreeMagicIntent.Behavior.WAVE){
@@ -134,7 +225,27 @@ final class WaterCastVisuals {
         }
         local(pose,at,camera,facing);
         pose.scale((float)intent.scale(),(float)intent.scale(),(float)intent.scale());
-        WaterShapeVisuals.draw(pose,buffers,shape.ordinal(),growth,now*(intent.has(FreeMagicIntent.FAST)?1.25:1));pose.popPose();
+        if(duration>0)switch(shape){
+            case DISC->pose.mulPose(Axis.ZP.rotationDegrees((float)motion(shape,age/duration)));
+            case DRILL->pose.mulPose(Axis.ZP.rotationDegrees((float)motion(shape,age%12/12)));
+            case VORTEX->pose.mulPose(Axis.YP.rotationDegrees((float)motion(shape,age%32/32)));
+            case GEYSER->pose.scale(1,(float)(.6+.4*motion(shape,age%8/8)),1);
+            default->{}
+        }
+        WaterShapeVisuals.draw(pose,buffers,shape.ordinal(),growth,now*(intent.has(FreeMagicIntent.FAST)?1.25:1));
+        if(shape.behavior==FreeMagicIntent.Behavior.WAVE){
+            boolean large=shape==FreeMagicIntent.Shape.TSUNAMI;
+            pose.translate(0,(large?1.62:.77)+.05*Math.sin(now*.3),large?.55:.3);
+            if(duration>0)pose.mulPose(Axis.XP.rotationDegrees((float)motion(shape,age%24/24)));
+            if(large)pose.scale(1.8f,1.3f,1.4f);
+            ElementalMeshes.draw(pose,buffers,"water/wave-crown",growth,now);
+        }
+        if(shape.behavior==FreeMagicIntent.Behavior.PRISON){
+            pose.mulPose(Axis.YP.rotation((float)(now*.035)));
+            pose.scale(1.24f,1,1.24f);
+            ElementalMeshes.draw(pose,buffers,"water/bubble-seam",growth,now);
+        }
+        pose.popPose();
     }
     private static void local(PoseStack pose,Vec3 at,Vec3 camera,Vec3 dir){
         pose.pushPose();pose.translate(at.x-camera.x,at.y-camera.y,at.z-camera.z);

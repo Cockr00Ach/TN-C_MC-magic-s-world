@@ -177,14 +177,18 @@ public final class LessonClearings {
         }
         var base = AcademyStations.base(server,site);
         boolean farm = site.equals("farm");
-        for (int x=0; x<5; x++) {
-            var pos=base.east(x);
+        var footprint=farm ? java.util.stream.IntStream.range(0,5).mapToObj(base::east).toList()
+                : WorkshopCircuit.cells().stream().map(cell -> base.offset(cell.offset())).toList();
+        for (var pos : footprint) {
+            int x=pos.getX()-base.getX();
             if (!level.hasChunkAt(pos) || !floor(level,pos)) return false;
             var block=level.getBlockEntity(pos);
             boolean tutorialNode=block instanceof RouteNodeEntity
                     && (block.getPersistentData().getBoolean("SkyAcademy") || block.getPersistentData().hasUUID("AcademyPlacedBy"));
+            boolean existingCollector=farm && x==1 && block instanceof RouteNodeEntity node
+                    && node.kind()==com.tnc.tnc.life.routes.RouteKind.COLLECTOR;
             boolean tutorialFlower=farm && x==0 && block instanceof BotanicalPlantEntity && block.getPersistentData().getBoolean("SkyAcademy");
-            if (!level.getBlockState(pos).canBeReplaced() && !tutorialNode && !tutorialFlower) return false;
+            if (!level.getBlockState(pos).canBeReplaced() && !tutorialNode && !tutorialFlower && !existingCollector) return false;
         }
         if (farm) {
             // The lesson also sets the flower's soil, source fluid and its four containment blocks.

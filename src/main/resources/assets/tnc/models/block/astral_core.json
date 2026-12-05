@@ -1,0 +1,48 @@
+{
+  "textures": {
+    "particle": "minecraft:block/dark_oak_planks",
+    "pages": "tnc:block/astral_paper",
+    "red": "minecraft:block/red_terracotta",
+    "green": "minecraft:block/oxidized_copper",
+    "blue": "minecraft:block/blue_terracotta",
+    "gold": "minecraft:block/raw_gold_block",
+    "oak": "minecraft:block/dark_oak_planks",
+    "glow": "minecraft:block/ochre_froglight_side",
+    "brass": "minecraft:block/cut_copper",
+    "core": "minecraft:block/shroomlight"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        2,
+        2
+      ],
+      "to": [
+        14,
+        14,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#core"
+        },
+        "south": {
+          "texture": "#core"
+        },
+        "west": {
+          "texture": "#core"
+        },
+        "east": {
+          "texture": "#core"
+        },
+        "up": {
+          "texture": "#core"
+        },
+        "down": {
+          "texture": "#core"
+        }
+      }
+    }
+  ]
+}

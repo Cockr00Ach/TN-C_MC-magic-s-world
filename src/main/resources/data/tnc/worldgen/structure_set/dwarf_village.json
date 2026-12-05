@@ -1,0 +1,4 @@
+{
+  "structures": [{"structure": "tnc:dwarf_village", "weight": 1}],
+  "placement": {"type": "minecraft:random_spread", "spacing": 36, "separation": 14, "salt": 71483051}
+}

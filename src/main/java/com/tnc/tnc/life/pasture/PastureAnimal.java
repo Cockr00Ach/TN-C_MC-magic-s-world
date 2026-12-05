@@ -93,19 +93,23 @@ public class PastureAnimal extends Animal implements PlayerRideableJumping {
     }
     private static boolean manaPulse(CompoundTag t,long now,int period){String key="ManaPulse"+period;long epoch=now/period;if(t.contains(key)&&t.getLong(key)==epoch)return false;t.putLong(key,epoch);return true;}
     public boolean bindManaWork(ServerPlayer player,BlockPos collector){
-        if(!mayCareFor(player)||isBaby()||distanceToSqr(player)>4096||!mayOperate(player.serverLevel(),collector,player.getUUID()))return false;
+        if(!mayCareFor(player)||isBaby()||distanceToSqr(player)>4096
+                || !com.tnc.tnc.skyacademy.AcademyPracticeAccess.farmBinding(player,collector,this)
+                && !mayOperate(player.serverLevel(),collector,player.getUUID()))return false;
         if(owner==null){owner=player.getUUID();home=blockPosition();setPersistenceRequired();}
         if(!owner.equals(player.getUUID()))return false;
         getPersistentData().putBoolean("ManaWorkEnabled",true);sync();return true;
     }
-    public int drawNetworkMana(UUID actor,int maximum,boolean colorTarget){if(!Objects.equals(owner,actor)||isBaby()||maximum<=0||!(level() instanceof ServerLevel l)||!mayOperate(l,blockPosition(),owner))return 0;var data=getPersistentData();long second=l.getGameTime()/20;if(data.getLong("NetworkSecond")!=second){data.putLong("NetworkSecond",second);data.putInt("NetworkDrawn",0);}int rate=switch(speciesId()){case "dewbound_whale"->32;case "wirecall_lizard"->8;case "prismatic_antelope"->colorTarget?32:0;default->8;};int amount=Math.max(0,Math.min(maximum,rate-data.getInt("NetworkDrawn")));if(speciesId().equals("dewbound_whale")||speciesId().equals("wirecall_lizard")){amount=Math.min(resource,amount);resource-=amount;sync();}else{amount=Math.min(data.getInt("WorkMana"),amount);data.putInt("WorkMana",data.getInt("WorkMana")-amount);}data.putInt("NetworkDrawn",data.getInt("NetworkDrawn")+amount);com.tnc.tnc.arcana.ArcanaTechnology.emitted(this,amount);return amount;}
+    public int drawNetworkMana(UUID actor,int maximum,boolean colorTarget){if(!Objects.equals(owner,actor)||isBaby()||maximum<=0||!(level() instanceof ServerLevel l)||!mayOperate(l,blockPosition(),owner)&&!com.tnc.tnc.skyacademy.AcademyPracticeAccess.farmAnimal(l,actor,this))return 0;var data=getPersistentData();long second=l.getGameTime()/20;if(data.getLong("NetworkSecond")!=second){data.putLong("NetworkSecond",second);data.putInt("NetworkDrawn",0);}int rate=switch(speciesId()){case "dewbound_whale"->32;case "wirecall_lizard"->8;case "prismatic_antelope"->colorTarget?32:0;default->8;};int amount=Math.max(0,Math.min(maximum,rate-data.getInt("NetworkDrawn")));if(speciesId().equals("dewbound_whale")||speciesId().equals("wirecall_lizard")){amount=Math.min(resource,amount);resource-=amount;sync();}else{amount=Math.min(data.getInt("WorkMana"),amount);data.putInt("WorkMana",data.getInt("WorkMana")-amount);}data.putInt("NetworkDrawn",data.getInt("NetworkDrawn")+amount);com.tnc.tnc.arcana.ArcanaTechnology.emitted(this,amount);return amount;}
     public void calmFor(int ticks){calmUntil=Math.max(calmUntil,level().getGameTime()+Math.max(0,Math.min(200,ticks)));getNavigation().stop();getMoveControl().setWantedPosition(getX(),getY(),getZ(),0);setDeltaMovement(Vec3.ZERO);swing(InteractionHand.MAIN_HAND);}
     public List<ItemStack> carriedItems(){return cargo.stream().map(ItemStack::copy).toList();}
     private int capacity(){return switch(speciesId()){case"dewbound_whale"->16000;case"wirecall_lizard"->2400;case"pillowlight_marten"->60;default->species.amount();};}
     private int interval(){return species.harvestDays()*24000;}
     private boolean hasHarvest(){return !(species.role()==PastureSpecies.Role.MEAT&&!speciesId().equals("apiary_toad")&&!speciesId().equals("froststride_fowl"))&&!speciesId().equals("dewbound_whale");}
     private void sync(){entityData.set(RESOURCE,resource);entityData.set(READY,!isBaby()&&hasHarvest()&&(speciesId().equals("wirecall_lizard")?resource>=50:speciesId().equals("pillowlight_marten")?wax>0:resource>0));}
-    public boolean mayCareFor(ServerPlayer p){return !TownProtection.denied(p,blockPosition())&&(owner==null||owner.equals(p.getUUID())||p.isCreative());}
+    public boolean mayCareFor(ServerPlayer p){return (owner==null||owner.equals(p.getUUID())||p.isCreative())
+            && (!TownProtection.denied(p,blockPosition())
+            || com.tnc.tnc.skyacademy.AcademyPracticeAccess.farmAnimal(p,this));}
     public static boolean mayOperate(ServerLevel level,BlockPos pos,UUID owner){
         if(owner==null||!level.hasChunkAt(pos))return false;var plot=HousingService.ownedAt(level,pos);
         if(plot!=null){var t=HousingService.home(level.getServer(),plot.id());return t.hasUUID("Owner")&&owner.equals(t.getUUID("Owner"))&&!t.getBoolean("Preparing");}

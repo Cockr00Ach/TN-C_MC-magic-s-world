@@ -7,6 +7,11 @@ import com.google.gson.JsonParser;
 import com.tnc.tnc.warrior.WarriorAnimation;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.StringReader;
+import java.util.Arrays;
+import com.google.gson.JsonSyntaxException;
+import com.google.gson.stream.JsonReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -125,16 +130,15 @@ public final class WarriorComboAnimations {
             if (count == 0) {
                 return ZERO.clone();
             }
-            if (seconds <= times[0]) {
+            if (count==1 || seconds <= times[0]) {
                 return rotation[0].clone();
             }
             if (seconds >= times[count - 1]) {
                 return rotation[count - 1].clone();
             }
-            int next = 1;
-            while (next < count && times[next] < seconds) {
-                next++;
-            }
+            int match = Arrays.binarySearch(times, seconds);
+            int next = match >= 0 ? match : -match - 1;
+            if (Float.isNaN(seconds)) next = 1;
             float from = times[next - 1];
             float to = times[next];
             float span = to - from;
@@ -162,41 +166,60 @@ public final class WarriorComboAnimations {
 
     /** 解析一份 Blockbench 动画文件。 */
     public static Map<String, Clip> parse(String json) {
-        JsonObject root = JsonParser.parseString(json).getAsJsonObject();
-        JsonObject animations = root.getAsJsonObject("animations");
-        Map<String, Clip> out = new LinkedHashMap<>();
-        if (animations == null) {
-            return out;
+        try {
+            return readClips(new JsonReader(new StringReader(json)));
+        } catch (IOException e) {
+            throw new JsonSyntaxException(e);
         }
-        for (Map.Entry<String, JsonElement> entry : animations.entrySet()) {
-            JsonObject body = entry.getValue().getAsJsonObject();
-            float length = body.has("animation_length") ? body.get("animation_length").getAsFloat() : 1f;
-            Map<String, Track> bones = new LinkedHashMap<>();
-            JsonObject boneMap = body.getAsJsonObject("bones");
-            if (boneMap != null) {
-                for (Map.Entry<String, JsonElement> bone : boneMap.entrySet()) {
-                    JsonObject keys = bone.getValue().getAsJsonObject().getAsJsonObject("rotation");
-                    if (keys == null) {
-                        continue;
-                    }
-                    TreeMap<Float, float[]> frames = new TreeMap<>();
-                    for (Map.Entry<String, JsonElement> key : keys.entrySet()) {
-                        frames.put(Float.parseFloat(key.getKey()), vector(key.getValue()));
-                    }
-                    float[] times = new float[frames.size()];
-                    float[][] values = new float[frames.size()][];
-                    int index = 0;
-                    for (Map.Entry<Float, float[]> frame : frames.entrySet()) {
-                        times[index] = frame.getKey();
-                        values[index] = frame.getValue();
-                        index++;
-                    }
-                    bones.put(bone.getKey(), new Track(times, values));
-                }
+    }
+
+    // Keep only one Blockbench clip in the JSON tree at a time, even for a full weapon pack.
+    private static Map<String, Clip> readClips(JsonReader reader) throws IOException {
+        Map<String, Clip> clips = new LinkedHashMap<>();
+        reader.beginObject();
+        while (reader.hasNext()) {
+            if (!reader.nextName().equals("animations")) {
+                reader.skipValue();
+                continue;
             }
-            out.put(entry.getKey(), new Clip(entry.getKey(), length, Map.copyOf(bones)));
+            reader.beginObject();
+            while (reader.hasNext()) {
+                String name = reader.nextName();
+                var body = JsonParser.parseReader(reader).getAsJsonObject();
+                clips.put(name, readClip(name, body));
+            }
+            reader.endObject();
         }
-        return out;
+        reader.endObject();
+        return clips;
+    }
+
+    private static Clip readClip(String name, JsonObject body) {
+        float length = body.has("animation_length") ? body.get("animation_length").getAsFloat() : 1f;
+        Map<String, Track> bones = new LinkedHashMap<>();
+        JsonObject boneMap = body.getAsJsonObject("bones");
+        if (boneMap != null) {
+            for (Map.Entry<String, JsonElement> bone : boneMap.entrySet()) {
+                JsonObject keys = bone.getValue().getAsJsonObject().getAsJsonObject("rotation");
+                if (keys == null) {
+                    continue;
+                }
+                TreeMap<Float, float[]> frames = new TreeMap<>();
+                for (Map.Entry<String, JsonElement> key : keys.entrySet()) {
+                    frames.put(Float.parseFloat(key.getKey()), vector(key.getValue()));
+                }
+                float[] times = new float[frames.size()];
+                float[][] values = new float[frames.size()][];
+                int index = 0;
+                for (Map.Entry<Float, float[]> frame : frames.entrySet()) {
+                    times[index] = frame.getKey();
+                    values[index] = frame.getValue();
+                    index++;
+                }
+                bones.put(bone.getKey(), new Track(times, values));
+            }
+        }
+        return new Clip(name, length, Map.copyOf(bones));
     }
 
     private static float[] vector(JsonElement element) {
@@ -219,11 +242,18 @@ public final class WarriorComboAnimations {
     }
 
     public static Clip clip(WarriorAnimation animation,String weaponId) {
-        Clip signature=all().get(weaponId.replace("tnc:","")+"_signature_"+animation);
-        if(signature!=null)return signature;
+        if(animation==null)return null;
+        if(weaponId==null)return clip(animation);
         String key=animation==WarriorAnimation.ULTIMATE ? com.tnc.tnc.warrior.WarriorUltimates.forId(weaponId).id()+"_ultimate" : com.tnc.tnc.warrior.WarriorMartialArts.clipKey(animation,weaponId);
         Clip variant=key==null?null:all().get(key);
-        return variant==null?clip(animation):variant;
+        if(variant!=null)return variant;
+        var authored=weaponId.startsWith("tnc:")?signature(weaponId.substring(4),animation.name()):null;
+        return authored==null?clip(animation):authored;
+    }
+
+    /** The live pose selector uses the per-item and per-slot choreography first. */
+    public static Clip signature(String item,String action) {
+        return all().get(item+"_signature_"+action);
     }
 
     /** 已加载的全部动作（首次调用时读文件，失败就记住空表，不每帧重试）。 */
@@ -256,29 +286,20 @@ public final class WarriorComboAnimations {
         Map<String, Clip> all = new LinkedHashMap<>();
         for (String[] group : FILES) {
             for (String path : group) {
-                String json = read(path);
-                if (json == null) {
-                    continue;
-                }
-                Map<String, Clip> parsed = parse(json);
-                if (!parsed.isEmpty()) {
-                    all.putAll(parsed);
-                    break;
+                try (InputStream stream = open(path)) {
+                    if (stream == null) continue;
+                    var reader = new JsonReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
+                    var parsed = readClips(reader);
+                    if (!parsed.isEmpty()) {
+                        all.putAll(parsed);
+                        break;
+                    }
+                } catch (IOException ignored) {
+                    // A second resource path can still supply this group.
                 }
             }
         }
         return all.isEmpty() ? new HashMap<>() : Map.copyOf(all);
-    }
-
-    private static String read(String path) {
-        try (InputStream stream = open(path)) {
-            if (stream == null) {
-                return null;
-            }
-            return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
-        } catch (IOException ignored) {
-            return null;
-        }
     }
 
     /** 先走 classpath，再走客户端注册的兜底；两条都失败才返回 {@code null}。 */

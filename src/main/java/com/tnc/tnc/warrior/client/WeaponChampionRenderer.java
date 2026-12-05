@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.tnc.tnc.warrior.WeaponChampion;
 import com.tnc.tnc.warrior.WeaponChampionDuel;
+import com.tnc.tnc.warrior.WeaponChampionCue;
 import com.tnc.tnc.warrior.WeaponChampionEntity;
 import com.tnc.tnc.warrior.WarriorWeaponRanks.Branch;
 import java.util.List;
@@ -55,6 +56,12 @@ public final class WeaponChampionRenderer extends HumanoidMobRenderer<WeaponCham
         private final ModelPart weaponJoint;
         private final WeaponChampionHead headSurface;
         private int expression;
+        // Model instances are shared by all champions of a style. Interrupted windups
+        // need an entity-local pose even when two bosses render in alternating order.
+        private final java.util.Map<WeaponChampionEntity, OpeningBlend> openings = new java.util.WeakHashMap<>();
+        private final ModelPart[] humanParts;
+        private final org.joml.Quaternionf chest = new org.joml.Quaternionf();
+        private final org.joml.Vector3f pivot = new org.joml.Vector3f();
 
         private Model(EntityRendererProvider.Context context, WeaponChampion style) {
             this(WeaponChampionOutfit.bake(context.getResourceManager(), style), style);
@@ -67,6 +74,12 @@ public final class WeaponChampionRenderer extends HumanoidMobRenderer<WeaponCham
             this.beast = outfit.beast();
             this.weaponJoint = beast == null ? null : outfit.root().getChild(beast.gripBone());
             this.headSurface = outfit.headSurface();
+            this.humanParts = beast == null ? new ModelPart[6 + joints.size()] : null;
+            if (humanParts != null) {
+                ModelPart[] bones = {body, head, rightArm, leftArm, rightLeg, leftLeg};
+                System.arraycopy(bones, 0, humanParts, 0, bones.length);
+                for (int i = 0; i < joints.size(); i++) humanParts[6+i] = joints.get(i).part();
+            }
         }
 
         @Override
@@ -114,14 +127,16 @@ public final class WeaponChampionRenderer extends HumanoidMobRenderer<WeaponCham
             float breath = (float) Math.sin(age * .115f);
             float step = (float) Math.sin(walk * .67f) * Math.min(1, power);
             if (beast == null) {
+                // impact() calls swing() on the damage tick. The human stroke below
+                // already passes through contact at that time; suppress its second swing.
+                float vanillaAttack = attackTime;
+                attackTime = 0;
                 super.setupAnim(entity, 0, 0, age, yaw, pitch);
-                weaponStance(entity);
-                switch (style) {
-                    case GREATSWORD_LEGEND -> body.yRot += .26f * wind - .34f * hit;
-                    case SPEAR_LEGEND -> body.zRot += .15f * wind - .12f * hit;
-                    case HALBERD_LEGEND -> head.xRot -= .12f * wind;
-                    default -> {}
-                }
+                attackTime = vanillaAttack;
+                guardedFootwork(entity, step, power);
+                humanCombat(entity, warning, impact, now, open > 0, breath, step);
+                hat.copyFrom(head);
+                return;
             } else {
                 if (open == 0 && impact != null) {
                     // The server can start the next windup on the same tick as the previous impact.
@@ -243,51 +258,157 @@ public final class WeaponChampionRenderer extends HumanoidMobRenderer<WeaponCham
             }
         }
 
-        private void weaponStance(WeaponChampionEntity entity) {
-            if (attackTime > 0) return;
-            if (entity.weaponPose() == 3) {
-                head.xRot += .32f;
-                rightArm.xRot += .22f;
-                return;
+        private static float ease(float value) {
+            float t = Math.min(1f, Math.max(0f, value));
+            return t * t * (3f - 2f * t);
+        }
+
+        private void humanCombat(WeaponChampionEntity entity, WeaponChampionCue warning, WeaponChampionCue impact,
+                                 double now, boolean open, float breath, float step) {
+            float warningTime = warning == null ? 0f : (float) warning.progress(now);
+            float recovery = impact == null ? 1f : (float) impact.progress(now);
+            float outgoing = (1f - ease(recovery)) * (1f - ease(warningTime));
+            float cross = crossing(warningTime);
+            float load = ease(warningTime / .64f) * (1f - cross);
+            for (var joint : joints)
+                joint.pose(breath, step, open ? 0f : load * (1f-outgoing),
+                        open ? 0f : outgoing + (1f-outgoing)*cross, open ? 1f : 0f);
+            if (open) {
+                body.xRot += .19f;
+                head.xRot += .22f;
+                rightArm.xRot += .39f;
+                rightArm.zRot += .20f;
+                leftArm.xRot -= .24f;
+                leftArm.zRot -= .20f;
+                rightLeg.xRot -= .12f;
+            } else {
+                if (outgoing > 0)
+                    humanStroke(entity, impact, recovery, true, outgoing);
+                if (warning != null)
+                    humanStroke(entity, warning, (float) warning.progress(now), false, 1f - outgoing);
             }
-            if (entity.weaponPose() == 2) {
-                rightArm.xRot = -1.16f;
-                rightArm.yRot = -.56f;
-                leftArm.xRot = -.88f;
-                return;
+            // Arms, head and coat are sibling parts in these outfits. Move their
+            // sockets with the chest about the centre of the hips, leaving feet planted.
+            chest.rotationZYX(body.zRot, body.yRot, body.xRot);
+            for (int i = 0; i < 4; i++) {
+                var part = humanParts[i];
+                pivot.set(part.x, part.y - 12f, part.z).rotate(chest);
+                part.setPos(pivot.x, 12f + pivot.y, pivot.z);
             }
-            if (entity.weaponPose() == 0) return;
-            switch (style.branch()) {
-                case BOW -> {
-                    plantFeet(.10f, .24f);
-                    rightArm.xRot = -1.57f + head.xRot;
-                    leftArm.xRot = rightArm.xRot;
-                    rightArm.yRot = -.15f + head.yRot;
-                    leftArm.yRot = .76f + head.yRot;
+            openings.computeIfAbsent(entity, ignored -> new OpeningBlend(humanParts.length)).apply(humanParts, now, open);
+        }
+
+        private static float crossing(float t) {
+            float u = Math.min(1f, Math.max(0f, (t-.66f)/.34f));
+            return u*u*(2f-u);
+        }
+
+        private void humanStroke(WeaponChampionEntity entity, WeaponChampionCue cue, float t,
+                                 boolean releasing, float weight) {
+            if (weight <= 0) return;
+            float cross = releasing ? 1f : crossing(t);
+            float load = releasing ? 0f : ease(t / .64f) * (1f - cross);
+            float tail = Math.min(1f,t/.32f);
+            float follow = releasing ? tail*(2f-tail) : 0f;
+            float ready = releasing ? 1f : ease(t / .30f);
+            float sign = cue.animation() == com.tnc.tnc.warrior.WarriorAnimation.SLASH_RIGHT ? -1f :
+                    cue.animation() != null || (cue.wavesLeft() & 1) != 0 ? 1f : -1f;
+            load *= weight;
+            cross *= weight;
+            follow *= weight;
+            ready *= weight;
+            var branch = style.branch();
+            if (cue.strike() == WeaponChampion.Strike.SWORD_GUARD) {
+                rightArm.xRot -= .40f * ready;
+                rightArm.yRot -= .79f * ready;
+                leftArm.xRot -= .25f * ready;
+                body.yRot -= .21f * ready;
+            } else if (branch == Branch.BOW) {
+                // The champion carries the bow in its right hand. Keep the bow arm
+                // raised through release while the drawing hand recoils beside its face.
+                rightArm.xRot -= .69f * ready;
+                leftArm.xRot -= .65f * ready - .16f * follow;
+                rightArm.yRot -= .50f * ready;
+                leftArm.yRot += .49f * ready + .37f * load - .38f * follow;
+                leftArm.zRot -= .13f * follow;
+                body.yRot -= .27f * ready;
+            } else {
+                boolean pole = branch == Branch.SPEAR;
+                boolean high = branch == Branch.GREATSWORD || branch == Branch.HAMMER;
+                boolean reach = branch == Branch.HALBERD || branch == Branch.SCYTHE;
+                float shoulder = sign * ((pole ? .33f : .72f) * load - (pole ? .24f : .64f) * cross - .20f * follow);
+                rightArm.xRot += (high ? -1.02f : pole ? .29f : -.52f) * load
+                        - (pole ? .85f : high ? .17f : .49f) * cross + (high ? .55f : .17f) * follow;
+                rightArm.yRot += shoulder;
+                rightArm.zRot += sign * ((high ? -.34f : .17f) * load - .27f * cross);
+                float support = pole || high || reach ? .80f : .27f;
+                leftArm.xRot += support * ((high ? -.99f : -.30f) * load - (pole ? .56f : .28f) * cross + .15f * follow);
+                leftArm.yRot += support * shoulder * .66f;
+                body.yRot += shoulder * .38f;
+                body.xRot += (high ? -.13f : -.05f) * load + .14f * cross;
+                head.xRot -= .055f * load;
+                rightLeg.xRot += .07f * load - .10f * cross;
+                leftLeg.xRot -= .06f * load - .07f * cross;
+            }
+            // Combo cues carry the actual input/finisher animation. Keep footwork
+            // advancing underneath it. Its contact phase maps to the server's hit tick.
+            if (cue.animation() != null) {
+                var clip = WarriorMartialClips.clip(cue.animation(), entity.getMainHandItem());
+                if (clip != null) {
+                    float contact = switch (cue.animation()) {
+                        case SLASH_LEFT, SLASH_RIGHT -> .52f;
+                        case SLASH_HORIZONTAL -> branch == Branch.GREATSWORD || branch == Branch.HAMMER ||
+                                branch == Branch.SCYTHE ? .107f : 1f / 6f;
+                        default -> .61f;
+                    };
+                    float phase = releasing ? contact + (1f - contact) * t : contact * t;
+                    float rightStep = rightLeg.xRot, leftStep = leftLeg.xRot;
+                    float look = head.yRot, gaze = head.xRot;
+                    float mix = .72f * ready;
+                    WarriorPose.applyClip(this, clip, phase, false, mix);
+                    rightLeg.xRot += (rightStep - rightLeg.xRot) * .70f;
+                    leftLeg.xRot += (leftStep - leftLeg.xRot) * .70f;
+                    head.yRot += (look - head.yRot) * .75f;
+                    head.xRot += (gaze - head.xRot) * .60f;
                 }
-                case GREATSWORD, HAMMER, HALBERD -> {
-                    boolean hammer = style.branch() == Branch.HAMMER;
-                    boolean halberd = style.branch() == Branch.HALBERD;
-                    plantFeet(halberd ? .14f : .20f, .17f);
-                    rightArm.xRot = hammer ? -2.23f : -2.34f;
-                    rightArm.yRot = halberd ? -.58f : -.22f;
-                    rightArm.zRot = hammer ? -.45f : -.25f;
-                    leftArm.xRot = -1.85f;
-                    leftArm.yRot = .28f;
+            }
+        }
+
+        private static final class OpeningBlend {
+            private final float[] last, from;
+            private OpeningBlend(int count) {
+                last = new float[count * 6];
+                from = new float[last.length];
+            }
+            private double seen = Double.NEGATIVE_INFINITY, changed = Double.NEGATIVE_INFINITY;
+            private boolean opened;
+
+            // OPEN has no attack cue and may interrupt any frame. Ease from that
+            // champion's last displayed pose, including an interrupted early warning.
+            void apply(ModelPart[] parts, double now, boolean open) {
+                if (open != opened) {
+                    changed = now - seen <= 3 ? now : Double.NEGATIVE_INFINITY;
+                    System.arraycopy(last, 0, from, 0, last.length);
+                    opened = open;
                 }
-                case SPEAR -> {
-                    plantFeet(.12f, .30f);
-                    rightArm.xRot = -1.25f;
-                    rightArm.yRot = -.36f;
-                    leftArm.xRot = -.92f;
-                    leftArm.yRot = .40f;
+                float weight = ease((float) ((now - changed) / 4));
+                for (int i = 0; i < parts.length; i++) {
+                    ModelPart p = parts[i];
+                    int k = i * 6;
+                    if (weight < 1f) {
+                        p.setPos(lerp(from[k], p.x, weight), lerp(from[k+1], p.y, weight), lerp(from[k+2], p.z, weight));
+                        p.setRotation(angle(from[k+3], p.xRot, weight), angle(from[k+4], p.yRot, weight),
+                                angle(from[k+5], p.zRot, weight));
+                    }
+                    last[k] = p.x; last[k+1] = p.y; last[k+2] = p.z;
+                    last[k+3] = p.xRot; last[k+4] = p.yRot; last[k+5] = p.zRot;
                 }
-                case LONGSWORD, SCYTHE -> {
-                    plantFeet(.10f, style.branch() == Branch.LONGSWORD ? .20f : -.24f);
-                    rightArm.xRot = -.85f;
-                    rightArm.yRot = .70f;
-                    rightArm.zRot = .38f;
-                }
+                seen = now;
+            }
+
+            private static float lerp(float a, float b, float w) { return a + (b - a) * w; }
+            private static float angle(float a, float b, float w) {
+                return a + (float) Math.atan2(Math.sin(b-a), Math.cos(b-a)) * w;
             }
         }
 
@@ -359,11 +480,5 @@ public final class WeaponChampionRenderer extends HumanoidMobRenderer<WeaponCham
             }
         }
 
-        private void plantFeet(float spread, float stride) {
-            rightLeg.xRot = -stride;
-            rightLeg.zRot = spread;
-            leftLeg.xRot = stride * .72f;
-            leftLeg.zRot = -spread;
-        }
     }
 }

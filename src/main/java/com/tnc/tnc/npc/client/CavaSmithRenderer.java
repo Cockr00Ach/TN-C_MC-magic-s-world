@@ -5,17 +5,25 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.tnc.tnc.npc.DwarfResident;
 import com.tnc.tnc.npc.TnDialogueNpc;
+import com.tnc.tnc.warrior.forge.WarriorForgeContent;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.*;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.entity.*;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
+import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import org.joml.Vector3f;
 import java.io.IOException;
 import java.util.HashMap;
@@ -49,6 +57,20 @@ public final class CavaSmithRenderer extends HumanoidMobRenderer<TnDialogueNpc, 
     private CavaSmithRenderer(EntityRendererProvider.Context ctx, SmithModel model, ResourceLocation skin) {
         super(ctx, model, .42f);
         this.skin = skin;
+        if (model.forgeStroke != null) {
+            // The commission also equips an actual hammer. Render just the articulated
+            // hammer while this rig holds it; other held items still use the vanilla layer.
+            layers.removeIf(layer -> layer.getClass() == ItemInHandLayer.class);
+            addLayer(new ItemInHandLayer<TnDialogueNpc, SmithModel>(this, ctx.getItemInHandRenderer()) {
+                @Override protected void renderArmWithItem(LivingEntity entity, ItemStack stack,
+                        ItemDisplayContext display, HumanoidArm arm, PoseStack pose,
+                        MultiBufferSource buffers, int light) {
+                    if (model.forgeStroke.holdingHammer() && entity instanceof DwarfResident
+                            && arm == entity.getMainArm() && stack.is(WarriorForgeContent.HAMMER)) return;
+                    super.renderArmWithItem(entity, stack, display, arm, pose, buffers, light);
+                }
+            });
+        }
         addLayer(new HumanoidArmorLayer<>(this,
                 new HumanoidModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE_INNER_ARMOR)),
                 new HumanoidModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE_OUTER_ARMOR)),
@@ -111,10 +133,12 @@ public final class CavaSmithRenderer extends HumanoidMobRenderer<TnDialogueNpc, 
 
     static final class SmithModel extends HumanoidModel<TnDialogueNpc> {
         private final ModelPart hammer;
+        private final DwarfForgeStroke forgeStroke;
 
         SmithModel(ModelPart root) {
             super(root);
             hammer = rightArm.getChild("smithHammer");
+            forgeStroke = DwarfForgeStroke.from(rightArm, body);
         }
 
         @Override
@@ -139,6 +163,37 @@ public final class CavaSmithRenderer extends HumanoidMobRenderer<TnDialogueNpc, 
             leftArm.zRot = -.065f;
             rightLeg.xRot = -step * .95f;
             leftLeg.xRot = step * .95f;
+            byte stage=npc instanceof com.tnc.tnc.npc.DwarfResident smith ? smith.forgeStage() : 0;
+            if (rightArm.hasChild("workToolRight")) rightArm.getChild("workToolRight").visible = stage==0;
+            if (leftArm.hasChild("workToolLeft")) leftArm.getChild("workToolLeft").visible = stage==0;
+            if (stage!=0) {
+                float stroke=Mth.sin(phase*.20f);
+                head.xRot=.36f; head.yRot*=.25f;
+                switch (stage) {
+                    case 1 -> { body.xRot=.10f+.08f*stroke; rightArm.xRot=leftArm.xRot=-.85f+.32f*stroke; }
+                    case 2 -> {
+                        if (forgeStroke == null) {
+                            rightArm.xRot=-.36f-1.96f*Math.max(0,stroke); leftArm.xRot=-.69f; body.zRot=.09f*stroke;
+                        }
+                    }
+                    case 3 -> { body.xRot=.22f; leftArm.xRot=-.55f; rightArm.xRot=-.65f+.30f*Mth.sin(phase*.085f); }
+                    case 4 -> { leftArm.xRot=-.83f; rightArm.xRot=-.91f; rightArm.zRot=.10f+.19f*stroke; }
+                }
+            } else if (npc instanceof com.tnc.tnc.npc.DwarfResident worker && worker.working()) {
+                float swing = Mth.sin(phase * .18f);
+                head.xRot += .18f;
+                switch (worker.trade()) {
+                    case ORE_SORTER -> { leftArm.xRot = rightArm.xRot = -.85f; leftArm.zRot = rightArm.zRot = swing * .14f; }
+                    case CHARCOAL_BURNER -> { rightArm.xRot = -.75f + .38f * swing; leftArm.xRot = -.45f; }
+                    case HAFT_CARVER -> { leftArm.xRot = -.74f; rightArm.xRot = -.82f + .35f * swing; }
+                    case LEATHERWORKER -> { leftArm.xRot = -.83f; rightArm.yRot = -.22f * swing; rightArm.xRot = -.78f; }
+                    case PORTER -> { leftArm.xRot = -1.1f; rightArm.xRot = -.58f; body.zRot = .04f * swing; }
+                    case RIVET_SMITH -> { leftArm.xRot = -.70f; rightArm.xRot = -.80f + .20f * swing; }
+                }
+            }
+            if (forgeStroke != null && npc instanceof DwarfResident worker) {
+                forgeStroke.apply(this, worker, stage, speed, age, step);
+            }
             hammer.visible = npc.getItemInHand(npc.getMainArm() == HumanoidArm.RIGHT
                     ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND).isEmpty();
             hat.copyFrom(head);

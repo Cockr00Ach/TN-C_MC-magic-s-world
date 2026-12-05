@@ -79,6 +79,7 @@ public final class FreeMagicIntent {
     /** Acoustic keyword spotting only repairs a missing shape, never overrides a recognized one. */
     public static String resolve(String spoken,String shapeHint){
         String normal=normalize(spoken);
+        if(WaterSpeech.descriptive(spoken))return clean(spoken);
         if(parse(normal).isPresent())return normal;
         if(shapeHint!=null)for(Shape shape:Shape.values())if(shape.label.equals(shapeHint)){
             int room=127-shape.label.length();return clean(normal.length()>room?normal.substring(0,room):normal)+"，"+shape.label;
@@ -86,7 +87,7 @@ public final class FreeMagicIntent {
         return normal;
     }
     public static Optional<Intent> parse(String spoken){
-        if(spoken==null||spoken.length()>128)return Optional.empty();
+        if(spoken==null||spoken.length()>128||WaterSpeech.descriptive(spoken))return Optional.empty();
         String text=normalize(spoken).replaceAll("[\\s\\p{P}]", "");
         text=text.replace("换枪齐发","水枪齐发").replace("万枪","水枪").replace("万剑","水剑").replace("万箭","水箭");
         Shape found=null;

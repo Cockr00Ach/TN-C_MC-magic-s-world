@@ -61,11 +61,24 @@ class WarriorPlayerLayerPoseTest {
             new ClassReader(stream).accept(new ClassVisitor(Opcodes.ASM9,writer) {
                 @Override public MethodVisitor visitMethod(int access,String name,String desc,String signature,String[] exceptions) {
                     return new MethodVisitor(Opcodes.ASM9,super.visitMethod(access,name,desc,signature,exceptions)) {
+                        @Override public void visitFieldInsn(int opcode,String owner,String name,String desc) {
+                            if (opcode==Opcodes.GETFIELD && owner.equals("net/minecraft/world/entity/player/Player")
+                                    && name.equals("hurtTime")) {
+                                super.visitInsn(Opcodes.POP);
+                                super.visitInsn(Opcodes.ICONST_0);
+                            } else super.visitFieldInsn(opcode,owner,name,desc);
+                        }
+
                         @Override public void visitMethodInsn(int opcode,String owner,String name,String desc,boolean itf) {
                             if(owner.equals("net/minecraft/world/entity/player/Player")&&name.equals("getId")) {
                                 super.visitInsn(Opcodes.POP);super.visitInsn(Opcodes.ICONST_0);
                             } else if(owner.equals("net/minecraft/world/entity/player/Player")&&name.equals("getVehicle")) {
                                 // These skin-layer fixtures render the player on foot.
+                                super.visitInsn(Opcodes.POP);super.visitInsn(Opcodes.ACONST_NULL);
+                            } else if(owner.equals("net/minecraft/world/entity/player/Player")&&name.equals("isPassenger")) {
+                                super.visitInsn(Opcodes.POP);super.visitInsn(Opcodes.ICONST_0);
+                            } else if(owner.equals(Type.getInternalName(WarriorPose.class))&&name.equals("carryClip")) {
+                                // The idle paired weapon has no walk/carry clip.
                                 super.visitInsn(Opcodes.POP);super.visitInsn(Opcodes.ACONST_NULL);
                             } else if(owner.equals("com/tnc/tnc/warrior/client/WarriorAnimationClient")&&name.equals("active")) {
                                 super.visitInsn(Opcodes.POP);super.visitInsn(Opcodes.ACONST_NULL);
@@ -81,10 +94,8 @@ class WarriorPlayerLayerPoseTest {
             },0);
         }
         assertTrue(fixtures[0]>=5,"Equipment fixtures must reach the production idle-pair path");
-        byte[] bytes=writer.toByteArray();
-        Class<?> replay=new ClassLoader(WarriorPose.class.getClassLoader()) {
-            Class<?> replay(){return defineClass(WarriorPose.class.getName(),bytes,0,bytes.length);}
-        }.replay();
+        Class<?> replay=java.lang.invoke.MethodHandles.lookup()
+                .defineHiddenClass(writer.toByteArray(),true).lookupClass();
         replay.getMethod("apply",Player.class,net.minecraft.client.model.HumanoidModel.class).invoke(null,null,model);
     }
 }

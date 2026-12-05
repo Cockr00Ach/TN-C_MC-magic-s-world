@@ -1,0 +1,484 @@
+{
+ "version": 1,
+ "interpolation": "linear",
+ "spells": {
+  "THUNDER_BALL": {
+   "clock": "loop",
+   "anchor": "projectile",
+   "channel": "arc_phase_deg",
+   "keys": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.48,
+     125.0
+    ],
+    [
+     0.55,
+     210.0
+    ],
+    [
+     1.0,
+     360.0
+    ]
+   ],
+   "meshes": []
+  },
+  "THUNDER_BLADE": {
+   "clock": "contact",
+   "anchor": "contact",
+   "channel": "branch_alpha",
+   "keys": [
+    [
+     0.0,
+     1.0
+    ],
+    [
+     0.18,
+     0.49
+    ],
+    [
+     0.32,
+     0.76
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ],
+   "meshes": []
+  },
+  "THUNDER_SPEED": {
+   "clock": "stride",
+   "anchor": "feet",
+   "channel": "spark_length",
+   "keys": [
+    [
+     0.0,
+     0.04
+    ],
+    [
+     0.22,
+     0.42
+    ],
+    [
+     1.0,
+     0.02
+    ]
+   ],
+   "meshes": []
+  },
+  "PARALYZE": {
+   "clock": "loop",
+   "anchor": "target_joints",
+   "channel": "tension",
+   "keys": [
+    [
+     0.0,
+     0.1
+    ],
+    [
+     0.22,
+     0.95
+    ],
+    [
+     0.35,
+     0.23
+    ],
+    [
+     0.72,
+     0.9
+    ],
+    [
+     1.0,
+     0.1
+    ]
+   ],
+   "meshes": []
+  },
+  "THUNDER_STRIKE": {
+   "clock": "tick",
+   "anchor": "arc_end",
+   "channel": "main_flash",
+   "keys": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     10.0,
+     0.08
+    ],
+    [
+     12.0,
+     1.0
+    ],
+    [
+     14.0,
+     0.32
+    ],
+    [
+     18.0,
+     0.0
+    ]
+   ],
+   "meshes": []
+  },
+  "NINE_THUNDERS": {
+   "clock": "pulse",
+   "anchor": "arc_end",
+   "channel": "branch_alpha",
+   "keys": [
+    [
+     0.0,
+     1.0
+    ],
+    [
+     0.16,
+     0.42
+    ],
+    [
+     0.32,
+     0.65
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ],
+   "meshes": [
+    "lightning/storm-canopy"
+   ]
+  },
+  "CHAIN_LIGHTNING": {
+   "clock": "pulse",
+   "anchor": "arc_segment",
+   "channel": "travel",
+   "keys": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.35,
+     0.86
+    ],
+    [
+     0.52,
+     1.0
+    ],
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "meshes": []
+  },
+  "CONDUCTIVE": {
+   "clock": "status",
+   "anchor": "target_chest",
+   "channel": "prong_glow",
+   "keys": [
+    [
+     0.0,
+     0.72
+    ],
+    [
+     0.55,
+     0.83
+    ],
+    [
+     1.0,
+     0.64
+    ]
+   ],
+   "meshes": [
+    "lightning/conductive-fork"
+   ]
+  },
+  "THUNDER_DASH": {
+   "clock": "active",
+   "anchor": "dash_segment",
+   "channel": "branch_alpha",
+   "keys": [
+    [
+     0.0,
+     1.0
+    ],
+    [
+     0.18,
+     0.7
+    ],
+    [
+     0.55,
+     0.32
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ],
+   "meshes": []
+  },
+  "THUNDER_RETURN": {
+   "clock": "consume",
+   "anchor": "saved_origin",
+   "channel": "pin_alpha",
+   "keys": [
+    [
+     0.0,
+     1.0
+    ],
+    [
+     0.35,
+     0.89
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ],
+   "meshes": [
+    "lightning/return-anchor"
+   ]
+  },
+  "THUNDERCLAP": {
+   "clock": "tick",
+   "anchor": "feet",
+   "channel": "pressure_radius",
+   "keys": [
+    [
+     0.0,
+     0.1
+    ],
+    [
+     5.0,
+     0.35
+    ],
+    [
+     6.0,
+     1.5
+    ],
+    [
+     11.0,
+     4.0
+    ],
+    [
+     18.0,
+     4.4
+    ]
+   ],
+   "meshes": []
+  },
+  "OVERLOAD": {
+   "clock": "consume",
+   "anchor": "target_chest",
+   "channel": "implosion_scale",
+   "keys": [
+    [
+     0.0,
+     1.0
+    ],
+    [
+     0.18,
+     0.16
+    ],
+    [
+     0.35,
+     1.27
+    ],
+    [
+     1.0,
+     0.02
+    ]
+   ],
+   "meshes": [
+    "lightning/conductive-fork"
+   ]
+  },
+  "STORE_CHARGE": {
+   "clock": "loop",
+   "anchor": "shoulders",
+   "channel": "orbit_deg",
+   "keys": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     360.0
+    ]
+   ],
+   "meshes": []
+  },
+  "THUNDER_STORM": {
+   "clock": "pulse",
+   "anchor": "arc_start",
+   "channel": "cloud_light",
+   "keys": [
+    [
+     0.0,
+     0.26
+    ],
+    [
+     0.15,
+     1.0
+    ],
+    [
+     0.32,
+     0.49
+    ],
+    [
+     1.0,
+     0.26
+    ]
+   ],
+   "meshes": [
+    "lightning/storm-canopy"
+   ]
+  },
+  "ELECTRIC_BIND": {
+   "clock": "loop",
+   "anchor": "link_segment",
+   "channel": "strand_tension",
+   "keys": [
+    [
+     0.0,
+     0.84
+    ],
+    [
+     0.5,
+     0.97
+    ],
+    [
+     1.0,
+     0.84
+    ]
+   ],
+   "meshes": []
+  },
+  "ELECTRIC_NET": {
+   "clock": "pulse",
+   "anchor": "ground",
+   "channel": "network_front",
+   "keys": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.55,
+     0.76
+    ],
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "meshes": [
+    "lightning/grid-node"
+   ]
+  },
+  "THUNDER_ARMOR": {
+   "clock": "contact",
+   "anchor": "target_shoulder",
+   "channel": "plate_recoil_deg",
+   "keys": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.17,
+     -15.0
+    ],
+    [
+     0.5,
+     6.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ],
+   "meshes": [
+    "lightning/armor-electrode"
+   ]
+  },
+  "MAGNETIC_PULL": {
+   "clock": "pulse",
+   "anchor": "arc_segment",
+   "channel": "inward_travel",
+   "keys": [
+    [
+     0.0,
+     1.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ],
+   "meshes": []
+  },
+  "ELECTRIC_PULSE": {
+   "clock": "tick",
+   "anchor": "ground",
+   "channel": "radius_blocks",
+   "keys": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     10.0,
+     3.0
+    ],
+    [
+     20.0,
+     6.0
+    ],
+    [
+     30.0,
+     9.0
+    ],
+    [
+     40.0,
+     12.0
+    ]
+   ],
+   "meshes": []
+  },
+  "THUNDER_PIERCE": {
+   "clock": "tick",
+   "anchor": "aim_segment",
+   "channel": "beam_alpha",
+   "keys": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     4.0,
+     0.07
+    ],
+    [
+     5.0,
+     1.0
+    ],
+    [
+     7.0,
+     0.58
+    ],
+    [
+     13.0,
+     0.0
+    ]
+   ],
+   "meshes": []
+  }
+ }
+}

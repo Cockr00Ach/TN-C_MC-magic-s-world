@@ -143,7 +143,7 @@ public final class UnlitSanctum {
             return refusal(p,"请等阶段转场结束后再触发狂躁。");
         if(session.fight.phase<2)return refusal(p,"第一阶段没有狂躁。输入 /sanctum phase next 可进入第二阶段。");
         if(!session.fight.rehearseFrenzy())return refusal(p,"本阶段狂躁已经触发，或队员尚未进入战场。重选本阶段可再试。");
-        say(p,"本相已触及 30% 血量。即将发动"+(session.fight.phase==2?"错乱连斩":"终末狂舞")+"。");
+        say(p,"本相已触及 30% 血量。即将发动"+(session.fight.phase==2?"失律三击":"终末狂舞")+"。");
         return true;
     }
     private static void markRehearsal(ServerPlayer p,Active session) {

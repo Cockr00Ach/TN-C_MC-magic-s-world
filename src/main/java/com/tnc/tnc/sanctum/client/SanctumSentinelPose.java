@@ -19,13 +19,14 @@ import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 
 /** Samples the animators' Blockbench-space keys after the SCM2 joint pivot has been applied. */
 @Mod.EventBusSubscriber(modid="tnc",value=Dist.CLIENT,bus=Mod.EventBusSubscriber.Bus.MOD)
 public final class SanctumSentinelPose {
     private SanctumSentinelPose(){}
     private record Key(float t,float x,float y,float z,float rx,float ry,float rz){}
-    private record Clip(float duration,boolean loop,Map<String,Key[]> tracks){}
+    private record Clip(float duration,boolean loop,boolean spherical,Map<String,Key[]> tracks){}
     private static Map<String,Map<String,Clip>> library=Map.of();
     private static final Map<LivingEntity,Travel> TRAVEL=new WeakHashMap<>();
     private static final class Travel {Vec3 last;int tick,hitTick=-1000,lastHurt;float before,total;}
@@ -55,7 +56,8 @@ public final class SanctumSentinelPose {
                     }
                     tracks.put(track.getKey(),frames);
                 }
-                result.put(entry.getKey(),new Clip(c.get("duration").getAsFloat(),c.has("loop")&&c.get("loop").getAsBoolean(),tracks));
+                result.put(entry.getKey(),new Clip(c.get("duration").getAsFloat(),c.has("loop")&&c.get("loop").getAsBoolean(),
+                        c.has("spherical")&&c.get("spherical").getAsBoolean(),tracks));
             }
         }catch(IOException|RuntimeException ex){com.mojang.logging.LogUtils.getLogger().error("Could not load sanctum keyframes {}",id,ex);}
         return result;
@@ -69,8 +71,14 @@ public final class SanctumSentinelPose {
         while(right-left>1){int mid=(left+right)>>>1;if(keys[mid].t<=t)left=mid;else right=mid;}
         Key a=keys[left],b=keys[right];
         float f=a.t==b.t?0:Mth.clamp((t-a.t)/(b.t-a.t),0,1);if(eased)f=f*f*(3-2*f);
-        m.translate(Mth.lerp(f,a.x,b.x)/16,Mth.lerp(f,a.y,b.y)/16,Mth.lerp(f,a.z,b.z)/16)
-         .rotateZYX(Mth.lerp(f,a.rz,b.rz)*Mth.DEG_TO_RAD,Mth.lerp(f,a.ry,b.ry)*Mth.DEG_TO_RAD,Mth.lerp(f,a.rx,b.rx)*Mth.DEG_TO_RAD);
+        m.translate(Mth.lerp(f,a.x,b.x)/16,Mth.lerp(f,a.y,b.y)/16,Mth.lerp(f,a.z,b.z)/16);
+        if(c.spherical){
+            var before=new Quaternionf().rotationZYX(a.rz*Mth.DEG_TO_RAD,a.ry*Mth.DEG_TO_RAD,a.rx*Mth.DEG_TO_RAD);
+            var after=new Quaternionf().rotationZYX(b.rz*Mth.DEG_TO_RAD,b.ry*Mth.DEG_TO_RAD,b.rx*Mth.DEG_TO_RAD);
+            m.rotate(before.slerp(after,f));
+        }else{
+            m.rotateZYX(Mth.lerp(f,a.rz,b.rz)*Mth.DEG_TO_RAD,Mth.lerp(f,a.ry,b.ry)*Mth.DEG_TO_RAD,Mth.lerp(f,a.rx,b.rx)*Mth.DEG_TO_RAD);
+        }
     }
     private static Travel travel(LivingEntity e){
         var walk=TRAVEL.computeIfAbsent(e,k->new Travel());

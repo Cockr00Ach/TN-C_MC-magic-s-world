@@ -214,6 +214,9 @@ public class InstructorEntity extends Monster implements GeoEntity {
         action.triggerableAnim("greet", RawAnimation.begin().thenPlay("greet"));
         action.triggerableAnim("death", RawAnimation.begin().thenPlay("death"));
         action.triggerableAnim("hit", RawAnimation.begin().thenPlay("hit"));
+        action.triggerableAnim("tutorial_main", RawAnimation.begin().thenPlay("tutorial_main"));
+        action.triggerableAnim("tutorial_parry", RawAnimation.begin().thenPlay("tutorial_parry"));
+        action.triggerableAnim("tutorial_breaker", RawAnimation.begin().thenPlay("tutorial_breaker"));
         action.triggerableAnim("tutorial_draw", RawAnimation.begin().thenPlay("tutorial_draw"));
         action.triggerableAnim("tutorial_thrust", RawAnimation.begin().thenPlay("tutorial_thrust"));
         action.triggerableAnim("tutorial_sheath", RawAnimation.begin().thenPlay("tutorial_sheath"));

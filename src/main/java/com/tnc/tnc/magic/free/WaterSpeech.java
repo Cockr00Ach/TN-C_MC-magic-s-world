@@ -17,6 +17,11 @@ public final class WaterSpeech {
     private static final String RESOURCE_ROOT = "/data/tnc/free_magic/";
     private static final Pattern CLAUSE = Pattern.compile("[^\\p{P}\\r\\n]+");
     private static final Pattern CAST_CUE = Pattern.compile("释放|施放|施法|召唤|凝聚|塑形|吟唱");
+    // Inventory descriptions and shopping phrases commonly contain spoken weapon names.
+    private static final Pattern DESCRIPTION = Pattern.compile("桌上有|桌子上有|想买|要买|购买");
+    static boolean descriptive(String speech) {
+        return speech != null && DESCRIPTION.matcher(speech).find() && !CAST_CUE.matcher(speech).find();
+    }
     private static final Lexicon LEXICON = loadLexicon();
 
     private WaterSpeech() {}

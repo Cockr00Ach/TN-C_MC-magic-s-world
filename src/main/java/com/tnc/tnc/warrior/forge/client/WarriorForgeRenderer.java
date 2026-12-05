@@ -44,6 +44,7 @@ public final class WarriorForgeRenderer implements BlockEntityRenderer<WarriorFo
     @Override
     public void render(WarriorForgeEntity be, float partial, PoseStack p, MultiBufferSource b, int light, int overlay) {
         if (be.getLevel() == null) return;
+        ForgeResultBurstRenderer.render(be, partial, p, b);
         double time = be.getLevel().getGameTime() + (double) partial;
         p.pushPose();
         p.translate(.5, 0, .5);
@@ -52,10 +53,24 @@ public final class WarriorForgeRenderer implements BlockEntityRenderer<WarriorFo
         ForgeSession s = be.session;
         if (be.kind() == WarriorForgeBlock.Kind.HEARTH) coals(p, b, time, light, s == null ? 0 : s.heat);
         if (be.kind() == WarriorForgeBlock.Kind.ANVIL) collectionTag(be, p, b, light, time);
-        if (s != null && !be.work.isEmpty()) {
+        if (be.kind() == WarriorForgeBlock.Kind.BELLOWS) {
+            float t = clamp((float)(time-be.lastImpact)/9);
+            float squash = (float)Math.sin(Math.PI*t);
+            float top = .67f-.22f*squash;
+            // Alternating hide folds narrow towards the iron nozzle.
+            for (int i=0;i<4;i++) {
+                float inset=(i%2)*.035f;
+                ForgeGeometry.box(p,b,light,.17f+inset,.19f+i*(top-.19f)/4,.2f+inset,
+                        .66f-2*inset,(top-.19f)/4+.01f,.6f-2*inset,i%2==0?0xff664331:0xff50372b);
+            }
+            ForgeGeometry.box(p,b,light,.12f,top,.14f,.76f,.07f,.72f,0xff9e724c);
+            ForgeGeometry.box(p,b,light,.41f,top+.055f,.06f,.18f,.07f,.64f,0xff674a32);
+        }
+        if (be.kind() == WarriorForgeBlock.Kind.PRESS) ForgePressRenderer.draw(be, p, b, light, time);
+        if (be.kind() != WarriorForgeBlock.Kind.PRESS && s != null && !be.work.isEmpty()) {
             if (s.stage == ForgeSession.Stage.READY) {
                 p.pushPose();
-                p.translate(.5, 1.17, .5);
+                p.translate(.5, ANVIL_TOP + .045, .5);
                 p.mulPose(Axis.XP.rotationDegrees(90));
                 p.scale(.8f, .8f, .8f);
                 Minecraft.getInstance().getItemRenderer().renderStatic(be.work, ItemDisplayContext.FIXED, light,
@@ -74,12 +89,21 @@ public final class WarriorForgeRenderer implements BlockEntityRenderer<WarriorFo
                 if (anvil && !assembling && age >= 0 && age < 4) {
                     p.scale(1, ForgeBilletSection.impactScale(be.impactHeavy,age), 1);
                 }
+                boolean displaying = anvil && s.handForged && s.strokes == s.limit();
+                if (displaying) {
+                    float rise = smooth(age / 12);
+                    float pivot = ForgeBilletSection.at(s,0).ridge().x();
+                    p.translate(lerp(pivot,.5f,rise),0,.5);
+                    p.mulPose(Axis.YP.rotationDegrees(72*rise));
+                    p.mulPose(Axis.ZP.rotationDegrees(83*rise));
+                    p.translate(-pivot,0,-.5);
+                }
                 piece(s, p, b, heat, 0, light, assembling ? ForgeAssemblyRenderer.SHOULDER_STATION : 0);
                 if (assembling) {
                     ForgeAssemblyRenderer.draw(be, p, b, light, partial);
-                } else if (anvil) {
+                } else if (anvil && !displaying) {
                     clamps(s, p, b, light);
-                    if (s.stage == ForgeSession.Stage.SHAPING && s.strokes < 12) target(s, p, b, light);
+                    if (s.stage == ForgeSession.Stage.SHAPING && !s.handForged && s.strokes < 12) target(s, p, b, light);
                 }
                 p.popPose();
             }
@@ -145,7 +169,7 @@ public final class WarriorForgeRenderer implements BlockEntityRenderer<WarriorFo
         if (count == 0 && fold >= 1) return;
         p.pushPose();
         // The front hoop of the timber stump has an existing rivet at this point.
-        p.translate(.25f, .53f, .056f);
+        p.translate(.25f, .24892f, .056f);
         p.mulPose(Axis.XP.rotationDegrees(8 - 104 * fold));
         p.mulPose(Axis.ZP.rotationDegrees(-4 + motion.swing(age)));
         ForgeGeometry.box(p,b,light,-.017f,-.104f,-.011f,.034f,.110f,.022f,0xff935c3c);
@@ -213,8 +237,8 @@ public final class WarriorForgeRenderer implements BlockEntityRenderer<WarriorFo
         int pose = lifting ? s.pose : be.pose;
         float tilt = ForgeBathMotion.tiltDegrees(pose);
         float roll = ForgeBathMotion.rollDegrees(pose, lifting ? be.liftTicks : held) * (1 - lift);
-        float center = ForgeBathMotion.centerY(s.pattern, pose, s.strokes, be.water, enter);
-        float halfDrop = (float) (s.pattern.workLength(s.strokes) * .5 * Math.sin(Math.toRadians(tilt)));
+        float center = ForgeBathMotion.centerY(s.pattern, pose, s.profileStep(), be.water, enter);
+        float halfDrop = (float) (s.pattern.workLength(s.profileStep()) * .5 * Math.sin(Math.toRadians(tilt)));
         float depth = ForgeBathMotion.surfaceY(be.water) - (center - halfDrop);
         float wet = held > 0 ? smooth(depth / .065f) * clamp(held / (80 - s.quenchToleranceTicks())) : 0;
         float heat = s.quenched ? 0 : clamp(s.heat / 1000f);
@@ -222,7 +246,7 @@ public final class WarriorForgeRenderer implements BlockEntityRenderer<WarriorFo
         p.translate(.5, center, .5);
         p.mulPose(Axis.ZP.rotationDegrees(-tilt));
         p.mulPose(Axis.XP.rotationDegrees(roll));
-        p.translate(-.5, -height(s.pattern, clamp(s.strokes / 12f)) * .5, -.5);
+        p.translate(-.5, -height(s.pattern, clamp(s.profileStep() / 12f)) * .5, -.5);
         piece(s, p, b, heat, wet, light, 0);
         clamps(s, p, b, light);
         p.popPose();
@@ -244,8 +268,8 @@ public final class WarriorForgeRenderer implements BlockEntityRenderer<WarriorFo
         boolean lifting = held == 0 && liftAge >= 0 && liftAge < 16 && s.quenched;
         int pose = lifting ? s.pose : be.pose;
         float contactTicks = lifting ? be.liftTicks : held;
-        if (!ForgeBathMotion.touchesWater(s.pattern, pose, s.strokes, be.water, contactTicks)) return;
-        float contact = ForgeBathMotion.contactX(s.pattern, pose, s.strokes, be.water, contactTicks);
+        if (!ForgeBathMotion.touchesWater(s.pattern, pose, s.profileStep(), be.water, contactTicks)) return;
+        float contact = ForgeBathMotion.contactX(s.pattern, pose, s.profileStep(), be.water, contactTicks);
         float width = Math.min(.36f, Math.min(contact + .195f, 1.195f - contact));
         boolean ready = !lifting && s.quenchReady(ticks);
         for (int i = 0; i < 3; i++) {
@@ -269,7 +293,7 @@ public final class WarriorForgeRenderer implements BlockEntityRenderer<WarriorFo
                          Point underNear, Point underFar, int steel, int edge, int inlay, int lamp) {}
 
     private static Slice slice(ForgeSession s, float u, float heat, float cooled, int light) {
-        float phase = clamp(s.strokes / 12f);
+        float phase = clamp(s.profileStep() / 12f);
         ForgeBilletSection section=ForgeBilletSection.at(s,u);
         int cold = switch (s.material) {
             case SPIRIT -> 0xff52798c;
@@ -303,7 +327,7 @@ public final class WarriorForgeRenderer implements BlockEntityRenderer<WarriorFo
         return mix(0xffffa346,0xffffdfa1,smooth((heat-.86f)/.14f));
     }
 
-    private static void piece(ForgeSession s, PoseStack p, MultiBufferSource b, float heat, float cooled,
+    static void piece(ForgeSession s, PoseStack p, MultiBufferSource b, float heat, float cooled,
                               int light, int firstStation) {
         Slice a = slice(s, ForgeBilletSection.station(firstStation), heat, cooled, light);
         cap(p,b,a,false);
@@ -434,8 +458,8 @@ public final class WarriorForgeRenderer implements BlockEntityRenderer<WarriorFo
         int zone = s.pattern.zone(s.strokes);
         float u = (zone+.5f)/3;
         Slice section = slice(s,u,0,0,light);
-        float x = (float)s.pattern.zoneCenter(zone,s.strokes);
-        float width = Math.min(.096f,(float)s.pattern.workLength(s.strokes)/6.6f);
+        float x = (float)s.pattern.zoneCenter(zone,s.profileStep());
+        float width = Math.min(.096f,(float)s.pattern.workLength(s.profileStep())/6.6f);
         float y = section.ridge.y()+.006f;
         float near = section.near.z()+.016f, far = section.far.z()-.016f;
         for (int side : SIDES) {

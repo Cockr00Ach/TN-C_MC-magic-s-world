@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -13,6 +14,7 @@ import net.minecraft.world.phys.Vec3;
 final class ManaSightParticle extends TextureSheetParticle {
     final long born;
     private final Vec3 start,target;
+    private final BlockPos emissionRoot;
     private final double phase,radius,angle;
     private final int motion;
     private final boolean sightOnly;
@@ -24,11 +26,13 @@ final class ManaSightParticle extends TextureSheetParticle {
     ManaSightParticle(ClientLevel level,Vec3 at,Vec3 target,int color,int texture,int motion,float size,float opacity,int life,double phase,SpriteSet sprites,boolean sightOnly){
         super(level,at.x,at.y,at.z);this.sightOnly=sightOnly;
         this.start=at;this.target=target;this.motion=motion;this.phase=phase;this.opacity=opacity;this.size=size;this.lifetime=life;this.born=level.getGameTime();
+        this.emissionRoot=sightOnly && motion==3 ? BlockPos.containing(at) : null;
         this.radius=Math.hypot(at.x-target.x,at.z-target.z);this.angle=Math.atan2(at.z-target.z,at.x-target.x);
         this.hasPhysics=false;this.alpha=0;this.quadSize=size;setSize(size*2,size*2);
         setColor((color>>16&255)/255f,(color>>8&255)/255f,(color&255)/255f);setSprite(sprites.get(texture,3));
     }
     double distanceToSqr(Vec3 at){return at.distanceToSqr(x,y,z);}
+    BlockPos emissionRoot(){return emissionRoot;}
     @Override public ParticleRenderType getRenderType(){return ManaRadiance.TYPES[Math.floorMod((int)phase,2)];}
     @Override protected int getLightColor(float partial){return LightTexture.FULL_BRIGHT;}
     @Override public void tick(){

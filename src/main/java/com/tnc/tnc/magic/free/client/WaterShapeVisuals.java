@@ -65,6 +65,9 @@ public final class WaterShapeVisuals {
 
     /** Draws into the caller's buffer; the caller owns its usual endBatch. */
     public static void draw(PoseStack pose, MultiBufferSource buffers, int shape, double growth, double timeTicks) {
+        draw(pose,buffers,shape,growth,timeTicks,null);
+    }
+    static void draw(PoseStack pose,MultiBufferSource buffers,int shape,double growth,double timeTicks,float[] offsets){
         if (shape < 0 || shape >= PROFILES.length || !(growth > 0) || !Double.isFinite(timeTicks)) return;
         var form = form(shape);
         var profile = PROFILES[shape];
@@ -83,26 +86,33 @@ public final class WaterShapeVisuals {
             // Rising forms stay vertical and wave walls stay level.
             if (profile.spinY) pose.mulPose(Axis.YP.rotationDegrees(roll));
             else if (shape < 13 || shape == 17) pose.mulPose(Axis.ZP.rotationDegrees(roll));
+            if(shape==17){
+                pose.pushPose();pose.translate(.15,.025,1.03);
+                pose.mulPose(Axis.XP.rotationDegrees((float)(6+4*Math.sin(timeTicks*.22))));
+                pose.scale(.77f,.85f,.78f);
+                ElementalMeshes.draw(pose,buffers,"water/dragon-jaw",growth,timeTicks);
+                pose.popPose();
+            }
             var frame = pose.last();
             float pulse = .87f + .13f * (float) Math.sin(timeTicks * .31);
             if (amount > .19f && !form.core.isEmpty()) {
                 var core = buffers.getBuffer(mature ? CORE : FORMING_CORE);
                 for (var quad : form.core) {
                     float density = mature ? 1 : ease(amount, .19f + .31f * quad.position, .94f);
-                    if (density > .08f) quad.draw(frame, core, spiral, flow, density, pulse, 0, flex);
+                    if (density > .08f) quad.draw(frame, core, spiral, flow, density, pulse, 0, flex, offsets);
                 }
             }
             var shell = buffers.getBuffer(SHELL);
             for (var quad : form.shell) {
                 float reveal = ease(amount, quad.position * .17f, .47f + quad.position * .19f);
-                if (reveal > .08f) quad.draw(frame, shell, spiral, flow, profile.opacity * reveal, 1, 0, flex);
+                if (reveal > .08f) quad.draw(frame, shell, spiral, flow, profile.opacity * reveal, 1, 0, flex, offsets);
             }
             for (int i = 0; i < form.wakes.size(); i++) {
                 float oscillation = (float) Math.sin(timeTicks * .28 + i * 1.9);
                 float shift = oscillation * .022f;
                 float opacity = (.65f + .19f * oscillation) * ease(amount, 0, .48f);
                 for (var quad : form.wakes.get(i)) {
-                    if (opacity > .08f) quad.draw(frame, shell, spiral, flow, opacity, .94f, shift, flex);
+                    if (opacity > .08f) quad.draw(frame, shell, spiral, flow, opacity, .94f, shift, flex, offsets);
                 }
             }
         } finally {
@@ -144,6 +154,7 @@ public final class WaterShapeVisuals {
             float span = Math.max(.001f, max - min);
             for (var entry : json.getAsJsonArray("meshes")) {
                 var mesh = entry.getAsJsonObject();
+                if(index==17 && mesh.has("name") && mesh.get("name").getAsString().equals("Separate lower jaw"))continue;
                 var points = mesh.getAsJsonArray("points");
                 var quads = new ArrayList<Quad>();
                 for (var item : mesh.getAsJsonArray("faces")) {
@@ -188,11 +199,20 @@ public final class WaterShapeVisuals {
         }
 
         void draw(PoseStack.Pose pose, VertexConsumer out, float spiral, float flow, float alpha,
-                  float intensity, float wakeShift, float flex) {
+                  float intensity, float wakeShift, float flex,float[] offsets) {
             float shade = shading * intensity;
             for (int i = 0; i < data.length; i += 5) {
                 float sway = flex < 0 ? 0 : .09f * (float) Math.sin(data[i + 2] * 3.6f - flex);
-                out.vertex(pose.pose(), data[i] + sway, data[i + 1] + wakeShift * .45f, data[i + 2] + wakeShift)
+                float x=data[i]+sway,y=data[i+1]+wakeShift*.45f,z=data[i+2]+wakeShift;
+                if(offsets!=null && z<0){
+                    float sample=Math.min(6,-z/.3f);
+                    int a=(int)sample,b=Math.min(6,a+1);
+                    float mix=sample-a;
+                    x+=offsets[a*3]*(1-mix)+offsets[b*3]*mix;
+                    y+=offsets[a*3+1]*(1-mix)+offsets[b*3+1]*mix;
+                    z+=offsets[a*3+2]*(1-mix)+offsets[b*3+2]*mix;
+                }
+                out.vertex(pose.pose(),x,y,z)
                         .color(shade, shade, intensity, alpha).uv(data[i + 3] + spiral, data[i + 4] + flow)
                         .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT)
                         .normal(pose.normal(), normal.x, normal.y, normal.z).endVertex();

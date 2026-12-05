@@ -20,7 +20,10 @@ import net.minecraftforge.network.PacketDistributor;
  * {@link #START} 正常演一遍；{@link #HOLD} 演到最后一帧<b>停住</b>（振刀架势）；
  * {@link #RELEASE} 收势（客户端用 3 tick 软落地，不会硬跳回站立）。
  */
-public record WarriorAnimationPacket(int entityId, byte animation, int durationTicks, byte mode) {
+public record WarriorAnimationPacket(int entityId, byte animation, int durationTicks, byte mode, int slot) {
+    public WarriorAnimationPacket(int entityId, byte animation, int durationTicks, byte mode) {
+        this(entityId,animation,durationTicks,mode,-1);
+    }
 
     /** 特殊动作 id：立刻停止这个实体正在演的动作（Shift 中断用）。 */
     public static final int CANCEL = 0xFF;
@@ -34,6 +37,7 @@ public record WarriorAnimationPacket(int entityId, byte animation, int durationT
         out.writeByte(animation);
         out.writeVarInt(durationTicks);
         out.writeByte(mode);
+        if (slot >= 0) out.writeByte(slot);
     }
 
     public static WarriorAnimationPacket decode(FriendlyByteBuf in) {
@@ -53,21 +57,36 @@ public record WarriorAnimationPacket(int entityId, byte animation, int durationT
         if (mode < START || mode > RELEASE) {
             throw new io.netty.handler.codec.DecoderException("warrior animation mode out of range " + mode);
         }
-        return new WarriorAnimationPacket(entityId, animation, duration, (byte) mode);
+        int slot = in.isReadable() ? in.readUnsignedByte() : -1;
+        if (slot > 6) {
+            WarriorAnimation action=WarriorAnimation.byId(animation & 255);
+            WarriorActionCue cue=WarriorActionCue.of(slot);
+            boolean elemental=slot==63 && action==WarriorAnimation.ULTIMATE;
+            if (mode!=START || !elemental && (cue==null || !cue.accepts(action)))
+                throw new io.netty.handler.codec.DecoderException("unknown warrior animation cue " + slot);
+        }
+        return new WarriorAnimationPacket(entityId, animation, duration, (byte) mode, slot);
     }
 
     /** 把动作发给"追这个玩家的人 + 自己"（自己也要第三人称/第一人称看到）。 */
     public static void broadcast(ServerPlayer player, WarriorAnimation animation, int durationTicks) {
-        broadcast(player, animation, durationTicks, START);
+        boolean volley = player != null && animation == WarriorAnimation.ULTIMATE
+                && WarriorWeapons.family(player.getMainHandItem()) == WarriorWeaponFamily.BOW
+                && WarriorSpecialUltimates.elemental(player);
+        broadcast(player, animation, durationTicks, START, volley ? 63 : -1);
     }
 
     public static void broadcast(ServerPlayer player, WarriorAnimation animation, int durationTicks, int mode) {
+        broadcast(player,animation,durationTicks,mode,-1);
+    }
+
+    public static void broadcast(ServerPlayer player, WarriorAnimation animation, int durationTicks, int mode,int slot) {
         if (player == null || animation == null || durationTicks <= 0) {
             return;
         }
         com.tnc.tnc.network.MagicStoneNetwork.CHANNEL.send(
                 PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player),
-                new WarriorAnimationPacket(player.getId(), (byte) animation.id(), durationTicks, (byte) mode));
+                new WarriorAnimationPacket(player.getId(), (byte) animation.id(), durationTicks, (byte) mode, slot));
     }
 
     /** 演完但停在最后一帧（长按架势）。 */
@@ -108,7 +127,7 @@ public record WarriorAnimationPacket(int entityId, byte animation, int durationT
                 return;
             }
             com.tnc.tnc.warrior.client.WarriorAnimationClient.accept(packet.entityId(), animation,
-                    packet.durationTicks(), packet.mode() == HOLD);
+                    packet.durationTicks(), packet.mode() == HOLD, packet.slot());
         }
     }
 }

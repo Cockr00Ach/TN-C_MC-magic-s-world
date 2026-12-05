@@ -6,6 +6,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import java.util.WeakHashMap;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import com.tnc.tnc.warrior.WarriorWeapons;
@@ -28,17 +32,77 @@ import com.tnc.tnc.warrior.WarriorWeapons;
 public final class WarriorPose {
 
     private static final float DEG = (float) (Math.PI / 180.0);
+    private static final WeakHashMap<HumanoidModel<?>,BodyFrame> BASES=new WeakHashMap<>();
+
+    private record BodyFrame(PartPose body,PartPose head,PartPose rightArm,PartPose leftArm,PartPose rightLeg,PartPose leftLeg) {
+        BodyFrame(HumanoidModel<?> m) {
+            this(m.body.storePose(),m.head.storePose(),m.rightArm.storePose(),m.leftArm.storePose(),
+                    m.rightLeg.storePose(),m.leftLeg.storePose());
+        }
+        void restore(HumanoidModel<?> m) {
+            set(m.body,body);set(m.head,head);set(m.rightArm,rightArm);set(m.leftArm,leftArm);
+            set(m.rightLeg,rightLeg);set(m.leftLeg,leftLeg);
+        }
+        private static void set(ModelPart p,PartPose pose) {
+            p.setPos(pose.x,pose.y,pose.z);
+            p.setRotation(pose.xRot,pose.yRot,pose.zRot);
+        }
+    }
+
+    /** PlayerModel instances are shared across players and between world and hand passes. */
+    public static void beforeSetup(HumanoidModel<?> model) {
+        var baseline=BASES.remove(model);
+        if(baseline!=null) baseline.restore(model);
+    }
 
     private WarriorPose() {
     }
 
     public static void apply(Player player, HumanoidModel<?> model) {
+        if (WarriorGripArms.rendering()) return;
+        var active=WarriorAnimationClient.active(player.getId());
+        boolean seated=player.isPassenger();
+        boolean customSeat=player.getVehicle() instanceof LandMount;
+        boolean pair=com.tnc.tnc.bronze.BronzeTwinWeapon.active(player);
+        boolean reacting=player.hurtTime>0 && WarriorWeapons.family(player.getMainHandItem())!=null
+                && (active==null || active.animation()!=com.tnc.tnc.warrior.WarriorAnimation.ULTIMATE &&
+                    com.tnc.tnc.warrior.WarriorActionCue.of(active.slot())==null);
+        var carry=carryClip(player);
+        if(active==null && !customSeat && !pair && !reacting && carry==null)return;
+        var before=new BodyFrame(model);
+        BASES.put(model,before);
         try {
-            applyPose(player, model);
+            if(carry!=null) {
+                float overlay=active==null?1:1-active.weight(Minecraft.getInstance().getFrameTime());
+                applyCarry(player,model,carry,overlay);
+            }
+            applyPose(player,model,active);
+            if(reacting){
+                float age=player.hurtDuration-player.hurtTime+Minecraft.getInstance().getFrameTime();
+                float w=(float)Math.sin(Math.PI*Math.min(1,Math.max(0,age)/Math.max(1,player.hurtDuration)));
+                model.body.xRot-=.13f*w;
+                model.head.xRot-=.065f*w;
+            }
             if (player.getVehicle() instanceof LandMount mount) {
                 MountRiderPose seat = MountRiderPose.forSpecies(mount.species());
                 applyMountedLeg(model.leftLeg, seat);
                 applyMountedLeg(model.rightLeg, seat);
+            } else if(seated) {
+                BodyFrame.set(model.rightLeg,before.rightLeg());
+                BodyFrame.set(model.leftLeg,before.leftLeg());
+            }
+            if(active!=null || reacting || carry!=null) {
+                // The seat fixes both legs in space. Allow the chest to pitch about the hip line.
+                if(seated) {
+                    model.body.yRot=before.body().yRot;
+                    model.body.zRot=before.body().zRot;
+                }
+                if(active!=null)WarriorHandoff.body(player,model,active);
+                var stack=player.getMainHandItem();
+                var clip=active==null?carry:WarriorMartialClips.clip(active,stack);
+                boolean sharedShoulders=WarriorMartialClips.twoHanded(stack)
+                        && (clip==null || !clip.moves("bladeAim"));
+                connectJoints(model,before.body(),seated,sharedShoulders);
             }
         } finally {
             // Copy both combat and mounted poses to the skin layers after composing them.
@@ -53,6 +117,34 @@ public final class WarriorPose {
         }
     }
 
+    /** Carry the sockets about the hips while keeping the authored limb and blade directions. */
+    private static void connectJoints(HumanoidModel<?> m,PartPose original,boolean seated,boolean sharedShoulders) {
+        var body=m.body;
+        if(body.xRot==original.xRot && body.yRot==original.yRot && body.zRot==original.zRot)return;
+        var hips=new Vector3f((m.rightLeg.x+m.leftLeg.x)*.5f,(m.rightLeg.y+m.leftLeg.y)*.5f,(m.rightLeg.z+m.leftLeg.z)*.5f);
+        var rest=new Quaternionf().rotationZYX(original.zRot,original.yRot,original.xRot);
+        var turn=new Quaternionf().rotationZYX(body.zRot,body.yRot,body.xRot).mul(rest.conjugate());
+        carry(body,hips,turn);
+        carry(m.head,hips,turn);
+        if(sharedShoulders) {
+            var middle=new Vector3f((m.rightArm.x+m.leftArm.x)*.5f,(m.rightArm.y+m.leftArm.y)*.5f,(m.rightArm.z+m.leftArm.z)*.5f);
+            var shift=new Vector3f(middle).sub(hips).rotate(turn).add(hips).sub(middle);
+            m.leftArm.offsetPos(shift);
+            m.rightArm.offsetPos(shift);
+        } else {
+            carry(m.rightArm,hips,turn);
+            carry(m.leftArm,hips,turn);
+        }
+        if(!seated) {
+            carry(m.rightLeg,hips,turn);
+            carry(m.leftLeg,hips,turn);
+        }
+    }
+    private static void carry(ModelPart part,Vector3f pivot,Quaternionf turn) {
+        var point=new Vector3f(part.x,part.y,part.z).sub(pivot).rotate(turn).add(pivot);
+        part.setPos(point.x,point.y,point.z);
+    }
+
     private static void applyMountedLeg(ModelPart leg, MountRiderPose pose) {
         var initial = leg.getInitialPose();
         float side = Math.copySign(1.0f, initial.x);
@@ -62,13 +154,50 @@ public final class WarriorPose {
         leg.zRot = -side * pose.spread() * DEG;
     }
 
-    private static void applyPose(Player player, HumanoidModel<?> model) {
-        WarriorAnimationClient.Active active = WarriorAnimationClient.active(player.getId());
+    // The last recovery frame is also the player's carry stance. Leave the gait and look
+    // direction on the vanilla skeleton, including when an item occupies the support hand.
+    static WarriorComboAnimations.Clip carryClip(Player player) {
+        if(player.isUsingItem() || player.isPassenger() || player.isSwimming() || player.isFallFlying()
+                || player.isSleeping() || player.isSpectator() || player.isVisuallyCrawling()
+                || player.swinging || !player.isAlive())return null;
+        var stack=player.getMainHandItem();
+        var id=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
+        if(id==null || !id.getNamespace().equals("tnc"))return null;
+        return WarriorComboAnimations.all().get(id.getPath()+"_signature_STAGGER");
+    }
+
+    private static void applyCarry(Player p,HumanoidModel<?> m,WarriorComboAnimations.Clip clip,float overlay) {
+        boolean left=p.getMainArm()==HumanoidArm.LEFT;
+        var main=left?m.leftArm:m.rightArm;
+        var support=left?m.rightArm:m.leftArm;
+        float sign=left?-1:1;
+        var family=WarriorWeapons.family(p.getMainHandItem());
+        if(family==com.tnc.tnc.warrior.WarriorWeaponFamily.BOW) {
+            main.xRot=WarriorMotionBlend.angle(main.xRot,-.30f,.65f);
+            main.zRot=WarriorMotionBlend.angle(main.zRot,-.12f*sign,.65f);
+            return;
+        }
+        float t=clip.lengthSeconds();
+        setArm(main,clip.rotation("armRight",t),sign,1);
+        boolean paired=WarriorMartialClips.twoHanded(p.getMainHandItem());
+        if(paired && p.getOffhandItem().isEmpty())setArm(support,clip.rotation("armLeft",t),sign,1);
+        float partial=Minecraft.getInstance().getFrameTime();
+        float speed=Math.min(1,p.walkAnimation.speed(partial));
+        float breathing=net.minecraft.util.Mth.sin((p.tickCount+partial)*.082f);
+        float foot=net.minecraft.util.Mth.cos(p.walkAnimation.position(partial)*.6662f)*speed;
+        float pitch=(clip.rotation("bone",t)[0]*DEG + .012f*breathing
+                + (p.isSprinting()?.065f:.023f)*speed + .012f*foot)*overlay;
+        m.body.xRot+=pitch;
+        m.body.yRot+=clip.rotation("chestTurn",t)[1]*DEG*sign*overlay;
+    }
+
+    private static void applyPose(Player player, HumanoidModel<?> model,WarriorAnimationClient.Active active) {
         if (active == null) {
             pairedArms(player,model);
             return;
         }
-        if(active.hold() && com.tnc.tnc.warrior.WeaponChargeRules.chargingAnimation(active.animation())
+        var clip = WarriorMartialClips.clip(active,player.getMainHandItem());
+        if((clip==null || !clip.moves("viewAngles")) && active.hold() && com.tnc.tnc.warrior.WeaponChargeRules.chargingAnimation(active.animation())
                 && active.animation()!=com.tnc.tnc.warrior.WarriorAnimation.BOW_CHARGE){
             boolean spear=WarriorWeapons.family(player.getMainHandItem())==com.tnc.tnc.warrior.WarriorWeaponFamily.SPEAR;
             ModelPart main=player.getMainArm()==HumanoidArm.LEFT?model.leftArm:model.rightArm;
@@ -82,13 +211,28 @@ public final class WarriorPose {
         }
         float raw = active.progress(Minecraft.getInstance().getFrameTime());
         var family=WarriorWeapons.family(player.getMainHandItem());
-        float t = WarriorHeavyMotion.progress(active.animation(),family,active.hold(),raw);
+        float t = active.poseProgress(player,raw);
         boolean leftHanded = player.getMainArm() == HumanoidArm.LEFT;
-        WarriorComboAnimations.Clip clip = WarriorMartialClips.clip(active.animation(),player.getMainHandItem());
         float weight=active.weight(Minecraft.getInstance().getFrameTime());
         if (clip != null) {
-            applyClip(model, clip, t, leftHanded,weight);
-            brace(model,active,family,raw,weight);
+            boolean aiming=active.animation()==com.tnc.tnc.warrior.WarriorAnimation.BOW_CHARGE && player.isUsingItem();
+            var aimRight=aiming?model.rightArm.storePose():null;
+            var aimLeft=aiming?model.leftArm.storePose():null;
+            boolean meleeClip = clip.moves("chestTurn") || family != com.tnc.tnc.warrior.WarriorWeaponFamily.BOW && clip.moves("viewStrength");
+            float walking = player.walkAnimation.speed(Minecraft.getInstance().getFrameTime());
+            float stance = meleeClip ? 1f - .85f * Math.max(0f, Math.min(1f, walking)) : 1f;
+            applyClip(model, clip, t, leftHanded, weight, stance, meleeClip);
+            if(aiming){
+                BodyFrame.set(model.rightArm,aimRight);
+                BodyFrame.set(model.leftArm,aimLeft);
+            }else if(family==com.tnc.tnc.warrior.WarriorWeaponFamily.BOW &&
+                     (active.slot()==0 || active.slot()>=3 && active.slot()<=6 ||
+                      active.slot()==com.tnc.tnc.warrior.WarriorActionCue.BOW_LOOSE.id)){
+                float elevation=player.getXRot()*DEG*weight;
+                model.rightArm.xRot+=elevation;
+                model.leftArm.xRot+=elevation;
+            }
+            brace(model,active,family,raw,weight,leftHanded);
             pairedArms(player,model);
             return;
         }
@@ -112,7 +256,7 @@ public final class WarriorPose {
         model.leftLeg.xRot += pose.leftLegX()*weight;
 
         if(weight>=.999f)twoHandedSupport(player, model, pose, leftHanded);
-        brace(model,active,family,raw,weight);
+        brace(model,active,family,raw,weight,leftHanded);
         pairedArms(player,model);
     }
     /** The partner blade follows the native arm timeline; damage is still resolved once by the warrior service. */
@@ -124,13 +268,14 @@ public final class WarriorPose {
     }
 
     private static void brace(HumanoidModel<?> model,WarriorAnimationClient.Active active,
-            com.tnc.tnc.warrior.WarriorWeaponFamily family,float raw,float weight){
-        if(!WarriorHeavyMotion.applies(active.animation(),family,active.hold()))return;
+            com.tnc.tnc.warrior.WarriorWeaponFamily family,float raw,float weight,boolean leftHanded){
+        if(com.tnc.tnc.warrior.WarriorActionCue.of(active.slot())!=null ||
+                !WarriorHeavyMotion.applies(active.animation(),family,active.hold()))return;
         float load=WarriorHeavyMotion.brace(raw)*weight;
         model.body.xRot+=load;
         model.head.xRot-=load*.35f;
-        model.rightLeg.xRot+=load*.65f;
-        model.leftLeg.xRot-=load*.45f;
+        (leftHanded?model.leftLeg:model.rightLeg).xRot+=load*.65f;
+        (leftHanded?model.rightLeg:model.leftLeg).xRot-=load*.45f;
     }
 
     /**
@@ -149,7 +294,7 @@ public final class WarriorPose {
         if (leftHanded) {
             return;
         }
-        if (!WarriorWeapons.twoHanded(WarriorWeapons.family(player.getMainHandItem()))) {
+        if (!WarriorMartialClips.twoHanded(player.getMainHandItem())) {
             return;
         }
         model.leftArm.xRot = pose.rightArmX();
@@ -167,21 +312,28 @@ public final class WarriorPose {
      * （y）的整圈转身不在这里</b>，见方法体里的注释和 {@link WarriorPoseRender}。
      */
     static void applyClip(HumanoidModel<?> model, WarriorComboAnimations.Clip clip,
-                                  float progress, boolean leftHanded,float weight) {
+                          float progress, boolean leftHanded, float weight) {
+        applyClip(model, clip, progress, leftHanded, weight, 1f, false);
+    }
+
+    private static void applyClip(HumanoidModel<?> model, WarriorComboAnimations.Clip clip,
+                                  float progress, boolean leftHanded,float weight, float stance, boolean followLook) {
         float seconds = Math.max(0f, Math.min(1f, progress)) * clip.lengthSeconds();
         float sign = leftHanded ? -1f : 1f;
 
         setArm(model.rightArm, clip.rotation(leftHanded ? "armLeft" : "armRight", seconds), sign,weight);
         setArm(model.leftArm, clip.rotation(leftHanded ? "armRight" : "armLeft", seconds), sign,weight);
 
-        float[] legRight = clip.rotation("legRight", seconds);
-        float[] legLeft = clip.rotation("legLeft", seconds);
-        setLimb(model.rightLeg, legRight, sign,weight);
-        setLimb(model.leftLeg, legLeft, sign,weight);
+        float[] legRight = clip.rotation(leftHanded ? "legLeft" : "legRight", seconds);
+        float[] legLeft = clip.rotation(leftHanded ? "legRight" : "legLeft", seconds);
+        setLimb(model.rightLeg, legRight, sign,weight * stance);
+        setLimb(model.leftLeg, legLeft, sign,weight * stance);
 
         float[] head = clip.rotation("head", seconds);
-        model.head.xRot = WarriorMotionBlend.angle(model.head.xRot,head[0] * DEG,weight);
-        model.head.yRot = WarriorMotionBlend.angle(model.head.yRot,head[1] * DEG * sign,weight);
+        float xTarget = head[0] * DEG + (followLook ? model.head.xRot : 0f);
+        model.head.xRot = WarriorMotionBlend.angle(model.head.xRot, xTarget, weight);
+        float yTarget = head[1] * DEG * sign + (followLook ? model.head.yRot : 0f);
+        model.head.yRot = WarriorMotionBlend.angle(model.head.yRot, yTarget, weight);
         model.head.zRot = WarriorMotionBlend.angle(model.head.zRot,head[2] * DEG * sign,weight);
 
         if (clip.moves("bone")) {
@@ -190,6 +342,9 @@ public final class WarriorPose {
             // 只转躯干等于只拧了一下腰（回旋斩看起来"完全不转"就是这个坑）。
             // 竖直方向的整圈转身由 WarriorPoseRender 在渲染前旋转 PoseStack 完成。
             model.body.xRot += root[0] * DEG * weight;
+            if (clip.moves("chestTurn")) {
+                model.body.yRot += clip.rotation("chestTurn", seconds)[1] * DEG * sign * weight;
+            }
             model.body.zRot += root[2] * DEG * sign * weight;
         }
     }

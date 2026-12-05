@@ -1,6 +1,74 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "minecraft:block/block",
   "textures": {
-    "layer0": "tnc:item/warrior_long_grip"
-  }
+    "grip": "tnc:item/forge_grip_materials",
+    "particle": "tnc:item/forge_grip_materials"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        15,
+        -32,
+        28
+      ],
+      "scale": [
+        1.05,
+        1.05,
+        1.05
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        -35
+      ],
+      "translation": [
+        0,
+        1,
+        0.8
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -45,
+        -15
+      ],
+      "translation": [
+        1,
+        2,
+        0
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "elements": [
+    {"name":"heel","from":[6.775,0,6.775],"to":[9.225,1.2,9.225],"faces":{"north":{"texture":"#grip","uv":[8.0,0,12.0,8]},"south":{"texture":"#grip","uv":[8.0,0,12.0,8]},"east":{"texture":"#grip","uv":[8.0,0,12.0,8]},"west":{"texture":"#grip","uv":[8.0,0,12.0,8]},"up":{"texture":"#grip","uv":[8.0,0,12.0,8]},"down":{"texture":"#grip","uv":[8.0,0,12.0,8]}}},
+    {"name":"haft","from":[7.025,1.2,7.025],"to":[8.975,12,8.975],"faces":{"north":{"texture":"#grip","uv":[4.0,0,8.0,8]},"south":{"texture":"#grip","uv":[4.0,0,8.0,8]},"east":{"texture":"#grip","uv":[4.0,0,8.0,8]},"west":{"texture":"#grip","uv":[4.0,0,8.0,8]}}},
+    {"name":"binding","from":[6.9399999999999995,7.3,6.9399999999999995],"to":[9.06,11.2,9.06],"faces":{"north":{"texture":"#grip","uv":[4.0,8,8.0,16]},"south":{"texture":"#grip","uv":[4.0,8,8.0,16]},"east":{"texture":"#grip","uv":[4.0,8,8.0,16]},"west":{"texture":"#grip","uv":[4.0,8,8.0,16]},"up":{"texture":"#grip","uv":[4.0,8,8.0,16]},"down":{"texture":"#grip","uv":[4.0,8,8.0,16]}}},
+    {"name":"ferrule","from":[6.575,11.6,6.575],"to":[9.425,14.2,9.425],"faces":{"north":{"texture":"#grip","uv":[8.0,0,12.0,8]},"south":{"texture":"#grip","uv":[8.0,0,12.0,8]},"east":{"texture":"#grip","uv":[8.0,0,12.0,8]},"west":{"texture":"#grip","uv":[8.0,0,12.0,8]},"up":{"texture":"#grip","uv":[8.0,0,12.0,8]},"down":{"texture":"#grip","uv":[8.0,0,12.0,8]}}},
+    {"name":"collar","from":[6.4399999999999995,12.4,6.4399999999999995],"to":[9.56,12.9,9.56],"faces":{"north":{"texture":"#grip","uv":[12.0,0,16.0,8]},"south":{"texture":"#grip","uv":[12.0,0,16.0,8]},"east":{"texture":"#grip","uv":[12.0,0,16.0,8]},"west":{"texture":"#grip","uv":[12.0,0,16.0,8]},"up":{"texture":"#grip","uv":[12.0,0,16.0,8]},"down":{"texture":"#grip","uv":[12.0,0,16.0,8]}}},
+    {"name":"socket_front","from":[6.575,14.2,6.575],"to":[9.425,16,7.125],"faces":{"north":{"texture":"#grip","uv":[8.0,0,12.0,8]},"south":{"texture":"#grip","uv":[8.0,0,12.0,8]},"east":{"texture":"#grip","uv":[8.0,0,12.0,8]},"west":{"texture":"#grip","uv":[8.0,0,12.0,8]},"up":{"texture":"#grip","uv":[8.0,0,12.0,8]}}},
+    {"name":"socket_back","from":[6.575,14.2,8.875],"to":[9.425,16,9.425],"faces":{"north":{"texture":"#grip","uv":[8.0,0,12.0,8]},"south":{"texture":"#grip","uv":[8.0,0,12.0,8]},"east":{"texture":"#grip","uv":[8.0,0,12.0,8]},"west":{"texture":"#grip","uv":[8.0,0,12.0,8]},"up":{"texture":"#grip","uv":[8.0,0,12.0,8]}}},
+    {"name":"socket_left","from":[6.575,14.2,7.125],"to":[7.125,16,8.875],"faces":{"east":{"texture":"#grip","uv":[8.0,0,12.0,8]},"west":{"texture":"#grip","uv":[8.0,0,12.0,8]},"up":{"texture":"#grip","uv":[8.0,0,12.0,8]}}},
+    {"name":"socket_right","from":[8.875,14.2,7.125],"to":[9.425,16,8.875],"faces":{"east":{"texture":"#grip","uv":[8.0,0,12.0,8]},"west":{"texture":"#grip","uv":[8.0,0,12.0,8]},"up":{"texture":"#grip","uv":[8.0,0,12.0,8]}}},
+    {"name":"socket_well","from":[7.125,14.18,7.125],"to":[8.875,14.229999999999999,8.875],"faces":{"up":{"texture":"#grip","uv":[0.0,8,4.0,16]}}}
+  ]
 }

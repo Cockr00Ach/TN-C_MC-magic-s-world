@@ -13,6 +13,42 @@ import java.util.List;
 @GameTestHolder("tnc") @PrefixGameTestTemplate(false)
 public final class TavernGameTests {
     @GameTest(template="building_test_empty",timeoutTicks=60)
+    public static void openingSkipsImmediatelyAndRetiresItsSeatAndToken(GameTestHelper h) {
+        var level=h.getLevel();
+        var player=com.tnc.tnc.adventure.AdventureGameTests.player(h);
+        var other=com.tnc.tnc.adventure.AdventureGameTests.player(h);
+        var seatAt=h.absolutePos(new BlockPos(3,2,3));
+        var host=TNNpcs.SELF.get().create(level);
+        host.setPos(seatAt.getX()+2.5,seatAt.getY(),seatAt.getZ()+.5);
+        level.addFreshEntity(host);
+        var dialogueId=ResourceLocation.parse("tnc:self");
+        var script=com.tnc.tnc.dialogue.DialogueLoader.get(player.server.getResourceManager(),dialogueId).orElseThrow();
+        try {
+            // The room fixture has no island anchor. Record the learner's existing arrival milestone.
+            com.tnc.tnc.skyacademy.AcademyLessons.data(player).putInt("Completed",com.tnc.tnc.skyacademy.AcademyRules.ARRIVAL);
+            var progress=com.tnc.tnc.journey.JourneyData.get(player.server).player(player.getUUID());
+            int ticks=script.lines().stream().mapToInt(l->TavernOpening.duration(l.text())).sum();
+            h.assertTrue(ticks<=550&&script.quests().contains(ResourceLocation.parse("tnc:main/s1_self")),"Opening stays under 28 seconds and keeps its quest hook");
+            TavernOpening.queue(player);
+            h.assertTrue(TavernOpening.stage(player,seatAt,host,script,123L),"Placed the player in the real opening seat");
+            var seat=player.getVehicle();
+            h.assertTrue(seat!=null&&seat.getTags().contains("tnc_opening_seat"),"Special scene seat is active");
+            h.assertTrue(!TavernOpening.skip(other,123L)&&!TavernOpening.skip(player,124L),"A foreign or stale token cannot complete the scene");
+            h.assertTrue(TavernOpening.skip(player,123L),"The correct token works before the first scene tick");
+            h.assertTrue(!TavernOpening.active(player)&&!player.isPassenger()&&seat.isRemoved()&&player.blockPosition().equals(seatAt.west()),"Completion dismounts, discards only the scene seat, and restores player control in the aisle");
+            h.assertTrue(progress.getBoolean("TavernOpeningDone")&&!progress.getBoolean("TavernOpeningPending")
+                    &&com.tnc.tnc.dialogue.DialogueProgress.hasSeen(player,dialogueId),"Completion records are persisted");
+            h.assertTrue(!TavernOpening.skip(player,123L),"The scene token can only complete once");
+            TavernOpening.queue(player);
+            h.assertTrue(!progress.getBoolean("TavernOpeningPending"),"A later arrival cannot queue the completed opening");
+            h.succeed();
+        }finally{
+            TavernOpening.logout(new net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(player));
+            host.discard();
+        }
+    }
+
+    @GameTest(template="building_test_empty",timeoutTicks=60)
     public static void patronPersistsSeatedCoordinatesAndClothes(GameTestHelper h) {
         var l=h.getLevel();var origin=h.absolutePos(new BlockPos(1,3,1));var guest=TNNpcs.TAVERN_GUEST.get().create(l);
         var spec=new TavernAtmosphere.Seat("test_seat",BlockPos.ZERO,"minecraft:oak_planks",.6,90,8,"远行者",List.of("今晚先歇一会儿。"));

@@ -79,6 +79,7 @@ public final class SanctumGazeView {
     }
 
     @SubscribeEvent public static void world(RenderLevelStageEvent event) {
+        if(shot!=null&&SanctumCinematic.focuses(shot.boss()))return;
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || shot == null) return;
         float t = age(event.getPartialTick());
         var mc = Minecraft.getInstance();
@@ -97,10 +98,17 @@ public final class SanctumGazeView {
         float release = 1 - ease(t, GAZE_STAIN_START, GAZE_HEAD_END);
         float cock = ease(t, 0, 5) * (1 - ease(t, 7, 16)) * release;
         float lunge = ease(t, 5, GAZE_CONTACT) * release;
+        // Creep into one tilt, snap back across it, then make a short second push.
+        float held = t - GAZE_CONTACT;
+        float crawl = ease(held, 2, 14) * (1 - ease(held, 19, 25));
+        float reverse = ease(held, 21, 26) * (1 - ease(held, 41, 57));
+        float snap = ease(held, 28, 31) * (1 - ease(held, 34, 44));
+        float tilt = 14 * crawl - 18 * reverse;
         // Frame the eye and the whole grin even when the slowness effect narrows field of view.
         double distance = Math.max(4.65, 1.10 + 2.85 * event.getProjectionMatrix().m11());
         double lift = Math.min(1.35, Math.max(0, shot.anchor().y + 2.70 - eye.y - forward.y * distance));
-        var contact = forward.scale(distance + .32 * (1 - ease(t, 14, GAZE_CONTACT))).add(0, lift, 0);
+        var contact = forward.scale(distance + .32 * (1 - ease(t, 14, GAZE_CONTACT)) - .30 * snap)
+                .add(sideways.scale(.28 * (crawl - reverse))).add(0, lift + .16 * snap, 0);
         var face = home.lerp(contact, lunge).add(sideways.scale(4.4 * cock + 8.1 * Math.sin(Math.PI * lunge)))
                 .add(0, 2.6 * cock - 1.8 * Math.sin(Math.PI * lunge), 0);
         var facing = face.scale(-1).normalize();
@@ -108,8 +116,9 @@ public final class SanctumGazeView {
                 (float)-Math.asin(Math.max(-1,Math.min(1,facing.y))), 0);
         float align = ease(t, 3, 15) * release;
         var skull = new Quaternionf(natural).slerp(square, align)
-                .rotateZ((float)Math.toRadians(49 * cock - 12 * Math.sin(lunge * Math.PI) + 5 * lunge))
-                .rotateX((float)Math.toRadians(-17 * cock));
+                .rotateZ((float)Math.toRadians(49 * cock - 12 * Math.sin(lunge * Math.PI) + (5 + tilt) * lunge))
+                .rotateY((float)Math.toRadians((5 * crawl - 7 * reverse) * lunge))
+                .rotateX((float)Math.toRadians(-17 * cock + (3 * crawl - 5 * snap) * lunge));
         var nape = face.add(rotated(skull, 0, -3.42, -3.0));
         Matrix4f viewMatrix = event.getPoseStack().last().pose();
         if (t > 1) neck(viewMatrix, joint, nape, sideways, cock, lunge);
@@ -120,7 +129,8 @@ public final class SanctumGazeView {
         var faceMatrix = new Matrix4f(viewMatrix).translate((float)face.x,(float)face.y,(float)face.z)
                 .rotate(skull).scale(1 + spread * pressure, 1 + .05F * pressure, 1)
                 .translate(0,-FACE_CENTER_Y,-FACE_FRONT_Z);
-        model.draw(faceMatrix, BUFFERS, new SanctumPose("bleeding", "gaze_lunge", lunge, t, 0, false),
+        float jaw = lunge * (1 - .30F * crawl + .22F * snap);
+        model.draw(faceMatrix, BUFFERS, new SanctumPose("bleeding", "gaze_lunge", jaw, t, 0, false),
                 "head", LightTexture.pack(15,11));
         BUFFERS.endBatch();
     }
@@ -170,6 +180,7 @@ public final class SanctumGazeView {
     }
 
     @SubscribeEvent public static void stain(RenderGuiEvent.Post event) {
+        if(shot!=null&&SanctumCinematic.focuses(shot.boss()))return;
         float t = age(event.getPartialTick());
         if (t < GAZE_STAIN_START || t >= GAZE_END) return;
         t -= GAZE_STAIN_START;

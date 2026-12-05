@@ -93,7 +93,7 @@ public final class AcademyGameTests {
         var player=fixture.player;
         var level=player.serverLevel();
         var base=fixture.base;
-        var slot=base.east(2);
+        var slot=base.east(WorkshopCircuit.gap(player));
         var hit=new net.minecraft.world.phys.BlockHitResult(
                 net.minecraft.world.phys.Vec3.atBottomCenterOf(slot),net.minecraft.core.Direction.UP,slot.below(),false);
         var hand=net.minecraft.world.InteractionHand.MAIN_HAND;
@@ -110,18 +110,24 @@ public final class AcademyGameTests {
         var wires=new ItemStack(RouteContent.item("mana_thread"),2);
         player.setItemInHand(hand,wires);
         h.assertTrue(!AcademyPracticeAccess.placement(player,slot.east(),wires),mode+": permission confined to the gap");
+        com.tnc.tnc.mana.sight.ManaSightServer.subscribe(player,false);
+        var blind=player.gameMode.useItemOn(player,level,wires,hand,hit);
+        h.assertTrue(!blind.consumesAction() && wires.getCount()==2 && level.getBlockState(slot).isAir()
+                && WorkshopCircuit.lit(player,base)==0,mode+": cannot patch the dark circuit before opening mana sight");
+        com.tnc.tnc.mana.sight.ManaSightServer.subscribe(player,true);
         var result=player.gameMode.useItemOn(player,level,wires,hand,hit);
+        com.tnc.tnc.mana.sight.ManaSightServer.subscribe(player,false);
         h.assertTrue(result.consumesAction() && wires.getCount()==1 && !wires.hasTag(),mode+": one wire spent with no lasting CanPlaceOn");
         h.assertTrue(data.getBoolean("WirePlaced") && node(h,slot).getPersistentData().getUUID("AcademyPlacedBy").equals(player.getUUID()),
                 mode+": real Forge placement recorded");
-        for(int i=0;i<5;i++)h.assertTrue(RouteAccess.allowed(level,base.east(i),player.getUUID()),mode+": five cells accessible");
+        for(var cell:WorkshopCircuit.cells())h.assertTrue(RouteAccess.allowed(level,base.offset(cell.offset()),player.getUUID()),mode+": each branch of the row is accessible");
     }
 
     private static void assertPowered(GameTestHelper h,Fixture fixture,String mode){
-        var lamp=node(h,fixture.base.east(4));
+        var lamp=node(h,fixture.base.offset(4,0,2));
         var source=node(h,fixture.base);
         boolean connected=true;
-        for(int i=0;i<4;i++)connected &= RouteConnections.connects(h.getLevel(),fixture.base.east(i),fixture.base.east(i+1));
+        for(int i=0;i<8;i++)connected &= RouteConnections.connects(h.getLevel(),fixture.base.east(i),fixture.base.east(i+1));
         var level=fixture.player.serverLevel();
         String actual="mode="+mode+", station="+AcademyStations.base(fixture.player.server,"workshop")+", fixture="+fixture.base
                 +", placed="+AcademyLessons.data(fixture.player).getBoolean("WirePlaced")+", lampOwner="+lamp.owner+", player="+fixture.player.getUUID()
@@ -130,7 +136,7 @@ public final class AcademyGameTests {
                 +", loaded="+RouteNetwork.positions(level).contains(lamp.getBlockPos())
                 +", jammed="+com.tnc.tnc.arcana.ArcanaDevices.jammed(level,lamp.owner,lamp.getBlockPos());
         com.mojang.logging.LogUtils.getLogger().info("[Academy workshop] {}",actual);
-        h.assertTrue(AcademyStations.complete(fixture.player,"workshop"),actual);
+        h.assertTrue(WorkshopCircuit.lit(fixture.player,fixture.base)==3 && AcademyStations.complete(fixture.player,"workshop"),actual);
     }
     private static void operate(RouteNodeEntity node)throws Exception{
         var method=RouteNodeEntity.class.getDeclaredMethod("operate",net.minecraft.server.level.ServerLevel.class,RouteNodeEntity.class);
@@ -142,22 +148,33 @@ public final class AcademyGameTests {
     public static void workshopNeedsRealConnectedCircuitAndReplayPreservesKit(GameTestHelper h)throws Exception{
         fixture(h,"workshop",(p,b)->{
             h.assertTrue(AcademyLessons.claim(p,"workshop"),"learner receives practice lease");
-            AcademyStations.setup(p,"workshop",true);var lamp=node(h,b.east(4));
+            AcademyStations.setup(p,"workshop",true);var lamp=node(h,b.offset(4,0,2));
             RouteNetwork.tickNetwork(h.getLevel());operate(lamp);
             h.assertTrue(lamp.mana>0&&lamp.inRate>0&&lamp.getBlockState().getValue(RouteNodeBlock.LIT),"demonstration uses actual mana transfer and lamp upkeep");
-            AcademyStations.setup(p,"workshop",false);lamp=node(h,b.east(4));
+            AcademyStations.setup(p,"workshop",false);lamp=node(h,b.offset(4,0,2));
             h.assertTrue(lamp.mana==0&&lamp.inRate==0&&!AcademyStations.complete(p,"workshop"),"demo cannot complete missing-wire practice");
             int kit=p.getInventory().countItem(RouteContent.item("mana_thread"));
             AcademyStations.setup(p,"workshop",false);
             h.assertTrue(p.getInventory().countItem(RouteContent.item("mana_thread"))==kit&&kit==1,"replay does not duplicate starter wire");
-            h.getLevel().setBlock(b.east(2),RouteContent.NODES.get(RouteKind.WIRE.id).get().defaultBlockState(),3);
-            var wire=node(h,b.east(2));wire.owner=p.getUUID();
-            for(int x=1;x<4;x++)((RouteWireBlock)h.getLevel().getBlockState(b.east(x)).getBlock()).refresh(h.getLevel(),b.east(x));
+            var gap=b.east(WorkshopCircuit.gap(p));
+            h.getLevel().setBlock(gap,RouteContent.NODES.get(RouteKind.WIRE.id).get().defaultBlockState(),3);
+            var wire=node(h,gap);wire.owner=p.getUUID();
+            for (var cell:WorkshopCircuit.cells()) {
+                var at=b.offset(cell.offset());
+                if (h.getLevel().getBlockState(at).getBlock() instanceof RouteWireBlock fiber) fiber.refresh(h.getLevel(),at);
+            }
             AcademyLessons.data(p).putBoolean("WirePlaced",true);
             // A new real network second gives each wire its next throughput budget.
             long time=h.getLevel().getGameTime();h.getLevel().getServer().getWorldData().overworldData().setGameTime(time+20);
-            try {RouteNetwork.tickNetwork(h.getLevel());operate(lamp);}finally{h.getLevel().getServer().getWorldData().overworldData().setGameTime(time);}
-            h.assertTrue(AcademyStations.complete(p,"workshop"),"actual wired lamp completes the lesson");
+            try {
+                for (int step=1;step<=3;step++) {
+                    h.getLevel().getServer().getWorldData().overworldData().setGameTime(time+step*20);
+                    RouteNetwork.tickNetwork(h.getLevel());
+                    for (var cell:WorkshopCircuit.cells()) if (cell.kind()==RouteKind.LAMP) operate(node(h,b.offset(cell.offset())));
+                    AcademyStations.complete(p,"workshop");
+                }
+            } finally {h.getLevel().getServer().getWorldData().overworldData().setGameTime(time);}
+            h.assertTrue(AcademyStations.complete(p,"workshop"),"all three actual wired lamps complete the lesson");
         });
     }
 
@@ -173,21 +190,65 @@ public final class AcademyGameTests {
             h.assertTrue(ItemStack.of(refunds.getCompound(0)).is(RouteContent.item("mana_thread"))&&ItemStack.of(refunds.getCompound(1)).getCount()==3,"exact input items are preserved");
             var other=AdventureGameTests.player(h);
             h.assertTrue(AcademyLessons.trainingProtected(other,b)&&!AcademyLessons.trainingProtected(p,b),"only lease holder can edit teaching area");
-            h.assertTrue(AcademyLessons.trainingEditDenied(p,b.east(2)),"demonstration wire is not a repeatable free item");
+            var gap=b.east(WorkshopCircuit.gap(p));
+            h.assertTrue(AcademyLessons.trainingEditDenied(p,gap),"demonstration wire is not a repeatable free item");
             AcademyLessons.data(p).putString("Active","workshop");AcademyLessons.data(p).putBoolean("Practice",true);
-            h.assertTrue(!AcademyLessons.trainingEditDenied(p,b.east(2))&&AcademyLessons.trainingEditDenied(p,b),"learner may edit the gap but cannot harvest the public mana pool");
+            h.assertTrue(!AcademyLessons.trainingEditDenied(p,gap)&&AcademyLessons.trainingEditDenied(p,b),"learner may edit the gap but cannot harvest the public mana pool");
             h.assertTrue(RouteAccess.allowed(h.getLevel(),b,p.getUUID()),"fixed public devices still conduct mana for their current learner");
         });
     }
 
     @GameTest(template="building_test_empty",timeoutTicks=100)
-    public static void farmBindsAdultWithoutFoodAndDoesNotCountDemoAsPractice(GameTestHelper h)throws Exception{
+    public static void farmCreditsOlderAdjacentCollectorAndActualBinding(GameTestHelper h)throws Exception{
         fixture(h,"farm",(p,b)->{
-            AcademyLessons.claim(p,"farm");AcademyStations.setup(p,"farm",false);
-            var animals=h.getLevel().getEntitiesOfClass(com.tnc.tnc.life.pasture.PastureAnimal.class,new net.minecraft.world.phys.AABB(b).inflate(12),a->a.getPersistentData().getBoolean("AcademyAnimal"));
-            h.assertTrue(animals.size()==1,"one adult teaching animal");var animal=animals.get(0);
-            h.assertTrue(!animal.isBaby()&&animal.bindManaWork(p,b.east(4)),"no taming or feeding is required to bind");
-            h.assertTrue(node(h,b.east(4)).mana==0&&!AcademyStations.complete(p,"farm"),"binding alone cannot fake real collection");
+            AcademyLessons.claim(p,"farm");
+            AcademyStations.setup(p,"farm",true);
+            for (var bed:FarmExhibits.BEDS) {
+                var at=b.offset(bed.offset());
+                h.assertTrue(h.getLevel().getBlockEntity(at) instanceof com.tnc.tnc.life.botanical.BotanicalPlantEntity crop
+                        && crop.species()==bed.species() && node(h,at.east()).kind()==RouteKind.COLLECTOR,
+                        "Each display has a real mature species and adjacent collector");
+            }
+            h.assertTrue(!AcademyStations.observeFarm(p)
+                    && !AcademyLessons.data(p).getBoolean("PlantLearned")
+                    && !AcademyLessons.data(p).getBoolean("AnimalLearned"),"Demo actions do not qualify");
+            AcademyStations.setup(p,"farm",false);
+            h.assertTrue(!RouteSources.hasPlantCollector(h.getLevel(),b),"The unconnected teaching plant can emit into the air");
+            var progress=AcademyLessons.data(p);
+            progress.putString("Active","farm");
+            progress.putBoolean("Practice",true);
+            var animals=h.getLevel().getEntitiesOfClass(com.tnc.tnc.life.pasture.PastureAnimal.class,new net.minecraft.world.phys.AABB(b).inflate(12),a->a.isAlive()&&a.getPersistentData().getBoolean("AcademyAnimal"));
+            h.assertTrue(animals.size()==1,"one adult teaching animal, found "+animals.size());var animal=animals.get(0);
+            var breath=node(h,b.east(4));
+            var hand=net.minecraft.world.InteractionHand.MAIN_HAND;
+            var staff=new ItemStack(RouteContent.item("pasture_staff"));
+            p.setItemInHand(hand,staff);
+            h.assertTrue(!animal.isBaby()&&animal.interact(p,hand).consumesAction(),"A normal staff click selects the untamed animal");
+            var collectorHit=new net.minecraft.world.phys.BlockHitResult(
+                    net.minecraft.world.phys.Vec3.atCenterOf(breath.getBlockPos()),net.minecraft.core.Direction.UP,breath.getBlockPos(),false);
+            var binding=p.gameMode.useItemOn(p,h.getLevel(),staff,hand,collectorHit);
+            h.assertTrue(binding.consumesAction()&&animal.getUUID().equals(breath.animal),"No feeding is needed for a real staff binding");
+            h.assertTrue(breath.mana==0&&!AcademyStations.observeFarm(p)&&AcademyLessons.data(p).getBoolean("AnimalLearned"),
+                    "A valid binding is saved immediately even when the plant task is still open");
+            var slot=b.west();
+            h.getLevel().setBlockAndUpdate(slot,RouteContent.NODES.get(RouteKind.COLLECTOR.id).get().defaultBlockState());
+            var dew=node(h,slot);
+            dew.owner=java.util.UUID.randomUUID();
+            h.assertTrue(!RouteSources.hasPlantCollector(h.getLevel(),b),"Another owner's collector cannot redirect the teaching plant's emission");
+            h.assertTrue(!AcademyStations.observeFarm(p),"Another player's collector does not complete the lesson");
+            h.getLevel().removeBlock(slot,false);
+            var item=new ItemStack(RouteContent.item("dew_collector"));
+            p.setItemInHand(hand,item);
+            p.setGameMode(net.minecraft.world.level.GameType.ADVENTURE);
+            var hit=new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atBottomCenterOf(slot),
+                    net.minecraft.core.Direction.UP,slot.below(),false);
+            var placement=p.gameMode.useItemOn(p,h.getLevel(),item,hand,hit);
+            h.assertTrue(placement.consumesAction()&&item.isEmpty(),"Adventure learner can place west of the demo flower");
+            dew=node(h,slot);
+            h.assertTrue(RouteSources.hasPlantCollector(h.getLevel(),b),"A connected collector replaces free emission with directed transfer");
+            dew.getPersistentData().remove("AcademyPlacedBy"); // Placement metadata from an older client was absent.
+            h.assertTrue(AcademyStations.observeFarm(p)&&dew.mana==0&&!dew.getPersistentData().hasUUID("AcademyPlacedBy"),
+                    "Existing west-side collector works without a placement marker or charged buffer");
             h.assertTrue(h.getLevel().getBlockEntity(b) instanceof com.tnc.tnc.life.botanical.BotanicalPlantEntity,"real mature botanical plant, not a display prop");
             for(var a:animals)a.discard();
         });
