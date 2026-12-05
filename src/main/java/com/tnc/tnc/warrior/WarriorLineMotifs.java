@@ -8,7 +8,8 @@ import net.minecraft.world.phys.Vec3;
 public final class WarriorLineMotifs {
     public enum Motif { GUAN_YU, DRAGON, CRANE, TORTOISE, FALCON, MANTIS }
     public record Stroke(int group, double width, int color, List<Vec3> points) {}
-    public record Model(List<Stroke> strokes) {}
+    public record Plate(int group, int color, float opacity, List<Vec3> points) {}
+    public record Model(List<Stroke> strokes, List<Plate> plates) {}
 
     private WarriorLineMotifs() {}
 
@@ -89,7 +90,7 @@ public final class WarriorLineMotifs {
 
     public static Vec3 pose(Motif motif, int group, Vec3 point, double progress) {
         if (motif == Motif.GUAN_YU && group == 1) {
-            return rotateX(point, new Vec3(.65, 2.15, 0), -.28 + 1.32 * smooth((progress - .16) / .53));
+            return rotateX(point, new Vec3(.65, 2.15, 0), -.22 + .91 * smooth((progress - .16) / .53));
         }
         if (motif == Motif.CRANE && (group == 1 || group == 2)) {
             double angle = (group == 1 ? 1 : -1) * (.22 + .36 * Math.sin(Math.PI * progress));
@@ -99,7 +100,7 @@ public final class WarriorLineMotifs {
                     d.x * Math.sin(angle) + d.y * Math.cos(angle), d.z).add(pivot);
         }
         if (motif == Motif.DRAGON && group == 1) {
-            return rotateX(point, new Vec3(.78, .68, 1.40), -.12 * Math.sin(Math.PI * progress));
+            return rotateX(point, new Vec3(.17, 1.23, 1.36), -.12 * Math.sin(Math.PI * progress));
         }
         if (motif == Motif.TORTOISE && group == 1) {
             return rotateX(point, new Vec3(0, .62, 1), -.20 + .38 * smooth((progress - .28) / .38));
@@ -129,13 +130,22 @@ public final class WarriorLineMotifs {
 
     public static final class Builder {
         private final List<Stroke> strokes = new ArrayList<>();
+        private final List<Plate> plates = new ArrayList<>();
+
+        /** One translucent pigment facet. Triangles and convex quads share the contour's joint. */
+        public void plate(int group, int color, double opacity, double... coordinates) {
+            if (!(opacity > 0 && opacity <= 1) || (coordinates.length != 9 && coordinates.length != 12)) {
+                throw new IllegalArgumentException("A pigment facet needs three or four points and opacity in (0,1]");
+            }
+            plates.add(new Plate(group, color, (float) opacity, points(coordinates)));
+        }
 
         public void path(int group, double width, int color, double... coordinates) {
-            strokes.add(new Stroke(group, width, color, points(width, coordinates)));
+            strokes.add(new Stroke(group, width, color, strokePoints(width, coordinates)));
         }
 
         public void curve(int group, double width, int color, double... coordinates) {
-            var controls = points(width, coordinates);
+            var controls = strokePoints(width, coordinates);
             var samples = new ArrayList<Vec3>();
             for (int i = 0; i < controls.size() - 1; i++) {
                 Vec3 a = controls.get(Math.max(0, i - 1)), b = controls.get(i);
@@ -150,10 +160,14 @@ public final class WarriorLineMotifs {
             strokes.add(new Stroke(group, width, color, List.copyOf(samples)));
         }
 
-        private static List<Vec3> points(double width, double[] coordinates) {
+        private static List<Vec3> strokePoints(double width, double[] coordinates) {
             if (width <= 0 || !Double.isFinite(width) || coordinates.length < 6 || coordinates.length % 3 != 0) {
                 throw new IllegalArgumentException("A contour needs a positive radius and at least two XYZ points");
             }
+            return points(coordinates);
+        }
+
+        private static List<Vec3> points(double[] coordinates) {
             var points = new ArrayList<Vec3>();
             for (int i = 0; i < coordinates.length; i += 3) {
                 var point = new Vec3(coordinates[i], coordinates[i + 1], coordinates[i + 2]);
@@ -166,7 +180,7 @@ public final class WarriorLineMotifs {
         }
 
         public Model build() {
-            return new Model(List.copyOf(strokes));
+            return new Model(List.copyOf(strokes), List.copyOf(plates));
         }
     }
 }

@@ -1,155 +1,340 @@
 package com.tnc.tnc.warrior;
 
-/** Guan Yu drawn as open, layered gold strokes with a separately moving blade arm. */
+import com.tnc.tnc.warrior.WarriorLineMotifs.Builder;
+
+/** Guan Yu in a windblown green battle robe, lifting the Green Dragon Crescent Blade. */
 public final class WarriorGuanMotif {
-    private static final int GOLD = 0xDDB873;
-    private static final int LIGHT = 0xFFF0B8;
-    private static final int SHADE = 0xAC804D;
-    private static final double OUTLINE = .029;
-    private static final double DETAIL = .014;
+    private static final int INK = 0x252D31, HAIR = 0x394348, HAIR_LIGHT = 0x637078;
+    private static final int ROBE = 0x216658, SILK = 0x37816C, FOLD = 0x193F40;
+    private static final int VERMILION = 0xB6503C, OCHRE = 0x86382C, CHEEK = 0xD07350;
+    private static final int BRASS = 0xB28046, GOLD = 0xD7AE67, EDGE = 0xFFE4A1;
+    private static final int STEEL = 0x83B7AF, KEEN = 0xDCF3DE;
+    private static final double SURFACE = .86;
+
+    private record P(double x, double y, double z) {}
 
     private WarriorGuanMotif() {}
 
     public static WarriorLineMotifs.Model build() {
-        var b = new WarriorLineMotifs.Builder();
-
-        // Head cloth: a faceted crown, a deeper rear rim and two hanging ties.
-        b.path(0, OUTLINE, GOLD, -.28, 3.42, .20, -.22, 3.54, .13,
-                0, 3.60, .08, .23, 3.53, .13, .29, 3.42, .20);
-        b.path(0, DETAIL, SHADE, -.28, 3.42, -.16, -.21, 3.53, -.23,
-                0, 3.57, -.25, .23, 3.51, -.22, .29, 3.42, -.16);
-        b.path(0, DETAIL, GOLD, -.28, 3.42, .20, -.28, 3.42, -.16);
-        b.path(0, DETAIL, GOLD, .29, 3.42, .20, .29, 3.42, -.16);
-        b.path(0, .022, LIGHT, -.29, 3.42, .22, 0, 3.45, .27, .29, 3.42, .22);
-        b.curve(0, DETAIL, SHADE, -.19, 3.43, -.22, -.33, 3.23, -.29,
-                -.27, 2.96, -.31, -.37, 2.77, -.27);
-        b.curve(0, DETAIL, GOLD, .17, 3.43, -.22, .29, 3.19, -.31,
-                .22, 2.94, -.30, .31, 2.78, -.25);
-
-        // Face planes and brows remain legible inside the surrounding beard.
-        b.path(0, .023, GOLD, -.28, 3.40, .21, -.29, 3.17, .22,
-                -.21, 3.02, .23, 0, 2.95, .22, .22, 3.03, .23,
-                .29, 3.17, .22, .28, 3.40, .21);
-        b.path(0, DETAIL, SHADE, -.28, 3.33, -.13, -.27, 3.08, -.12,
-                0, 2.96, -.13, .27, 3.08, -.12, .28, 3.33, -.13);
-        b.path(0, DETAIL, GOLD, -.29, 3.17, .22, -.27, 3.08, -.12);
-        b.path(0, DETAIL, GOLD, .29, 3.17, .22, .27, 3.08, -.12);
-        b.curve(0, .018, LIGHT, -.24, 3.35, .25, -.13, 3.37, .30, -.035, 3.32, .325);
-        b.curve(0, .018, LIGHT, .24, 3.35, .25, .13, 3.37, .30, .035, 3.32, .325);
-        b.path(0, .012, GOLD, -.20, 3.29, .30, -.09, 3.28, .325);
-        b.path(0, .012, GOLD, .20, 3.29, .30, .09, 3.28, .325);
-        b.path(0, DETAIL, LIGHT, 0, 3.31, .325, 0, 3.20, .335, .055, 3.17, .305);
-        b.curve(0, DETAIL, GOLD, 0, 3.12, .32, -.11, 3.16, .31, -.22, 3.10, .29);
-        b.curve(0, DETAIL, GOLD, 0, 3.12, .32, .11, 3.16, .31, .22, 3.10, .29);
-
-        // Long beard is a small number of tapering strands standing ahead of the chest.
-        b.curve(0, .026, GOLD, -.25, 3.10, .26, -.28, 2.91, .29,
-                -.20, 2.64, .32, -.08, 2.38, .31, 0, 2.23, .29);
-        b.curve(0, .026, GOLD, .25, 3.10, .26, .23, 2.87, .30,
-                .15, 2.60, .32, .05, 2.35, .31, 0, 2.23, .29);
-        b.curve(0, DETAIL, LIGHT, -.13, 3.08, .31, -.14, 2.84, .33,
-                -.09, 2.59, .33, 0, 2.28, .30);
-        b.curve(0, DETAIL, GOLD, .04, 3.09, .32, .07, 2.86, .33,
-                .04, 2.57, .33, 0, 2.23, .29);
-        b.curve(0, .012, SHADE, .17, 3.06, .28, .15, 2.82, .29,
-                .10, 2.56, .30, .015, 2.29, .28);
-
-        // Shoulder armour has front and rear contours joined only at its corners.
-        b.path(0, OUTLINE, GOLD, -.29, 2.72, .14, -.59, 2.82, .16,
-                -.80, 2.62, .12, -.68, 2.43, .20, -.42, 2.47, .23,
-                -.29, 2.72, .14);
-        b.path(0, .022, SHADE, -.29, 2.72, -.18, -.58, 2.80, -.23,
-                -.79, 2.61, -.20, -.68, 2.43, -.12);
-        b.path(0, DETAIL, GOLD, -.59, 2.82, .16, -.58, 2.80, -.23);
-        b.path(0, DETAIL, GOLD, -.80, 2.62, .12, -.79, 2.61, -.20);
-        b.path(0, DETAIL, LIGHT, -.36, 2.66, .23, -.59, 2.70, .25, -.72, 2.57, .22);
-        b.path(0, DETAIL, GOLD, -.42, 2.54, .24, -.61, 2.58, .25, -.69, 2.50, .21);
-        b.path(0, OUTLINE, GOLD, .29, 2.72, .14, .59, 2.82, .16,
-                .80, 2.62, .12, .68, 2.43, .20, .42, 2.47, .23,
-                .29, 2.72, .14);
-        b.path(0, .022, SHADE, .29, 2.72, -.18, .58, 2.80, -.23,
-                .79, 2.61, -.20, .68, 2.43, -.12);
-        b.path(0, DETAIL, GOLD, .59, 2.82, .16, .58, 2.80, -.23);
-        b.path(0, DETAIL, GOLD, .80, 2.62, .12, .79, 2.61, -.20);
-        b.path(0, DETAIL, LIGHT, .36, 2.66, .23, .59, 2.70, .25, .72, 2.57, .22);
-        b.path(0, DETAIL, GOLD, .42, 2.54, .24, .61, 2.58, .25, .69, 2.50, .21);
-
-        // Robe, waist and split hem form broad readable folds around an empty interior.
-        b.path(0, OUTLINE, GOLD, -.33, 2.66, .12, -.40, 2.26, .10,
-                -.44, 1.81, .13, -.59, 1.23, .17, -.36, 1.08, .21,
-                -.04, 1.22, .23, .35, 1.07, .20, .59, 1.22, .15,
-                .44, 1.82, .12, .40, 2.26, .09, .33, 2.66, .12);
-        b.path(0, .023, SHADE, -.33, 2.66, -.17, -.42, 2.19, -.23,
-                -.43, 1.80, -.22, -.56, 1.24, -.26, 0, 1.13, -.30,
-                .56, 1.24, -.26, .43, 1.80, -.22, .42, 2.19, -.23, .33, 2.66, -.17);
-        b.path(0, DETAIL, GOLD, -.59, 1.23, .17, -.56, 1.24, -.26);
-        b.path(0, DETAIL, GOLD, .59, 1.22, .15, .56, 1.24, -.26);
-        b.path(0, .022, LIGHT, -.40, 1.93, .16, 0, 1.87, .25, .40, 1.93, .15);
-        b.path(0, .021, GOLD, -.43, 1.79, .14, 0, 1.73, .25, .43, 1.79, .13);
-        b.path(0, DETAIL, LIGHT, -.105, 1.93, .26, .105, 1.93, .26,
-                .105, 1.75, .26, -.105, 1.75, .26, -.105, 1.93, .26);
-        b.path(0, DETAIL, GOLD, -.26, 2.52, .18, -.13, 2.30, .21, -.05, 2.09, .22);
-        b.path(0, DETAIL, GOLD, .26, 2.52, .18, .13, 2.30, .21, .05, 2.09, .22);
-        b.curve(0, DETAIL, LIGHT, -.21, 1.74, .23, -.29, 1.49, .24, -.36, 1.08, .21);
-        b.curve(0, DETAIL, GOLD, .21, 1.74, .23, .27, 1.45, .24, .35, 1.07, .20);
-        b.path(0, DETAIL, SHADE, 0, 1.73, -.23, -.12, 1.40, -.28, 0, 1.13, -.30);
-
-        // Planted boots have square toes and a visible rear edge.
-        b.path(0, .025, GOLD, -.36, 1.10, .12, -.37, .56, .10,
-                -.43, .14, .26, -.10, .10, .27, -.13, .56, .13, -.10, 1.14, .14);
-        b.path(0, DETAIL, SHADE, -.36, 1.10, -.13, -.38, .54, -.13,
-                -.38, .10, -.12, -.10, .10, -.11, -.13, .56, -.12);
-        b.path(0, DETAIL, LIGHT, -.43, .14, .26, -.38, .10, -.12);
-        b.path(0, DETAIL, LIGHT, -.10, .10, .27, -.10, .10, -.11);
-        b.path(0, .025, GOLD, .36, 1.10, .12, .37, .56, .10,
-                .43, .14, .26, .10, .10, .27, .13, .56, .13, .10, 1.14, .14);
-        b.path(0, DETAIL, SHADE, .36, 1.10, -.13, .38, .54, -.13,
-                .38, .10, -.12, .10, .10, -.11, .13, .56, -.12);
-        b.path(0, DETAIL, LIGHT, .43, .14, .26, .38, .10, -.12);
-        b.path(0, DETAIL, LIGHT, .10, .10, .27, .10, .10, -.11);
-
-        // The free sleeve turns inward to a small square hand beside the beard.
-        b.path(0, .024, GOLD, -.72, 2.46, .14, -.66, 2.10, .13,
-                -.47, 2.08, .22, -.22, 2.52, .27);
-        b.path(0, .022, SHADE, -.74, 2.44, -.12, -.72, 2.08, -.10,
-                -.46, 2.04, .05, -.18, 2.49, .14);
-        b.path(0, DETAIL, GOLD, -.47, 2.08, .22, -.46, 2.04, .05);
-        b.path(0, .020, LIGHT, -.30, 2.48, .29, -.12, 2.48, .29,
-                -.12, 2.65, .29, -.30, 2.65, .29, -.30, 2.48, .29);
-        b.path(0, DETAIL, SHADE, -.30, 2.48, .17, -.12, 2.48, .17,
-                -.12, 2.65, .17, -.30, 2.65, .17, -.30, 2.48, .17);
-        b.path(0, DETAIL, GOLD, -.30, 2.65, .29, -.30, 2.65, .17);
-        b.path(0, DETAIL, GOLD, -.12, 2.48, .29, -.12, 2.48, .17);
-
-        // Upper arm remains with the body; forearm and the weapon share group 1.
-        b.path(0, .024, GOLD, .72, 2.46, .14, .65, 2.15, .12);
-        b.path(0, .020, SHADE, .77, 2.43, -.12, .71, 2.11, -.10, .65, 2.15, .12);
-        b.path(1, .024, GOLD, .65, 2.15, .12, .73, 2.30, .17, .82, 2.27, .17);
-        b.path(1, .020, SHADE, .65, 2.15, -.03, .72, 2.31, .05, .82, 2.27, .05);
-        b.path(1, .022, LIGHT, .67, 2.12, .23, .85, 2.12, .23,
-                .85, 2.31, .23, .67, 2.31, .23, .67, 2.12, .23);
-        b.path(1, DETAIL, SHADE, .67, 2.12, .09, .85, 2.12, .09,
-                .85, 2.31, .09, .67, 2.31, .09, .67, 2.12, .09);
-        b.path(1, DETAIL, GOLD, .67, 2.31, .23, .67, 2.31, .09);
-        b.path(1, DETAIL, GOLD, .85, 2.12, .23, .85, 2.12, .09);
-
-        // Twin shaft strokes, three collars and an open crescent blade.
-        b.path(1, .022, GOLD, .727, .10, .16, .727, 3.12, .16);
-        b.path(1, .022, LIGHT, .773, .10, .16, .773, 3.12, .16);
-        b.path(1, DETAIL, SHADE, .75, .10, .115, .75, 3.12, .115);
-        b.path(1, DETAIL, GOLD, .705, .42, .20, .795, .42, .20);
-        b.path(1, DETAIL, GOLD, .705, 1.65, .20, .795, 1.65, .20);
-        b.path(1, DETAIL, LIGHT, .695, 2.98, .20, .805, 2.98, .20);
-        b.curve(1, .030, LIGHT, .72, 3.05, .18, .90, 3.10, .18,
-                .98, 3.29, .18, .94, 3.47, .18, .86, 3.58, .18);
-        b.curve(1, .025, GOLD, .86, 3.58, .18, .81, 3.43, .18,
-                .84, 3.29, .18, .76, 3.17, .18, .72, 3.05, .18);
-        b.curve(1, DETAIL, SHADE, .72, 3.05, .11, .90, 3.10, .11,
-                .98, 3.29, .11, .94, 3.47, .11, .86, 3.58, .11);
-        b.path(1, DETAIL, GOLD, .86, 3.58, .18, .86, 3.58, .11);
-        b.path(1, DETAIL, GOLD, .98, 3.29, .18, .98, 3.29, .11);
-        b.curve(1, .012, GOLD, .81, 3.14, .21, .89, 3.27, .21, .89, 3.42, .21);
-
+        var b = new Builder();
+        robe(b);
+        armor(b);
+        face(b);
+        headdress(b);
+        beard(b);
+        handsAndBlade(b);
         return b.build();
+    }
+
+    private static void robe(Builder b) {
+        // The diagonal hem is lost into the apparition; there are no outlined empty boots.
+        P collar = p(-.06, 2.99, .12), waist = p(.06, 1.78, .29);
+        P left = p(-.71, 2.71, .19), right = p(.63, 2.74, .14);
+        P armpit = p(-.53, 2.02, .08), rightHip = p(.48, 1.71, .02);
+        P leftHip = p(-.45, 1.73, .11), lHem = p(-.77, .41, .12);
+        P centerHem = p(.08, .12, .38), rHem = p(.55, .68, .14);
+        tri(b, 0, ROBE, collar, left, waist);
+        tri(b, 0, FOLD, left, armpit, waist);
+        tri(b, 0, SILK, collar, waist, right);
+        tri(b, 0, ROBE, right, waist, rightHip);
+        tri(b, 0, SILK, armpit, leftHip, waist);
+        tri(b, 0, FOLD, leftHip, lHem, waist);
+        tri(b, 0, ROBE, waist, lHem, centerHem);
+        tri(b, 0, SILK, waist, centerHem, rHem);
+        tri(b, 0, FOLD, waist, rHem, rightHip);
+        P nape = p(-.03,2.94,-.22), back = p(.04,1.70,-.41);
+        P sweep = p(-1.13,.66,-.53), trailing = p(-.46,.16,-.64);
+        tri(b,0, FOLD, nape, back, right);
+        tri(b,0, ROBE, right, back, rightHip);
+        tri(b,0, FOLD, rightHip, back, rHem);
+        tri(b,0, ROBE, rHem, back, trailing);
+        tri(b,0, FOLD, trailing, centerHem, rHem);
+        tri(b,0, SILK, nape,left,back);
+        tri(b,0, ROBE,left,sweep,back);
+        tri(b,0, FOLD,left,lHem,sweep);
+        tri(b,0, SILK,back,sweep,trailing);
+        // A second, shorter surcoat crosses from the right shoulder to the left hip.
+        var lapel = new P[]{p(.37,2.8,.23),p(.21,2.51,.31),p(-.12,2.12,.35),p(-.43,1.87,.22)};
+        var lining = new P[]{p(.45,2.77,.21),p(.31,2.48,.30),p(-.02,2.10,.35),p(-.34,1.84,.25)};
+        band(b,0,BRASS,lapel,lining);
+        line(b,0,.012,EDGE,lapel);
+        curve(b,0,.021,GOLD,left,p(-.77,2.00,-.01),p(-.88,1.42,-.23),sweep);
+        line(b,0,.016,0x7ABDA3,sweep,p(-.74,.54,-.55),trailing);
+        curve(b,0,.015,0xA5C6A2,p(-.31,1.64,.28),p(-.37,1.19,.29),p(-.61,.70,.21),lHem);
+        line(b,0,.019,GOLD,lHem,p(-.37,.33,.27),centerHem,p(.33,.45,.29),rHem);
+        curve(b,0,.013,0x9CC9A4,p(.20,1.59,.34),p(.11,1.09,.44),p(.09,.65,.45),centerHem);
+        // Narrow red belt, offset bronze buckle and a long split brocade tab.
+        P[] beltTop = {p(-.49,1.96,.13),p(-.14,1.91,.35),p(.25,1.90,.34),p(.50,1.95,.09)};
+        P[] beltLow = {p(-.47,1.83,.13),p(-.14,1.76,.35),p(.25,1.76,.34),p(.48,1.82,.09)};
+        band(b,0,OCHRE,beltTop,beltLow);
+        line(b,0,.017,GOLD,beltTop);
+        P buckle = p(.02,1.84,.40);
+        tri(b,0,BRASS,p(-.11,1.85,.36),buckle,p(.02,1.94,.36));
+        tri(b,0,GOLD,p(.02,1.94,.36),buckle,p(.14,1.85,.36));
+        tri(b,0,BRASS,p(.14,1.85,.36),buckle,p(.02,1.74,.36));
+        tri(b,0,GOLD,p(.02,1.74,.36),buckle,p(-.11,1.85,.36));
+        // Jacquard border follows the two front planes. The cloud heads have a
+        // darker couched thread beside the metallic line, leaving silk between repeats.
+        curve(b,0,.013,0x779A79,p(.16,1.67,.33),p(.28,1.43,.32),p(.36,1.22,.30),
+                p(.41,1.05,.26),p(.38,.98,.26),p(.31,1.01,.31));
+        curve(b,0,.011,GOLD,p(.20,1.46,.35),p(.31,1.34,.32),p(.36,1.22,.305),
+                p(.33,1.17,.316),p(.27,1.21,.335));
+        curve(b,0,.012,0xA9B593,p(-.31,.62,.255),p(-.42,.63,.238),p(-.51,.59,.219),
+                p(-.52,.53,.214),p(-.46,.51,.228),p(-.43,.55,.238));
+        curve(b,0,.014,BRASS,p(-.69,.48,.163),p(-.40,.44,.249),p(-.17,.33,.332),p(.073,.21,.37));
+        line(b,0,.010,0x8FAF92,p(.11,.22,.366),p(.28,.45,.30),p(.46,.67,.22));
+        // Two raised folds catch a broken rim of light on the far side of the tabard.
+        tri(b,0,0x316B5C,p(.35,1.62,.23),p(.49,1.52,.13),p(.44,.95,.21));
+        tri(b,0,0x27544F,p(.49,1.52,.13),p(.52,.70,.16),p(.44,.95,.21));
+        P[] tabL = {p(.16,1.80,.36),p(.18,1.47,.42),p(.27,1.11,.43)};
+        P[] tabR = {p(.32,1.81,.33),p(.33,1.49,.38),p(.40,1.23,.39)};
+        band(b,0,0x8D4938,tabL,tabR);
+        line(b,0,.010,GOLD,tabR);
+    }
+
+    private static void armor(Builder b) {
+        // Three overlapping lames, each with a front crest and a visible swept-back tip.
+        for (int side : new int[]{-1,1}) {
+            for (int row=0; row<3; row++) {
+                double y=2.88-row*.125, x=.50+row*.052;
+                P root=p(side*(x-.22),y-.01,.12);
+                P crest=p(side*(x+.02),y+.025,.26);
+                P edge=p(side*(x+.31),y-.11,.16);
+                P tooth=p(side*(x+.26),y-.23,.18);
+                P under=p(side*(x-.04),y-.13,.23);
+                P rear=p(side*(x+.20),y-.06,-.24);
+                tri(b,0,row==0?BRASS:0x927348,root,crest,under);
+                tri(b,0,row==0?0xC19759:BRASS,crest,edge,under);
+                tri(b,0,0x796447,edge,tooth,under);
+                tri(b,0,0x655A40,rear,edge,crest);
+                tri(b,0,FOLD,root,rear,crest);
+                line(b,0,row==0?.017:.010,GOLD,root,crest,edge,tooth);
+            }
+            P bottom=p(side*.49,2.03,-.01);
+            tri(b,0,ROBE,p(side*.58,2.52,.20),p(side*.84,2.49,.05),bottom);
+            tri(b,0,FOLD,p(side*.84,2.49,.05),p(side*.77,2.01,-.16),bottom);
+        }
+        // Gilded rim of the near vambrace; it stops at the wrist, below the beard.
+        P[] left = {p(-.79,2.12,.02),p(-.69,2.06,.15),p(-.54,2.15,.26),p(-.40,2.30,.35)};
+        P[] right = {p(-.55,2.03,.07),p(-.47,2.08,.20),p(-.40,2.16,.31),p(-.33,2.28,.38)};
+        band(b,0,0x697A61,left,right);
+        line(b,0,.019,GOLD,left);
+        line(b,0,.012,BRASS,right);
+    }
+
+    private static void face(Builder b) {
+        // The face is faceted around a protruding brow, nose, cheekbones and jaw.
+        // Back of the head is hair; it has no bright outline to show through the eyes.
+        P top=p(0,3.51,.35), leftTemple=p(-.30,3.46,.23), rightTemple=p(.30,3.46,.23);
+        P noseBridge=p(0,3.36,.47), nose=p(0,3.20,.525), philtrum=p(0,3.12,.43);
+        P chin=p(-.02,2.94,.32), back=p(0,3.29,-.16);
+        for (int s : new int[]{-1,1}) {
+            P temple=s<0?leftTemple:rightTemple, cheek=p(s*.27,3.23,.35);
+            P jaw=p(s*.21,3.04,.31), ear=p(s*.30,3.28,.085), brow=p(s*.245,3.38,.367);
+            P noseWing=p(s*.077,3.182,.46), socket=p(s*.126,3.27,.422);
+            tri(b,0,s>0?VERMILION:CHEEK,top,brow,noseBridge);
+            tri(b,0,VERMILION,top,temple,brow);
+            tri(b,0,0xAA4C3B,brow,socket,noseBridge);
+            tri(b,0,0xBC5941,brow,cheek,socket);
+            tri(b,0,0xC26048,socket,cheek,noseWing);
+            tri(b,0,0xBE5942,noseBridge,socket,noseWing);
+            tri(b,0,s>0?0xCF6B4F:0xD67756,noseBridge,noseWing,nose);
+            tri(b,0,0x9C4838,nose,noseWing,philtrum);
+            tri(b,0,VERMILION,noseWing,cheek,philtrum);
+            tri(b,0,s>0?OCHRE:VERMILION,philtrum,cheek,jaw);
+            tri(b,0,OCHRE,jaw,chin,philtrum);
+            tri(b,0,OCHRE,temple,ear,cheek);
+            tri(b,0,0xA85442,ear,jaw,cheek);
+            // The temple is covered by a curved sideburn, not a pointed red ear.
+            P sideburn=p(s*.304,3.26,.244);
+            tri(b,0,HAIR,temple,ear,sideburn);
+            tri(b,0,INK,ear,p(s*.252,3.05,.266),sideburn);
+            tri(b,0,INK,temple,back,ear);
+            tri(b,0,HAIR,ear,back,jaw);
+            // A blade-shaped dark brow and narrow pale eye with an ink pupil.
+            P inner=p(s*.042,3.335,.468), middle=p(s*.15,3.385,.431), outer=p(s*.284,3.407,.330);
+            tri(b,0,INK,inner,middle,p(s*.121,3.327,.447));
+            tri(b,0,INK,middle,outer,p(s*.121,3.327,.447));
+            curve(b,0,.012,0xA2764F,inner,middle,outer);
+            curve(b,0,.013,0xF6BD92,p(s*.066,3.307,.465),p(s*.139,3.321,.444),
+                    p(s*.203,3.334,.402),p(s*.252,3.35,.372));
+            line(b,0,.014,INK,p(s*.127,3.313,.455),p(s*.143,3.321,.452));
+            line(b,0,.010,0xDC8563,p(s*.23,3.275,.384),p(s*.28,3.295,.337));
+        }
+        line(b,0,.012,0xE19568,p(-.012,3.32,.48),nose,p(-.055,3.176,.485));
+    }
+
+    private static void headdress(Builder b) {
+        P top=p(-.08,3.86,-.085), brow=p(0,3.62,.32), fold=p(-.095,3.73,.26);
+        P back=p(.02,3.60,-.28);
+        for (int s : new int[]{-1,1}) {
+            P corner=p(s*.34,3.57,.16), outer=p(s*.29,3.76,-.01);
+            P temple=p(s*.31,3.47,.24), base=p(0,3.50,.37);
+            tri(b,0,s<0?SILK:ROBE,top,fold,outer);
+            tri(b,0,s<0?ROBE:SILK,fold,brow,corner);
+            tri(b,0,ROBE,fold,corner,outer);
+            tri(b,0,FOLD,outer,back,top);
+            tri(b,0,FOLD,corner,back,outer);
+            tri(b,0,0x264F4A,brow,temple,base);
+            tri(b,0,ROBE,brow,corner,temple);
+            line(b,0,.019,GOLD,corner,brow);
+            line(b,0,.010,0x8FB9A0,outer,top);
+            curve(b,0,.013,0x6DAE8A,corner,p(s*.18,3.66,.27),p(-.02,3.715,.26));
+        }
+        P gem=p(0,3.609,.352);
+        tri(b,0,BRASS,p(-.075,3.625,.316),gem,p(0,3.681,.304));
+        tri(b,0,GOLD,p(0,3.681,.304),gem,p(.075,3.625,.316));
+        tri(b,0,0x9FD8AC,p(-.051,3.607,.333),p(.045,3.608,.335),p(0,3.564,.353));
+        // Two silk tails lift behind the cap and stream left with the cloak.
+        P[] silkTop={p(-.24,3.59,-.18),p(-.47,3.57,-.25),p(-.71,3.39,-.30),p(-.98,3.34,-.36)};
+        P[] silkLow={p(-.25,3.51,-.16),p(-.48,3.46,-.23),p(-.71,3.30,-.27),p(-.96,3.32,-.34)};
+        band(b,0,SILK,silkTop,silkLow);
+        curve(b,0,.017,0xA2C4A2,silkTop);
+        tri(b,0,ROBE,p(-.28,3.55,-.21),p(-.42,3.43,-.30),p(-.72,3.12,-.45));
+        line(b,0,.012,GOLD,p(-.30,3.54,-.21),p(-.46,3.39,-.30),p(-.72,3.12,-.45));
+    }
+
+    private static void beard(Builder b) {
+        // Each lock has a central ridge and a tapered tip. The center lock sits in
+        // front of the two side locks; its ink body separates the gilt filaments.
+        lock(b,0,HAIR,INK,new P[]{p(-.29,3.22,.31),p(-.30,2.97,.36),p(-.28,2.68,.40),p(-.36,2.43,.39)},
+                new double[]{.045,.084,.077,.046},p(-.52,2.27,.34));
+        lock(b,0,HAIR,INK,new P[]{p(.27,3.21,.31),p(.25,2.94,.37),p(.21,2.67,.42),p(.11,2.39,.45)},
+                new double[]{.042,.083,.078,.046},p(-.02,2.18,.41));
+        lock(b,0,0x3C4747,0x293534,new P[]{p(0,3.069,.414),p(-.012,2.89,.466),
+                p(-.042,2.68,.494),p(-.11,2.46,.51),p(-.225,2.17,.47)},
+                new double[]{.169,.202,.189,.148,.077},p(-.384,1.98,.405));
+        for (int s:new int[]{-1,1}) {
+            P[] top={p(s*.016,3.156,.479),p(s*.11,3.15,.452),p(s*.21,3.105,.407)};
+            P[] low={p(s*.012,3.121,.482),p(s*.12,3.084,.455),p(s*.218,3.045,.410)};
+            band(b,0,INK,top,low);
+            curve(b,0,.014,BRASS,top[0],top[1],top[2],p(s*.27,3.06,.365));
+        }
+        line(b,0,.011,0xBD7353,p(-.073,3.087,.456),p(0,3.079,.470),p(.061,3.089,.459));
+        curve(b,0,.010,0x83948A,p(.069,2.99,.483),p(.086,2.78,.519),p(.029,2.58,.541),p(-.071,2.36,.531));
+    }
+
+    private static void lock(Builder b,int group,int light,int shadow,P[] ridge,double[] width,P tip) {
+        P[] left=new P[ridge.length],right=new P[ridge.length];
+        for(int i=0;i<ridge.length;i++) {
+            P c=ridge[i];
+            left[i]=p(c.x-width[i],c.y,c.z-.042);
+            right[i]=p(c.x+width[i],c.y+.011,c.z-.039);
+        }
+        band(b,group,light,left,ridge);
+        band(b,group,shadow,ridge,right);
+        int last=ridge.length-1;
+        tri(b,group,light,left[last],ridge[last],tip);
+        tri(b,group,shadow,ridge[last],right[last],tip);
+        P[] highlight=java.util.Arrays.copyOf(ridge,ridge.length+1);
+        highlight[ridge.length]=tip;
+        curve(b,group,.014,0xAD9667,highlight);
+        curve(b,group,.011,HAIR_LIGHT,left);
+    }
+
+    private static void handsAndBlade(Builder b) {
+        // Left hand is visible supporting the beard. The blade assembly is rigid
+        // about the original right elbow pivot (.65, 2.15, 0).
+        tri(b,0,CHEEK,p(-.45,2.32,.35),p(-.36,2.45,.44),p(-.20,2.47,.48));
+        tri(b,0,VERMILION,p(-.45,2.32,.35),p(-.20,2.47,.48),p(-.31,2.33,.45));
+        line(b,0,.012,0xE4AE78,p(-.41,2.38,.39),p(-.32,2.46,.47),p(-.22,2.47,.48));
+        // Enclose the elbow and hand so the shaft is visibly held through the swing.
+        P[] armA={p(.60,2.19,-.07),p(.72,2.16,-.12),p(.76,2.07,.025),p(.62,2.08,.09)};
+        P[] armB={p(.80,2.26,-.015),p(.85,2.20,-.06),p(.88,2.13,.08),p(.80,2.17,.15)};
+        P[] cuff={p(.99,2.29,.06),p(1.01,2.23,.00),p(1.04,2.18,.13),p(.98,2.22,.20)};
+        sleeve(b,1,ROBE,armA,armB);
+        sleeve(b,1,0x987A4E,armB,cuff);
+        line(b,1,.017,GOLD,armA[0],armB[0],cuff[0]);
+        line(b,1,.012,BRASS,cuff[0],cuff[1],cuff[2],cuff[3],cuff[0]);
+        P[] fistA={p(.98,2.34,.044),p(.99,2.31,-.01),p(1.00,2.20,.053),p(.97,2.22,.15)};
+        P[] fistB={p(1.15,2.36,.14),p(1.19,2.31,.06),p(1.20,2.19,.13),p(1.135,2.23,.22)};
+        sleeve(b,1,CHEEK,fistA,fistB);
+        tri(b,1,VERMILION,fistB[0],fistB[1],fistB[2]);
+        tri(b,1,CHEEK,fistB[0],fistB[2],fistB[3]);
+        curve(b,1,.014,0xF0AD77,fistA[0],p(1.09,2.36,.11),fistB[0],fistB[1]);
+        line(b,1,.011,OCHRE,p(1.05,2.255,.178),p(1.145,2.265,.199));
+        line(b,1,.010,OCHRE,p(1.03,2.28,.15),p(1.15,2.286,.177));
+
+        P[] haft={p(.23,.60,-.09),p(.62,1.37,.015),p(1.08,2.26,.11),p(1.56,3.10,.15),p(1.65,3.25,.16)};
+        P[][] rings=new P[haft.length][4];
+        for(int i=0;i<haft.length;i++) {
+            P h=haft[i];
+            rings[i]=new P[]{p(h.x-.035,h.y+.020,h.z),p(h.x,h.y,h.z+.040),
+                    p(h.x+.035,h.y-.020,h.z),p(h.x,h.y,h.z-.040)};
+            if(i>0) sleeve(b,1,0x705439,rings[i-1],rings[i]);
+        }
+        line(b,1,.014,0xCAB183,rings[0][0],rings[1][0],rings[2][0],rings[3][0],rings[4][0]);
+        for(int i:new int[]{0,1,3,4}) line(b,1,.019,GOLD,rings[i][0],rings[i][1],rings[i][2]);
+        // The cutting edge bows away from the concave back. The paired ridges
+        // make a thick spine and keep a crescent silhouette from oblique views.
+        P foot=p(1.63,3.19,.16), tip=p(2.76,4.18,.115);
+        P[] cutting={p(1.79,3.145,.165),p(2.11,3.205,.17),p(2.39,3.39,.16),
+                p(2.57,3.635,.15),p(2.69,3.91,.139)};
+        P[] spine={p(1.56,3.42,.165),p(1.59,3.59,.165),p(1.89,3.49,.17),
+                p(2.14,3.62,.155),p(2.43,3.84,.14)};
+        P[] bevel={p(1.75,3.26,.215),p(1.96,3.34,.24),p(2.18,3.46,.25),
+                p(2.38,3.62,.215),p(2.55,3.84,.185)};
+        P[] underside=new P[bevel.length];
+        for(int i=0;i<bevel.length;i++) underside[i]=p(bevel[i].x,bevel[i].y,bevel[i].z-.10);
+        band(b,1,0x97C5BA,bevel,cutting);
+        band(b,1,0x608982,spine,bevel);
+        band(b,1,0x5F8D86,cutting,underside);
+        band(b,1,0x436C68,underside,spine);
+        tri(b,1,0x8BB1A5,foot,cutting[0],bevel[0]);
+        tri(b,1,0x63847C,foot,bevel[0],spine[0]);
+        int end=bevel.length-1;
+        tri(b,1,0xB2D8C6,cutting[end],tip,bevel[end]);
+        tri(b,1,0x709D93,bevel[end],tip,spine[end]);
+        tri(b,1,0x81B4AB,spine[end],tip,underside[end]);
+        tri(b,1,0x638E86,underside[end],tip,cutting[end]);
+        curve(b,1,.022,KEEN,foot,cutting[0],cutting[1],cutting[2],cutting[3],cutting[4],tip);
+        line(b,1,.014,0x94B3A1,foot,spine[0],spine[1],spine[2],spine[3],spine[4],tip);
+        curve(b,1,.014,0xBCD4BB,bevel);
+        curve(b,1,.010,0xA8864D,p(1.66,3.38,.197),p(1.75,3.43,.189),
+                p(1.82,3.39,.213),p(1.79,3.355,.217),p(1.74,3.37,.21));
+        // Hairs of the red horsehair tassel fall clear of the hand.
+        P knot=p(1.62,3.18,.17);
+        tri(b,1,0x984637,knot,p(1.75,3.09,.15),p(1.89,2.78,.20));
+        tri(b,1,0xBB6246,knot,p(1.86,3.025,.18),p(2.06,2.94,.23));
+        curve(b,1,.013,VERMILION,knot,p(1.77,3.13,.16),p(1.92,2.99,.20),p(2.06,2.94,.23));
+    }
+
+    private static void sleeve(Builder b,int group,int color,P[] start,P[] end) {
+        for (int i=0;i<4;i++) {
+            int next=(i+1)%4;
+            tri(b,group,color,start[i],end[i],end[next]);
+            tri(b,group,color,start[i],end[next],start[next]);
+        }
+    }
+
+    private static P p(double x,double y,double z) { return new P(x,y,z); }
+
+    private static void tri(Builder b,int group,int color,P a,P c,P d) {
+        b.plate(group,color,SURFACE,a.x,a.y,a.z,c.x,c.y,c.z,d.x,d.y,d.z);
+    }
+
+    private static void band(Builder b,int group,int color,P[] upper,P[] lower) {
+        for (int i=1;i<upper.length;i++) {
+            tri(b,group,color,upper[i-1],upper[i],lower[i]);
+            tri(b,group,color,upper[i-1],lower[i],lower[i-1]);
+        }
+    }
+
+    private static double[] coords(P[] points) {
+        double[] out=new double[points.length*3];
+        for (int i=0;i<points.length;i++) {
+            out[i*3]=points[i].x;
+            out[i*3+1]=points[i].y;
+            out[i*3+2]=points[i].z;
+        }
+        return out;
+    }
+
+    private static void line(Builder b,int group,double width,int color,P... points) {
+        b.path(group,width,color,coords(points));
+    }
+
+    private static void curve(Builder b,int group,double width,int color,P... points) {
+        b.curve(group,width,color,coords(points));
     }
 }

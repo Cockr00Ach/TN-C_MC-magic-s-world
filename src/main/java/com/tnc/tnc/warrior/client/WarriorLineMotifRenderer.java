@@ -168,8 +168,25 @@ public final class WarriorLineMotifRenderer {
     private static void draw(VertexConsumer body, VertexConsumer glow, Frame frame, Vec3 camera, double distance) {
         var model = WarriorLineMotifs.model(frame.motif());
         int stride = distance > 24 ? 2 : 1;
+        double reveal = WarriorLineMotifs.reveal(frame.progress());
+        for (var plate : model.plates()) {
+            var points = plate.points();
+            Vec3 a = transform(frame, plate.group(), points.get(0), camera);
+            Vec3 b = transform(frame, plate.group(), points.get(1), camera);
+            Vec3 c = transform(frame, plate.group(), points.get(2), camera);
+            Vec3 d = points.size() == 3 ? c : transform(frame, plate.group(), points.get(3), camera);
+            Vec3 normal = b.subtract(a).cross(c.subtract(a)).normalize();
+            float shade = (float) (.78 + .22 * Math.abs(normal.x * .48 + normal.y * .80 - normal.z * .34));
+            float alpha = plate.opacity() * frame.alpha() * (float) reveal;
+            // Only one facing is submitted, so thin feather and cloth panels never blend twice.
+            if (normal.dot(a) > 0) quad(body, d, c, b, a, plate.color(), alpha, shade);
+            else quad(body, a, b, c, d, plate.color(), alpha, shade);
+        }
         for (var stroke : model.strokes()) {
-            double revealed = WarriorLineMotifs.reveal(frame.progress()) * (stroke.points().size() - 1);
+            double revealed = reveal * (stroke.points().size() - 1);
+            // Keep incised lines dark. Only the broad, light-coloured accents get an emissive core.
+            int color = stroke.color();
+            boolean lit = stroke.width() >= .020 && ((color >> 16 & 255) + (color >> 8 & 255) + (color & 255)) >= 490;
             for (int i = 0; i < stroke.points().size() - 1 && i < revealed; i += stride) {
                 int end = Math.min(i + stride, stroke.points().size() - 1);
                 Vec3 a = stroke.points().get(i), b = stroke.points().get(end);
@@ -177,7 +194,7 @@ public final class WarriorLineMotifRenderer {
                 Vec3 near = transform(frame, stroke.group(), a, camera);
                 Vec3 far = transform(frame, stroke.group(), b, camera);
                 tube(body, near, far, stroke.width() * frame.scale(), stroke.color(), frame.alpha() * .82f);
-                if (stroke.width() >= .02) tube(glow, near, far, stroke.width() * frame.scale() * .28, 0xffedc6, frame.alpha() * .35f);
+                if (lit) tube(glow, near, far, stroke.width() * frame.scale() * .24, color, frame.alpha() * .25f);
             }
         }
     }

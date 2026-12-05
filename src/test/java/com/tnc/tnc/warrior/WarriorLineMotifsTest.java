@@ -125,6 +125,30 @@ class WarriorLineMotifsTest {
         assertEquals(1, WarriorLineMotifs.reveal(.5));
     }
 
+    @Test void pigmentFacetsHaveAreaAndFollowTheSameJointsAsTheirContours() {
+        for (var motif : Motif.values()) {
+            var model = WarriorLineMotifs.model(motif);
+            assertFalse(model.plates().isEmpty(), motif.name());
+            assertTrue(model.plates().size() <= 600, motif.name());
+            var groups = model.strokes().stream().map(WarriorLineMotifs.Stroke::group)
+                    .collect(java.util.stream.Collectors.toSet());
+            for (var plate : model.plates()) {
+                assertTrue(groups.contains(plate.group()), motif.name());
+                assertTrue(plate.opacity() > 0 && plate.opacity() <= 1);
+                var vertices = plate.points();
+                assertTrue(vertices.size() == 3 || vertices.size() == 4);
+                var a = vertices.get(0);
+                for (int i = 2; i < vertices.size(); i++) {
+                    double areaSquared = vertices.get(i - 1).subtract(a).cross(vertices.get(i).subtract(a)).lengthSqr();
+                    assertTrue(areaSquared > 1e-14, () -> motif + " collapsed facet " + vertices);
+                }
+                for (var point : vertices) {
+                    assertTrue(WarriorLineMotifs.pose(motif, plate.group(), point, .6).length() < 6, motif.name());
+                }
+            }
+        }
+    }
+
     @Test void exportTheProductionContoursForOfflineVisualReview() throws Exception {
         var models = new LinkedHashMap<String, WarriorLineMotifs.Model>();
         for (var motif : Motif.values()) models.put(motif.name(), WarriorLineMotifs.model(motif));

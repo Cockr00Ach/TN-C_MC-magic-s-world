@@ -1,180 +1,306 @@
 package com.tnc.tnc.warrior;
 
-/** Open, spatial dragon and crane contours for the warrior combo effects. */
+import net.minecraft.world.phys.Vec3;
+
+/** Two spirit animals cut from translucent facets, edged like a painted relief. */
 public final class WarriorAnimalMotifs {
-    private static final int JADE = 0x68C8B8;
-    private static final int PALE_JADE = 0xC6EEE1;
-    private static final int IVORY = 0xE6D8B4;
-    private static final int PALE_GOLD = 0xFFF0CB;
+    private static final int INK = 0x163D46, JADE = 0x298074, CELADON = 0x8BD5B1;
+    private static final int HORN = 0xC29A64, HONEY = 0xFFD487;
+    private static final int PEARL = 0xDEDFCD, CREAM = 0xF1EBD7, SLATE = 0x465865;
+    private static final int FEATHER = 0x293C4A, VERMILION = 0xC44837;
 
     private WarriorAnimalMotifs() {}
 
+    private static Vec3 p(double x, double y, double z) {
+        return new Vec3(x, y, z);
+    }
+
+    private static final Vec3 UP = p(0, 1, 0), DEPTH = p(0, 0, 1);
+
+    /** The dragon face is authored in profile: +X nose, +Y up, +Z cheek. */
+    private record Ink(WarriorLineMotifs.Builder pen, int group, boolean dragonHead) {
+        private double[] coordinates(Vec3... points) {
+            double[] xyz = new double[3 * points.length];
+            int i = 0;
+            for (var v : points) {
+                // Compress the muzzle along its axis while retaining the fan of whiskers.
+                double axial = v.x > .4 ? .29 + (v.x - .4) * .55 : .725 * v.x;
+                xyz[i++] = dragonHead ? .17 + .940 * axial + .342 * .76 * v.z : v.x;
+                xyz[i++] = dragonHead ? 1.23 + .77 * v.y : v.y;
+                xyz[i++] = dragonHead ? 1.36 - .342 * axial + .940 * .76 * v.z : v.z;
+            }
+            return xyz;
+        }
+
+        void facet(int color, double opacity, Vec3... vertices) {
+            if (dragonHead && vertices.length == 4) {
+                // The eye and socket follow a curved cheek; keep each enamel face planar.
+                pen.plate(group, color, opacity, coordinates(vertices[0], vertices[1], vertices[2]));
+                pen.plate(group, color, opacity, coordinates(vertices[0], vertices[2], vertices[3]));
+            } else {
+                pen.plate(group, color, opacity, coordinates(vertices));
+            }
+        }
+
+        void edge(double radius, int color, Vec3... controls) {
+            pen.path(group, radius, color, coordinates(controls));
+        }
+
+        void brush(double radius, int color, Vec3... controls) {
+            pen.curve(group, radius, color, coordinates(controls));
+        }
+    }
+
+    private record Section(Vec3 center, double width, double height) {}
+
+    private static Section section(double x, double y, double z, double width, double height) {
+        return new Section(p(x, y, z), width, height);
+    }
+
+    /** Four creases describe a faceted volume. Split twisted intervals into triangles. */
+    private static Vec3[][] carve(Ink ink, Vec3 up, int[] shades, double opacity, Section... sections) {
+        var rings = new Vec3[sections.length][4];
+        for (int i = 0; i < sections.length; i++) {
+            var section = sections[i];
+            var tangent = sections[Math.min(i + 1, sections.length - 1)].center
+                    .subtract(sections[Math.max(0, i - 1)].center).normalize();
+            var side = tangent.cross(up).normalize();
+            var ridge = side.cross(tangent).normalize();
+            var c = section.center;
+            rings[i][0] = c.add(ridge.scale(section.height));
+            rings[i][1] = c.add(side.scale(section.width));
+            rings[i][2] = c.subtract(ridge.scale(section.height));
+            rings[i][3] = c.subtract(side.scale(section.width));
+            if (i == 0) continue;
+            for (int j = 0; j < 4; j++) {
+                int k = (j + 1) % 4;
+                var a = rings[i - 1][j]; var b = rings[i - 1][k];
+                var e = rings[i][j]; var f = rings[i][k];
+                ink.facet(shades[j], opacity, a, b, e);
+                ink.facet(shades[j], opacity, b, f, e);
+            }
+        }
+        ink.facet(shades[2], opacity, rings[0][3], rings[0][2], rings[0][1], rings[0][0]);
+        var last = rings[rings.length - 1];
+        ink.facet(shades[0], opacity, last);
+        return rings;
+    }
+
+    private static Vec3[] rail(Vec3[][] rings, int edge) {
+        Vec3[] points = new Vec3[rings.length];
+        for (int i = 0; i < rings.length; i++) points[i] = rings[i][edge];
+        return points;
+    }
+
     public static WarriorLineMotifs.Model dragon() {
         var b = new WarriorLineMotifs.Builder();
-        // The two open coils cross at different heights before rising into the neck.
-        double[][] spine = {
-                {-1.50, .07, -1.43}, {-.77, .08, -1.69}, {.15, .10, -1.63},
-                {.98, .13, -1.14}, {1.17, .15, -.40}, {.70, .13, .24},
-                {-.17, .09, .43}, {-.91, .06, .06}, {-1.13, .07, -.52},
-                {-.78, .11, -.99}, {-.08, .15, -1.02}, {.44, .20, -.47},
-                {.29, .20, .20}, {-.28, .18, .78}, {-.73, .22, 1.12},
-                {-.55, .34, 1.54}, {0, .56, 1.64}, {.51, .70, 1.51}
-        };
-        double[] near = new double[spine.length * 3];
-        double[] far = new double[near.length];
-        double[] ridge = new double[near.length];
-        for (int i = 0; i < spine.length; i++) {
-            double[] previous = spine[Math.max(0, i - 1)];
-            double[] next = spine[Math.min(spine.length - 1, i + 1)];
-            double dx = next[0] - previous[0], dz = next[2] - previous[2];
-            double length = Math.sqrt(dx * dx + dz * dz);
-            double radius = .025 + .14 * Math.min(1, i / 5.0);
-            double sideX = dz / length * radius, sideZ = -dx / length * radius;
-            near[i * 3] = spine[i][0] + sideX;
-            near[i * 3 + 1] = spine[i][1] + .025;
-            near[i * 3 + 2] = spine[i][2] + sideZ;
-            far[i * 3] = spine[i][0] - sideX;
-            far[i * 3 + 1] = spine[i][1] + .012;
-            far[i * 3 + 2] = spine[i][2] - sideZ;
-            ridge[i * 3] = spine[i][0];
-            ridge[i * 3 + 1] = spine[i][1] + .065;
-            ridge[i * 3 + 2] = spine[i][2];
+        var body = new Ink(b, 0, false);
+        var head = new Ink(b, 1, true);
+        // A pointed tail makes one open reverse bend. The neck leaves the floor
+        // before reaching the jaw; its silhouette stays clear of the hind coil.
+        var rings = carve(body, UP, new int[]{0x489C85, 0x235955, INK, 0x387F72}, .77,
+                section(-.66,.115,-1.39,.032,.022), section(.15,.13,-1.65,.085,.05),
+                section(.98,.18,-1.61,.13,.09), section(1.65,.24,-1.23,.18,.128),
+                section(1.70,.26,-.58,.22,.145), section(1.13,.295,-.09,.25,.17),
+                section(.13,.31,-.105,.275,.19), section(-.70,.35,-.32,.27,.21),
+                section(-1.36,.44,-.03,.25,.19), section(-1.56,.54,.50,.27,.20),
+                section(-1.39,.66,1.05,.29,.23), section(-.94,.78,1.42,.27,.23),
+                section(-.52,.92,1.49,.24,.22), section(-.22,1.14,1.42,.23,.22),
+                section(.22,1.27,1.34,.23,.21));
+        body.brush(.021, CELADON, rail(rings,0));
+        body.brush(.014, 0x5BAFA2, rail(rings,3));
+        // Back spines alternate with small engraved crescent scales; no wire hoops.
+        for (int i : new int[]{3, 5, 7, 9, 11, 13}) {
+            var crest = rings[i][0];
+            var previous = rings[i-1][0];
+            var base = crest.lerp(previous,.72);
+            var tip = crest.lerp(previous,.90).add(0,.11+.013*i,0);
+            var folded = crest.lerp(base,.36).add(0,.078 + .003*i,.045);
+            body.facet(0x417D70,.87,base,tip,folded);
+            body.facet(0x709B7D,.87,tip,crest,folded);
+            body.edge(.012,0xCAD2A4,base,tip,folded);
+            var side = rings[i][3];
+            body.brush(.010, 0x9BC6A2, crest.lerp(side,.18),
+                    crest.lerp(side,.52).lerp(previous,.09), crest.lerp(side,.86));
         }
-        b.curve(0, .029, JADE, near);
-        b.curve(0, .023, JADE, far);
-        b.curve(0, .011, PALE_JADE, ridge);
-
-        // A few curved ribs suggest scales while leaving the ground visible through the body.
-        for (int i : new int[]{3, 5, 8, 10, 13}) {
-            b.curve(0, .010, PALE_JADE,
-                    near[i * 3], near[i * 3 + 1], near[i * 3 + 2],
-                    spine[i][0], spine[i][1] + .10, spine[i][2],
-                    far[i * 3], far[i * 3 + 1], far[i * 3 + 2]);
+        // Three broad swept mane blades link the antlers to the spine.
+        for (int i : new int[]{10,12,14}) {
+            var crest = rings[i][0];
+            var rear = rings[i-1][0];
+            var sail = rear.lerp(crest,.13).add(-.10,.23,.075);
+            var joint = crest.lerp(rear,.44).add(-.01,.12,.06);
+            body.facet(0x42695C,.84,crest,joint,rear);
+            body.facet(0x8E9F73,.91,crest,sail,joint);
+            body.brush(.013,0xBCC898,crest,joint,sail);
         }
-        b.path(0, .018, JADE, -1.50, .07, -1.43, -1.69, .12, -1.60, -1.68, .08, -1.29);
-        b.path(0, .012, PALE_JADE, -1.50, .09, -1.43, -1.80, .13, -1.48);
+        foreleg(body,p(-1.29,.63,.95),p(-1.71,.44,.91),p(-1.68,.22,1.18),-1);
+        foreleg(body,p(-.58,.92,1.48),p(-.52,.62,1.94),p(-.22,.37,2.02),1);
 
-        // Angular elbows and separated hooked toes give the coils a dragon silhouette.
-        b.curve(0, .024, JADE, .91, .17, -.96, 1.34, .25, -1.04, 1.51, .12, -.76);
-        b.path(0, .014, PALE_JADE, 1.51, .12, -.76, 1.75, .07, -.75, 1.82, .11, -.63);
-        b.path(0, .014, PALE_JADE, 1.51, .12, -.76, 1.71, .06, -.57, 1.70, .11, -.46);
-        b.path(0, .014, PALE_JADE, 1.51, .12, -.76, 1.54, .06, -.49, 1.43, .10, -.43);
-        b.curve(0, .024, JADE, -.56, .23, 1.01, -1.03, .31, 1.20, -1.28, .14, 1.04);
-        b.path(0, .014, PALE_JADE, -1.28, .14, 1.04, -1.52, .08, 1.19, -1.64, .12, 1.16);
-        b.path(0, .014, PALE_JADE, -1.28, .14, 1.04, -1.59, .07, 1.01, -1.67, .12, .90);
-        b.path(0, .014, PALE_JADE, -1.28, .14, 1.04, -1.45, .07, .82, -1.42, .12, .72);
-
-        // Head coordinates are forward/up/side, facing diagonally out of the front coil.
-        headCurve(b, .035, JADE,
-                -.35, .03, -.18, -.05, .31, -.26, .30, .26, -.18, .70, .13, -.12);
-        headCurve(b, .032, JADE,
-                -.35, .03, .18, -.05, .31, .26, .30, .26, .18, .70, .13, .12);
-        headCurve(b, .033, PALE_JADE,
-                .30, .17, -.18, .74, .16, -.14, .83, .045, 0, .74, .16, .14, .30, .17, .18);
-        headCurve(b, .025, JADE,
-                .70, -.055, -.12, .43, -.23, -.20, .10, -.26, 0, .43, -.23, .20, .70, -.055, .12);
-        headCurve(b, .020, PALE_JADE, -.04, .25, -.23, .15, .31, -.23, .33, .21, -.15);
-        headCurve(b, .020, PALE_JADE, -.04, .25, .23, .15, .31, .23, .33, .21, .15);
-        headCurve(b, .013, PALE_JADE, .10, .22, -.245, .22, .205, -.25, .17, .17, -.22);
-        headCurve(b, .013, PALE_JADE, .10, .22, .245, .22, .205, .25, .17, .17, .22);
-        headPath(b, .015, JADE, -.12, .26, 0, .16, .36, 0, .39, .23, 0);
-
-        // Branched antlers, long whiskers and a pointed lower beard remain fully hollow.
-        for (int side : new int[]{-1, 1}) {
-            headPath(b, .021, JADE,
-                    -.20, .12, side * .16, -.34, .31, side * .30, -.61, .35, side * .42);
-            headPath(b, .014, PALE_JADE,
-                    -.34, .31, side * .30, -.32, .39, side * .19);
-            headPath(b, .013, PALE_JADE,
-                    -.47, .33, side * .36, -.60, .39, side * .48);
-            headCurve(b, .012, PALE_JADE,
-                    .58, .06, side * .13, .80, .12, side * .52,
-                    .55, .27, side * .78, .10, .34, side * .72);
-            headPath(b, .016, JADE,
-                    -.25, .06, side * .22, -.50, .08, side * .30, -.46, -.04, side * .20);
-            headPath(b, .016, PALE_JADE,
-                    .54, .12, side * .12, .48, -.08, side * .10, .40, .06, side * .14);
+        // The upper and lower jaws are separate volumes. The background remains
+        // visible between the fangs even when viewed from the side.
+        carve(head,UP,new int[]{0x489A7D,0x25574F,INK,0x386F60},.86,
+                section(-.12,.04,0,.23,.20),section(.10,.17,0,.35,.29),
+                section(.41,.12,0,.30,.20),section(.64,.065,0,.25,.115),
+                section(.91,.10,0,.25,.105),section(1.01,.09,0,.17,.078));
+        carve(head,UP,new int[]{0x8E9A71,0x497B70,INK,0x619081},.83,
+                section(.16,-.08,0,.21,.073),section(.47,-.23,0,.19,.051),
+                section(.80,-.22,0,.15,.046),section(.94,-.16,0,.075,.027));
+        for (int s : new int[]{-1,1}) {
+            // Cut-paper flame tufts follow the cheek and leave an open notch
+            // below each antler. Their dark faces separate eye and bright horn.
+            head.facet(0x357E71,.88,p(.25,.21,s*.30),p(-.34,.35,s*.44),p(-.03,.08,s*.36));
+            head.facet(0x225D59,.85,p(.10,.11,s*.33),p(-.51,.13,s*.49),p(-.12,-.055,s*.34));
+            head.facet(0x559B80,.83,p(.12,.02,s*.32),p(-.28,-.28,s*.38),p(.23,-.085,s*.27));
+            head.edge(.015,CELADON,p(-.34,.35,s*.44),p(-.06,.30,s*.40),p(.18,.26,s*.32));
+            head.edge(.012,0x75B59A,p(-.51,.13,s*.49),p(-.20,.11,s*.39),p(-.07,.13,s*.33));
+            // Long sloping brow and almond eye in a dark socket.
+            head.facet(INK,.93,p(.03,.26,s*.31),p(.36,.24,s*.31),p(.48,.17,s*.28),p(.22,.14,s*.34));
+            head.facet(HONEY,.94,p(.155,.217,s*.345),p(.32,.221,s*.344),p(.383,.198,s*.314),p(.236,.171,s*.35));
+            head.edge(.010,INK,p(.277,.220,s*.353),p(.249,.177,s*.359));
+            head.edge(.022,CELADON,p(-.05,.34,s*.29),p(.14,.33,s*.32),p(.41,.24,s*.30));
+            head.edge(.013,0x92BE9D,p(.44,.17,s*.25),p(.61,.14,s*.215),p(.80,.19,s*.18),p(.94,.175,s*.17));
+            head.facet(INK,.92,p(.81,.149,s*.244),p(.915,.147,s*.232),p(.871,.109,s*.252));
+            head.brush(.015,0xD2C699,p(.31,-.18,s*.211),p(.56,-.26,s*.203),p(.82,-.22,s*.20),p(.94,-.155,s*.145));
+            head.facet(0xEEE7C5,.91,p(.77,.012,s*.172),p(.73,-.131,s*.160),p(.68,.016,s*.18));
+            head.facet(0xA7D5B1,.84,p(.51,-.17,s*.179),p(.55,-.077,s*.17),p(.58,-.17,s*.17));
+            antler(head,s);
+            head.brush(.017,0xD9CA96,p(.88,.10,s*.24),p(1.10,.12,s*.43),
+                    p(1.16,.22,s*.73),p(1.00,.32,s*.90),p(.72,.30,s*1.04));
+            head.brush(.010,0x80B49F,p(.16,-.16,s*.19),p(.07,-.34,s*.24),p(-.17,-.40,s*.21));
         }
-        headCurve(b, .014, PALE_JADE, .20, -.13, 0, .10, -.28, .02, -.12, -.32, 0);
+        head.edge(.019,0xA8C9A6,p(-.10,.21,0),p(.07,.44,0),p(.38,.315,0),p(.58,.166,0));
         return b.build();
+    }
+
+    private static void foreleg(Ink ink, Vec3 shoulder, Vec3 elbow, Vec3 wrist, int side) {
+        var upper = shoulder.add(0,.09,0);
+        var lower = elbow.add(0,-.06,side*.05);
+        ink.facet(0x326E62,.81,upper,elbow,lower);
+        ink.facet(0x347867,.82,upper,lower,shoulder.add(0,-.095,side*.035));
+        ink.facet(0x245D58,.84,elbow,wrist,lower);
+        ink.brush(.021,0x86C7A7,upper,elbow,wrist);
+        for (int finger : new int[]{-1,0,1}) {
+            var knuckle = wrist.add(.12*side,.005,.10*finger);
+            var nail = wrist.add((.22-.04*Math.abs(finger))*side,.055,.17*finger);
+            ink.edge(.013,0xD1CE9A,wrist,knuckle,nail,nail.add(.015*side,-.07,.012*finger));
+        }
+    }
+
+    private static void antler(Ink head, int s) {
+        var base=p(-.045,.36,s*.15); var knee=p(-.19,.64,s*.26);
+        var bend=p(-.42,.75,s*.32); var tip=p(-.63,.81,s*.45);
+        var foot=base.add(.12,-.015,0); var branch=knee.add(.05,.04,0);
+        head.facet(HORN,.93,base,knee,foot);
+        head.facet(0xB49B70,.94,foot,knee,branch);
+        head.facet(0xC7AA77,.90,knee,bend,branch);
+        head.facet(0xAC986E,.88,bend,tip,bend.add(.035,.045,0));
+        head.edge(.014,0xF0D499,base,knee,bend,tip);
+        head.edge(.013,0xD1BA86,branch,p(-.13,.80,s*.28),p(-.18,.93,s*.34));
+        head.edge(.011,0xDCC48B,bend,p(-.44,.90,s*.35),p(-.50,.97,s*.37));
     }
 
     public static WarriorLineMotifs.Model crane() {
         var b = new WarriorLineMotifs.Builder();
-        // The nearer wing rises slightly higher and sits in front of the far wing.
-        wing(b, 1, -1, .40, .12, .027, IVORY);
-        wing(b, 2, 1, -.42, 0, .022, 0xC3C5B8);
-
-        b.curve(0, .028, IVORY,
-                -.36, 1.08, -.12, -.22, 1.36, .12, .22, 1.39, .17,
-                .45, 1.14, .03, .19, .96, -.18, -.19, .97, -.22, -.36, 1.08, -.12);
-        b.curve(0, .012, PALE_GOLD, -.24, 1.16, .16, .02, 1.27, .22, .28, 1.20, .15);
-        b.curve(0, .025, IVORY,
-                .20, 1.33, .13, .35, 1.53, .15, .28, 1.76, .18, .43, 1.94, .15, .65, 2.00, .10);
-        b.curve(0, .020, PALE_GOLD,
-                .40, 1.21, .07, .52, 1.49, .07, .43, 1.70, .11, .51, 1.84, .10, .76, 1.91, .06);
-        b.curve(0, .022, IVORY, .63, 2.00, .10, .77, 2.01, .07, .84, 1.96, .04);
-        b.path(0, .017, PALE_GOLD, .80, 1.98, .05, 1.12, 1.88, -.02, .77, 1.92, .06);
-        b.curve(0, .014, 0xAD5342, .57, 2.01, .13, .67, 2.08, .12, .80, 2.02, .08);
-        b.path(0, .011, PALE_GOLD, .73, 1.985, .105, .755, 1.975, .115, .73, 1.96, .105);
-
-        // Three tail quills and long trailing legs keep the body light and birdlike.
-        b.curve(0, .017, IVORY, -.16, 1.01, -.18, -.55, .86, -.36, -1.00, .74, -.44);
-        b.curve(0, .013, PALE_GOLD, -.24, 1.10, -.10, -.66, .98, -.25, -1.10, .89, -.31);
-        b.curve(0, .011, IVORY, -.05, .99, -.21, -.44, .77, -.40, -.88, .58, -.48);
-        b.curve(0, .014, IVORY, -.05, .99, -.15, -.29, .61, -.29, -.47, .18, -.43, -.30, .08, -.40);
-        b.curve(0, .011, PALE_GOLD, .12, .99, -.10, .09, .59, -.21, -.11, .22, -.35, .04, .11, -.30);
-        b.path(0, .010, IVORY, -.30, .08, -.40, -.14, .075, -.39);
-        b.path(0, .010, IVORY, .04, .11, -.30, .20, .10, -.31);
+        var bird = new Ink(b,0,false);
+        // Longitudinal body; the sternum is below the mantle and white neck.
+        carve(bird,UP,new int[]{0xBBC9BB,0x899D9D,0x81949A,PEARL},.82,
+                section(-.44,1.14,-.22,.07,.07),section(-.23,1.18,-.11,.23,.19),
+                section(.045,1.20,.025,.29,.235),section(.245,1.28,.11,.20,.18),
+                section(.32,1.36,.13,.12,.13));
+        bird.brush(.017,CREAM,p(-.43,1.18,-.23),p(-.23,1.37,-.11),p(.08,1.42,.025),p(.30,1.40,.13));
+        // S-neck has a dark throat, a white nape and a vermilion crown.
+        var neck = carve(bird,DEPTH,new int[]{0x374B52,0x354957,0xAEBDB6,CREAM},.91,
+                section(.25,1.30,.13,.13,.105),section(.47,1.44,.15,.105,.085),
+                section(.51,1.58,.16,.095,.079),section(.43,1.72,.153,.085,.072),
+                section(.285,1.845,.14,.078,.070),section(.247,1.97,.134,.074,.072),
+                section(.345,2.075,.132,.081,.074),section(.60,2.13,.135,.095,.088),
+                section(.70,2.145,.12,.087,.08));
+        bird.brush(.016,PEARL,rail(neck,1));
+        bird.brush(.010,0x789193,rail(neck,3));
+        carve(bird,UP,new int[]{CREAM,SLATE,FEATHER,0xB4C2B9},.94,
+                section(.58,2.135,.13,.079,.075),section(.705,2.17,.119,.125,.124),
+                section(.84,2.15,.106,.095,.083));
+        for (int s : new int[]{-1,1}) {
+            var capBack = p(.599,2.219,.129);
+            var capRim = p(.691,2.223,.12+s*.099);
+            var capTop = p(.708,2.298,.12);
+            var capFront = p(.824,2.20,.11+s*.032);
+            bird.facet(0xA33A32,.96,capBack,capRim,capTop);
+            bird.facet(VERMILION,.96,capRim,capFront,capTop);
+            bird.edge(.010,0xE47255,capBack,capTop,capFront);
+            var eye = p(.772,2.164,.11+s*.119);
+            bird.facet(0x172D36,.98,eye.add(-.054,.006,0),eye.add(-.005,.035,0),
+                    eye.add(.049,.002,0),eye.add(-.004,-.022,0));
+            bird.edge(.009,0xDED8AC,eye.add(-.024,.013,s*.005),eye.add(-.008,.017,s*.006));
+        }
+        var beak=p(1.29,2.073,.065);
+        bird.facet(0xBCAC78,.90,p(.785,2.198,.103),p(.812,2.156,.184),beak);
+        bird.facet(0x72817B,.93,p(.812,2.156,.184),p(.818,2.112,.103),beak);
+        bird.facet(0xBBBE9D,.90,p(.818,2.112,.103),p(.811,2.152,.041),beak);
+        bird.facet(0xC3B487,.90,p(.811,2.152,.041),p(.785,2.198,.103),beak);
+        bird.edge(.011,0xDFCD98,p(.785,2.198,.103),beak);
+        craneWing(new Ink(b,1,false),-1);
+        craneWing(new Ink(b,2,false),1);
+        for (int i=0;i<3;i++) {
+            var root=p(-.24,1.18,-.12+i*.075);
+            feather(bird,root,p(-.41,1.08+i*.05,-.19+i*.06),p(-.77+i*.13,.88+i*.06,-.48),
+                    p(-.48,1.14+i*.045,-.21+i*.07),SLATE,0x6C7D7E);
+        }
+        // Trailing shanks extend well below the tail fan.
+        for (int s : new int[]{-1,1}) {
+            var hip=p(-.07+s*.085,1.04,s*.08);
+            var knee=p(-.19+s*.12,.69,s*.13-.08);
+            var ankle=p(-.41+s*.15,.22+s*.045,s*.15-.20);
+            var toe=ankle.add(-.19,-.10,-.07);
+            bird.brush(.015,0x839798,hip,knee,ankle);
+            bird.edge(.011,0xB0B5A1,ankle,toe,toe.add(-.09,-.022,s*.033));
+            bird.edge(.009,0x98A59A,ankle,ankle.add(-.17,-.09,s*.09));
+        }
         return b.build();
     }
 
-    private static void wing(WarriorLineMotifs.Builder b, int group, int side, double depth,
-                             double lift, double width, int color) {
-        b.curve(group, width, color,
-                side * .08, 1.27, 0, side * .55, 1.56 + lift, depth * .30,
-                side * 1.10, 1.80 + lift, depth * .65, side * 1.58, 1.86 + lift, depth);
-        b.curve(group, width * .70, color,
-                side * .07, 1.19, -.03, side * .37, 1.02, depth * .35,
-                side * .76, .91 + lift * .25, depth * .80);
-        // Individual primaries spread out from the shoulder, with open spaces between tips.
-        double[][] tips = {{1.58, 1.86}, {1.49, 1.58}, {1.30, 1.31},
-                {1.06, 1.08}, {.79, .92}, {.54, .91}};
-        for (int i = 0; i < tips.length; i++) {
-            double tipX = tips[i][0], tipY = tips[i][1] + lift * (1 - i / 7.0);
-            b.curve(group, .012, i < 3 ? PALE_GOLD : color,
-                    side * (.14 + i * .025), 1.26 - i * .025, depth * .08,
-                    side * (tipX * .50), 1.28 + (tipY - 1.28) * .25, depth * .40,
-                    side * (tipX * .84), 1.25 + (tipY - 1.25) * .64, depth * .77,
-                    side * tipX, tipY, depth * (1 + i * .025));
+    private static void craneWing(Ink wing, int s) {
+        // Different Z planes open a window between the two wings in profile.
+        double dz = s < 0 ? .40 : -.60;
+        var root=p(.012*s,1.25,0);
+        var elbow=p(.56*s,1.66,.37*dz);
+        var wrist=p(1.00*s,1.87,.68*dz);
+        var heel=p(.72*s,1.42,.57*dz-.17);
+        var covert=p(.33*s,1.34,.28*dz-.15);
+        wing.facet(0xAFBDBB,.88,root,elbow,covert);
+        wing.facet(PEARL,.85,elbow,wrist,heel);
+        wing.facet(0x99ACAF,.85,covert,elbow,heel);
+        wing.edge(.019,CREAM,root,elbow,wrist);
+        // Dark, separate outer primaries lie below a single layer of pale coverts.
+        for (int i=0;i<5;i++) {
+            double t=i/4.;
+            var insertion=elbow.lerp(wrist,t);
+            var tip=p((1.04+.75*t)*s,1.13+.88*t,dz*(.84+.40*t)-.31*(1-t));
+            var mid=insertion.lerp(tip,.45);
+            var left=mid.add(-.12*s,.075,-.040);
+            var right=mid.add(.11*s,-.085,.025);
+            feather(wing,insertion,left,tip,right,i<2?0x627784:0x374C5A,i<2?0xA1ADB0:0x758995);
+            wing.brush(.011,i<2?0xA1B1AE:0x86979A,insertion,left,tip);
         }
-        b.curve(group, .010, PALE_GOLD,
-                side * .15, 1.31, depth * .10, side * .55, 1.46 + lift * .4, depth * .34,
-                side * .94, 1.56 + lift * .6, depth * .62);
-    }
-
-    private static void headCurve(WarriorLineMotifs.Builder b, double width, int color, double... points) {
-        b.curve(1, width, color, headPoints(points));
-    }
-
-    private static void headPath(WarriorLineMotifs.Builder b, double width, int color, double... points) {
-        b.path(1, width, color, headPoints(points));
-    }
-
-    private static double[] headPoints(double[] points) {
-        double[] transformed = new double[points.length];
-        for (int i = 0; i < points.length; i += 3) {
-            // The rear collar stays attached while the face, jaw, antlers and whiskers open out.
-            double expansion = Math.min(1, Math.max(0, (points[i] + .35) / .23)
-                    + Math.max(0, (Math.abs(points[i + 1]) - .04) / .08));
-            double scale = 1 + .45 * expansion;
-            double forward = points[i] * scale;
-            double up = points[i + 1] * scale + .16 * Math.max(0, points[i]);
-            double side = points[i + 2] * scale;
-            transformed[i] = .78 + forward * .9165 + side * .4;
-            transformed[i + 1] = .68 + up + .10 * expansion;
-            transformed[i + 2] = 1.40 - forward * .4 + side * .9165;
+        // Broader white secondaries form the scalloped trailing edge.
+        for (int i=0;i<4;i++) {
+            double t=i/3.;
+            var insertion=root.lerp(elbow,.18+.76*t).add(0,.015,.025);
+            var tip=p((.40+.68*t)*s,1.04+.43*t,dz*(.48+.45*t)-.36);
+            var mid=insertion.lerp(tip,.47);
+            var left=mid.add(-.106*s,.072,-.02);
+            var right=mid.add(.118*s,-.07,.03);
+            feather(wing,insertion,left,tip,right,0xBAC7C0,i%2==0?CREAM:0xD8DBCA);
+            wing.brush(.011,PEARL,insertion,left,tip);
         }
-        return transformed;
+    }
+
+    private static void feather(Ink wing, Vec3 root, Vec3 left, Vec3 tip, Vec3 right,
+                                int shadow, int light) {
+        var ridge = root.lerp(tip,.44).add(0,.020,.012);
+        wing.facet(light,.82,root,left,ridge);
+        wing.facet(light,.82,left,tip,ridge);
+        wing.facet(shadow,.86,root,ridge,right);
+        wing.facet(shadow,.86,ridge,tip,right);
     }
 }

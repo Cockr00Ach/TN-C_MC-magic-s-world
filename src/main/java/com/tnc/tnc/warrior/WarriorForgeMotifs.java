@@ -1,280 +1,343 @@
 package com.tnc.tnc.warrior;
 
-/** Open spatial contours for hammer, bow and scythe finishers, facing local positive Z. */
+import com.tnc.tnc.warrior.WarriorLineMotifs.Builder;
+import com.tnc.tnc.warrior.WarriorLineMotifs.Model;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Inked silhouettes with small fields of translucent colour. Local positive Z is forward. */
 public final class WarriorForgeMotifs {
-    private static final int BRONZE = 0xD8B478;
-    private static final int PALE_BRONZE = 0xFFF0C2;
-    private static final int BLUE_GREY = 0x92BBD0;
-    private static final int PALE_BLUE = 0xD9F1EE;
-    private static final int MANTIS_JADE = 0x91C99F;
-    private static final int PALE_JADE = 0xE0F2CA;
+    private static final int COPPER = 0xA56B41, BRASS = 0xDCA758, GOLD = 0xFFE5A2;
+    private static final int INDIGO = 0x273D56, SLATE = 0x42677A, SILVER = 0xAECBD0, ICE = 0xE1F5E9;
+    private static final int PINE = 0x224D42, LEAF = 0x53865B, JADE = 0xA3C787, IVORY = 0xE7E8AC;
 
     private WarriorForgeMotifs() {}
 
-    public static WarriorLineMotifs.Model tortoise() {
-        var b = new WarriorLineMotifs.Builder();
-        // Group 0 is the low, weight-bearing shell and all four feet. The rim is
-        // separated vertically from the arched crown, rather than a ground decal.
-        b.curve(0, .029, BRONZE,
-                0, .49, 1.04, -.78, .49, .80, -1.10, .50, -.03,
-                -.76, .48, -.99, 0, .47, -1.30, .76, .48, -.99,
-                1.10, .50, -.03, .78, .49, .80, 0, .49, 1.04);
-        b.curve(0, .023, PALE_BRONZE,
-                0, .67, 1.02, -.72, .72, .76, -1.03, .72, -.07,
-                -.69, .69, -.97, 0, .63, -1.24, .69, .69, -.97,
-                1.03, .72, -.07, .72, .72, .76, 0, .67, 1.02);
-        b.curve(0, .024, BRONZE,
-                0, .65, -1.23, 0, 1.22, -.80, 0, 1.48, -.16,
-                0, 1.25, .53, 0, .67, 1.03);
-        for (int side : new int[]{-1, 1}) {
-            b.curve(0, .020, BRONZE,
-                    side * .30, .65, -1.17, side * .63, 1.10, -.70,
-                    side * .76, 1.21, -.16, side * .62, 1.06, .49,
-                    side * .29, .66, .97);
-            b.curve(0, .013, PALE_BRONZE,
-                    side * .18, .47, -1.24, side * .89, .39, -.75,
-                    side * 1.09, .39, .12, side * .68, .39, .88, 0, .40, 1.03);
+    private record Point(double x, double y, double z) {
+        Point toward(Point p, double t) {
+            return new Point(x + (p.x - x) * t, y + (p.y - y) * t, z + (p.z - z) * t);
         }
-        // Broad cross ribs show the crown's volume from side views, while the
-        // central six-sided plates retain the angular forged-metal vocabulary.
-        for (double[] rib : new double[][]{
-                {-.78, -.85, .64, 1.17}, {-1.03, -.18, .72, 1.48}, {-.83, .54, .70, 1.24}}) {
-            double x = Math.abs(rib[0]), z = rib[1], rimY = rib[2], topY = rib[3];
-            b.curve(0, .016, PALE_BRONZE,
-                    -x, rimY, z, -x * .59, topY - .08, z,
-                    0, topY, z, x * .59, topY - .08, z, x, rimY, z);
+    }
+
+    private static Point p(double x, double y, double z) { return new Point(x, y, z); }
+
+    private static double[] coords(Point... points) {
+        double[] coords = new double[points.length * 3];
+        int i = 0;
+        for (var point : points) {
+            coords[i++] = point.x;
+            coords[i++] = point.y;
+            coords[i++] = point.z;
         }
-        b.path(0, .019, PALE_BRONZE,
-                -.31, 1.39, -.47, -.32, 1.38, .13, 0, 1.46, .35,
-                .32, 1.38, .13, .31, 1.39, -.47, 0, 1.36, -.72, -.31, 1.39, -.47);
+        return coords;
+    }
+
+    private static void facet(Builder b, int group, int colour, double opacity, Point a, Point c, Point d) {
+        b.plate(group, colour, opacity, coords(a, c, d));
+    }
+
+    private static void seam(Builder b, int group, double radius, int colour, Point... points) {
+        b.path(group, radius, colour, coords(points));
+    }
+
+    private static void brush(Builder b, int group, double radius, int colour, Point... points) {
+        b.curve(group, radius, colour, coords(points));
+    }
+
+    // A pointed, creased surface. The unlit fold on one side gives a broad shape a turning edge.
+    private static void fold(Builder b, int group, Point root, Point left, Point tip, Point right,
+                             int light, int dark, double opacity) {
+        facet(b, group, light, opacity, root, left, tip);
+        facet(b, group, dark, opacity, root, tip, right);
+    }
+
+    public static Model tortoise() {
+        var b = new Builder();
+        carveShell(b);
+        var tailRoot = p(0,.44,-1.19);
+        fold(b,0,tailRoot,p(-.24,.37,-1.19),p(.15,.13,-1.75),p(.24,.38,-1.19),0x706246,0x384237,.76);
+        brush(b,0,.016,COPPER,p(.24,.38,-1.19),p(.30,.30,-1.43),p(.15,.13,-1.75));
         for (int side : new int[]{-1, 1}) {
-            b.path(0, .013, BRONZE,
-                    side * .32, 1.38, .13, side * .71, 1.19, .22,
-                    side * .76, .99, .60, side * .43, 1.10, .76,
-                    0, 1.46, .35);
-            b.path(0, .013, BRONZE,
-                    side * .31, 1.39, -.47, side * .66, 1.16, -.66,
-                    side * .55, .97, -.94, 0, 1.36, -.72);
+            tortoiseFoot(b,side,.56,.89);
+            tortoiseFoot(b,side,-.68,-1.02);
         }
 
-        // The forward and rear feet support the shell at different depths.
+        // The head curls out to one side. The dark jaw separates the overhanging hook
+        // from the pale brow and leaves a visible mouth notch at viewing distance.
+        var neck = p(0,.64,.80);
+        var crownHead = p(-.19,1.00,1.40);
+        var hook = p(-.56,.69,1.84);
         for (int side : new int[]{-1, 1}) {
-            tortoiseFoot(b, side, .62, .85);
-            tortoiseFoot(b, side, -.75, -.87);
-        }
-        b.curve(0, .020, BRONZE,
-                -.17, .47, -1.17, -.12, .30, -1.48, 0, .17, -1.75);
-        b.curve(0, .015, PALE_BRONZE,
-                .17, .47, -1.17, .13, .29, -1.47, 0, .17, -1.75);
-
-        // Group 1 includes neck and head. A nod pivots around (0, .62, 1.0).
-        b.curve(1, .026, BRONZE,
-                -.24, .60, .85, -.22, .81, 1.14, -.25, .87, 1.44, -.23, .75, 1.77);
-        b.curve(1, .026, BRONZE,
-                .24, .60, .85, .22, .81, 1.14, .25, .87, 1.44, .23, .75, 1.77);
-        b.curve(1, .020, PALE_BRONZE,
-                -.23, .75, 1.77, 0, .76, 1.87, .23, .75, 1.77);
-        b.curve(1, .020, BRONZE,
-                -.19, .51, 1.01, -.22, .48, 1.46, 0, .47, 1.80,
-                .22, .48, 1.46, .19, .51, 1.01);
-        b.path(1, .017, PALE_BRONZE,
-                -.23, .65, 1.77, 0, .60, 1.88, .23, .65, 1.77);
-        b.path(1, .013, BRONZE, 0, .76, 1.87, 0, .60, 1.88, 0, .47, 1.80);
-        for (int side : new int[]{-1, 1}) {
-            b.path(1, .017, PALE_BRONZE,
-                    side * .23, .81, 1.40, side * .30, .77, 1.53, side * .22, .73, 1.65);
-            b.path(1, .012, PALE_BRONZE,
-                    side * .255, .73, 1.50, side * .26, .69, 1.55, side * .235, .70, 1.59);
+            Point cheek = p(-.20 + side * .30,.66,1.46 + side * .12);
+            Point brow = p(-.24 + side * .28,.89,1.51 + side * .12);
+            Point hinge = p(-.36 + side * .20,.60,1.64 + side * .08);
+            Point throat = p(-.13,.47,1.22);
+            facet(b,1,0x50604A,.80,neck,crownHead,brow);
+            facet(b,1,0x646D4E,.86,crownHead,brow,hook);
+            facet(b,1,0x493F35,.84,cheek,hinge,hook);
+            facet(b,1,0x87684A,.80,cheek,brow,hook);
+            facet(b,1,0x554D38,.78,neck,cheek,throat);
+            facet(b,1,0x6A5138,.82,cheek,throat,hinge);
+            brush(b,1,.025,BRASS,neck,crownHead.toward(brow,.55),brow,hook);
+            seam(b,1,.016,COPPER,throat,hinge,hook);
+            brush(b,1,.014,COPPER,neck.toward(cheek,.18),neck.toward(brow,.42),
+                    neck.toward(brow,.58),cheek.toward(brow,.33));
+            Point pupil = brow.toward(cheek,.33);
+            gem(b,1,p(pupil.x+side*.018,pupil.y,pupil.z),.10,.075,.11,0xEDBA6B,0x9B6D35);
+            gem(b,1,p(pupil.x+side*.073,pupil.y+.008,pupil.z+.035),.048,.053,.066,0x243128,0x18231D);
+            seam(b,1,.014,GOLD,p(pupil.x+side*.108,pupil.y+.03,pupil.z+.04),
+                    p(pupil.x+side*.109,pupil.y+.038,pupil.z+.025));
+            seam(b,1,.013,0x372D25,cheek.toward(hinge,.30),hinge,p(-.50,.67,1.79));
         }
         return b.build();
     }
 
-    private static void tortoiseFoot(WarriorLineMotifs.Builder b, int side, double rootZ, double footZ) {
-        b.curve(0, .025, BRONZE,
-                side * .75, .52, rootZ, side * 1.13, .40, footZ,
-                side * 1.37, .17, footZ + .09, side * 1.38, .09, footZ + .23);
-        b.curve(0, .018, BRONZE,
-                side * .69, .39, rootZ + .12, side * .99, .23, footZ + .20,
-                side * 1.16, .10, footZ + .26, side * 1.38, .09, footZ + .23);
-        for (int toe = 0; toe < 3; toe++) {
-            double x = side * (1.13 + toe * .12);
-            b.path(0, .012, PALE_BRONZE,
-                    x, .14, footZ + .17, x + side * .035, .08, footZ + .36,
-                    x + side * .075, .12, footZ + .40);
-        }
+    // In plan, the vertebral, costal and marginal scutes tile the entire elliptical
+    // carapace. Lift their carved faces onto a dome, recess the edge of every scute
+    // and run one brass lip along the forward-facing part of its boundary.
+    private record Tile(double x, double z) {}
+
+    private static Point shellPoint(Tile tile,double inset) {
+        double r2=tile.x*tile.x+tile.z*tile.z;
+        return p(1.18*tile.x,.54+.84*Math.pow(Math.max(0,1-r2),.64)+inset,-.12+1.24*tile.z);
     }
 
-    public static WarriorLineMotifs.Model falcon() {
-        var b = new WarriorLineMotifs.Builder();
-        // Group 1 is the left swept wing, group 2 the right. Both rotate at
-        // (0, 1.40, 0); the unequal depths preserve an open, spatial silhouette.
-        falconWing(b, 1, -1, .05);
-        falconWing(b, 2, 1, -.11);
-
-        // Group 0 holds the compact chest, hooked beak, tail fan and talons.
-        b.curve(0, .027, BLUE_GREY,
-                -.20, 1.51, .11, -.34, 1.29, .18, -.24, .89, .10,
-                0, .70, -.04, .24, .89, .10, .34, 1.29, .18, .20, 1.51, .11);
-        b.curve(0, .019, BLUE_GREY,
-                -.19, 1.46, -.19, -.22, 1.09, -.36, 0, .75, -.28,
-                .22, 1.09, -.36, .19, 1.46, -.19);
-        b.curve(0, .013, PALE_BLUE,
-                0, 1.51, .25, 0, 1.25, .31, 0, .99, .22, 0, .73, -.03);
-        for (int side : new int[]{-1, 1}) {
-            b.curve(0, .012, PALE_BLUE,
-                    side * .23, 1.31, .20, side * .13, 1.18, .28, 0, 1.14, .29);
-            b.curve(0, .012, BLUE_GREY,
-                    side * .21, 1.08, .17, side * .12, .96, .23, 0, .92, .17);
+    private static void carveShell(Builder b) {
+        List<Tile> seeds=new ArrayList<>();
+        for(double z:new double[]{-.67,-.24,.20,.66}) seeds.add(new Tile(0,z));
+        for(int side:new int[]{-1,1})
+            for(double z:new double[]{-.49,.0,.49}) seeds.add(new Tile(side*(.47-.10*Math.abs(z)),z));
+        var rim=new ArrayList<Tile>();
+        for(int i=0;i<16;i++) {
+            double a=i*Math.PI/8;
+            var pt=new Tile(Math.sin(a),Math.cos(a));
+            rim.add(pt);
+            seeds.add(new Tile(pt.x*.90,pt.z*.90));
         }
-        b.curve(0, .024, BLUE_GREY,
-                -.20, 1.51, .11, -.24, 1.73, .31, -.20, 1.90, .47,
-                0, 1.96, .52, .20, 1.90, .47, .24, 1.73, .31, .20, 1.51, .11);
-        b.curve(0, .022, PALE_BLUE,
-                -.20, 1.90, .47, -.15, 1.83, .65, 0, 1.80, .70,
-                .15, 1.83, .65, .20, 1.90, .47);
-        b.path(0, .020, PALE_BRONZE,
-                0, 1.80, .70, .09, 1.71, .81, 0, 1.56, .84,
-                -.09, 1.71, .81, 0, 1.80, .70);
-        b.path(0, .012, PALE_BLUE, -.09, 1.71, .81, 0, 1.66, .79, .09, 1.71, .81);
-        for (int side : new int[]{-1, 1}) {
-            b.path(0, .017, PALE_BLUE,
-                    side * .21, 1.85, .48, side * .18, 1.79, .63, side * .06, 1.77, .70);
-            b.path(0, .012, PALE_BRONZE,
-                    side * .155, 1.77, .62, side * .19, 1.735, .61, side * .14, 1.72, .64);
-            // A dark facial stripe is suggested by its two pale boundaries.
-            b.curve(0, .012, BLUE_GREY,
-                    side * .15, 1.73, .63, side * .21, 1.57, .53, side * .10, 1.48, .38);
-        }
-        for (int feather = -2; feather <= 2; feather++) {
-            double x = feather * .14;
-            b.curve(0, .014, feather % 2 == 0 ? PALE_BLUE : BLUE_GREY,
-                    feather * .065, .91, -.24, x * .85, .60, -.62,
-                    x, .28 + Math.abs(feather) * .045, -1.04 + Math.abs(feather) * .06,
-                    x + .055, .39, -.81);
-        }
-        for (int side : new int[]{-1, 1}) {
-            b.path(0, .016, PALE_BRONZE,
-                    side * .13, .83, .05, side * .18, .46, .09, side * .16, .18, .28);
-            for (int toe = -1; toe <= 1; toe++) {
-                b.curve(0, .012, PALE_BRONZE,
-                        side * .16, .18, .28, side * .16 + toe * .085, .13, .43,
-                        side * .16 + toe * .095, .08, .51, side * .16 + toe * .085, .17, .55);
+        for(int i=0;i<seeds.size();i++) {
+            var center=seeds.get(i);
+            List<Tile> cell=new ArrayList<>(rim);
+            for(var neighbor:seeds) if(neighbor!=center) cell=clip(cell,center,neighbor);
+            var heart=shellPoint(center,.035);
+            var ring=new Point[cell.size()];
+            for(int j=0;j<ring.length;j++) {
+                var v=cell.get(j);
+                ring[j]=shellPoint(new Tile(.055*center.x+.945*v.x,.055*center.z+.945*v.z),0);
+            }
+            int[] colours={0x8D7050,0x746748,0x677058,0x97805B,0x61523C};
+            for(int j=0;j<ring.length;j++)
+                facet(b,0,colours[(i+(j<ring.length/2?0:1))%5],.90,heart,ring[j],ring[(j+1)%ring.length]);
+            if(i<10) {
+                Point a=ring[0],mid=ring[1],c=ring[2];
+                seam(b,0,.015,i<4?BRASS:COPPER,a.toward(heart,.08),mid.toward(heart,.08),c.toward(heart,.08));
+                seam(b,0,.012,COPPER,a.toward(heart,.37),mid.toward(heart,.37),c.toward(heart,.37));
             }
         }
+        for(int i=0;i<rim.size();i++) {
+            var l=rim.get(i);var r=rim.get((i+1)%rim.size());
+            var a=shellPoint(l,.015);var d=shellPoint(r,.015);
+            var c=p(d.x*.97,.38+.035*r.z,d.z*.97);
+            var e=p(a.x*.97,.38+.035*l.z,a.z*.97);
+            facet(b,0,0x5C4932,.85,a,d,e);
+            facet(b,0,0x66553A,.85,d,c,e);
+            if(i%2==0) seam(b,0,.023,BRASS,a,d,shellPoint(rim.get((i+2)%rim.size()),.015));
+        }
+        seam(b,0,.018,GOLD,p(-.19,1.397,-.03),p(-.18,1.414,-.11),p(.035,1.418,-.12),
+                p(.09,1.394,.0),p(.20,1.392,.0));
+    }
+
+    private static List<Tile> clip(List<Tile> cell,Tile a,Tile b) {
+        double dx=b.x-a.x,dz=b.z-a.z,t=(b.x*b.x+b.z*b.z-a.x*a.x-a.z*a.z)/2;
+        var result=new ArrayList<Tile>();
+        var prev=cell.get(cell.size()-1);
+        for(var curr:cell) {
+            double f=dx*prev.x+dz*prev.z-t,g=dx*curr.x+dz*curr.z-t;
+            if((f<0)!=(g<0)) {
+                double q=f/(f-g);
+                result.add(new Tile(prev.x+q*(curr.x-prev.x),prev.z+q*(curr.z-prev.z)));
+            }
+            if(g<0) result.add(curr);
+            prev=curr;
+        }
+        return result;
+    }
+
+    private static void gem(Builder b,int group,Point c,double rx,double ry,double rz,int top,int low) {
+        Point[] ring={p(c.x-rx,c.y,c.z),p(c.x,c.y,c.z+rz),p(c.x+rx,c.y,c.z),p(c.x,c.y,c.z-rz)};
+        for(int i=0;i<4;i++) {
+            facet(b,group,top,.94,ring[i],ring[(i+1)%4],p(c.x,c.y+ry,c.z));
+            facet(b,group,low,.92,ring[i],ring[(i+1)%4],p(c.x,c.y-ry,c.z));
+        }
+    }
+
+    private static void tortoiseFoot(Builder b,int side,double rootZ,double footZ) {
+        Point hip=p(side*.73,.52,rootZ), knee=p(side*1.11,.36,footZ-.03),
+                heel=p(side*1.32,.18,footZ), toe=p(side*1.27,.08,footZ+.27);
+        fold(b,0,hip,p(side*.94,.28,rootZ-.14),heel,knee,0x4C4C36,0x756345,.80);
+        fold(b,0,knee,p(side*1.11,.12,footZ+.13),toe,p(side*1.42,.12,footZ+.12),0x877854,0x524D35,.84);
+        brush(b,0,.021,BRASS,hip,knee,heel,toe);
+        for (int claw = 0; claw < 2; claw++) {
+            double x=(1.18 + claw*.14)*side;
+            seam(b,0,.014,GOLD,p(x,.16,footZ+.16),p(x+.025*side,.10,footZ+.29),p(x+.07*side,.08,footZ+.33));
+        }
+    }
+
+    public static Model falcon() {
+        var b=new Builder();
+        Point tail=p(.03,1.61,-1.46), back=p(0,1.70,-.18), breast=p(0,1.04,.32);
+        Point crown=p(-.22,1.65,.88), throat=p(-.18,1.22,.91);
+        for(int side:new int[]{-1,1}) {
+            Point shoulder=p(.31*side,1.45,.30), hip=p(.20*side,1.51,-.62),
+                    face=p(-.18+.21*side,1.52,.93+.055*side), nape=p(-.09+.17*side,1.59,.54);
+            fold(b,0,back,hip,breast,shoulder,INDIGO,SLATE,.84);
+            facet(b,0,0x557986,.82,shoulder,breast,throat);
+            facet(b,0,SLATE,.87,back,shoulder,nape);
+            facet(b,0,0x243544,.88,nape,crown,face);
+            facet(b,0,0x385263,.88,nape,face,throat);
+            facet(b,0,0xD1CAB2,.87,face,throat,p(-.18+.23*side,1.32,.86));
+            facet(b,0,0x2C3944,.87,face,p(-.18+.20*side,1.24,.84),p(-.18+.23*side,1.43,.76));
+            brush(b,0,.021,SILVER,hip,back,nape,crown);
+            seam(b,0,.017,ICE,nape,face,p(-.30+.14*side,1.48,1.01+.04*side));
+            Point orbital=p(-.22+side*.246,1.50,.88+.055*side);
+            gem(b,0,orbital,.071,.105,.142,0xD5A45A,0xA97947);
+            gem(b,0,p(orbital.x+side*.046,orbital.y,orbital.z+.02),.047,.070,.085,0x1A2B36,0x101B27);
+            seam(b,0,.015,ICE,p(orbital.x+side*.082,orbital.y+.030,orbital.z+.037),
+                    p(orbital.x+side*.084,orbital.y+.039,orbital.z+.018));
+            Point baseNose=p(-.32+side*.11,1.51,1.035+side*.03);
+            facet(b,0,0x97A5A0,.93,crown,face,baseNose);
+            facet(b,0,0xC7BFA7,.91,throat,face,baseNose);
+            facet(b,0,0xB69C69,.91,baseNose,throat,p(-.41,1.41,1.14));
+            for(int i=0;i<3;i++) {
+                double z=.52-i*.16;
+                Point stripe=p(side*(.265+i*.013),1.26+.027*i,z);
+                facet(b,0,0xA4A79C,.92,stripe,p(stripe.x-side*.038,stripe.y-.10,stripe.z+.035),
+                        p(stripe.x-side*.028,stripe.y-.018,stripe.z-.11));
+            }
+            brush(b,0,.015,SILVER,hip,breast,throat);
+            // Tucked kestrel feet show two recurved claws tight under the breast.
+            brush(b,0,.014,BRASS,p(side*.14,1.12,.18),p(side*.19,.99,-.02),p(side*.16,1.03,-.19));
+            for(int i=0;i<2;i++) {
+                Point root=p(side*(.05+i*.09),1.55,-.53), edge=p(side*(.18+i*.18),1.59,-1.15),
+                        tip=p(side*(.10+i*.16),1.57,-1.62+i*.13);
+                fold(b,0,root,edge,tip,tail,SLATE,INDIGO,.83);
+                brush(b,0,.014,SILVER,root,edge,tip);
+            }
+            falconWing(b,side);
+        }
+        var beakBase=p(-.32,1.52,1.01);
+        var beakEdge=p(-.43,1.44,1.16);
+        var beakTip=p(-.43,1.29,1.18);
+        gem(b,0,p(-.32,1.48,1.04),.13,.07,.12,0xDBAF61,0x9C774C);
+        fold(b,0,beakBase,p(-.42,1.48,.99),beakTip,beakEdge,0xC69861,0x6C543E,.90);
+        seam(b,0,.021,GOLD,beakBase,beakEdge,beakTip);
         return b.build();
     }
 
-    private static void falconWing(WarriorLineMotifs.Builder b, int group, int side, double depth) {
-        b.curve(group, .028, BLUE_GREY,
-                side * .16, 1.40, 0, side * .69, 1.83, -.14 + depth,
-                side * 1.31, 2.20, -.35 + depth, side * 1.86, 2.46, -.63 + depth);
-        b.curve(group, .020, BLUE_GREY,
-                side * .17, 1.29, -.04, side * .55, 1.18, -.30 + depth,
-                side * 1.12, 1.41, -.57 + depth, side * 1.60, 2.01, -.71 + depth);
-        double[][] primaries = {
-                {1.86, 2.46, -.63}, {1.83, 2.16, -.75}, {1.65, 1.86, -.80},
-                {1.42, 1.61, -.75}, {1.14, 1.40, -.62}, {.85, 1.27, -.47}};
-        for (int i = 0; i < primaries.length; i++) {
-            var tip = primaries[i];
-            double rootX = .35 + i * .055, rootY = 1.58 - i * .044;
-            b.path(group, .013, i < 3 ? PALE_BLUE : BLUE_GREY,
-                    side * rootX, rootY, -.10 + depth * .2,
-                    side * (tip[0] * .76), 1.48 + (tip[1] - 1.48) * .64, tip[2] * .72 + depth,
-                    side * tip[0], tip[1], tip[2] + depth,
-                    side * (tip[0] - .16), tip[1] - .045, tip[2] + .065 + depth);
+    private static void falconWing(Builder b,int side) {
+        int group=side<0?1:2;
+        // A bird cutting across the arrow line: one wrist raised, the other wing
+        // dropped. Three broad overlapping primaries, not a fan of parallel rays.
+        boolean high=side<0;
+        Point root=p(side*.19,1.44,.30), backRoot=p(side*.18,1.47,-.55);
+        Point elbow=p(side*.80,high?1.93:1.14,.18), wrist=p(side*1.40,high?2.27:.90,-.04);
+        Point fold=p(side*.88,high?1.86:1.12,-.62), edge=p(side*1.14,high?2.05:.98,-.70);
+        facet(b,group,0x597A88,.89,root,elbow,fold);
+        facet(b,group,INDIGO,.84,root,fold,backRoot);
+        facet(b,group,0x799197,.89,elbow,wrist,edge);
+        facet(b,group,SLATE,.87,elbow,edge,fold);
+        brush(b,group,.026,ICE,root,elbow,wrist);
+        brush(b,group,.016,SILVER,backRoot,fold,edge);
+        seam(b,group,.014,SILVER,elbow,wrist.toward(edge,.38),wrist.toward(edge,.78));
+        for(int i=0;i<3;i++) {
+            double t=i/3.;
+            Point quill=wrist.toward(fold,t*.85);
+            Point tip=p(side*(1.88-.24*i),high?2.52-.19*i:.08+.23*i,-1.07-.13*i);
+            Point vane=p(side*(1.64-.24*i),high?2.37-.19*i:.42+.20*i,-.93-.12*i);
+            Point notch=p(side*(1.43-.22*i),high?2.20-.17*i:.74+.13*i,-.85-.09*i);
+            fold(b,group,quill,vane,tip,notch,i==1?0x4C7181:SLATE,INDIGO,.89);
+            brush(b,group,.017,i==0?ICE:SILVER,quill,vane,tip);
+            seam(b,group,.012,SLATE,tip,notch);
         }
-        b.curve(group, .012, PALE_BLUE,
-                side * .28, 1.48, -.05, side * .66, 1.70, -.22 + depth,
-                side * 1.08, 1.86, -.43 + depth, side * 1.47, 2.09, -.56 + depth);
     }
 
-    public static WarriorLineMotifs.Model mantis() {
-        var b = new WarriorLineMotifs.Builder();
-        // Group 0 is the long thorax and segmented abdomen. Every cross rib
-        // arches over the back, leaving a hollow underside and actual depth.
-        b.curve(0, .027, MANTIS_JADE,
-                0, 1.41, -.23, -.32, 1.13, -.48, -.37, .78, -.83,
-                0, .41, -1.13, .37, .78, -.83, .32, 1.13, -.48, 0, 1.41, -.23);
-        b.curve(0, .020, MANTIS_JADE,
-                -.12, 1.29, -.28, -.22, .87, -.59, 0, .41, -1.13,
-                .22, .87, -.59, .12, 1.29, -.28);
-        b.curve(0, .015, PALE_JADE,
-                0, 1.41, -.23, 0, 1.22, -.61, 0, .91, -.94, 0, .41, -1.13);
-        for (double[] rib : new double[][]{
-                {.26, 1.15, -.43, 1.34}, {.36, .97, -.64, 1.18},
-                {.35, .76, -.85, .96}, {.24, .58, -1.01, .73}}) {
-            b.curve(0, .012, PALE_JADE,
-                    -rib[0], rib[1], rib[2], 0, rib[3], rib[2] - .06,
-                    rib[0], rib[1], rib[2]);
-        }
-        for (int side : new int[]{-1, 1}) {
-            b.curve(0, .023, MANTIS_JADE,
-                    side * .12, 1.28, -.28, side * .19, 1.65, .10,
-                    side * .15, 2.02, .34, side * .10, 2.14, .39);
-            b.path(0, .012, PALE_JADE,
-                    side * .17, 1.48, -.02, side * .23, 1.73, .18, side * .14, 1.99, .34);
-        }
-        b.curve(0, .014, PALE_JADE,
-                0, 1.38, -.22, 0, 1.77, .14, 0, 2.10, .36);
-        b.path(0, .014, PALE_JADE, -.17, 1.69, .13, 0, 1.66, .23, .17, 1.69, .13);
-
-        // A broad triangular face, two lateral eyes and long angled antennae.
-        b.path(0, .026, MANTIS_JADE,
-                -.35, 2.32, .38, 0, 2.39, .40, .35, 2.32, .38,
-                .17, 2.16, .58, 0, 2.08, .61, -.17, 2.16, .58, -.35, 2.32, .38);
-        b.path(0, .014, PALE_JADE, -.27, 2.32, .49, 0, 2.27, .61, .27, 2.32, .49);
-        b.path(0, .012, PALE_JADE, -.09, 2.15, .60, 0, 2.11, .65, .09, 2.15, .60);
-        for (int side : new int[]{-1, 1}) {
-            b.curve(0, .018, PALE_JADE,
-                    side * .25, 2.34, .37, side * .40, 2.34, .43,
-                    side * .39, 2.24, .51, side * .26, 2.23, .49, side * .25, 2.34, .37);
-            b.path(0, .012, PALE_JADE,
-                    side * .34, 2.29, .48, side * .36, 2.28, .51, side * .34, 2.26, .50);
-            b.path(0, .013, MANTIS_JADE,
-                    side * .10, 2.38, .40, side * .25, 2.58, .34, side * .42, 2.73, .13);
-            b.path(0, .012, PALE_JADE,
-                    side * .25, 2.58, .34, side * .41, 2.67, .47, side * .52, 2.69, .51);
-        }
-        for (int side : new int[]{-1, 1}) {
-            mantisWalkingLeg(b, side, 1.12, -.46, -.84, -.72);
-            mantisWalkingLeg(b, side, 1.42, .03, .04, .57);
-            mantisForeleg(b, side == -1 ? 1 : 2, side);
+    public static Model mantis() {
+        var b=new Builder();
+        Point abdomen=p(0,.83,-.74), tail=p(.10,.63,-1.34), back=p(0,1.25,-.17),
+                neck=p(0,1.95,.28), chin=p(-.06,2.03,.64), brow=p(-.04,2.30,.57);
+        for(int side:new int[]{-1,1}) {
+            Point flank=p(side*.35,.90,-.73), hip=p(side*.22,1.12,-.20),
+                    ridge=p(side*.20,1.48,-.01), collar=p(side*.13,1.88,.28);
+            fold(b,0,back,flank,tail,abdomen,side<0?0x5B7848:0x658752,PINE,.85);
+            fold(b,0,back,hip,neck,ridge,PINE,LEAF,.86);
+            facet(b,0,LEAF,.86,ridge,collar,neck);
+            brush(b,0,.021,JADE,tail,flank,back,ridge,collar);
+            brush(b,0,.014,0x7FAE75,tail,abdomen,back);
+            for(int i=0;i<2;i++) {
+                double t=.30 + i*.25;
+                Point rib=back.toward(tail,t), lip=back.toward(flank,t*1.17);
+                seam(b,0,.012,JADE,p(rib.x,rib.y+.021,rib.z),p(lip.x,lip.y+.025,lip.z),lip.toward(tail,.11));
+            }
+            // The face is cantilevered from the collar; large separate eyes make its triangle readable.
+            Point eye=p(-.045+side*.38,2.27,.49+.045*side);
+            Point ear=p(-.045+side*.33,2.20,.40+.045*side);
+            Point cheek=p(-.05+side*.20,2.13,.61+.02*side);
+            if(side<0) gem(b,0,p(-.015,2.045,.42),.135,.18,.16,0x68894F,PINE);
+            facet(b,0,side<0?0x709A59:LEAF,.92,brow,eye,chin);
+            facet(b,0,PINE,.86,eye,ear,chin);
+            facet(b,0,0x466949,.86,ear,chin,neck);
+            Point browTip=p(eye.x+side*.065,eye.y+.035,eye.z+.025);
+            fold(b,0,browTip,p(eye.x-.095,eye.y-.025,eye.z+.04),p(eye.x,eye.y-.095,eye.z+.06),
+                    p(eye.x+.095,eye.y-.025,eye.z+.04),0xDCCD77,0x799559,.94);
+            seam(b,0,.022,JADE,brow,eye,cheek,chin);
+            gem(b,0,eye,.130,.115,.16,0xCBD583,0x7D9759);
+            gem(b,0,p(eye.x+side*.085,eye.y+.013,eye.z+.054),.055,.057,.072,0x364F40,0x183930);
+            seam(b,0,.014,IVORY,p(eye.x+side*.11,eye.y+.050,eye.z+.06),p(eye.x+side*.123,eye.y+.035,eye.z+.063));
+            Point socket=p(side*.30,1.65,.30);
+            fold(b,0,p(0,1.69,.16),p(side*.22,1.57,.16),socket,p(side*.20,1.79,.22),LEAF,0x6F9458,.96);
+            gem(b,0,socket,.113,.115,.135,0x8EA266,0x416D4C);
+            brush(b,0,.013,JADE,eye.toward(brow,.56),p(side*.21,2.48,.47),p(side*.41,2.64,.26),p(side*.54,2.70,.09));
+            mantisLeg(b,side,p(side*.18,1.17,-.20),p(side*.86,.95,-.77),p(side*1.16,.08,-1.08));
+            mantisLeg(b,side,p(side*.18,1.28,-.10),p(side*.95,.92,.10),p(side*1.28,.08,.43));
+            mantisArm(b,side);
         }
         return b.build();
     }
 
-    private static void mantisWalkingLeg(WarriorLineMotifs.Builder b, int side,
-                                         double rootY, double rootZ, double kneeZ, double toeZ) {
-        b.path(0, .023, MANTIS_JADE,
-                side * .20, rootY, rootZ, side * .65, .91, kneeZ,
-                side * .98, .29, toeZ - .12, side * 1.05, .10, toeZ);
-        b.path(0, .013, PALE_JADE,
-                side * .22, rootY - .10, rootZ, side * .55, .79, kneeZ + .04,
-                side * .93, .28, toeZ - .06, side * 1.05, .10, toeZ);
-        b.path(0, .012, PALE_JADE,
-                side * 1.05, .10, toeZ, side * 1.19, .08, toeZ + .12, side * 1.25, .13, toeZ + .17);
+    private static void mantisLeg(Builder b,int side,Point hip,Point knee,Point ankle) {
+        var tip=p(ankle.x + side*.23,.11,ankle.z+.06);
+        facet(b,0,LEAF,.74,hip,knee,p(knee.x-side*.08,knee.y-.13,knee.z+.04));
+        facet(b,0,PINE,.82,knee,p(knee.x-side*.08,knee.y-.13,knee.z+.04),ankle);
+        brush(b,0,.017,JADE,hip,knee,ankle);
+        seam(b,0,.014,JADE,ankle,tip);
+        seam(b,0,.012,0x699763,knee,p(knee.x-side*.08,knee.y-.13,knee.z+.04),ankle);
     }
 
-    private static void mantisForeleg(WarriorLineMotifs.Builder b, int group, int side) {
-        // Group 1/2 moves the full left/right folded raptorial leg around its
-        // shoulder (side * .30, 1.65, .30), including the serrated inner blade.
-        b.path(group, .027, MANTIS_JADE,
-                side * .30, 1.65, .30, side * .68, 1.30, .54,
-                side * .79, 2.05, .90, side * .37, 1.45, 1.14);
-        b.path(group, .020, PALE_JADE,
-                side * .30, 1.65, .30, side * .54, 1.28, .59,
-                side * .66, 1.83, .92, side * .37, 1.45, 1.14);
-        b.path(group, .014, PALE_JADE,
-                side * .68, 1.30, .54, side * .70, 1.72, .74, side * .79, 2.05, .90);
-        b.path(group, .014, MANTIS_JADE,
-                side * .79, 2.05, .90, side * .85, 1.98, 1.02, side * .46, 1.42, 1.23,
-                side * .37, 1.45, 1.14);
-        for (int tooth = 0; tooth < 4; tooth++) {
-            double t = (tooth + 1) / 5.0;
-            double x = .79 - .42 * t, y = 2.05 - .60 * t, z = .90 + .24 * t;
-            b.path(group, .012, PALE_JADE,
-                    side * x, y, z, side * (x - .105), y - .025, z - .045,
-                    side * (x - .05), y - .07, z + .02);
+    private static void mantisArm(Builder b,int side) {
+        int g=side<0?1:2;
+        double reach=side<0?.14:-.10;
+        Point shoulder=p(side*.30,1.65,.30), elbow=p(side*.83,1.20,.65+reach),
+                wrist=p(side*1.04,2.04,1.01+reach), tip=p(side*.39,1.52,1.30+reach);
+        Point elbowWing=p(side*.58,1.32,.73+reach), edge=p(side*.57,1.65,.92+reach),
+                spur=p(side*1.20,1.72,1.00+reach), knuckle=p(side*1.07,1.83,1.15+reach);
+        // The short upper arm sits behind a thick recurved fighting femur. Its light
+        // inner tibia closes back over an open pocket with three widely spaced teeth.
+        facet(b,g,0x729254,.91,shoulder,p(side*.37,1.68,.39),elbowWing);
+        facet(b,g,0x507A4D,.88,shoulder,p(side*.21,1.57,.27),elbow);
+        fold(b,g,shoulder,elbowWing,elbow,p(side*.60,1.36,.42+reach),LEAF,PINE,.92);
+        gem(b,g,elbow,.15,.135,.16,0xA4B277,0x47694C);
+        gem(b,g,wrist,.11,.14,.14,0x95A96C,LEAF);
+        fold(b,g,elbow,edge,wrist,spur,0x6E9457,0x3A6D50,.91);
+        fold(b,g,wrist,knuckle,tip,p(side*.51,1.82,1.18+reach),0xCEC589,0x8CA16B,.94);
+        brush(b,g,.023,JADE,shoulder,p(side*.62,1.40,.46+reach),elbow);
+        brush(b,g,.025,JADE,elbow,spur,wrist);
+        seam(b,g,.016,IVORY,elbow,edge,wrist);
+        brush(b,g,.026,IVORY,wrist,p(side*.80,1.90,1.16+reach),p(side*.57,1.76,1.26+reach),tip);
+        for(int i=0;i<3;i++) {
+            double t=.25+i*.21;
+            Point root=elbow.toward(edge,Math.min(1,t*1.6));
+            Point barb=p(root.x-side*.18,root.y+.13,root.z+.13);
+            facet(b,g,0xB5BA77,.87,root,barb,root.toward(wrist,.12));
+            seam(b,g,.012,JADE,root,barb);
         }
     }
 }
