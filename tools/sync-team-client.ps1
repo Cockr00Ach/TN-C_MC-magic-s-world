@@ -222,4 +222,9 @@ Sync-ModernFix $dir
 Move-OldWarriorOverlays $dir
 Move-OldWarriorModels $dir
 Sync-AcademyQuestChapter $dir
+if ($env:PROCESSOR_ARCHITECTURE -eq 'AMD64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'AMD64') {
+    & (Join-Path $PSScriptRoot 'install-free-magic-voice.ps1') -GameDir $dir -VerifyOnly:$VerifyOnly
+} else {
+    Write-Warning 'Automatic voice runtime setup requires Windows x64. See tools/free_magic_voice/README.md.'
+}
 Write-Host "Verified team runtime $($lock.sourceCommit) SHA256 $($lock.entry.sha256), dependencies, wands, ModernFix and the Academy chapter if FTB Quests is installed."
