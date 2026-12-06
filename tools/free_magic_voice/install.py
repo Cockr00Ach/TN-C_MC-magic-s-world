@@ -19,7 +19,7 @@ MODEL = "sherpa-onnx-streaming-zipformer-small-ctc-zh-int8-2025-04-01"
 MODEL_URL = f"https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/{MODEL}.tar.bz2"
 MODEL_SHA256 = "b3b309f7ce4a737195fcc6963ea19b0653a7d3401580af5ae0d3e284cbb71f0b"
 MODEL_FILES = ("model.int8.onnx", "tokens.txt")
-REQUIREMENTS = ("sherpa-onnx==1.13.8", "numpy==2.2.6")
+REQUIREMENTS = ("sherpa-onnx==1.13.8", "sherpa-onnx-core==1.13.8", "numpy==2.2.6")
 
 
 def sha256(path):
@@ -125,7 +125,9 @@ def install(target, archive=None, keyword_source=None):
     helper = Path(__file__).with_name("recognize.py")
     environment = target / "venv"
     python = environment / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
-    if not python.is_file():
+    if not python.is_file() or subprocess.run(
+        [str(python), "-I", "-m", "pip", "--version"], capture_output=True, check=False
+    ).returncode:
         venv.EnvBuilder(with_pip=True).create(environment)
     subprocess.run([str(python), "-m", "pip", "install", "--disable-pip-version-check",
                     "--only-binary=:all:", *REQUIREMENTS], check=True)
@@ -161,8 +163,27 @@ def main():
     parser.add_argument("--target", type=Path, required=True, help="Path to <gameDir>/free-magic-voice")
     parser.add_argument("--model-archive", type=Path, help="Use a local copy of the official model archive")
     parser.add_argument("--keyword-model-dir", type=Path, help="Use the pinned local keyword model files")
+    parser.add_argument("--verify-only", action="store_true", help="Check the installed runtime without changing files")
     args = parser.parse_args()
-    install(args.target.resolve(), args.model_archive, args.keyword_model_dir)
+    target = args.target.resolve()
+    if args.verify_only:
+        helper = target / "recognize.py"
+        sources = Path(__file__).parent
+        model_dir = target / "model"
+        keywords = model_dir / "keywords"
+        if (not helper.is_file() or helper.read_text(encoding="utf-8") != (sources / helper.name).read_text(encoding="utf-8")
+                or not model_installed(model_dir)):
+            raise SystemExit("Install or update the TN-C voice runtime before verification.")
+        manifest = json.loads((sources / "keyword_model.json").read_text(encoding="utf-8"))
+        if (any(not (keywords / name).is_file() or sha256(keywords / name) != spec["sha256"]
+                for name, spec in manifest["files"].items()) or not (keywords / "keywords.txt").is_file()
+                or (keywords / "keywords.txt").read_text(encoding="utf-8") != (sources / "keywords.txt").read_text(encoding="utf-8")):
+            raise SystemExit("The TN-C keyword model is missing or outdated.")
+        python = target / "venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+        smoke_test(python, helper, model_dir, require_keywords=True)
+        print("Verified TN-C offline voice recognizer and keyword model.", flush=True)
+        return
+    install(target, args.model_archive, args.keyword_model_dir)
 
 
 if __name__ == "__main__":

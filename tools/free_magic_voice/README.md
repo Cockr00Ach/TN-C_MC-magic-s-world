@@ -6,7 +6,15 @@
 
 ## 安装
 
-已验证 Windows x64、Python 3.13 和 Forge 1.20.1。需要 Python 3.11 以上以及所选平台的 sherpa-onnx wheel。
+Windows x64 的团队同步命令会自动给实际 PCL 实例安装和校验语音模块。公开整合包的 Windows 安装流程也可调用同一个脚本。单独补装语音时，完全退出游戏后在仓库根目录运行：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/install-free-magic-voice.ps1 -GameDir '<实际 Minecraft gameDir>'
+```
+
+首次安装需要网络。从 [Python Build Standalone](https://github.com/astral-sh/python-build-standalone/releases/tag/20251205) 获取固定版本的 Windows x64 Python，下载、识别模型和依赖均装在游戏目录中。玩家无需预装 Python 或使用管理员权限。同步中断后可以重新运行。首次进入游戏请允许系统麦克风访问，按住 F9 说完再松开。
+
+其他平台可以使用现有的 Python 安装入口，需要 Python 3.11 以上以及所选平台的 sherpa-onnx wheel。
 
 ```powershell
 python tools/free_magic_voice/install.py --target '<实际 Minecraft gameDir>/free-magic-voice'
