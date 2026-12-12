@@ -142,13 +142,15 @@ public final class StoneLancerEntity extends Monster implements GeoEntity {
         if(tryDistantResponse(getTarget()))return;
         if(cooldown>0){cooldown--;return;}
         var target=getTarget();if(target==null||!target.isAlive()||distanceToSqr(target)>360*360||!hasLineOfSight(target))return;
-        beginCast(moveFor(casts,distanceToSqr(target)),target.position());
+        int move = moveFor(casts, distanceToSqr(target));
+        beginCast(move == 1 && Math.floorMod(casts, 6) == 4 ? 7 : move, target.position());
     }
     void beginCast(int move,Vec3 target){
         double dx=target.x-getX(),dz=target.z-getZ();setYRot((float)Math.toDegrees(Math.atan2(-dx,dz)));yBodyRot=getYRot();
-        pending=move;aim=StoneLancerCombat.ground(this,target);windup=new int[]{28,32,44,36,32,24,60}[move];
-        entityData.set(CASTING,true);getNavigation().stop();triggerAnim("action",new String[]{"volley","fissure","sky","core","fissure","core_followup","gravity_core"}[move]);
-        if(move!=5)StoneLancerCombat.seal(this,position(),move==6?80:25,move==6?150:windup+16);
+        pending=move;aim=StoneLancerCombat.ground(this,target);windup=new int[]{28,32,44,36,32,24,60,24}[move];
+        entityData.set(CASTING,true);getNavigation().stop();triggerAnim("action",new String[]{"volley","fissure","sky","core","fissure","core_followup","gravity_core","stone_pincer"}[move]);
+        if(move!=5 && move!=7)StoneLancerCombat.seal(this,position(),move==6?80:25,move==6?150:windup+16);
+        if(move==7)StoneLancerCombat.pincer(this,aim,true);
         if(move==2)StoneLancerCombat.seal(this,aim,20,windup+24);
         level().playSound(null,blockPosition(),SoundEvents.IRON_GOLEM_REPAIR,SoundSource.HOSTILE,1.5F,.55F);
     }
@@ -192,6 +194,6 @@ public final class StoneLancerEntity extends Monster implements GeoEntity {
     @Override public void registerControllers(AnimatableManager.ControllerRegistrar c){
         c.add(new AnimationController<>(this,"move",6,s->isCasting()?PlayState.STOP:s.setAndContinue(RawAnimation.begin().thenLoop(s.isMoving()?"march":"idle"))));
         var action=new AnimationController<StoneLancerEntity>(this,"action",2,s->PlayState.STOP);
-        for(String a:new String[]{"volley","fissure","sky","core","melee","death","burrow","emerge_core","core_followup","gravity_core"})action.triggerableAnim(a,RawAnimation.begin().thenPlay(a));c.add(action);
+        for(String a:new String[]{"volley","fissure","sky","core","melee","death","burrow","emerge_core","core_followup","gravity_core","stone_pincer"})action.triggerableAnim(a,RawAnimation.begin().thenPlay(a));c.add(action);
     }
 }

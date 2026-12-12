@@ -122,6 +122,8 @@ public class TNDarkGiantEntity extends Monster implements GeoEntity {
     /** 两招之间歇多久 ✓（二阶段更凶 ⇒ 歇得更短 ✓）。 */
     private int castCooldown = 80;
     private int completedCasts;
+    private BossPulseCombo fault;
+    private int nextFault = 2;
     private int previousMove=-1;
     private DarkGiantSkyCast skyCast;
     public net.minecraft.world.phys.Vec3 skyfallLanding(){return skyCast==null?null:skyCast.landing;}
@@ -333,6 +335,15 @@ public class TNDarkGiantEntity extends Monster implements GeoEntity {
 
     /** Wind up, release once, then cool down; movement pauses during the gesture. */
     private void tickCasting(ServerLevel level) {
+        if (fault != null) {
+            getNavigation().stop();
+            if (!isAlive() || !fault.tick(this, level)) {
+                fault = null;
+                entityData.set(DATA_CASTING, false);
+                castCooldown = isPhaseTwo() ? COOLDOWN_PHASE_TWO : COOLDOWN_PHASE_ONE;
+            }
+            return;
+        }
         if(skyCast!=null&&pendingMove<0){
             if(skyCast.recover(this)){skyCast=null;entityData.set(DATA_CASTING,false);}
             return;
@@ -354,6 +365,13 @@ public class TNDarkGiantEntity extends Monster implements GeoEntity {
         if (this.getTarget() == null || !this.getTarget().isAlive()
                 ||distanceToSqr(this.getTarget())>TNDarkGiantSpells.CAST_RANGE*TNDarkGiantSpells.CAST_RANGE
                 ||!hasLineOfSight(this.getTarget()) || --this.castCooldown > 0) {
+            return;
+        }
+        if (completedCasts >= nextFault && distanceToSqr(getTarget()) <= 36 * 36) {
+            nextFault = completedCasts + 3;
+            fault = BossPulseCombo.fault(this, getTarget());
+            entityData.set(DATA_CASTING, true);
+            triggerAnim(CONTROLLER_ACTION, "fault_steps");
             return;
         }
         this.startCast(TNDarkGiantSpells.pick(this.random,this.completedCasts,this.previousMove), level);
@@ -444,6 +462,7 @@ public class TNDarkGiantEntity extends Monster implements GeoEntity {
                 state -> PlayState.STOP);
         action.triggerableAnim("magic", RawAnimation.begin().thenPlay(ANIM_MAGIC));
         action.triggerableAnim("summon", RawAnimation.begin().thenPlay(ANIM_SUMMON));
+        action.triggerableAnim("fault_steps", RawAnimation.begin().thenPlay("fault_steps"));
         action.triggerableAnim("stomp", RawAnimation.begin().thenPlay(ANIM_STOMP));
         for(String clip:new String[]{"cast_hands","cast_sky_hands","cast_mist","cast_siphon","command_army"})
             action.triggerableAnim(clip,RawAnimation.begin().thenPlay(clip));
