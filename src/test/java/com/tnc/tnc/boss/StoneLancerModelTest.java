@@ -105,7 +105,7 @@ class StoneLancerModelTest {
         var geo=parser.fromJson(java.nio.file.Files.readString(root.resolve("geo/entity/stone_lancer.geo.json")),com.google.gson.JsonObject.class);
         var names=new java.util.HashSet<String>();for(var bone:geo.getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject().getAsJsonArray("bones"))names.add(bone.getAsJsonObject().get("name").getAsString());
         var anim=parser.fromJson(java.nio.file.Files.readString(root.resolve("animations/entity/stone_lancer.animation.json")),com.google.gson.JsonObject.class).getAsJsonObject("animations");
-        assertEquals(12,anim.size());for(var clip:anim.entrySet())for(String name:clip.getValue().getAsJsonObject().getAsJsonObject("bones").keySet())assertTrue(names.contains(name),name);
+        assertEquals(13,anim.size());for(var clip:anim.entrySet())for(String name:clip.getValue().getAsJsonObject().getAsJsonObject("bones").keySet())assertTrue(names.contains(name),name);
     }
     @Test void castingRaisesTheLancesForwardAndRigIsSquat() throws Exception {
         var parser=new com.google.gson.Gson();var root=java.nio.file.Path.of("src/main/resources/assets/tnc");
@@ -116,7 +116,7 @@ class StoneLancerModelTest {
             if(b.get("name").getAsString().equals("fore_1")){var size=b.getAsJsonArray("cubes").get(0).getAsJsonObject().getAsJsonArray("size");assertTrue(size.get(0).getAsDouble()>40);}
         }
         var anim=parser.fromJson(java.nio.file.Files.readString(root.resolve("animations/entity/stone_lancer.animation.json")),com.google.gson.JsonObject.class).getAsJsonObject("animations");
-        for(String clip:new String[]{"volley","fissure","sky","core","melee"})for(int sign:new int[]{-1,1}){
+        for(String clip:new String[]{"volley","fissure","sky","core","melee","stone_pincer"})for(int sign:new int[]{-1,1}){
             var track=anim.getAsJsonObject(clip).getAsJsonObject("bones").getAsJsonObject("arm_"+sign).getAsJsonObject("rotation");
             assertTrue(track.entrySet().stream().anyMatch(e->e.getValue().getAsJsonArray().get(0).getAsDouble()<-60));
             assertTrue(track.entrySet().stream().allMatch(e->e.getValue().getAsJsonArray().get(0).getAsDouble()<=0));

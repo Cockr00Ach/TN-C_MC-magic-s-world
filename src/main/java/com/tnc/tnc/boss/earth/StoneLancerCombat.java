@@ -17,7 +17,23 @@ final class StoneLancerCombat {
         var e=TNOrbEntities.MAGIC_CIRCLE.get().create(boss.level());if(e==null)return;
         e.configure(radius,life,TNMagicCircleEntity.STYLE_EARTH);e.setPos(at.add(0,.07,0));boss.level().addFreshEntity(e);
     }
+    static void pincer(StoneLancerEntity boss, Vec3 target, boolean warning) {
+        Vec3 forward = target.subtract(boss.position()).multiply(1, 0, 1).normalize();
+        Vec3 side = new Vec3(-forward.z, 0, forward.x);
+        for (int flank : new int[]{-1, 1}) {
+            for (int row = -2; row <= 2; row++) {
+                Vec3 point = target.add(side.scale(flank * 4 + 2)).add(forward.scale(row * 5));
+                if (!boss.level().hasChunkAt(net.minecraft.core.BlockPos.containing(point))) continue;
+                Vec3 at = ground(boss, point);
+                int delay = flank < 0 ? 0 : 14;
+                if (warning) seal(boss, at, 3, 32 + delay);
+                else spawn(boss, 1, "earth_spike_sharp", at, at, .35F, 1.4F, delay, 62, 18, .3);
+            }
+        }
+    }
+
     static void release(StoneLancerEntity b,int move,Vec3 target){
+        if (move == 7) { pincer(b, target, false); return; }
         Vec3 forward=new Vec3(target.x-b.getX(),0,target.z-b.getZ()).normalize();if(forward.lengthSqr()<.01)forward=new Vec3(0,0,1);
         Vec3 side=new Vec3(-forward.z,0,forward.x);
         if(move==0){

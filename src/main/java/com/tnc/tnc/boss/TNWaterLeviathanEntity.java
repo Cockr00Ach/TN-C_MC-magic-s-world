@@ -122,6 +122,8 @@ public final class TNWaterLeviathanEntity extends Monster implements GeoEntity {
     private int pendingAction = ACTION_NONE;
     private int actionTicks;
     private int attackCooldown = 70;
+    private int tideCooldown = 100;
+    private BossPulseCombo tide;
     private String pendingSpell;
     private int basicCasts;
     private int specialCooldown;
@@ -518,6 +520,7 @@ public final class TNWaterLeviathanEntity extends Monster implements GeoEntity {
 
     @Override
     public boolean doHurtTarget(net.minecraft.world.entity.Entity target) {
+        if (tide != null) return false;
         boolean hit = super.doHurtTarget(target);
         if (hit && !this.level().isClientSide()) {
             this.triggerAnim(ACTION_CONTROLLER, "bite");
@@ -554,6 +557,7 @@ public final class TNWaterLeviathanEntity extends Monster implements GeoEntity {
     }
 
     private void enterPhaseTwo(ServerLevel level) {
+        tide = null;
         this.entityData.set(DATA_PHASE, PHASE_TWO);
         this.pendingAction = ACTION_NONE;
         this.pendingSpell = null;
@@ -595,6 +599,15 @@ public final class TNWaterLeviathanEntity extends Monster implements GeoEntity {
     }
 
     private void tickSpecialAttack(ServerLevel level) {
+        if (tideCooldown > 0) tideCooldown--;
+        if (attackCooldown > 1 && getTarget() != null && distanceToSqr(getTarget()) < Math.pow(MOUTH_FORWARD+APERTURE_GAP+2,2)) attackCooldown--;
+        if (tide != null) {
+            if (channel != null || returningFromSky || WaterOrbTrial.active(this) || !tide.tick(this, level)) {
+                tide = null;
+                attackCooldown = 30;
+            }
+            return;
+        }
         if (this.specialCooldown>0) --this.specialCooldown;
         if (channel!=null || returningFromSky) return;
         var target=this.getTarget();
@@ -621,6 +634,14 @@ public final class TNWaterLeviathanEntity extends Monster implements GeoEntity {
             return;
         }
 
+        if (tideCooldown == 0 && attackCooldown <= 1 && target != null && canStrike(target)
+                && distanceToSqr(target) <= 52 * 52 && hasLineOfSight(target) && !WaterOrbTrial.active(this)) {
+            tide = BossPulseCombo.tide(target);
+            tideCooldown = isPhaseTwo() ? 195 : 255;
+            triggerAnim(ACTION_CONTROLLER, "undertow");
+            getNavigation().stop();
+            return;
+        }
         if (target==null || !this.canStrike(target) || this.distanceToSqr(target)>ATTACK_RANGE*ATTACK_RANGE
                 || this.distanceToSqr(target)<Math.pow(MOUTH_FORWARD+APERTURE_GAP+2,2)
                 || !this.hasLineOfSight(target) || --this.attackCooldown>0) return;
@@ -691,6 +712,7 @@ public final class TNWaterLeviathanEntity extends Monster implements GeoEntity {
         action.triggerableAnim("bite", RawAnimation.begin().thenPlay("bite"));
         action.triggerableAnim("roar", RawAnimation.begin().thenPlay("roar"));
         action.triggerableAnim("breath", RawAnimation.begin().thenPlay("breath"));
+        action.triggerableAnim("undertow", RawAnimation.begin().thenPlay("undertow"));
         action.triggerableAnim("tail", RawAnimation.begin().thenPlay("tail_sweep"));
         controllers.add(action);
         controllers.add(new AnimationController<>(this,"mouth",10,state ->
@@ -735,7 +757,7 @@ public final class TNWaterLeviathanEntity extends Monster implements GeoEntity {
                 getLookControl().setLookAt(target, 12.0F, 12.0F);
 
             }
-            if (pendingAction != ACTION_NONE) {
+            if (tide != null || pendingAction != ACTION_NONE) {
                 navigation.stop();
                 setDeltaMovement(getDeltaMovement().scale(0.8D));
                 return;
