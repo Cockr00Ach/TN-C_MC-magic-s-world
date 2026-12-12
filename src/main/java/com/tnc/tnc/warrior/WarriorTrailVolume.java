@@ -63,29 +63,36 @@ public final class WarriorTrailVolume {
             if(carried!=null && normal.dot(carried)<0)normal=normal.scale(-1);
             carried=normal;
             double depth=style.thickness()*.5*(.3+.7*Math.sqrt(fade));Vec3 offset=normal.scale(depth);
-            Vec3 inner=p.hilt.lerp(p.tip,start+(1-fade)*(.92-start));
+            // Follow the scaled edge as the tail contracts, including large finishers.
+            double taper=1-fade;
+            double innerRadius=start+(ghostScale*.965-start)*taper*taper*(3-2*taper);
+            Vec3 inner=p.hilt.lerp(p.tip,innerRadius);
             Vec3 outer=p.hilt.add(blade.scale(ghostScale));
-            Vec3 feather=p.hilt.add(blade.scale(ghostScale+.10));
+            Vec3 feather=p.hilt.add(blade.scale(ghostScale+.045+.085*fade));
             float alpha=(float)(intensity*fade*fade*(.25+.75*Math.min(1,(p.at-points.get(0).at)/55)));
+            // A short travelling highlight; time-based so it never jumps between sample indices.
+            double pulse=Math.exp(-Math.pow((fade-.77)/.11,2));
+            double edgeWidth=.013+.029*fade+.018*pulse;
+            alpha=Math.min(.88f,alpha);
             Ring ring=new Ring(inner.add(offset),outer.add(offset),outer.subtract(offset),inner.subtract(offset),
-                    feather.add(offset.scale(.2)),feather.subtract(offset.scale(.2)),p.hilt.add(blade.scale(ghostScale-.065)),p.hilt.add(blade.scale(ghostScale+.015)),alpha);
+                    feather.add(offset.scale(.2)),feather.subtract(offset.scale(.2)),p.hilt.add(blade.scale(ghostScale-edgeWidth)),p.hilt.add(blade.scale(ghostScale+.009+edgeWidth*.24)),alpha);
             if(first==null)first=ring;
             if(previous!=null) {
                 Ring a=previous,b=ring;int color=style.shell(),base=style.base();
-                sink.gradient(a.a,a.b,b.b,b.a,base,color,color,base,a.alpha*.24f,a.alpha,b.alpha,b.alpha*.24f);
-                sink.gradient(a.d,b.d,b.c,a.c,base,base,color,color,a.alpha*.24f,b.alpha*.24f,b.alpha,a.alpha);
+                sink.gradient(a.a,a.b,b.b,b.a,base,color,color,base,a.alpha*.09f,a.alpha*.68f,b.alpha*.68f,b.alpha*.09f);
+                sink.gradient(a.d,b.d,b.c,a.c,base,base,color,color,a.alpha*.09f,b.alpha*.09f,b.alpha*.68f,a.alpha*.68f);
                 sink.quad(a.b,a.c,b.c,b.b,color,a.alpha*.72f,a.alpha*.72f,b.alpha*.72f,b.alpha*.72f);
                 sink.quad(a.a,b.a,b.d,a.d,base,a.alpha*.07f,b.alpha*.07f,b.alpha*.07f,a.alpha*.07f);
                 sink.quad(a.b,a.featherA,b.featherA,b.b,color,a.alpha,0,0,b.alpha);
                 sink.quad(a.c,b.c,b.featherB,a.featherB,color,a.alpha,b.alpha,0,0);
                 // Keep a readable narrow light core while the broad shell stays transparent.
-                sink.quad(a.coreA,a.coreB,b.coreB,b.coreA,WarriorTrailAppearance.mix(style.core(),0xFFFFFF,.18),a.alpha*.35f,Math.min(.92f,a.alpha*1.4f),Math.min(.92f,b.alpha*1.4f),b.alpha*.35f);
+                sink.quad(a.coreA,a.coreB,b.coreB,b.coreA,WarriorTrailAppearance.mix(style.core(),0xFFFFFF,.12+.56*pulse),a.alpha*.35f,Math.min(.92f,a.alpha*1.4f),Math.min(.92f,b.alpha*1.4f),b.alpha*.35f);
                 quads+=7;
             }
             previous=ring;
         }
         if(first!=null && previous!=first){
-            for(Ring r:new Ring[]{first,previous})sink.gradient(r.a,r.d,r.c,r.b,style.base(),style.base(),style.shell(),style.shell(),r.alpha*.24f,r.alpha*.24f,r.alpha,r.alpha);
+            for(Ring r:new Ring[]{first,previous})sink.gradient(r.a,r.d,r.c,r.b,style.base(),style.base(),style.shell(),style.shell(),r.alpha*.09f,r.alpha*.09f,r.alpha*.68f,r.alpha*.68f);
             quads+=2;
         }
         return quads;

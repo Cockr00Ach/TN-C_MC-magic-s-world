@@ -19,7 +19,40 @@ public final class WarriorUltimateCamera {
     private static net.minecraft.client.multiplayer.ClientLevel world;
     private static int age;
     private static int executionTarget=-1,limit=22;
-    public static void execution(int owner,int target,int ticks){start(owner);if(camera!=null){executionTarget=target;limit=ticks;update();}}
+    public static void execution(int owner,int target,int ticks){
+        var mc=Minecraft.getInstance();
+        if(mc.player==null || owner!=mc.player.getId() || mc.level==null || mc.level.getEntity(target)==null)return;
+        if(camera==null)start(owner);
+        if(filming(mc)){executionTarget=target;age=0;limit=ticks;update();}
+    }
+
+    static boolean filming(Minecraft mc){
+        return camera!=null && world==mc.level && mc.getCameraEntity()==camera;
+    }
+
+    // Picking uses the detached camera, so the subject of the shot can be the local player.
+    // AttackEntityEvent on the server runs too late to prevent an invalid interaction packet.
+    @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
+    public static void guardInput(InputEvent.InteractionKeyMappingTriggered event){
+        var mc=Minecraft.getInstance();
+        if(mc.player==null)return;
+        boolean blocked=filming(mc);
+        if(event.isAttack() && mc.hitResult instanceof EntityHitResult hit){
+            blocked|=invalidAttack(mc.player,hit.getEntity());
+        }
+        if(blocked && (event.isAttack() || event.isUseItem())){
+            event.setSwingHand(false);
+            event.setCanceled(true);
+        }
+    }
+    public static boolean invalidAttack(net.minecraft.world.entity.player.Player player,
+                                        net.minecraft.world.entity.Entity target){
+        return target==player || target.getId()==player.getId() || target.isRemoved()
+                || target instanceof net.minecraft.world.entity.projectile.AbstractArrow
+                || target instanceof net.minecraft.world.entity.item.ItemEntity
+                || target instanceof net.minecraft.world.entity.ExperienceOrb;
+    }
+
     private static float yaw;
     public static void start(int entity){
         var mc=Minecraft.getInstance();
@@ -30,7 +63,16 @@ public final class WarriorUltimateCamera {
     }
     public static void stop(){
         var mc=Minecraft.getInstance();
-        if(camera!=null&&mc.getCameraEntity()==camera){mc.setCameraEntity(mc.player);if(previous!=null)mc.options.setCameraType(previous);}
+        if(camera!=null&&mc.getCameraEntity()==camera){
+            mc.setCameraEntity(mc.player);
+            if(previous!=null)mc.options.setCameraType(previous);
+            // A click can arrive before the next render has recalculated the crosshair.
+            mc.crosshairPickEntity=null;
+            if(mc.player!=null){
+                var eye=mc.player.getEyePosition();
+                mc.hitResult=BlockHitResult.miss(eye,net.minecraft.core.Direction.UP,net.minecraft.core.BlockPos.containing(eye));
+            }
+        }
         camera=null;previous=null;world=null;executionTarget=-1;
     }
     @SubscribeEvent public static void tick(TickEvent.ClientTickEvent e){
@@ -60,7 +102,7 @@ public final class WarriorUltimateCamera {
         var active=WarriorAnimationClient.active(p.getId());
         float root=WarriorAnimationClient.rootYawDegrees(p),headYaw=0,headPitch=0;
         if(active!=null){
-            var clip=WarriorMartialClips.clip(active.animation(),p.getMainHandItem());
+            var clip=WarriorMartialClips.clip(active,p.getMainHandItem());
             if(clip!=null){var h=clip.rotation("head",active.progress(partial)*clip.lengthSeconds());
                 float weight=active.weight(partial),sign=p.getMainArm()==net.minecraft.world.entity.HumanoidArm.LEFT?-1:1;
                 headYaw=h[1]*weight*sign;headPitch=h[0]*weight;
@@ -88,9 +130,10 @@ public final class WarriorUltimateCamera {
     @SubscribeEvent public static void hand(RenderHandEvent e){if(camera!=null)e.setCanceled(true);}
     @SubscribeEvent public static void fov(ViewportEvent.ComputeFov e){if(camera!=null)e.setFOV(48+12*Math.min(1,age/22.0));}
     @SubscribeEvent public static void overlay(RenderGuiEvent.Post e){
-        if(camera==null)return;var mc=Minecraft.getInstance();int w=mc.getWindow().getGuiScaledWidth(),h=mc.getWindow().getGuiScaledHeight();
+        var mc=Minecraft.getInstance();if(!filming(mc)||mc.player==null)return;int w=mc.getWindow().getGuiScaledWidth(),h=mc.getWindow().getGuiScaledHeight();
         var g=e.getGuiGraphics();g.fill(0,0,w,18,0xCB050914);g.fill(0,h-28,w,h,0xCB050914);
         var id=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(mc.player.getMainHandItem().getItem());
+        if(id==null)return;
         g.drawCenteredString(mc.font,WarriorUltimates.forId(id.toString()).name()+" · 潜行跳过特写",w/2,h-19,0xFFE1AB);
     }
 }

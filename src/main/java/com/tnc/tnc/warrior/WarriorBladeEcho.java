@@ -23,13 +23,23 @@ public final class WarriorBladeEcho {
     public static final double WIDTH_CAP = 2.2D;
 
     public static void emit(List<WarriorTrailVolume.Point> points,double now,double life,double scale,int color,WarriorTrailVolume.Sink sink){
-        if(points.size()<4)return;
+        if(points.size()<4 || life<=0)return;
         double echoScale=scale*ECHO_SCALE;
         for(int j=1;j<=3;j++){
-            int i=Math.max(0,points.size()-1-j*points.size()/4);var p=points.get(i);
-            double fade=Math.max(0,1-(now-p.at())/life);if(fade<=0)continue;
+            // Time spacing stays even where fast turns have extra interpolation points.
+            double end=points.get(points.size()-1).at();
+            double stamp=end-(end-Math.max(points.get(0).at(),now-life))*j/4.;
+            int i=1;
+            while(i<points.size()-1 && points.get(i).at()<stamp)i++;
+            var before=points.get(i-1);var after=points.get(i);
+            double dt=after.at()-before.at();
+            var p=dt>0?WarriorTrailVolume.interpolate(before,after,Math.max(0,Math.min(1,(stamp-before.at())/dt))):before;
+            double fade=Math.min(1,Math.max(0,1-(now-p.at())/life));if(fade<=0)continue;
             Vec3 blade=p.tip().subtract(p.hilt()).scale(echoScale),tip=p.hilt().add(blade);
-            Vec3 side=blade.cross(new Vec3(0,1,0));if(side.lengthSqr()<1e-6)side=blade.cross(new Vec3(1,0,0));
+            Vec3 motion=after.tip().subtract(before.tip());
+            Vec3 axis=blade.normalize();
+            Vec3 side=motion.subtract(axis.scale(axis.dot(motion)));
+            if(side.lengthSqr()<1e-8)side=blade.cross(Math.abs(axis.y)<.9?new Vec3(0,1,0):new Vec3(1,0,0));
             side=side.normalize();Vec3 root=p.hilt().add(blade.scale(.3)),shoulder=root.lerp(tip,.55);
             for(int layer=2;layer>=0;layer--){
                 double width=(.035+layer*.045)*Math.min(WIDTH_CAP,echoScale*.35D);

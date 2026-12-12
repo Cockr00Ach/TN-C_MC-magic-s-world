@@ -12,7 +12,17 @@ public final class WarriorPolearmUltimates {
  private static final class Sequence {final List<UUID> targets=new ArrayList<>();int index;UUID victim;Vec3 origin;float yaw;boolean landed;}
  public static void clear(ServerPlayer p){CASTS.remove(p.getUUID());}
  public static String kind(net.minecraft.world.item.ItemStack stack){
-  var id=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());if(id==null)return "";String key=id.getPath();
+  var id=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());if(id==null)return "";
+  return kindForId(id.getNamespace(),id.getPath());
+ }
+ static String kindForId(String namespace,String key){
+  var entry="tnc".equals(namespace)?WarriorWeaponRanks.entry(key):null;
+  if(entry!=null)return switch(entry.branch()){
+   case SPEAR -> "spear";
+   case SCYTHE -> "scythe";
+   case HALBERD -> "halberd";
+   default -> "";
+  };
   if(key.contains("scythe"))return "scythe";
   if(key.contains("halberd")||key.equals("fangtian_ji"))return "halberd";
   return key.contains("spear")?"spear":"";

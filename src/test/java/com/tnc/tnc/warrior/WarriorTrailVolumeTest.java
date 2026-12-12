@@ -8,6 +8,34 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class WarriorTrailVolumeTest {
+    @Test void unevenSamplingKeepsEqualTimeEchoesOnTheVerticalCut(){
+        List<Vec3> tips=new ArrayList<>();
+        var swing=new ArrayList<WarriorTrailVolume.Point>();
+        for(int t:new int[]{0,1,2,3,4,45,78,100}){
+            var hilt=new Vec3(0,t*.01,0);
+            swing.add(new WarriorTrailVolume.Point(hilt,hilt.add(1,0,0),t));
+        }
+        WarriorBladeEcho.emit(swing,100,160,1,0xffffff,(a,b,c,d,col,aa,ab,ac,ad)->{
+            tips.add(c);
+            assertEquals(0,b.z,1e-7);
+            assertTrue(b.y>d.y);
+        });
+        assertEquals(9,tips.size());
+        for(int i=0;i<3;i++)assertEquals(.75-i*.25,tips.get(3*i).y,1e-6);
+    }
+
+    @Test void oversizedWideCutTapersTowardTheActualTip(){
+        var style=WarriorTrailAppearance.of("crimson_warblade",WarriorWeaponFamily.GREATSWORD,"fire");
+        var sweep=List.of(new WarriorTrailVolume.Point(Vec3.ZERO,new Vec3(1,0,0),1),
+                new WarriorTrailVolume.Point(Vec3.ZERO,new Vec3(0,0,1),100));
+        var roots=new ArrayList<Vec3>();
+        WarriorTrailVolume.emit(sweep,100,100,.02,8,style,1.5f,(a,b,c,d,col,aa,ab,ac,ad)->{
+            roots.add(a);
+            assertTrue(Math.max(Math.max(aa,ab),Math.max(ac,ad))<=.92f);
+        });
+        assertTrue(roots.get(0).x>7.5,"Tail must contract to the scaled edge");
+    }
+
     @Test void bladeLengthGradientKeepsTipColourAndSupportsWhiteAndDarkRoots(){
         for(String weapon:List.of("dragon_sword","doom_scythe")){
             var style=WarriorTrailAppearance.of(weapon,WarriorWeaponFamily.GREATSWORD,"");

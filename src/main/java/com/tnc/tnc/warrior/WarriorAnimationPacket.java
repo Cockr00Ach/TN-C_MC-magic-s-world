@@ -28,6 +28,7 @@ public record WarriorAnimationPacket(int entityId, byte animation, int durationT
     /** 特殊动作 id：立刻停止这个实体正在演的动作（Shift 中断用）。 */
     public static final int CANCEL = 0xFF;
 
+    public static final int ELEMENTAL_VOLLEY = 63;
     public static final int START = 0;
     public static final int HOLD = 1;
     public static final int RELEASE = 2;
@@ -61,7 +62,7 @@ public record WarriorAnimationPacket(int entityId, byte animation, int durationT
         if (slot > 6) {
             WarriorAnimation action=WarriorAnimation.byId(animation & 255);
             WarriorActionCue cue=WarriorActionCue.of(slot);
-            boolean elemental=slot==63 && action==WarriorAnimation.ULTIMATE;
+            boolean elemental=slot==ELEMENTAL_VOLLEY && action==WarriorAnimation.ULTIMATE;
             if (mode!=START || !elemental && (cue==null || !cue.accepts(action)))
                 throw new io.netty.handler.codec.DecoderException("unknown warrior animation cue " + slot);
         }

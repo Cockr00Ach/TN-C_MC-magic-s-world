@@ -6,6 +6,7 @@
   "client": [
     "ForgeAnvilAutoJumpMixin",
     "WarriorPoseMixin",
+    "WarriorAttackTargetMixin",
     "WarriorHeldWeaponMixin",
     "WarriorInventoryGuiMixin",
     "WarriorInventoryItemMixin"

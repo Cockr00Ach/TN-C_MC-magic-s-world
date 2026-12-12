@@ -47,7 +47,7 @@ public final class WarriorUltimateEffects {
                 polearm(frame,p,polearm,feet,forward,side,age,style);
             }else if(family==WarriorWeaponFamily.GREATSWORD){
                 greatsword(frame,feet,forward,side,age,style);
-            }else if(family==WarriorWeaponFamily.BOW&&WarriorSpecialUltimates.elemental(p)){
+            }else if(family==WarriorWeaponFamily.BOW&&animation.slot()==WarriorAnimationPacket.ELEMENTAL_VOLLEY){
                 bow(frame,feet,forward,side,age,style);
             }else if(family!=WarriorWeaponFamily.LONGSWORD){
                 strokes(frame,feet,forward,side,p.yBodyRot,age,WarriorUltimates.forId(id.toString()),style,family);

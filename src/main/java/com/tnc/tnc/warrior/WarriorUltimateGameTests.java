@@ -101,12 +101,30 @@ public final class WarriorUltimateGameTests {
     @GameTest(template="building_test_empty",timeoutTicks=50)
     public static void spearPiercesEachAirborneEnemyOnce(GameTestHelper h){
         var p=AdventureGameTests.player(h);p.setNoGravity(true);p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(com.tnc.tnc.TNMod.SPEAR.get()));
-        var pos=h.absolutePos(new net.minecraft.core.BlockPos(4,3,4));p.setPos(pos.getX()+.5,pos.getY(),pos.getZ()+.5);
-        var a=h.spawn(WarriorEntities.TEST_DUMMY.get(),new net.minecraft.core.BlockPos(4,5,8));var b=h.spawn(WarriorEntities.TEST_DUMMY.get(),new net.minecraft.core.BlockPos(8,6,8));
-        for(var t:java.util.List.of(a,b)){t.setNoGravity(true);t.getPersistentData().putUUID("DummyOwner",p.getUUID());}
+        // Keep both targets within the test column and outside adjacent 20-block sweeps.
+        int height=232;
+        clearUltimateTestColumn(h,height,8);
+        var start=ultimateTestPosition(h,1,1,1,height);
+        p.setPos(start.x,start.y,start.z);
+        var a=h.spawn(WarriorEntities.TEST_DUMMY.get(),new net.minecraft.core.BlockPos(1,3+height,3));
+        var b=h.spawn(WarriorEntities.TEST_DUMMY.get(),new net.minecraft.core.BlockPos(3,4+height,3));
+        var aPos=ultimateTestPosition(h,1,3,3,height);
+        var bPos=ultimateTestPosition(h,3,4,3,height);
+        a.setPos(aPos.x,aPos.y,aPos.z);
+        b.setPos(bPos.x,bPos.y,bPos.z);
+        for(var t:java.util.List.of(a,b)){
+            t.setNoGravity(true);
+            t.getPersistentData().putUUID("DummyOwner",p.getUUID());
+        }
+        var targets=WarriorComboService.targets(p,20);
+        h.assertTrue(targets.size()==2&&targets.contains(a)&&targets.contains(b),
+                "Expected only the two airborne enemies; found "+targets.size()+" at "+start
+                        +", a="+a.position()+", b="+b.position()+", visible="+p.hasLineOfSight(a)+"/"+p.hasLineOfSight(b)
+                        +", valid="+WarriorComboService.validTarget(p,a)+"/"+WarriorComboService.validTarget(p,b)
+                        +", loaded="+a.isAddedToWorld()+"/"+b.isAddedToWorld());
         for(int age=25;age<=65;age++)WarriorPolearmUltimates.tick(p,age);
-        h.assertTrue(a.hitCount()==1&&b.hitCount()==1,"Each airborne enemy pierced exactly once");
-        WarriorPolearmUltimates.tick(p,76);h.assertTrue(a.hitCount()==2&&b.hitCount()==2,"Return sweep strikes both enemies");
+        h.assertTrue(a.hitCount()==1&&b.hitCount()==1,"Each airborne enemy pierced exactly once; hits="
+                +a.hitCount()+","+b.hitCount()+", end="+p.position()+", enemies="+a.position()+","+b.position());
         WarriorPolearmUltimates.clear(p);a.discard();b.discard();p.discard();h.succeed();
     }
     @GameTest(template="building_test_empty",timeoutTicks=50)

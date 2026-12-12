@@ -56,7 +56,7 @@ public final class WarriorTrail {
         long version,cachedVersion=-1;
         int budget;
         double lastSeen,lastAttack=-10000,start;
-        boolean attacking;
+        boolean attacking,compact;
         float speed=6;
         State(String weapon){this.weapon=weapon;}
     }
@@ -150,18 +150,15 @@ public final class WarriorTrail {
         if(key==null || family==null || family==WarriorWeaponFamily.BOW || !wielder.isAlive() || wielder.isSpectator()){
             STATES.remove(wielder.getId());return;
         }
-        // These authored cuts use the real held model with a short vanilla sweep at release.
-        // Clear history before both renderHeldTrail and the enlarged weapon's ghostVisibility.
+        // Travelling cuts track the real edge without enlarging the player's model.
+        boolean compact=false;
         if (wielder instanceof AbstractClientPlayer player
                 && (family==WarriorWeaponFamily.LONGSWORD || family==WarriorWeaponFamily.GREATSWORD)) {
             var active=WarriorAnimationClient.active(player.getId());
             if (active!=null || player.swinging) {
                 var action=active==null?com.tnc.tnc.warrior.WarriorAnimation.SLASH_LEFT:active.animation();
                 var clip=active==null?WarriorMartialClips.clip(action,stack):WarriorMartialClips.clip(active,stack);
-                if (clip!=null && clip.moves("bodyTravel")) {
-                    STATES.remove(player.getId());
-                    return;
-                }
+                compact=clip!=null && clip.moves("bodyTravel");
             }
         }
         Vec3 camera=mc.gameRenderer.getMainCamera().getPosition();
@@ -177,6 +174,9 @@ public final class WarriorTrail {
         double life=finishing(wielder)?profile(family).finisherLife():profile(family).life();
         while(!state.history.isEmpty() && time-state.history.peekFirst().at()>life){state.history.removeFirst();state.version++;}
         if(!attack){state.attacking=false;return;}
+        if(state.compact!=compact){
+            state.compact=compact;state.start=time;state.history.clear();state.version++;state.speed=0;
+        }
         if(!state.attacking && time-state.lastAttack>140){state.start=time;state.history.clear();state.version++;}
         state.attacking=true;state.lastAttack=time;
         var previous=state.history.peekLast();
@@ -207,7 +207,7 @@ public final class WarriorTrail {
         return new Vec3(v.x,v.y,v.z).add(camera);
     }
     static float ghostVisibility(AbstractClientPlayer player){
-        State s=STATES.get(player.getId());if(s==null)return 0;
+        State s=STATES.get(player.getId());if(s==null || s.compact)return 0;
         double t=now();
         return WarriorTrailAppearance.visibility(t-s.start,t-s.lastAttack,s.attacking && attacking(player));
     }
@@ -227,6 +227,7 @@ public final class WarriorTrail {
         double distance=camera.distanceToSqr(wielder.position());if(distance>1024)return;
         var family=WarriorWeapons.family(wielder.getMainHandItem());if(family==null || family==WarriorWeaponFamily.BOW)return;
         double time=now(),life=finishing(wielder)?profile(family).finisherLife():profile(family).life();
+        if(state.compact)life=Math.min(life,155);
         if(time-state.history.peekLast().at()>life){state.history.clear();state.curve=List.of();state.version++;return;}
         int budget=distance>144?WarriorTrailVolume.FAR_POINTS:WarriorTrailVolume.NEAR_POINTS;
         if(state.cachedVersion!=state.version || state.budget!=budget){
@@ -240,7 +241,7 @@ public final class WarriorTrail {
         String domain=com.tnc.tnc.warrior.WarriorDomainLink.activeElementId(wielder);
         if(domain!=null)element=domain;
         var style=WarriorTrailAppearance.of(key==null?"":key.getPath(),family,element);
-        double scale=wielder instanceof AbstractClientPlayer player && !WarriorPhantomRenderer.disabled()
+        double scale=!state.compact && wielder instanceof AbstractClientPlayer player && !WarriorPhantomRenderer.disabled()
                 ? Math.max(1,WarriorPhantomRenderer.scaleFor(player)) : 1;
         int variant=plumeVariant(key==null?"":key.getPath(),family);
         var out=WarriorTrailRenderType.plume(buffer,plumeFrequency(family),variant);
@@ -257,8 +258,8 @@ public final class WarriorTrail {
                         vertex(out,a,origin,ca,aa);vertex(out,b,origin,cb,ab);vertex(out,c,origin,cc,ac);vertex(out,d,origin,cd,ad);
                     }
                 };
-        WarriorTrailVolume.emit(state.curve,time,life,profile(family).outerStart(),scale,style,intensity,sink);
-        if(family!=WarriorWeaponFamily.HAMMER)WarriorBladeEcho.emit(state.curve,time,life,scale,style.core(),sink);
+        WarriorTrailVolume.emit(state.curve,time,life,state.compact?.46:profile(family).outerStart(),scale,style,intensity,sink);
+        if(!state.compact && family!=WarriorWeaponFamily.HAMMER)WarriorBladeEcho.emit(state.curve,time,life,scale,style.core(),sink);
         // 战锤下砸的"扩散影"：只看几何（最后 120 ms 锤尖掉了多少），所以任何下砸动作都会出。
         // 第一人称不画 —— 那是给别人看的、也怕和手持视图的矩阵打架。
         if(!firstPerson){

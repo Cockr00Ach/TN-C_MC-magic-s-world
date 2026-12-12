@@ -35,9 +35,7 @@ public final class LibraryArchmage extends PathfinderMob implements GeoEntity {
     public static final BlockPos POST = AstralHall.ARCHMAGE;
     private static final UUID KEEPER = UUID.fromString("4679475e-ce25-4321-9ee4-5489d5e68f0a");
     private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("tnc","astral_archmage");
-    public static final EntityType<LibraryArchmage> TYPE = EntityType.Builder
-            .of(LibraryArchmage::new, MobCategory.MISC).sized(.7f, 2.12f).clientTrackingRange(10)
-            .fireImmune().build(ID.toString());
+    public static EntityType<LibraryArchmage> TYPE;
     private static final String PREFIX = "animation.astral_archmage.";
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop(PREFIX + "idle");
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -59,7 +57,11 @@ public final class LibraryArchmage extends PathfinderMob implements GeoEntity {
     @Mod.EventBusSubscriber(modid="tnc",bus=Mod.EventBusSubscriber.Bus.MOD)
     public static final class Registration {
         @SubscribeEvent public static void entity(RegisterEvent event) {
-            event.register(Registries.ENTITY_TYPE, h -> h.register(ID, TYPE));
+            event.register(Registries.ENTITY_TYPE, h -> {
+                TYPE = EntityType.Builder.of(LibraryArchmage::new, MobCategory.MISC)
+                        .sized(.7f, 2.12f).clientTrackingRange(10).fireImmune().build(ID.toString());
+                h.register(ID, TYPE);
+            });
         }
         @SubscribeEvent public static void attributes(EntityAttributeCreationEvent event) {
             event.put(TYPE, createMobAttributes().add(Attributes.MAX_HEALTH, 40)

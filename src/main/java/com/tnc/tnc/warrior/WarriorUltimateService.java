@@ -17,7 +17,7 @@ import com.tnc.tnc.warrior.WarriorDomainLink;
 /** Finite server-owned cast; never modifies the persistent invulnerable player flag. */
 @Mod.EventBusSubscriber(modid="tnc")
 public final class WarriorUltimateService {
-    private record Cast(WarriorUltimates.Art art,long start,ItemStack weapon,int slot,float yaw,
+    private record Cast(WarriorUltimates.Art art,long start,ItemStack weapon,int slot,float yaw,boolean elementalVolley,
                         net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {}
     private static final Map<UUID,Cast> ACTIVE=new HashMap<>();
     private static final Map<UUID,WarriorUltimateInput> INPUT=new HashMap<>();
@@ -44,8 +44,11 @@ public final class WarriorUltimateService {
         state.finisherUntil=now+WarriorUltimates.DURATION;
         p.getPersistentData().remove(READY);
         WarriorSwordUltimate.clear(p);WarriorPolearmUltimates.clear(p);
-        ACTIVE.put(p.getUUID(),new Cast(art,now,weapon,p.getInventory().selected,p.getYRot(),p.level().dimension()));
-        WarriorAnimationPacket.broadcast(p,WarriorAnimation.ULTIMATE,WarriorUltimates.DURATION);
+        var cast=new Cast(art,now,weapon,p.getInventory().selected,p.getYRot(),
+                WarriorWeapons.family(weapon)==WarriorWeaponFamily.BOW && WarriorSpecialUltimates.elemental(p),p.level().dimension());
+        ACTIVE.put(p.getUUID(),cast);
+        WarriorAnimationPacket.broadcast(p,WarriorAnimation.ULTIMATE,WarriorUltimates.DURATION,
+                WarriorAnimationPacket.START,cast.elementalVolley()?WarriorAnimationPacket.ELEMENTAL_VOLLEY:-1);
         p.displayClientMessage(net.minecraft.network.chat.Component.literal("✦ "+art.name()+" · "+art.description()),true);
         return true;
     }
@@ -68,7 +71,7 @@ public final class WarriorUltimateService {
         if(WarriorPolearmUltimates.tick(p,(int)age))return;
         if(WarriorWeapons.family(p.getMainHandItem())==WarriorWeaponFamily.LONGSWORD){WarriorSwordUltimate.tick(p,(int)age);return;}
         if(WarriorWeapons.family(p.getMainHandItem())==WarriorWeaponFamily.GREATSWORD){p.setDeltaMovement(0,0,0);p.fallDistance=0;WarriorSpecialUltimates.heavy(p,(int)age);return;}
-        if(WarriorWeapons.family(p.getMainHandItem())==WarriorWeaponFamily.BOW && WarriorSpecialUltimates.elemental(p)){WarriorSpecialUltimates.bow(p,(int)age);return;}
+        if(c.elementalVolley()){WarriorSpecialUltimates.bow(p,(int)age);return;}
         for(int i=0;i<c.art().strokes().size();i++){
             var s=c.art().strokes().get(i);if(age==s.tick())strike(p,c,s,i==c.art().strokes().size()-1);
         }

@@ -77,6 +77,7 @@ public final class WarriorComboKeys {
     static boolean combatReady(Minecraft minecraft) {
         return minecraft != null && minecraft.player != null && minecraft.level != null
                 && minecraft.screen == null && minecraft.getOverlay() == null && minecraft.isWindowActive()
+                && !WarriorUltimateCamera.filming(minecraft)
                 && TemperingClient.enrolled()
                 && !com.tnc.tnc.bronze.BronzeTwinWeapon.blocked(minecraft.player)
                 && WarriorWeapons.family(minecraft.player.getMainHandItem()) != null;

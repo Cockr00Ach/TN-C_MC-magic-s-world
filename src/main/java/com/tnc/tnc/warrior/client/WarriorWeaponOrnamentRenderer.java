@@ -20,9 +20,12 @@ public final class WarriorWeaponOrnamentRenderer {
         var mc=Minecraft.getInstance();if(mc.level==null || mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(entity.position())>1024)return;
         var id=ForgeRegistries.ITEMS.getKey(stack.getItem());if(id==null || !id.getNamespace().equals("tnc"))return;
         var active=WarriorAnimationClient.active(entity.getId());
-        boolean energized=entity.isUsingItem() || active!=null && (active.hold() || active.animation().finisher());
-        var boxes=WarriorWeaponOrnaments.build(id.getPath(),mc.level.getGameTime()+mc.getFrameTime(),energized);
-        if(boxes.isEmpty())return;
+        boolean using=entity.getUseItem()==stack;
+        boolean energized=using || active!=null && (active.hold() || active.animation().finisher());
+        double ticks=mc.level.getGameTime()+(double)mc.getFrameTime();
+        double draw=using?(entity.getTicksUsingItem()+mc.getFrameTime())/20.0:0;
+        var boxes=WarriorWeaponOrnaments.build(id.getPath(),ticks,energized,draw);
+        if(boxes.isEmpty() && !HeldWeaponLight.standalone(id.getPath()))return;
         var model=mc.getItemRenderer().getModel(stack,mc.level,entity,entity.getId()+context.ordinal());
         pose.pushPose();
         try {
@@ -31,6 +34,7 @@ public final class WarriorWeaponOrnamentRenderer {
             // A colour-only translucent trail cannot occlude an item batch flushed later.
             var out=WarriorWeaponOrnamentRenderType.buffer(buffers);
             for(var box:boxes)cube(out,pose,box,1f);
+            new HeldWeaponLight(pose,buffers,ticks,energized).draw(id.getPath(),boxes);
         } finally {pose.popPose();}
     }
     static void cube(VertexConsumer out,PoseStack pose,WarriorWeaponOrnaments.Box b) {

@@ -29,7 +29,11 @@ public final class WarriorWeaponRankGameTests {
             var family = WarriorWeapons.family(stack);
             helper.assertTrue(family != null && WarriorCombos.forFamily(family).size() == 7,
                     id + " must support all seven ranked slots");
-            if (!weapon.id().equals("spear")) {
+            // The five documented creative grants use rank-five family moves without a crafting recipe.
+            if (Set.of("mythic_zhulong","mythic_sumeru","mythic_yinglong","mythic_thunder","mythic_solar_bow").contains(weapon.id())) {
+                helper.assertTrue(weapon.rank()==5 && WarriorUltimates.forId(id.toString())!=null,
+                        id + " must have a rank-five ultimate");
+            } else if (!weapon.id().equals("spear")) {
                 helper.assertTrue(helper.getLevel().getRecipeManager().byKey(id).isPresent(), id + " must have a survival recipe");
             }
             ranks.computeIfAbsent(weapon.branch(), branch -> new HashSet<>()).add(weapon.rank());

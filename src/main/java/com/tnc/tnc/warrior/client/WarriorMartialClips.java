@@ -45,7 +45,7 @@ final class WarriorMartialClips {
         var cue=com.tnc.tnc.warrior.WarriorActionCue.of(active.slot());
         String label=null;
         if(cue!=null)label=cue.name();
-        else if(active.slot()==63 && active.animation()==WarriorAnimation.ULTIMATE)label="ULTIMATE_ELEMENTAL";
+        else if(active.slot()==com.tnc.tnc.warrior.WarriorAnimationPacket.ELEMENTAL_VOLLEY && active.animation()==WarriorAnimation.ULTIMATE)label="ULTIMATE_ELEMENTAL";
         else if(active.returnCut() && active.horizontalItem().equals(returnKey(stack)))label="SLASH_HORIZONTAL_RETURN";
         else if(active.slot()>=0)label="SLOT_"+active.slot();
         if(label!=null) {

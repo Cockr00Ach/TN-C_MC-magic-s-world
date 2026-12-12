@@ -25,6 +25,33 @@ public final class WarriorBowUltimateGameTests {
         arrow.getPersistentData().putBoolean("TncSeekingUltimate",true);h.getLevel().addFreshEntity(arrow);return arrow;
     }
     @GameTest(template="building_test_empty",timeoutTicks=40)
+    public static void volleySpawnsTwentyThenExactlyThreeWithoutRecursiveSpawns(GameTestHelper h){
+        var p=AdventureGameTests.player(h);
+        p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(com.tnc.tnc.TNMod.STORM_BOW.get()));
+        var level=h.getLevel();
+        try {
+            for(int age=26;age<=83;age++)WarriorSpecialUltimates.bow(p,age);
+            var area=p.getBoundingBox().inflate(5);
+            var volley=level.getEntitiesOfClass(WarriorArrowEntity.class,area,a->a.getOwner()==p);
+            h.assertTrue(volley.size()==20,"Expected 20 seeking arrows, got "+volley.size());
+            var shot=new WarriorArrowEntity(level,p,0);
+            level.addFreshEntity(shot);
+            var arrows=level.getEntitiesOfClass(WarriorArrowEntity.class,area,a->a.getOwner()==p);
+            h.assertTrue(arrows.size()==23,"Each post-cast shot adds exactly three arrows");
+            for(var a:arrows){
+                h.assertTrue(a.getPersistentData().getBoolean("TncSeekingUltimate"),"Every arrow is guided");
+                a.getPersistentData().putLong("TncSeekingExpiresAt",level.getGameTime());
+            }
+            guide(h);
+            h.assertTrue(arrows.stream().allMatch(WarriorArrowEntity::isRemoved),"Whole expired volley cleared in one tick");
+        } finally {
+            for(var a:level.getEntitiesOfClass(WarriorArrowEntity.class,p.getBoundingBox().inflate(5),a->a.getOwner()==p))a.discard();
+            p.discard();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="building_test_empty",timeoutTicks=40)
     public static void homingKeepsItsTargetAndImmediatelyStopsSteeringThroughWall(GameTestHelper h){
         // Stay in this template's compact column, above other parallel combat fixtures.
         var center=BlockPos.containing(h.absoluteVec(new Vec3(2,0,2)));int y=h.getLevel().getMaxBuildHeight()-12;

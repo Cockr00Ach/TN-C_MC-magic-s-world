@@ -7,6 +7,33 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class WarriorUltimateTest {
+    @Test void catalogueRoutesAllSevenBranchesIncludingMythicNames(){
+        var seen=EnumSet.noneOf(WarriorWeaponRanks.Branch.class);
+        for(var entry:WarriorWeaponRanks.catalogue()){
+            seen.add(entry.branch());
+            var art=WarriorUltimates.forId("tnc:"+entry.id());
+            assertNotNull(art,entry.id());
+            assertEquals(10,art.keys().length(),entry.id());
+            assertFalse(art.strokes().isEmpty(),entry.id());
+            String expected=switch(entry.branch()){
+                case SPEAR -> "spear";
+                case SCYTHE -> "scythe";
+                case HALBERD -> "halberd";
+                default -> "";
+            };
+            assertEquals(expected,WarriorPolearmUltimates.kindForId("tnc",entry.id()),entry.id());
+        }
+        assertEquals(EnumSet.allOf(WarriorWeaponRanks.Branch.class),seen);
+    }
+    @Test void elementalVolleyIsCarriedByTheUltimatePacket(){
+        var buf=new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+        try {
+            var packet=new WarriorAnimationPacket(17,(byte)WarriorAnimation.ULTIMATE.id(),
+                    WarriorUltimates.DURATION,(byte)WarriorAnimationPacket.START,WarriorAnimationPacket.ELEMENTAL_VOLLEY);
+            packet.encode(buf);
+            assertEquals(packet,WarriorAnimationPacket.decode(buf));
+        } finally {buf.release();}
+    }
     @Test void everyWeaponHasUniqueChoreographyAndTenTapInput(){
         Set<String> keys=new HashSet<>(),names=new HashSet<>(),moves=new HashSet<>();
         assertEquals(31,WarriorUltimates.all().size());

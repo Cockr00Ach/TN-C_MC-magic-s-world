@@ -86,11 +86,12 @@ public final class WarriorSpecialUltimates {
   var level=(net.minecraft.server.level.ServerLevel)e.level;long now=level.getGameTime();
   // Tick-local ownership prevents stale entity references across unloads, logouts or dimensions.
   var ownerTargets=new java.util.HashMap<java.util.UUID,OwnerTargets>();
+  var expired=new java.util.ArrayList<net.minecraft.world.entity.projectile.AbstractArrow>();
   for(var entity:level.getAllEntities())if(entity instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow&&arrow.getPersistentData().getBoolean(SEEKING)){
    var tag=arrow.getPersistentData();
    if(!tag.contains(EXPIRES))tag.putLong(EXPIRES,now+Math.max(0,MAX_LIFE-arrow.tickCount));
    if(arrow.tickCount>=MAX_LIFE||now>=tag.getLong(EXPIRES)||arrow.onGround()||stopped(arrow,now)
-           ||!(arrow.getOwner() instanceof ServerPlayer owner)||!owner.isAlive()||owner.level()!=level){arrow.discard();continue;}
+           ||!(arrow.getOwner() instanceof ServerPlayer owner)||!owner.isAlive()||owner.level()!=level){expired.add(arrow);continue;}
    var choices=ownerTargets.computeIfAbsent(owner.getUUID(),id->candidates(owner));
    net.minecraft.world.entity.LivingEntity target=null;
    if(tag.hasUUID(TARGET)&&level.getEntity(tag.getUUID(TARGET)) instanceof net.minecraft.world.entity.LivingEntity cached
@@ -100,5 +101,7 @@ public final class WarriorSpecialUltimates {
    if(target!=null){Vec3 desired=target.getBoundingBox().getCenter().subtract(arrow.position()).normalize().scale(1.8);arrow.setDeltaMovement(arrow.getDeltaMovement().scale(.75).add(desired.scale(.25)));}
    if(arrow.tickCount%2==0)WarriorSwordFx.send(owner,arrow.position().subtract(arrow.getDeltaMovement().scale(2)),arrow.position(),3);
   }
+  // Removing an entity can mutate the live level iterator.
+  for(var arrow:expired)arrow.discard();
  }
 }

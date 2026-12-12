@@ -7,15 +7,26 @@ import com.google.gson.GsonBuilder;
 import static org.junit.jupiter.api.Assertions.*;
 
 class WarriorWeaponOrnamentsTest {
-    private static final List<String> IDS=List.of("dragon_sword","frost_katana","star_rapier","crimson_warblade",
-            "doom_scythe","earthshaker_hammer","sky_halberd","bow","moon_bow","storm_bow","ember_bow");
+    private static final List<String> IDS=WarriorWeaponRanks.catalogue().stream()
+            .map(WarriorWeaponRanks.Entry::id).toList();
+    @Test void bowDrawIsContinuousAndStopsGrowingAtFullCharge() {
+        for(String id:IDS)if(id.endsWith("bow")) {
+            var idle=WarriorWeaponOrnaments.build(id,77,true,0);
+            var half=WarriorWeaponOrnaments.build(id,77,true,.5);
+            var full=WarriorWeaponOrnaments.build(id,77,true,1);
+            assertTrue(idle.size()<half.size(),id);
+            assertNotEquals(half.get(0),full.get(0),id);
+            assertEquals(full,WarriorWeaponOrnaments.build(id,77,true,2),id);
+        }
+    }
     @Test void ornamentsAreBoundedFiniteVolumesAndAnimateWithoutAccumulating() throws Exception {
         var frames=new LinkedHashMap<String,Object>();
         for(String id:IDS) {
-            var first=WarriorWeaponOrnaments.build(id,0,false);
+            // The travelling dragons are hidden between passes. Sample during the ascent.
+            var first=WarriorWeaponOrnaments.build(id,26,false);
             assertFalse(first.isEmpty(),id);assertTrue(first.size()<160,id);
             assertNotEquals(first,WarriorWeaponOrnaments.build(id,33,false),id+" must move");
-            for(double t:new double[]{0,1,40,10000,100000000})for(boolean active:new boolean[]{false,true}) {
+            for(double t:new double[]{0,1,23,30,40,55,69,80,10000,100000000})for(boolean active:new boolean[]{false,true}) {
                 var boxes=WarriorWeaponOrnaments.build(id,t,active);
                 assertTrue(boxes.size()<160,id);
                 for(var b:boxes) {

@@ -99,7 +99,9 @@ public final class WarriorComboAnimations {
             {"/assets/tnc/animations/entity/warrior_ultimates.json"},
             {"/assets/tnc/animations/entity/warrior_signatures.json"},
             {"/assets/tnc/animations/entity/warrior_performance.json"},
-            {"/assets/tnc/animations/entity/traditional_martial_arts.json"}};
+            {"/assets/tnc/animations/entity/traditional_martial_arts.json"},
+            {"/assets/tnc/animations/entity/warrior_wushu_motion.json"},
+            {"/assets/tnc/animations/entity/warrior_wushu_motion_2.json"}};
 
     private static final float[] ZERO = {0f, 0f, 0f};
 

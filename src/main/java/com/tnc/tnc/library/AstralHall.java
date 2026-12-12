@@ -24,7 +24,7 @@ public final class AstralHall {
     private static final List<String> EAST = List.of("fire", "earth", "lightning");
     private static final List<String> LABELS = List.of("water", "fire", "wind", "earth", "light",
             "lightning", "dark", "tutorial", "exit", "ancient", "time");
-    static final Block CORE = new CoreBlock();
+    static Block CORE;
     public static net.minecraft.world.level.block.entity.BlockEntityType<Orrery> ORRERY;
     private AstralHall() {}
 
@@ -32,6 +32,7 @@ public final class AstralHall {
     public static void register(RegisterEvent event) {
         event.register(Registries.CHUNK_GENERATOR, lookup -> lookup.register(ID, AstralHallGenerator.CODEC));
         event.register(Registries.BLOCK, lookup -> {
+            CORE = new CoreBlock();
             lookup.register(id("core"), CORE);
             for (String decoration : List.of("folios", "folios_open", "reading_lamp")) {
                 BlockBehaviour.Properties props = BlockBehaviour.Properties.copy(Blocks.DARK_OAK_PLANKS).noOcclusion().noCollission();
