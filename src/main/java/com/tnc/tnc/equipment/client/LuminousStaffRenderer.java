@@ -29,8 +29,8 @@ public final class LuminousStaffRenderer extends BlockEntityWithoutLevelRenderer
         }
     }
     private record Face(Vector3f[] points,float[][] uv,Vector3f normal,int material,boolean glow){}
-    private record Group(List<Face> faces,String motion,Vector3f pivot,float phase){}
-    private record Staff(List<Group> groups,Vector3f core,Vector3f grip,float[] color,int tier,int moteCount,boolean crescent,boolean scarlet,List<Vector3f> crownContacts,ResourceLocation base,ResourceLocation emission){}
+    private record Group(List<Face> faces,String motion,Vector3f pivot,float phase,StaffModelAnimation animation){}
+    private record Staff(List<Group> groups,Vector3f core,Vector3f grip,float[] color,int tier,int moteCount,boolean crescent,boolean scarlet,StaffModelAnimation.Clip animation,List<Vector3f> crownContacts,ResourceLocation base,ResourceLocation emission){}
     private static final Map<String,Staff> CACHE=new HashMap<>();
     private static final class ShaderPack {
         private static Object api;
@@ -54,7 +54,18 @@ public final class LuminousStaffRenderer extends BlockEntityWithoutLevelRenderer
         try(var reader=mc.getResourceManager().getResourceOrThrow(location).openAsReader()){
             var json=JsonParser.parseReader(reader).getAsJsonObject();
             var lists=new LinkedHashMap<String,List<Face>>();var metadata=new HashMap<String,JsonObject>();
-            for(var raw:json.getAsJsonArray("surfaces")){
+            var surfaces = new JsonArray();
+            surfaces.addAll(json.getAsJsonArray("surfaces"));
+            StaffModelAnimation.Clip animation = null;
+            if (json.has("tnc_animation")) {
+                var motionPath = ResourceLocation.parse(json.get("tnc_animation").getAsString());
+                try (var motionReader = mc.getResourceManager().getResourceOrThrow(motionPath).openAsReader()) {
+                    var motion = JsonParser.parseReader(motionReader).getAsJsonObject();
+                    surfaces.addAll(motion.getAsJsonArray("surfaces"));
+                    animation = StaffModelAnimation.read(motion);
+                }
+            }
+            for(var raw:surfaces){
                 var f=raw.getAsJsonObject();String part=f.get("part").getAsString();
                 String key=part+(f.has("pivot")?f.get("pivot").toString():"");
                 var points=new Vector3f[4];var uv=new float[4][2];
@@ -65,7 +76,8 @@ public final class LuminousStaffRenderer extends BlockEntityWithoutLevelRenderer
                 lists.computeIfAbsent(key,k->new ArrayList<>()).add(new Face(points,uv,normal,f.get("material").getAsInt(),f.has("glow")&&f.get("glow").getAsBoolean()));
                 metadata.put(key,f);
             }
-            var groups=new ArrayList<Group>();lists.forEach((key,faces)->{var f=metadata.get(key);groups.add(new Group(List.copyOf(faces),f.has("motion")?f.get("motion").getAsString():"",f.has("pivot")?vector(f.getAsJsonArray("pivot")):new Vector3f(),f.has("phase")?f.get("phase").getAsFloat():0));});
+            var tracks = animation == null ? Map.<String, StaffModelAnimation>of() : animation.parts();
+            var groups=new ArrayList<Group>();lists.forEach((key,faces)->{var f=metadata.get(key);groups.add(new Group(List.copyOf(faces),f.has("motion")?f.get("motion").getAsString():"",f.has("pivot")?vector(f.getAsJsonArray("pivot")):new Vector3f(),f.has("phase")?f.get("phase").getAsFloat():0, tracks.get(f.get("part").getAsString())));});
             var c=json.getAsJsonArray("tnc_color");
             var grip=json.has("tnc_grip")?vector(json.getAsJsonArray("tnc_grip")):new Vector3f(.5f,.3125f,.5f);
             int tier = json.get("tnc_tier").getAsInt();
@@ -87,7 +99,7 @@ public final class LuminousStaffRenderer extends BlockEntityWithoutLevelRenderer
                     ? crownContacts(groups, core) : List.<Vector3f>of();
             return new Staff(List.copyOf(groups), core, grip,
                 new float[]{c.get(0).getAsFloat()/255, c.get(1).getAsFloat()/255, c.get(2).getAsFloat()/255},
-                tier, moteCount, crescent, scarlet, contacts,
+                tier, moteCount, crescent, scarlet, animation, contacts,
                 ResourceLocation.parse("tnc:textures/item/wands/held/" + id + ".png"),
                 ResourceLocation.parse("tnc:textures/item/wands/held/" + id + "_emission.png"));
         }catch(Exception e){throw new IllegalStateException("Cannot load authored staff "+id,e);}
@@ -232,6 +244,7 @@ private static final ResourceLocation CYAN_FIRE =
                 && (mc.player.getMainHandItem() == stack || mc.player.getOffhandItem() == stack)
                 ? LightningCastFx.localCharge() : 0;
         int flameFrame = Math.floorMod((int)Math.floor((time % 40) * 1.6), 64);
+        double animationTime = staff.animation == null ? 0 : staff.animation.seconds(time);
         for(int layer=0;layer<2;layer++)for(var group:staff.groups){
             pose.pushPose();
             boolean moon=staff.crescent&&group.motion.startsWith("scarlet_");
@@ -239,7 +252,9 @@ private static final ResourceLocation CYAN_FIRE =
             boolean dust=dawn||(moon&&!group.motion.equals("scarlet_veil"));
             double descent=dawn?time*.0072+group.phase:0;
             descent-=Math.floor(descent);
-            if(dawn){
+            if(group.animation != null){
+                group.animation.apply(pose, animationTime);
+            }else if(dawn){
                 double sway=Math.sin(time*.038+group.phase*3);
                 pose.translate(.034*sway,.19-.38*descent,.014*Math.cos(time*.031+group.phase));
                 pivot(pose,group.pivot,(float)(time*.011+group.phase+.20*sway));
@@ -309,7 +324,7 @@ private static final ResourceLocation CYAN_FIRE =
                 discharge(buffers, pose, staff.crownContacts.get(i), i, staff, time, charge, exposure, firstPerson);
             }
         }
-        if (staff.moteCount == 0 && !(lightning && charge > 0)) return;
+        if (staff.animation != null || (staff.moteCount == 0 && !(lightning && charge > 0))) return;
         var glow=buffers.getBuffer(StaffGlow.TYPE);var c=staff.color;
         if (lightning) {
             lightningEnergy(glow, pose, staff, time, exposure, charge, firstPerson);
