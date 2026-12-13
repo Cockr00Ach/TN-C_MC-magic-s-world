@@ -27,7 +27,7 @@ class WarriorHoldPacketTest {
     @Test
     void inputStagesSurviveTheWire() {
         for (int mode : new int[]{WarriorComboInputPacket.TAP, WarriorComboInputPacket.HOLD,
-                WarriorComboInputPacket.RELEASE, WarriorComboInputPacket.KEEPALIVE,WarriorComboInputPacket.CHARGE_START}) {
+                WarriorComboInputPacket.RELEASE, WarriorComboInputPacket.KEEPALIVE,WarriorComboInputPacket.CHARGE_START, WarriorComboInputPacket.PARRY_START, WarriorComboInputPacket.PARRY_RELEASE, WarriorComboInputPacket.PARRY_KEEPALIVE}) {
             FriendlyByteBuf out = new FriendlyByteBuf(Unpooled.buffer());
             new WarriorComboInputPacket(WarriorMove.RIGHT.ordinal(), mode).encode(out);
             WarriorComboInputPacket back = WarriorComboInputPacket.decode(out);

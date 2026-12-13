@@ -9,6 +9,9 @@ import com.tnc.tnc.warrior.WarriorStepPacket;
 import com.tnc.tnc.warrior.WarriorWeapons;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.item.Item;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
@@ -45,7 +48,7 @@ public final class WarriorComboKeys {
     public static final KeyMapping RIGHT = new KeyMapping("key.tnc.combo_right",
             KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_E, "key.categories.tnc");
     /**
-     * 战斗步法：<b>按下即中断自己的动作</b>、短按冲一大段、长按小步+加速跑。
+     * 战斗步法：<b>按下即中断自己的动作</b>、短按冲一大段、长按接加速跑。
      *
      * <p><b>默认左 Ctrl，不是 Shift</b>：Shift 是原版潜行键，同一个键既潜行又冲刺必然冲突
      * ——按住 Shift 想蹲，结果人冲出去了。所以步法单独占一个键，潜行保持原版，两边都不打架。
@@ -60,14 +63,24 @@ public final class WarriorComboKeys {
     public static final KeyMapping BOW_HORIZONTAL = new KeyMapping("key.tnc.bow_charge_z",
             KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.tnc");
     private static final WarriorRightChargeInput CHARGE=new WarriorRightChargeInput();
-    private static final int KEEPALIVE_TICKS=10;
+    private static final WarriorParryInput PARRY=new WarriorParryInput();
     private static long tick;
     private static boolean rightWasDown,stepWasDown;
     private WarriorComboKeys(){}
 
-    private static long rightDownAt = -1;
-    private static boolean rightHeldSent;
-    private static long rightKeepAlive;
+    private record InputOwner(LocalPlayer player, ClientLevel level, int slot, Item item) {
+        InputOwner(Minecraft minecraft) {
+            this(minecraft.player, minecraft.level, minecraft.player.getInventory().selected,
+                    minecraft.player.getMainHandItem().getItem());
+        }
+
+        boolean matches(Minecraft minecraft) {
+            return player == minecraft.player && level == minecraft.level
+                    && slot == player.getInventory().selected && item == player.getMainHandItem().getItem();
+        }
+    }
+
+    private static InputOwner chargeOwner,parryOwner;
 
     private static long stepDownAt = -1;
     private static boolean stepPending;
@@ -76,6 +89,7 @@ public final class WarriorComboKeys {
     /** 现在该不该把 Q/E 当出招：在游戏里、没开界面、有战士天赋、手持武器。 */
     static boolean combatReady(Minecraft minecraft) {
         return minecraft != null && minecraft.player != null && minecraft.level != null
+                && minecraft.player.isAlive() && !minecraft.player.isSpectator()
                 && minecraft.screen == null && minecraft.getOverlay() == null && minecraft.isWindowActive()
                 && !WarriorUltimateCamera.filming(minecraft)
                 && TemperingClient.enrolled()
@@ -89,7 +103,7 @@ public final class WarriorComboKeys {
             return LEFT.isDown();
         }
         if (move == WarriorMove.RIGHT) {
-            return RIGHT.isDown();
+            return PARRY.active();
         }
         if (move == WarriorMove.HORIZONTAL) {
             return CHARGE.active();
@@ -105,7 +119,7 @@ public final class WarriorComboKeys {
         tick++;
         var minecraft = Minecraft.getInstance();
         if (minecraft.player == null) {
-            CHARGE.cancel(false);rightDownAt=-1;rightHeldSent=false;stepPending=false;rightWasDown=false;
+            resetInput();
             return;
         }
         boolean ready = combatReady(minecraft);
@@ -118,15 +132,25 @@ public final class WarriorComboKeys {
             swallowConflicts(minecraft.options, RIGHT);
         }
 
-        var action=CHARGE.update(minecraft.options.keyUse.isDown(),ready&&!minecraft.player.isShiftKeyDown(),tick);
+        boolean charged=CHARGE.held();
+        var action=CHARGE.update(chargeDown(minecraft),ready&&chargeOwner!=null&&chargeOwner.matches(minecraft),tick);
         switch(action){
             case HOLD->WarriorComboInputPacket.send(WarriorMove.HORIZONTAL,WarriorComboInputPacket.HOLD);
             case KEEPALIVE->WarriorComboInputPacket.send(WarriorMove.HORIZONTAL,WarriorComboInputPacket.KEEPALIVE);
-            case RELEASE->WarriorComboInputPacket.send(WarriorMove.HORIZONTAL,WarriorComboInputPacket.RELEASE);
-            case CANCEL->WarriorStepPacket.send(WarriorStepPacket.CANCEL);
+            case RELEASE->{if(charged)WarriorComboInputPacket.send(WarriorMove.HORIZONTAL,WarriorComboInputPacket.RELEASE);else WarriorComboInputPacket.send(WarriorMove.LEFT);}
+            case CANCEL->{if(charged)WarriorStepPacket.send(WarriorStepPacket.CANCEL);}
             default->{}
         }
-        if(!ready){rightDownAt=-1;rightHeldSent=false;stepPending=false;}
+        if(!CHARGE.active())chargeOwner=null;
+        var parry=PARRY.update(minecraft.options.keyUse.isDown(),ready&&!minecraft.player.isShiftKeyDown()
+                &&parryOwner!=null&&parryOwner.matches(minecraft),tick);
+        switch(parry){
+            case RELEASE->WarriorComboInputPacket.send(WarriorMove.RIGHT,WarriorComboInputPacket.PARRY_RELEASE);
+            case KEEPALIVE->WarriorComboInputPacket.send(WarriorMove.RIGHT,WarriorComboInputPacket.PARRY_KEEPALIVE);
+            default->{}
+        }
+        if(!PARRY.active())parryOwner=null;
+        if(!ready)stepPending=false;
         boolean sameKey = LEFT.getKey().equals(RIGHT.getKey());
         boolean rightNow = !sameKey && RIGHT.isDown();
         boolean stepNow = STEP.isDown();
@@ -136,64 +160,24 @@ public final class WarriorComboKeys {
         drainClicks(STEP);
 
         if (rightNow && !rightWasDown) {
-            rightDownAt = ready?tick:-1;
-            rightHeldSent = false;
-            if (ready) {
-                cancelCharge();
-                WarriorComboInputPacket.send(WarriorMove.RIGHT);
-            }
+            if (ready) pressMove(WarriorMove.RIGHT);
         }
         if (stepNow && !stepWasDown) {
-            // 按下那一瞬间先发"只中断"：立刻停下自己的动作，不等松手
-            stepPending = ready;
+            stepPending = ready && WarriorComboClient.dodgeCooldown()==0;
             stepDownAt = tick;
-            stepCharged = false;
-            if (ready) {
-                CHARGE.cancel(minecraft.options.keyUse.isDown());
-                WarriorStepPacket.send(WarriorStepPacket.CANCEL);
+            if (stepPending) {
+                cancelParry(minecraft.options.keyUse.isDown());
+                CHARGE.cancel(chargeDown(minecraft));
+                chargeOwner=null;
+                WarriorStepPacket.send(WarriorStepPacket.TAP);
             }
         }
         rightWasDown = rightNow;
         stepWasDown = stepNow;
-
-        // E：同上
-        if (rightDownAt >= 0) {
-            if (!rightNow) {
-                if (rightHeldSent && ready) {
-                    WarriorComboInputPacket.send(WarriorMove.RIGHT, WarriorComboInputPacket.RELEASE);
-                }
-                rightDownAt = -1;
-                rightHeldSent = false;
-            } else if (!rightHeldSent) {
-                if (tick - rightDownAt >= ComboTracker.HOLD_TICKS) {
-                    if (ready) {
-                        WarriorComboInputPacket.send(WarriorMove.RIGHT, WarriorComboInputPacket.HOLD);
-                    }
-                    rightHeldSent = true;
-                    rightKeepAlive = tick;
-                }
-            } else if (tick - rightKeepAlive >= KEEPALIVE_TICKS) {
-                if (ready) {
-                    WarriorComboInputPacket.send(WarriorMove.RIGHT, WarriorComboInputPacket.KEEPALIVE);
-                }
-                rightKeepAlive = tick;
-            }
-        }
-
-        // 战斗步法：松手（短按）→ 冲一大段；按住够久（长按）→ 一小段 + 加速跑。
-        if (stepPending) {
-            if (!STEP.isDown()) {
-                if (ready) {
-                    WarriorStepPacket.send(WarriorStepPacket.TAP);
-                }
-                stepPending = false;
-            } else if (!stepCharged && tick - stepDownAt >= ComboTracker.HOLD_TICKS) {
-                if (ready) {
-                    WarriorStepPacket.send(WarriorStepPacket.HOLD);
-                }
-                stepCharged = true;
-                stepPending = false;
-            }
+        if (!ready || !stepNow) stepPending=false;
+        if (stepPending && tick-stepDownAt>=ComboTracker.HOLD_TICKS) {
+            WarriorStepPacket.send(WarriorStepPacket.SPRINT);
+            stepPending=false;
         }
     }
 
@@ -204,18 +188,70 @@ public final class WarriorComboKeys {
         }
     }
 
+    private static boolean chargeDown(Minecraft minecraft) {
+        var key=LEFT.getKey();
+        return key.getType()==InputConstants.Type.MOUSE
+                ? GLFW.glfwGetMouseButton(minecraft.getWindow().getWindow(),key.getValue())==GLFW.GLFW_PRESS
+                : LEFT.isDown();
+    }
+
     private static void cancelCharge(){
         if(CHARGE.active()){
-            CHARGE.cancel(Minecraft.getInstance().options.keyUse.isDown());
-            WarriorStepPacket.send(WarriorStepPacket.CANCEL);
+            boolean charged=CHARGE.held();
+            CHARGE.cancel(chargeDown(Minecraft.getInstance()));
+            chargeOwner=null;
+            if(charged)WarriorStepPacket.send(WarriorStepPacket.CANCEL);
         }
+    }
+
+    private static void cancelParry(boolean down) {
+        if(PARRY.cancel(down))WarriorComboInputPacket.send(WarriorMove.RIGHT,WarriorComboInputPacket.PARRY_RELEASE);
+        parryOwner=null;
+    }
+
+    private static void pressMove(WarriorMove move) {
+        var minecraft=Minecraft.getInstance();
+        cancelParry(minecraft.options.keyUse.isDown());
+        // Resolve overlapping taps in press order before the next combo key.
+        if(CHARGE.active()&&!CHARGE.held())releaseQ(minecraft);
+        cancelCharge();
+        if(move==WarriorMove.LEFT){
+            if(CHARGE.begin(tick))chargeOwner=new InputOwner(minecraft);
+        }else WarriorComboInputPacket.send(move);
+    }
+
+    private static void releaseQ(Minecraft mc){
+        boolean held=CHARGE.held();
+        var action=CHARGE.update(false,combatReady(mc)&&chargeOwner!=null&&chargeOwner.matches(mc),tick);
+        chargeOwner=null;
+        if(action==WarriorRightChargeInput.Action.RELEASE){
+            if(held)WarriorComboInputPacket.send(WarriorMove.HORIZONTAL,WarriorComboInputPacket.RELEASE);
+            else WarriorComboInputPacket.send(WarriorMove.LEFT);
+        }else if(action==WarriorRightChargeInput.Action.CANCEL&&held)WarriorStepPacket.send(WarriorStepPacket.CANCEL);
+    }
+
+    private static void resetInput() {
+        CHARGE.cancel(false);
+        PARRY.cancel(false);
+        chargeOwner=null;
+        parryOwner=null;
+        stepPending=false;
+        rightWasDown=false;
+        stepWasDown=false;
     }
     /** Physical press events retain very short Q/Z taps that polling isDown can miss. */
     @SubscribeEvent public static void key(InputEvent.Key event){
-        if(event.getAction()!=GLFW.GLFW_PRESS || !combatReady(Minecraft.getInstance()))return;
+        var minecraft=Minecraft.getInstance();
+        if(event.getAction()==GLFW.GLFW_RELEASE&&LEFT.matches(event.getKey(),event.getScanCode()))releaseQ(minecraft);
+        if(event.getAction()==GLFW.GLFW_RELEASE&&minecraft.options.keyUse.matches(event.getKey(),event.getScanCode())){
+            cancelParry(false);
+            return;
+        }
+        if(event.getAction()!=GLFW.GLFW_PRESS || !combatReady(minecraft))return;
+        if(minecraft.options.keyUse.matches(event.getKey(),event.getScanCode())&&!minecraft.player.isShiftKeyDown())return;
         WarriorMove move=LEFT.matches(event.getKey(),event.getScanCode())?WarriorMove.LEFT
-                :BOW_HORIZONTAL.matches(event.getKey(),event.getScanCode())?WarriorMove.HORIZONTAL:null;
-        if(move!=null){cancelCharge();WarriorComboInputPacket.send(move);}
+                :BOW_HORIZONTAL.matches(event.getKey(),event.getScanCode())||minecraft.options.keyAttack.matches(event.getKey(),event.getScanCode())?WarriorMove.HORIZONTAL:null;
+        if(move!=null)pressMove(move);
     }
     /** Run after block/entity interactions: chests and trading retain their ordinary right click. */
     @SubscribeEvent public static void use(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem event){
@@ -224,24 +260,37 @@ public final class WarriorComboKeys {
                 || event.getHand()!=net.minecraft.world.InteractionHand.MAIN_HAND || !combatReady(mc)
                 || mc.player.isShiftKeyDown())return;
         event.setCancellationResult(net.minecraft.world.InteractionResult.CONSUME);event.setCanceled(true);
-        if(mc.options.keyUse.isDown()&&CHARGE.begin(tick))
-            WarriorComboInputPacket.send(WarriorMove.HORIZONTAL,WarriorComboInputPacket.CHARGE_START);
+        if(PARRY.begin(tick)){
+            cancelCharge();
+            parryOwner=new InputOwner(mc);
+            WarriorComboInputPacket.send(WarriorMove.RIGHT,WarriorComboInputPacket.PARRY_START);
+        }
     }
     @SubscribeEvent public static void attackKey(InputEvent.InteractionKeyMappingTriggered event){
-        if(event.isUseItem()&&combatReady(Minecraft.getInstance())&&(CHARGE.active()||CHARGE.blocked())){
+        if(event.isUseItem()&&combatReady(Minecraft.getInstance())&&(PARRY.active()||PARRY.blocked())){
             event.setCanceled(true);event.setSwingHand(false);
         }
     }
     @SubscribeEvent public static void mouse(InputEvent.MouseButton.Pre event){
-        if(event.getAction()!=GLFW.GLFW_PRESS || !combatReady(Minecraft.getInstance()))return;
+        var minecraft=Minecraft.getInstance();
         int button=event.getButton();
+        if(event.getAction()==GLFW.GLFW_RELEASE&&LEFT.matchesMouse(button))releaseQ(minecraft);
+        if(event.getAction()==GLFW.GLFW_RELEASE&&minecraft.options.keyUse.matchesMouse(button)){
+            cancelParry(false);
+            return;
+        }
+        if(event.getAction()!=GLFW.GLFW_PRESS || !combatReady(minecraft))return;
+        if(minecraft.options.keyUse.matchesMouse(button)&&!minecraft.player.isShiftKeyDown())return;
         boolean q=LEFT.getKey().getType()==InputConstants.Type.MOUSE&&LEFT.getKey().getValue()==button;
         boolean z=BOW_HORIZONTAL.getKey().getType()==InputConstants.Type.MOUSE&&BOW_HORIZONTAL.getKey().getValue()==button;
-        if(q||z||button==GLFW.GLFW_MOUSE_BUTTON_LEFT){
-            cancelCharge();WarriorComboInputPacket.send(q?WarriorMove.LEFT:WarriorMove.HORIZONTAL);
+        if(q||z||button==GLFW.GLFW_MOUSE_BUTTON_LEFT||minecraft.options.keyAttack.matchesMouse(button)){
+            pressMove(q?WarriorMove.LEFT:WarriorMove.HORIZONTAL);
             if(q||z&&button!=GLFW.GLFW_MOUSE_BUTTON_LEFT)event.setCanceled(true);
         }
     }
+
+    @SubscribeEvent public static void logout(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event){resetInput();}
+    @SubscribeEvent public static void clone(net.minecraftforge.client.event.ClientPlayerNetworkEvent.Clone event){resetInput();}
 
     /**
      * 把与连招键同键的原版按键点击全部吃掉，而不只是 Q/E 这两个默认对。

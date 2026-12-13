@@ -21,8 +21,8 @@ public final class WarriorUnifiedSlots {
         var holds=List.of(false,false,stance);
         double dash=core?(breaker?.25:0):s.dash();
         boolean ranged=s.ranged()&&!stance&&!breaker;
-        String effect=core?purpose(slot)+(stance?"：按住末段 E 架住攻击，成功振刀触发横扫击飞":breaker?"：向前压进破开振刀，打断并造成僵直":"：连按三次 Z（或左键），站稳收势攻击，不强制向前冲"):s.finisherText();
-        return new WarriorSkill(s.id(),s.codexId(),name(s.id(),s.name()),WarriorMove.parse(keys(slot)),slot,slot==0?Math.min(60,s.cooldownTicks()):s.cooldownTicks(),
+        String effect=core?purpose(slot)+(stance?"：按住右键 架住攻击，成功振刀触发横扫击飞":breaker?"：向前压进破开振刀，打断并造成僵直":"：连按三次 Z（或左键），站稳收势攻击，不强制向前冲"):s.finisherText();
+        return new WarriorSkill(s.id(),s.codexId(),name(s.id(),s.name()),WarriorMove.parse(keys(slot)),slot,stance?100:slot==0?Math.min(60,s.cooldownTicks()):s.cooldownTicks(),
             stance?.6f:breaker?.8f:s.damageMultiplier(),stance||breaker?3.0:s.radius(),core?(stance?120:breaker?100:s.arcDegrees()):s.arcDegrees(),
             slot==0?.18:breaker?.65:s.knockback(),s.durabilityCost(),effect,s.family(),chain,dash,ranged,stance||breaker||(!core&&s.interrupt()),
             stance?20:breaker?50:s.staggerTicks(),s.animation(),holds,stance?40:0,core?0:s.evadeTicks(),core?0:s.backstep());

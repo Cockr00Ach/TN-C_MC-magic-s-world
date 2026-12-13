@@ -2,6 +2,7 @@ package com.tnc.tnc.warrior.client;
 
 import com.tnc.tnc.TNMod;
 import com.tnc.tnc.warrior.ComboTracker;
+import com.tnc.tnc.warrior.WarriorDodge;
 import com.tnc.tnc.warrior.WarriorChain;
 import com.tnc.tnc.warrior.WarriorCombos;
 import com.tnc.tnc.warrior.WarriorSkill;
@@ -75,7 +76,58 @@ public final class WarriorComboHud {
         for (int i = 0; i < SLOTS; i++) {
             drawSlot(graphics, minecraft, page.get(i), i, x0 + i * SLOT_W, y, rank);
         }
-        drawHint(graphics, minecraft, centerX, y - 11);
+        drawUltimateEnergy(graphics,minecraft,x0,y-38,rowWidth,rank);
+        drawHint(graphics, minecraft, centerX, y - 50);
+        drawDodge(graphics,minecraft,x0,y-69,rowWidth);
+        graphics.pose().popPose();
+    }
+
+    private static void drawDodge(GuiGraphics g,Minecraft mc,int x,int y,int w){
+        int free=WarriorComboClient.freeDodge(), cd=WarriorComboClient.dodgeCooldown();
+        float ratio=free>0?free/(float)WarriorDodge.FREE:1f-cd/(float)WarriorDodge.COOLDOWN;
+        int color=free>0?0xFFFFD16B:cd>0?0xFF88B2C2:0xFF83EDDF;
+        String key=WarriorComboKeys.STEP.getTranslatedKeyMessage().getString();
+        String status=free>0?"无限闪避":cd>0?"闪避冷却":"闪避就绪";
+        int remaining=Math.max(free,cd);
+        drawFitted(g,mc,key+" · "+status+(remaining>0?String.format(java.util.Locale.ROOT," %.1fs",Math.ceil(remaining/2.0)/10):""),x,y,w,color);
+        g.fill(x,y+10,x+w,y+16,COLOR_BG);
+        g.fill(x+1,y+11,x+1+Math.round((w-2)*ratio),y+15,color);
+    }
+
+    private static void drawUltimateEnergy(GuiGraphics graphics,Minecraft minecraft,int x,int y,int width,int rank) {
+        var id=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(minecraft.player.getMainHandItem().getItem());
+        if(id==null)return;
+        var art=com.tnc.tnc.warrior.WarriorUltimates.forId(id.toString());
+        int energy=WarriorComboClient.ultimateEnergy();
+        boolean unlocked=com.tnc.tnc.warrior.WarriorWeaponRanks.allowsUltimate(rank,TemperingClient.points());
+        int textColor=unlocked?COLOR_TEXT:COLOR_DIM;
+        drawFitted(graphics,minecraft,art.name()+" · "+energy+"/7",x,y,width,textColor);
+        drawFitted(graphics,minecraft,"奥义 "+WarriorComboClient.inputLabel(art.keys()),x,y+11,width,textColor);
+        int gap=2;
+        int cellWidth=(width-6*gap)/7;
+        for(int i=0;i<7;i++) {
+            int left=x+i*(cellWidth+gap);
+            int top=y+23;
+            boolean filled=i<energy;
+            graphics.fill(left,top,left+cellWidth,top+8,COLOR_BG);
+            int border=filled?(unlocked?COLOR_NEXT:0xFF8A7857):COLOR_BORDER_DIM;
+            graphics.fill(left,top,left+cellWidth,top+1,border);
+            graphics.fill(left,top+7,left+cellWidth,top+8,border);
+            graphics.fill(left,top,left+1,top+8,border);
+            graphics.fill(left+cellWidth-1,top,left+cellWidth,top+8,border);
+            if(filled) {
+                graphics.fill(left+2,top+2,left+cellWidth-2,top+6,unlocked?0xFFB9914F:0xFF6D6048);
+                graphics.fill(left+2,top+2,left+cellWidth-2,top+3,unlocked?COLOR_FLASH:0xFF9D8B6A);
+            }
+        }
+    }
+
+    private static void drawFitted(GuiGraphics graphics,Minecraft minecraft,String text,int x,int y,int width,int color) {
+        float scale=Math.min(1f,(float)width/Math.max(1,minecraft.font.width(text)));
+        graphics.pose().pushPose();
+        graphics.pose().translate(x,y,0);
+        graphics.pose().scale(scale,scale,1);
+        graphics.drawString(minecraft.font,text,0,0,color,false);
         graphics.pose().popPose();
     }
 
@@ -102,7 +154,7 @@ public final class WarriorComboHud {
         int cooldown = unlocked ? WarriorComboClient.cooldown(skill) : 0;
         // 冷却时格子下半截被黑色遮罩盖住，序号与秒数不能叠在同一行
         if (cooldown <= 0) {
-            String sequence = skill.compactLabel();
+            String sequence = skill.slot()==1?"右键":skill.compactLabel();
             int color = unlocked ? COLOR_TEXT : COLOR_DIM;
             graphics.pose().pushPose();
             graphics.pose().translate(x + SLOT_W / 2.0F, y + 10.0F, 0.0F);

@@ -10,9 +10,9 @@ import net.minecraftforge.event.entity.living.LivingAttackEvent;
 @GameTestHolder("tncwarriorpractical") @PrefixGameTestTemplate(false)
 public final class WarriorUltimateGameTests {
     @GameTest(template="building_test_empty",timeoutTicks=160)
-    public static void ultimateInvulnerabilityExpiresAndCooldownSurvivesCancel(GameTestHelper h){
+    public static void ultimateInvulnerabilityExpiresAndConsumesEnergy(GameTestHelper h){
         var p=AdventureGameTests.player(h);p.setNoGravity(true);var data=TemperingData.get(p.server);data.enroll(p.getUUID());data.setTalent(p.getUUID(),6);
-        data.set(p.getUUID(),3001);
+        data.set(p.getUUID(),3001);p.getPersistentData().putInt(WarriorUltimateService.ENERGY,7);
         p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.IRON_SWORD));
         var art=WarriorUltimates.forId("minecraft:iron_sword");
         for(int t=1;t<132;t++)h.runAfterDelay(t,()->WarriorUltimateService.tick(new net.minecraftforge.event.TickEvent.PlayerTickEvent(net.minecraftforge.event.TickEvent.Phase.END,p)));
@@ -30,7 +30,7 @@ public final class WarriorUltimateGameTests {
     @GameTest(template="building_test_empty",timeoutTicks=90)
     public static void swappingWeaponImmediatelyDropsImmunity(GameTestHelper h){
         var p=AdventureGameTests.player(h);var data=TemperingData.get(p.server);data.enroll(p.getUUID());data.setTalent(p.getUUID(),6);p.setNoGravity(true);
-        data.set(p.getUUID(),3001);
+        data.set(p.getUUID(),3001);p.getPersistentData().putInt(WarriorUltimateService.ENERGY,7);
         p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.IRON_SWORD));var art=WarriorUltimates.forId("minecraft:iron_sword");
         for(int i=0;i<10;i++){int index=i;h.runAfterDelay(i*3+1,()->WarriorComboService.input(p,WarriorMove.byKey(art.keys().charAt(index))));}
         h.runAfterDelay(32,()->{
@@ -38,13 +38,14 @@ public final class WarriorUltimateGameTests {
             h.assertTrue(!WarriorUltimateService.active(p),"Swap drops immunity synchronously");WarriorUltimateService.cancel(p);
             h.assertTrue(!WarriorComboService.performing(p,p.serverLevel().getGameTime()),"Cancel restores immediate normal attack animation");
         });
+        h.runAfterDelay(35,()->p.getPersistentData().putInt(WarriorUltimateService.ENERGY,7));
         for(int i=0;i<10;i++){int index=i;h.runAfterDelay(36+i*3,()->WarriorComboService.input(p,WarriorMove.byKey(art.keys().charAt(index))));}
-        h.runAfterDelay(68,()->{h.assertTrue(WarriorUltimateService.active(p),"Test mode permits immediate recast");p.discard();h.succeed();});
+        h.runAfterDelay(68,()->{h.assertTrue(WarriorUltimateService.active(p),"Recharged ultimate permits immediate recast");p.discard();h.succeed();});
     }
     @GameTest(template="building_test_empty",timeoutTicks=155)
     public static void scheduledStrikesDealDamageAndWaterDomainAddsFinalSlow(GameTestHelper h){
         var p=AdventureGameTests.player(h);p.setNoGravity(true);var data=TemperingData.get(p.server);data.enroll(p.getUUID());data.setTalent(p.getUUID(),6);
-        data.set(p.getUUID(),3001);
+        data.set(p.getUUID(),3001);p.getPersistentData().putInt(WarriorUltimateService.ENERGY,7);
         var pos=h.absolutePos(new net.minecraft.core.BlockPos(5,3,3));p.setPos(pos.getX(),pos.getY(),pos.getZ());p.setYRot(0);p.setXRot(0);
         p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(com.tnc.tnc.TNMod.EARTHSHAKER_HAMMER.get()));
         var water=net.minecraftforge.registries.ForgeRegistries.MOB_EFFECTS.getValue(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("tnc","domain_water"));

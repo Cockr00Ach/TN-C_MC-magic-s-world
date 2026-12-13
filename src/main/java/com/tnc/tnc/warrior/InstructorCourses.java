@@ -59,7 +59,7 @@ public final class InstructorCourses {
     public record Course(String id, String role, String title, String brief, int goal, Kind kind, String skillId) {
 
         public String brief() {
-            if (kind == Kind.STANCE) return "统一第二槽：E Q 后长按 E，架住攻击，完成两次振刀架势。";
+            if (kind == Kind.STANCE) return "统一第二槽：按住右键，架住攻击，完成两次振刀架势。";
             if (kind == Kind.COMBO) {
                 var s=WarriorCombos.byId(skillId);
                 if(s!=null)return "持"+s.family().cn()+"按 "+s.compactLabel()+"，放出 "+s.name()+"。";

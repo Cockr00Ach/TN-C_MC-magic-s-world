@@ -243,7 +243,7 @@ public final class WarriorCodexScreen extends Screen {
         String prefix = entry.id().equals(selectedId) ? "▶ " : "";
         // 连招条目把顺序直接摆在行上：玩家一眼就能看到"这招要按哪几下"
         WarriorSkill combo = WarriorCombos.byCodexId(entry.id());
-        String label = combo == null ? entryName(entry) : WarriorUnifiedSlots.purpose(combo.slot())+" · "+combo.compactLabel();
+        String label = combo == null ? entryName(entry) : WarriorUnifiedSlots.purpose(combo.slot())+" · "+(combo.slot()==1?"右键":combo.compactLabel());
         return prefix + label + (entry.implemented() ? "" : " · 规划");
     }
 
@@ -373,17 +373,17 @@ public final class WarriorCodexScreen extends Screen {
             "统一槽位：主攻 → 振刀 → 破振刀",
             "1 级可用前三招，武器每升一级多开一个槽位",
             "主攻：ZZZ，也可连续三次左键；QZE 仍可用",
-            "振刀：E Q 后长按 E，架住攻击；松手收架",
+            "振刀：按住右键，成功无冷却，失败冷却5秒",
             "破振刀：E Q Z，命中破开架势并打断",
             "连招1起：查看各武器条目中的输入与效果",
             "短按 Q 左斩、短按 E 右斩、Z／左键横斩",
-            "长按鼠标右键半秒蓄力，松手攻击；受击中断",
+            "长按 Q 半秒蓄力，松手攻击；受击中断",
             "近战蓄力逐渐放大，最大八倍，收招后缩回",
             "剑竖起重劈；刀横断；枪突刺；锤震地",
-            "左 Ctrl：中断动作／战斗步法",
+            "Ctrl 闪避免伤0.4秒，冷却2秒；大招结束后7秒免冷却",
             ultimateGuide(),
             Component.translatable("tooltip.tnc.weapon.ultimate_requirement").getString(),
-            "奥义十连：间隔≤0.9秒；测试无冷却；施招无敌",
+            "连招攒满七格后输入奥义十连，间隔≤0.9秒",
             "领域共鸣改变收招效果；潜行跳过特写"
         };
         for(int i=0;i<lines.length;i++)

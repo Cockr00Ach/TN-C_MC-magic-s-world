@@ -21,7 +21,7 @@ public final class WarriorTutorialScript {
                 new Line("主攻要稳。连续三次 {Z}，也可以连续三次左键。",90,Shot.HANDS),
                 new Line("面向木桩，保持距离，把最后一斩完整打出来。",80,Shot.DUMMY));
             case PARRY -> List.of(
-                new Line("接下来是振刀。先按 {E}、{Q}，再按住 {E}，把架势留住。",110,Shot.MENTOR),
+                new Line("接下来是振刀。按住 {USE} 架住攻击。成功立即收架，失败冷却五秒。",110,Shot.MENTOR),
                 new Line("举好武器，我会送来一记轻击。成功架开后，会顺势回身横扫。",95,Shot.HANDS));
             case BREAKER -> List.of(
                 new Line("对方若一直架着，就用破振刀。按 {E}、{Q}、{Z}。",95,Shot.MENTOR),
@@ -29,9 +29,9 @@ public final class WarriorTutorialScript {
             case SUMMARY -> List.of(
                 new Line("三招记住了，其他兵器也认这三个基础槽位。剑轻灵，重剑重压，枪重穿刺，锤重震击。",125,Shot.WIDE),
                 new Line("武器分一到五级。一级可用前三招，每升一级再开一招，五级共有七招。",115,Shot.HANDS),
-                new Line("大招要三级或以上武器，并且磨砺严格超过三千。三千整，还差一步。",115,Shot.MENTOR),
+                new Line("大招要三级或以上武器，并且磨砺严格超过三千。打出七次连招攒满七格，再按槽上方的键序释放。",115,Shot.MENTOR),
                 new Line("练习不授予天赋。磨砺上限由你的战士天赋决定，去人物档案里查看。",100,Shot.PLAYER),
-                new Line("长按 {USE} 蓄力，松开出手。面对首领，先用简短连招抓住破绽。",110,Shot.HANDS),
+                new Line("长按 {Q} 蓄力，松开出手。面对首领，先用简短连招抓住破绽。",110,Shot.HANDS),
                 new Line("按 {K} 能查武器名录和连招。以后想复习，再来找我。",100,Shot.MENTOR));
             default -> List.of();
         };
