@@ -54,6 +54,27 @@ public final class WarriorForgeMotifs {
     public static Model tortoise() {
         var b = new Builder();
         carveShell(b);
+        // Seven domed jade scutes with a brass bevel following the shell curvature.
+        for (int i=0;i<7;i++) {
+            double angle=i*Math.PI/3, radius=i==0?0:.49;
+            double x=radius*Math.cos(angle), z=radius*Math.sin(angle);
+            var apex=shellPoint(new Tile(x,z),.17);
+            for (int j=0;j<6;j++) {
+                double a=(j+.5)*Math.PI/3, c=(j+1.5)*Math.PI/3;
+                var u=shellPoint(new Tile(x+.26*Math.cos(a),z+.26*Math.sin(a)),.057);
+                var v=shellPoint(new Tile(x+.26*Math.cos(c),z+.26*Math.sin(c)),.057);
+                var lip=u.toward(apex,.13);
+                facet(b,0,j<3?0x15575B:0x3C9984,.95,apex,lip,v);
+                facet(b,0,0xEAB85F,.96,u,lip,v);
+            }
+        }
+        for (int side : new int[]{-1,1}) {
+            var cheek=p(-.2+side*.30,.66,1.46+side*.12);
+            brush(b,1,.018,0xFFE0A2,cheek,p(-.24+side*.48,.45,1.59),
+                    p(-.23+side*.61,.34,1.35),p(-.17+side*.64,.47,1.19));
+            fold(b,1,cheek,p(-.18+side*.29,.95,1.32),p(.11+side*.52,1.27,.95),
+                    p(-.21+side*.34,.78,1.18),0xEBC16C,0x745135,.93);
+        }
         var tailRoot = p(0,.44,-1.19);
         fold(b,0,tailRoot,p(-.24,.37,-1.19),p(.15,.13,-1.75),p(.24,.38,-1.19),0x706246,0x384237,.76);
         brush(b,0,.016,COPPER,p(.24,.38,-1.19),p(.30,.30,-1.43),p(.15,.13,-1.75));
@@ -241,6 +262,17 @@ public final class WarriorForgeMotifs {
         Point root=p(side*.19,1.44,.30), backRoot=p(side*.18,1.47,-.55);
         Point elbow=p(side*.80,high?1.93:1.14,.18), wrist=p(side*1.40,high?2.27:.90,-.04);
         Point fold=p(side*.88,high?1.86:1.12,-.62), edge=p(side*1.14,high?2.05:.98,-.70);
+        for (int i=0;i<9;i++) {
+            double t=(i%5)*.21+.04;
+            var start=i<5?root.toward(elbow,t):elbow.toward(wrist,t);
+            var end=p(start.x+side*(.29+.028*i),start.y+(high?.10:-.16),-.88-.06*(i%3));
+            var mid=start.toward(end,.48);
+            fold(b,group,start,p(mid.x-side*.115,mid.y+.095,mid.z),end,
+                    p(mid.x+side*.13,mid.y+.04,mid.z),i%4==0?0xFFD182:0x679FD1,0x223862,.95);
+        }
+        var eye=p(-.22+side*.246,1.50,.88+.055*side);
+        fold(b,0,eye,p(eye.x,1.66,.77),p(eye.x+side*.23,1.79,.28),
+                p(eye.x+side*.09,1.55,.68),0xFFCE70,0x71422A,.96);
         facet(b,group,0x597A88,.89,root,elbow,fold);
         facet(b,group,INDIGO,.84,root,fold,backRoot);
         facet(b,group,0x799197,.89,elbow,wrist,edge);
@@ -319,6 +351,21 @@ public final class WarriorForgeMotifs {
                 wrist=p(side*1.04,2.04,1.01+reach), tip=p(side*.39,1.52,1.30+reach);
         Point elbowWing=p(side*.58,1.32,.73+reach), edge=p(side*.57,1.65,.92+reach),
                 spur=p(side*1.20,1.72,1.00+reach), knuckle=p(side*1.07,1.83,1.15+reach);
+        for (int i=0;i<4;i++) {
+            var base=p(side*.12,1.36-.085*i,-.09);
+            var tipWing=p(side*(1.07-.21*i),1.68-.31*i,-1.32-.11*i);
+            var mid=base.toward(tipWing,.5);
+            fold(b,0,base,p(mid.x+side*.14,mid.y+.12,mid.z),tipWing,
+                    p(mid.x-side*.11,mid.y-.13,mid.z),i%2==0?0x92CE58:0x56BD89,0x15554B,.79);
+            seam(b,0,.012,0xC2DF7B,base,mid,tipWing);
+        }
+        fold(b,0,p(-.06+side*.18,2.16,.62),p(-.06+side*.20,2.05,.71),
+                p(-.06+side*.035,1.93,.78),p(-.06+side*.07,2.08,.75),0xFFF1B6,0x917135,.97);
+        for (int j=0;j<4;j++) {
+            var start=elbow.toward(wrist,.19+j*.17);
+            fold(b,g,start,p(start.x+side*.14,start.y+.06,start.z),p(start.x+side*.23,
+                    start.y+.23,start.z+.06),p(start.x,start.y+.16,start.z+.08),0xABDF62,0x397257,.92);
+        }
         // The short upper arm sits behind a thick recurved fighting femur. Its light
         // inner tibia closes back over an open pocket with three widely spaced teeth.
         facet(b,g,0x729254,.91,shoulder,p(side*.37,1.68,.39),elbowWing);

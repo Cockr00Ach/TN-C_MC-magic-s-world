@@ -25,9 +25,9 @@ public final class WarriorAnimalMotifs {
             for (var v : points) {
                 // Compress the muzzle along its axis while retaining the fan of whiskers.
                 double axial = v.x > .4 ? .29 + (v.x - .4) * .55 : .725 * v.x;
-                xyz[i++] = dragonHead ? .17 + .940 * axial + .342 * .76 * v.z : v.x;
-                xyz[i++] = dragonHead ? 1.23 + .77 * v.y : v.y;
-                xyz[i++] = dragonHead ? 1.36 - .342 * axial + .940 * .76 * v.z : v.z;
+                xyz[i++] = dragonHead ? .17 + .940 * axial + .342 * .88 * v.z : v.x;
+                xyz[i++] = dragonHead ? 1.23 + .87 * v.y : v.y;
+                xyz[i++] = dragonHead ? 1.36 - .342 * axial + .940 * .88 * v.z : v.z;
             }
             return xyz;
         }
@@ -133,6 +133,25 @@ public final class WarriorAnimalMotifs {
             body.facet(0x8E9F73,.91,crest,sail,joint);
             body.brush(.013,0xBCC898,crest,joint,sail);
         }
+        // Stagger the dorsal scales along the local frame of each bend.
+        for (int i=1;i<rings.length;i++) {
+            for (int side : new int[]{1,3}) {
+                var a=rings[i-1];
+                var next=rings[i];
+                for (int j=0;j<3;j++) {
+                    double t=.19+.29*j;
+                    var base=next[0].lerp(next[side],t);
+                    var tip=a[0].lerp(a[side],t).lerp(base,.08);
+                    var lift=base.subtract(next[2].lerp(next[4-side],t)).scale(.13);
+                    var ridge=base.lerp(tip,.58).add(lift);
+                    var left=next[0].lerp(next[side],t-.16);
+                    var right=next[0].lerp(next[side],t+.16);
+                    body.facet(j==0?0xF5CD78:0x69D8BA,.91,left,tip,ridge);
+                    body.facet(j==2?0x12404C:0x187769,.9,right,ridge,tip);
+                    body.facet(0x358F82,.86,left,ridge,right);
+                }
+            }
+        }
         foreleg(body,p(-1.29,.63,.95),p(-1.71,.44,.91),p(-1.68,.22,1.18),-1);
         foreleg(body,p(-.58,.92,1.48),p(-.52,.62,1.94),p(-.22,.37,2.02),1);
 
@@ -163,6 +182,15 @@ public final class WarriorAnimalMotifs {
             head.brush(.015,0xD2C699,p(.31,-.18,s*.211),p(.56,-.26,s*.203),p(.82,-.22,s*.20),p(.94,-.155,s*.145));
             head.facet(0xEEE7C5,.91,p(.77,.012,s*.172),p(.73,-.131,s*.160),p(.68,.016,s*.18));
             head.facet(0xA7D5B1,.84,p(.51,-.17,s*.179),p(.55,-.077,s*.17),p(.58,-.17,s*.17));
+            for (int j=0;j<6;j++) {
+                var root=p(.21-.035*j,.30-.067*j,s*.29);
+                var end=p(-.55-.26*Math.sin(j*.64),.71-.204*j,s*(.48+.06*j));
+                var mid=root.lerp(end,.48);
+                feather(head,root,mid.add(0,.095,s*.06),end,mid.add(0,-.11,s*.04),
+                        0x105067,j%3==0?0xFFD580:0x55D4B6);
+            }
+            head.brush(.015,0xFFDB87,p(.81,.08,s*.18),p(.95,.03,s*.52),
+                    p(.43,-.31,s*.85),p(-.37,-.29,s*.99),p(-.61,.06,s*.92));
             antler(head,s);
             head.brush(.017,0xD9CA96,p(.88,.10,s*.24),p(1.10,.12,s*.43),
                     p(1.16,.22,s*.73),p(1.00,.32,s*.90),p(.72,.30,s*1.04));
@@ -239,6 +267,12 @@ public final class WarriorAnimalMotifs {
         bird.facet(0xBBBE9D,.90,p(.818,2.112,.103),p(.811,2.152,.041),beak);
         bird.facet(0xC3B487,.90,p(.811,2.152,.041),p(.785,2.198,.103),beak);
         bird.edge(.011,0xDFCD98,p(.785,2.198,.103),beak);
+        for (int s : new int[]{-1,1}) {
+            bird.brush(.014,CREAM,p(.69,2.21,.12),p(.42,2.26,.12+s*.09),
+                    p(.24,2.14,.11+s*.16),p(.09,2.17,.10+s*.19));
+            feather(bird,p(-.29,1.18,-.14),p(-.67,1.14,-.29+s*.12),
+                    p(-1.22,.77+s*.16,-.66+s*.19),p(-.68,1.02,-.34+s*.12),SLATE,PEARL);
+        }
         craneWing(new Ink(b,1,false),-1);
         craneWing(new Ink(b,2,false),1);
         for (int i=0;i<3;i++) {
@@ -271,6 +305,14 @@ public final class WarriorAnimalMotifs {
         wing.facet(PEARL,.85,elbow,wrist,heel);
         wing.facet(0x99ACAF,.85,covert,elbow,heel);
         wing.edge(.019,CREAM,root,elbow,wrist);
+        for (int i=0;i<10;i++) {
+            double t=(i%5)*.195+.035;
+            var base=(i<5?root.lerp(elbow,t):elbow.lerp(wrist,t)).add(0,.012,.036);
+            var tip=base.add(.26*s,-.24+.013*i,-.035);
+            var mid=base.lerp(tip,.48);
+            feather(wing,base,mid.add(-s*.071,.032,.02),tip,mid.add(s*.074,-.032,.02),
+                    0x8BA7AF,i%4==3?0xF5CE91:0xFFF9EA);
+        }
         // Dark, separate outer primaries lie below a single layer of pale coverts.
         for (int i=0;i<5;i++) {
             double t=i/4.;

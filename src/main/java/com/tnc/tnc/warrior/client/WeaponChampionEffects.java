@@ -57,6 +57,8 @@ public final class WeaponChampionEffects {
                 View camera = new View(eye, impact.origin(), impact.scale());
                 double age = impact.progress(now);
                 renderFootprint(out, camera, impact, color, age, true);
+                if (boss.distanceToSqr(eye) < 32 * 32)
+                    accents(out, camera, impact, boss.champion().branch(), color, age);
                 if (boss.champion().branch() == Branch.BOW) {
                     volley(out, camera, impact, boss, event.getPartialTick(), color, age, true);
                 }
@@ -283,10 +285,52 @@ public final class WeaponChampionEffects {
             Vec3 d2 = forward.scale(Math.cos(b)).add(side.scale(Math.sin(b)));
             Vec3 start = tip(cue, d1, reach).add(0, 1.07 + .32 * Math.sin(a), 0);
             Vec3 end = tip(cue, d2, reach).add(0, 1.07 + .32 * Math.sin(b), 0);
-            Vec3 inner1 = start.subtract(d1.scale(.60 + .62 * fade)).add(0, -.20, 0);
-            Vec3 inner2 = end.subtract(d2.scale(.60 + .62 * fade)).add(0, -.20, 0);
-            quad(out, camera, start, end, inner2, inner1, color, fade * .65f);
-            ribbon(out, camera, start, end, new Vec3(0, 1, 0), .025, 0xfff1ff, fade);
+            double w1 = Math.sin(Math.PI * i / 24);
+            double w2 = Math.sin(Math.PI * (i + 1) / 24);
+            double width = .52 + .61 * fade;
+            Vec3 inner1 = start.subtract(d1.scale(width*w1)).add(0, -.23*w1, 0);
+            Vec3 inner2 = end.subtract(d2.scale(width*w2)).add(0, -.23*w2, 0);
+            quad(out, camera, start, end, inner2, inner1, color, fade * .49f);
+            quad(out, camera, start, end, end.lerp(inner2,.16), start.lerp(inner1,.16), 0xfff7de, fade * .91f);
+            Vec3 up = new Vec3(0, 1, 0);
+            ribbon(out, camera, start, end, up, .034*w2, 0xfffaff, fade);
+            ribbon(out, camera, inner1, inner2, up, .018*w2, color, fade * .8f);
+        }
+    }
+
+    // Short, deterministic streaks at the source. Leave the ground warning unobstructed.
+    private static void accents(VertexConsumer out, View view, WeaponChampionCue cue,
+                                Branch branch, int color, double age) {
+        if (age >= .72) return;
+        double t = age / .72;
+        Vec3 f = cue.forward(), side = new Vec3(-f.z, 0, f.x);
+        Vec3 up = new Vec3(0, 1, 0);
+        boolean heavy = branch == Branch.HAMMER || branch == Branch.GREATSWORD;
+        boolean axial = branch == Branch.SPEAR || branch == Branch.BOW;
+        int count = heavy ? 14 : axial ? 6 : 9;
+        for (int i = 0; i < count; i++) {
+            double a = i * Math.PI * 2 / count + (branch == Branch.SCYTHE ? -t : t);
+            double speed = .68 + .08 * (i * 3 % 5);
+            Vec3 radial = f.scale(Math.cos(a)).add(side.scale(Math.sin(a)));
+            Vec3 start, end;
+            if (axial) {
+                double r = (branch == Branch.BOW ? .19 : .42) * (1 - t);
+                Vec3 offset = side.scale(Math.cos(a)*r).add(0, 1.24 + Math.sin(a)*r, 0);
+                start = tip(cue, f, .34 + speed * t * 2).add(offset);
+                end = tip(cue, f, .34 + speed * t * 2 + (1-t)*.97).add(offset.scale(.86));
+            } else if (heavy) {
+                double h = 3.8 * speed * t * (1-t);
+                start = tip(cue, radial, .31 + 1.9 * t * speed).add(0,.18+h,0);
+                end = start.add(radial.scale(.24*(1-t))).add(0,.39*(1-2*t),0);
+            } else {
+                double r = (.71 + 1.26*t) * speed;
+                start = tip(cue, radial, r).add(0,.88 + .48*Math.sin(a) + t*.44,0);
+                end = start.add(-radial.z*.41, .15*(1-t), radial.x*.41);
+            }
+            Vec3 axis = end.subtract(start).cross(up.add(side.scale(.43))).normalize();
+            float fade = (float) (1-t);
+            ribbon(out, view, start, end, axis, .056*fade, color, .59f*fade);
+            ribbon(out, view, start, end, axis, .017*fade, 0xfff8da, fade);
         }
     }
 

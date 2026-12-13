@@ -5033,7 +5033,30 @@
           ]
         }
       ]
-    }
+    },
+    {"name":"regalia_ruff_0","bone":"head","pivot":[-4.23,-3.12,-2.13],"rotation":[17,0,38],"cubes":[{"uv":[76,133],"size":[0.81,1.85,1.06],"from":[-0.405,-0.925,-0.53]}]},
+    {"name":"regalia_ruff_1","bone":"head","pivot":[-4.4,-2.56,-1.89],"rotation":[17,0,33],"cubes":[{"uv":[66,63],"size":[0.81,2.02,1.06],"from":[-0.405,-1.01,-0.53]}]},
+    {"name":"regalia_ruff_2","bone":"head","pivot":[-4.57,-2.0,-1.65],"rotation":[17,0,28],"cubes":[{"uv":[66,63],"size":[0.81,2.19,1.06],"from":[-0.405,-1.095,-0.53]}]},
+    {"name":"regalia_ruff_3","bone":"head","pivot":[-4.74,-1.44,-1.41],"rotation":[17,0,23],"cubes":[{"uv":[71,102],"size":[0.81,2.36,1.06],"from":[-0.405,-1.18,-0.53]}]},
+    {"name":"regalia_ruff_4","bone":"head","pivot":[-4.91,-0.88,-1.17],"rotation":[17,0,18],"cubes":[{"uv":[66,63],"size":[0.81,2.53,1.06],"from":[-0.405,-1.265,-0.53]}]},
+    {"name":"regalia_horn_tip_5","bone":"head","pivot":[-5.6,-5.2,0.2],"rotation":[0,0,-50],"cubes":[{"uv":[2,152],"size":[1.16,1.36,1.21],"from":[-0.58,-0.68,-0.605]}]},
+    {"name":"regalia_horn_tip_6","bone":"head","pivot":[-6.14,-5.38,0.2],"rotation":[0,0,-41],"cubes":[{"uv":[2,152],"size":[1.02,1.36,1.05],"from":[-0.51,-0.68,-0.525]}]},
+    {"name":"regalia_horn_tip_7","bone":"head","pivot":[-6.68,-5.92,0.2],"rotation":[0,0,-32],"cubes":[{"uv":[2,152],"size":[0.88,1.36,0.89],"from":[-0.44,-0.68,-0.445]}]},
+    {"name":"regalia_horn_tip_8","bone":"head","pivot":[-7.22,-6.82,0.2],"rotation":[0,0,-23],"cubes":[{"uv":[2,152],"size":[0.74,1.36,0.73],"from":[-0.37,-0.68,-0.365]}]},
+    {"name":"regalia_horn_tip_9","bone":"head","pivot":[-7.76,-8.08,0.2],"rotation":[0,0,-14],"cubes":[{"uv":[3,152],"size":[0.6,1.36,0.57],"from":[-0.3,-0.68,-0.285]}]},
+    {"name":"regalia_ruff_10","bone":"head","pivot":[4.23,-3.12,-2.13],"rotation":[17,0,-38],"cubes":[{"uv":[76,133],"size":[0.81,1.85,1.06],"from":[-0.405,-0.925,-0.53]}]},
+    {"name":"regalia_ruff_11","bone":"head","pivot":[4.4,-2.56,-1.89],"rotation":[17,0,-33],"cubes":[{"uv":[66,63],"size":[0.81,2.02,1.06],"from":[-0.405,-1.01,-0.53]}]},
+    {"name":"regalia_ruff_12","bone":"head","pivot":[4.57,-2.0,-1.65],"rotation":[17,0,-28],"cubes":[{"uv":[66,63],"size":[0.81,2.19,1.06],"from":[-0.405,-1.095,-0.53]}]},
+    {"name":"regalia_ruff_13","bone":"head","pivot":[4.74,-1.44,-1.41],"rotation":[17,0,-23],"cubes":[{"uv":[71,102],"size":[0.81,2.36,1.06],"from":[-0.405,-1.18,-0.53]}]},
+    {"name":"regalia_ruff_14","bone":"head","pivot":[4.91,-0.88,-1.17],"rotation":[17,0,-18],"cubes":[{"uv":[66,63],"size":[0.81,2.53,1.06],"from":[-0.405,-1.265,-0.53]}]},
+    {"name":"regalia_horn_tip_15","bone":"head","pivot":[5.6,-5.2,0.2],"rotation":[0,0,50],"cubes":[{"uv":[2,152],"size":[1.16,1.36,1.21],"from":[-0.58,-0.68,-0.605]}]},
+    {"name":"regalia_horn_tip_16","bone":"head","pivot":[6.14,-5.38,0.2],"rotation":[0,0,41],"cubes":[{"uv":[2,152],"size":[1.02,1.36,1.05],"from":[-0.51,-0.68,-0.525]}]},
+    {"name":"regalia_horn_tip_17","bone":"head","pivot":[6.68,-5.92,0.2],"rotation":[0,0,32],"cubes":[{"uv":[2,152],"size":[0.88,1.36,0.89],"from":[-0.44,-0.68,-0.445]}]},
+    {"name":"regalia_horn_tip_18","bone":"head","pivot":[7.22,-6.82,0.2],"rotation":[0,0,23],"cubes":[{"uv":[2,152],"size":[0.74,1.36,0.73],"from":[-0.37,-0.68,-0.365]}]},
+    {"name":"regalia_horn_tip_19","bone":"head","pivot":[7.76,-8.08,0.2],"rotation":[0,0,14],"cubes":[{"uv":[3,152],"size":[0.6,1.36,0.57],"from":[-0.3,-0.68,-0.285]}]},
+    {"name":"regalia_pin_20","bone":"body","pivot":[2.6,2.73,-4.68],"rotation":[0,0,45],"cubes":[{"uv":[35,317],"size":[1.12,1.12,1.12],"from":[-0.56,-0.56,-0.56]}]},
+    {"name":"regalia_tie_21","bone":"body","pivot":[2.36,4,-4.89],"rotation":[8,0,13],"cubes":[{"uv":[38,317],"size":[0.44,2.6,0.29],"from":[-0.22,-1.3,-0.145]}],"motion":{"idle":[1.52,0,1.04],"walk":[3.84,0,1.76],"wind":[-7.04,0,2.64],"hit":[9.04,0,-4.16],"open":[3.36,0,2.96]}},
+    {"name":"regalia_tie_22","bone":"body","pivot":[2.94,4,-4.89],"rotation":[8,0,-16],"cubes":[{"uv":[83,64],"size":[0.44,1.96,0.29],"from":[-0.22,-0.98,-0.145]}],"motion":{"idle":[1.52,0,1.04],"walk":[3.84,0,1.76],"wind":[-7.04,0,2.64],"hit":[9.04,0,-4.16],"open":[3.36,0,2.96]}}
   ],
   "beast": {
     "form": "UPRIGHT",

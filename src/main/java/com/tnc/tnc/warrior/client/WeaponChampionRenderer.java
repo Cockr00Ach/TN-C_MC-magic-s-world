@@ -208,6 +208,8 @@ public final class WeaponChampionRenderer extends HumanoidMobRenderer<WeaponCham
                     }
                 }
             }
+            if (open == 0 && entity.weaponPose() != 4 && entity.weaponPose() != 5)
+                weightShift(warning, impact, now);
             for (var joint : joints) joint.pose(breath, step, wind, hit, open);
             hat.copyFrom(head);
         }
@@ -258,6 +260,63 @@ public final class WeaponChampionRenderer extends HumanoidMobRenderer<WeaponCham
             }
         }
 
+        // Add a planted step under the authored clips, blending overlapping combo cues.
+        private void weightShift(WeaponChampionCue warning, WeaponChampionCue impact, double now) {
+            if (warning == null && impact == null) return;
+            float t = warning == null ? 0 : (float) warning.progress(now);
+            float release = impact == null ? 1 : (float) impact.progress(now);
+            float previous = (1 - ease(release)) * (1 - ease(t));
+            float contact = previous + (1 - previous) * crossing(t);
+            float load = (1 - previous) * ease(t / .55f) * (1 - crossing(t));
+            float push = contact - .62f * load;
+            if (beast != null) {
+                switch (beast.form()) {
+                    case BIRD -> {
+                        leftLeg.xRot += .53f * push;
+                        rightLeg.z -= 1.24f * contact;
+                        rightArm.zRot += .42f * load - .25f * contact;
+                        leftArm.zRot -= .42f * load - .25f * contact;
+                        head.z -= .86f * push;
+                        return;
+                    }
+                    case MANTIS -> {
+                        rightArm.zRot += .36f * load;
+                        leftArm.zRot -= .27f * contact;
+                        head.zRot += .15f * push;
+                    }
+                    case APE, BEAR -> {
+                        body.xRot += .11f * push;
+                        leftArm.zRot -= .26f * load;
+                    }
+                    default -> {}
+                }
+            }
+            float reach = switch (style.branch()) {
+                case SPEAR -> 1.85f;
+                case LONGSWORD -> 1.34f;
+                case BOW -> .38f;
+                default -> .91f;
+            };
+            float sink = switch (style.branch()) {
+                case HAMMER, GREATSWORD -> 1.12f * contact + .35f * load;
+                case BOW -> .42f * load;
+                default -> .68f * load + .47f * contact;
+            };
+            if (style.branch() == Branch.SCYTHE || style.branch() == Branch.HALBERD) {
+                body.yRot -= .22f * push;
+                leftLeg.yRot -= .32f * push;
+            }
+            body.y += sink;
+            head.y += sink;
+            rightArm.y += sink;
+            leftArm.y += sink;
+            rightLeg.z -= reach * push;
+            rightLeg.y -= .84f * load;
+            rightLeg.xRot -= .15f * reach * contact;
+            leftLeg.xRot += .13f * push;
+            leftLeg.zRot -= .12f * contact;
+        }
+
         private static float ease(float value) {
             float t = Math.min(1f, Math.max(0f, value));
             return t * t * (3f - 2f * t);
@@ -287,6 +346,7 @@ public final class WeaponChampionRenderer extends HumanoidMobRenderer<WeaponCham
                 if (warning != null)
                     humanStroke(entity, warning, (float) warning.progress(now), false, 1f - outgoing);
             }
+            if (!open) weightShift(warning, impact, now);
             // Arms, head and coat are sibling parts in these outfits. Move their
             // sockets with the chest about the centre of the hips, leaving feet planted.
             chest.rotationZYX(body.zRot, body.yRot, body.xRot);

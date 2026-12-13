@@ -21,6 +21,11 @@ class WarriorLineMotifsTest {
         assertPrimary("tnc:han_iron_jian", WarriorWeaponFamily.LONGSWORD, Motif.CRANE);
         assertPrimary("tnc:earthshaker_hammer", WarriorWeaponFamily.HAMMER, Motif.TORTOISE);
         assertPrimary("tnc:storm_bow", WarriorWeaponFamily.BOW, Motif.FALCON);
+        assertPrimary("tnc:crimson_warblade", WarriorWeaponFamily.GREATSWORD, Motif.TIGER);
+        assertPrimary("tnc:cloudridge_jian", WarriorWeaponFamily.LONGSWORD, Motif.FOX);
+        assertPrimary("tnc:ember_bow", WarriorWeaponFamily.BOW, Motif.PHOENIX);
+        assertPrimary("tnc:willow_leaf_dao", WarriorWeaponFamily.LONGSWORD, Motif.LUNA);
+        assertPrimary("tnc:moon_bow", WarriorWeaponFamily.BOW, Motif.STAG);
         assertPrimary("tnc:doom_scythe", WarriorWeaponFamily.GREATSWORD, Motif.MANTIS);
         assertPrimary("tnc:eclipse_scythe", WarriorWeaponFamily.GREATSWORD, Motif.MANTIS);
         assertNull(WarriorLineMotifs.select(null, null, null, false));
@@ -186,5 +191,25 @@ class WarriorLineMotifsTest {
             }
         }
         assertEquals(1, consumers, "Pigment and bright cores must enter one sorted translucent batch");
+    }
+
+    @Test
+    void everyAnimalMovesItsBodyAndJointsContinuouslyThroughContact() {
+        for (var motif : Motif.values()) {
+            if (motif == Motif.GUAN_YU) continue;
+            var moving = new java.util.HashSet<Integer>();
+            var groups = new java.util.HashSet<Integer>();
+            for (var plate : WarriorLineMotifs.model(motif).plates()) {
+                int group = plate.group();
+                groups.add(group);
+                for (var p : plate.points()) {
+                    var ready = WarriorLineMotifs.pose(motif, group, p, .32);
+                    var hit = WarriorLineMotifs.pose(motif, group, p, .58);
+                    if (ready.distanceTo(hit) > .15) moving.add(group);
+                    assertTrue(hit.distanceTo(WarriorLineMotifs.pose(motif, group, p, .5801)) < .01);
+                }
+            }
+            assertEquals(groups, moving, motif.name());
+        }
     }
 }

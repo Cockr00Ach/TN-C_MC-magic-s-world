@@ -521,6 +521,25 @@
           ]
         }
       ]
-    }
+    },
+    {"name":"regalia_mask_inlay_0","bone":"head","pivot":[-2.56,-3.1,-4.81],"rotation":[0,0,-39],"cubes":[{"uv":[11,11],"size":[0.39,0.98,0.34],"from":[-0.195,-0.49,-0.17]}]},
+    {"name":"regalia_mask_horn_1","bone":"head","pivot":[-3.66,-5.89,-3],"rotation":[-21,0,-22],"cubes":[{"uv":[9,10],"size":[0.77,1.46,0.87],"from":[-0.385,-0.73,-0.435]}]},
+    {"name":"regalia_mask_inlay_2","bone":"head","pivot":[-2.05,-2.59,-4.81],"rotation":[0,0,-39],"cubes":[{"uv":[11,11],"size":[0.39,0.98,0.34],"from":[-0.195,-0.49,-0.17]}]},
+    {"name":"regalia_mask_horn_3","bone":"head","pivot":[-4.12,-6.82,-3],"rotation":[-21,0,-22],"cubes":[{"uv":[9,10],"size":[0.66,1.46,0.87],"from":[-0.33,-0.73,-0.435]}]},
+    {"name":"regalia_mask_inlay_4","bone":"head","pivot":[-1.54,-2.08,-4.81],"rotation":[0,0,-39],"cubes":[{"uv":[11,11],"size":[0.39,0.98,0.34],"from":[-0.195,-0.49,-0.17]}]},
+    {"name":"regalia_mask_horn_5","bone":"head","pivot":[-4.58,-7.75,-3],"rotation":[-21,0,-22],"cubes":[{"uv":[16,13],"size":[0.55,1.46,0.87],"from":[-0.275,-0.73,-0.435]}]},
+    {"name":"regalia_mask_inlay_6","bone":"head","pivot":[-1.03,-1.57,-4.81],"rotation":[0,0,-39],"cubes":[{"uv":[11,11],"size":[0.39,0.98,0.34],"from":[-0.195,-0.49,-0.17]}]},
+    {"name":"regalia_mask_horn_7","bone":"head","pivot":[-5.04,-8.68,-3],"rotation":[-21,0,-22],"cubes":[{"uv":[16,13],"size":[0.44,1.46,0.87],"from":[-0.22,-0.73,-0.435]}]},
+    {"name":"regalia_mask_inlay_8","bone":"head","pivot":[2.56,-3.1,-4.81],"rotation":[0,0,39],"cubes":[{"uv":[11,11],"size":[0.39,0.98,0.34],"from":[-0.195,-0.49,-0.17]}]},
+    {"name":"regalia_mask_horn_9","bone":"head","pivot":[3.66,-5.89,-3],"rotation":[-21,0,22],"cubes":[{"uv":[9,10],"size":[0.77,1.46,0.87],"from":[-0.385,-0.73,-0.435]}]},
+    {"name":"regalia_mask_inlay_10","bone":"head","pivot":[2.05,-2.59,-4.81],"rotation":[0,0,39],"cubes":[{"uv":[11,11],"size":[0.39,0.98,0.34],"from":[-0.195,-0.49,-0.17]}]},
+    {"name":"regalia_mask_horn_11","bone":"head","pivot":[4.12,-6.82,-3],"rotation":[-21,0,22],"cubes":[{"uv":[9,10],"size":[0.66,1.46,0.87],"from":[-0.33,-0.73,-0.435]}]},
+    {"name":"regalia_mask_inlay_12","bone":"head","pivot":[1.54,-2.08,-4.81],"rotation":[0,0,39],"cubes":[{"uv":[11,11],"size":[0.39,0.98,0.34],"from":[-0.195,-0.49,-0.17]}]},
+    {"name":"regalia_mask_horn_13","bone":"head","pivot":[4.58,-7.75,-3],"rotation":[-21,0,22],"cubes":[{"uv":[16,13],"size":[0.55,1.46,0.87],"from":[-0.275,-0.73,-0.435]}]},
+    {"name":"regalia_mask_inlay_14","bone":"head","pivot":[1.03,-1.57,-4.81],"rotation":[0,0,39],"cubes":[{"uv":[11,11],"size":[0.39,0.98,0.34],"from":[-0.195,-0.49,-0.17]}]},
+    {"name":"regalia_mask_horn_15","bone":"head","pivot":[5.04,-8.68,-3],"rotation":[-21,0,22],"cubes":[{"uv":[16,13],"size":[0.44,1.46,0.87],"from":[-0.22,-0.73,-0.435]}]},
+    {"name":"regalia_pin_16","bone":"body","pivot":[-2.6,1.33,-3.68],"rotation":[0,0,45],"cubes":[{"uv":[9,10],"size":[1.12,1.12,1.12],"from":[-0.56,-0.56,-0.56]}]},
+    {"name":"regalia_tie_17","bone":"body","pivot":[-2.36,2.6,-3.89],"rotation":[8,0,-13],"cubes":[{"uv":[11,9],"size":[0.44,2.6,0.29],"from":[-0.22,-1.3,-0.145]}],"motion":{"idle":[1.52,0,1.04],"walk":[3.84,0,1.76],"wind":[-7.04,0,2.64],"hit":[9.04,0,-4.16],"open":[3.36,0,2.96]}},
+    {"name":"regalia_tie_18","bone":"body","pivot":[-2.94,2.6,-3.89],"rotation":[8,0,16],"cubes":[{"uv":[13,27],"size":[0.44,1.96,0.29],"from":[-0.22,-0.98,-0.145]}],"motion":{"idle":[1.52,0,1.04],"walk":[3.84,0,1.76],"wind":[-7.04,0,2.64],"hit":[9.04,0,-4.16],"open":[3.36,0,2.96]}}
   ]
 }

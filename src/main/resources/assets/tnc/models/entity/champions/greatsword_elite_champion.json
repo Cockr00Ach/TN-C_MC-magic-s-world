@@ -671,6 +671,22 @@
           ]
         }
       ]
-    }
+    },
+    {"name":"regalia_brow_0","bone":"head","pivot":[-1.76,-4.77,-4.17],"rotation":[0,0,12],"cubes":[{"uv":[8,31],"size":[2.6,0.43,0.45],"from":[-1.3,-0.215,-0.225]}]},
+    {"name":"regalia_brow_1","bone":"head","pivot":[1.76,-4.77,-4.17],"rotation":[0,0,-12],"cubes":[{"uv":[8,31],"size":[2.6,0.43,0.45],"from":[-1.3,-0.215,-0.225]}]},
+    {"name":"regalia_prayer_2","bone":"body","pivot":[3.69,1.15,-3.12],"rotation":[0,0,45],"cubes":[{"uv":[10,0],"size":[0.88,0.88,0.88],"from":[-0.44,-0.44,-0.44]}]},
+    {"name":"regalia_prayer_3","bone":"body","pivot":[3.564,2.297,-3.12],"rotation":[0,0,45],"cubes":[{"uv":[14,30],"size":[0.88,0.88,0.88],"from":[-0.44,-0.44,-0.44]}]},
+    {"name":"regalia_prayer_4","bone":"body","pivot":[3.196,3.365,-3.12],"rotation":[0,0,45],"cubes":[{"uv":[14,30],"size":[0.88,0.88,0.88],"from":[-0.44,-0.44,-0.44]}]},
+    {"name":"regalia_prayer_5","bone":"body","pivot":[2.609,4.282,-3.12],"rotation":[0,0,45],"cubes":[{"uv":[10,0],"size":[0.88,0.88,0.88],"from":[-0.44,-0.44,-0.44]}]},
+    {"name":"regalia_prayer_6","bone":"body","pivot":[1.845,4.986,-3.12],"rotation":[0,0,45],"cubes":[{"uv":[14,30],"size":[0.88,0.88,0.88],"from":[-0.44,-0.44,-0.44]}]},
+    {"name":"regalia_prayer_7","bone":"body","pivot":[0.955,5.429,-3.12],"rotation":[0,0,45],"cubes":[{"uv":[14,30],"size":[0.88,0.88,0.88],"from":[-0.44,-0.44,-0.44]}]},
+    {"name":"regalia_prayer_8","bone":"body","pivot":[0.0,5.58,-3.12],"rotation":[0,0,45],"cubes":[{"uv":[10,0],"size":[0.88,0.88,0.88],"from":[-0.44,-0.44,-0.44]}]},
+    {"name":"regalia_prayer_9","bone":"body","pivot":[-0.955,5.429,-3.12],"rotation":[0,0,45],"cubes":[{"uv":[14,30],"size":[0.88,0.88,0.88],"from":[-0.44,-0.44,-0.44]}]},
+    {"name":"regalia_prayer_10","bone":"body","pivot":[-1.845,4.986,-3.12],"rotation":[0,0,45],"cubes":[{"uv":[14,30],"size":[0.88,0.88,0.88],"from":[-0.44,-0.44,-0.44]}]},
+    {"name":"regalia_prayer_11","bone":"body","pivot":[-2.609,4.282,-3.12],"rotation":[0,0,45],"cubes":[{"uv":[10,0],"size":[0.88,0.88,0.88],"from":[-0.44,-0.44,-0.44]}]},
+    {"name":"regalia_prayer_12","bone":"body","pivot":[-3.196,3.365,-3.12],"rotation":[0,0,45],"cubes":[{"uv":[14,30],"size":[0.88,0.88,0.88],"from":[-0.44,-0.44,-0.44]}]},
+    {"name":"regalia_prayer_13","bone":"body","pivot":[-3.564,2.297,-3.12],"rotation":[0,0,45],"cubes":[{"uv":[14,30],"size":[0.88,0.88,0.88],"from":[-0.44,-0.44,-0.44]}]},
+    {"name":"regalia_prayer_14","bone":"body","pivot":[-3.69,1.15,-3.12],"rotation":[0,0,45],"cubes":[{"uv":[10,0],"size":[0.88,0.88,0.88],"from":[-0.44,-0.44,-0.44]}]},
+    {"name":"regalia_knot_15","bone":"body","pivot":[2.5,7.5,-2.87],"rotation":[7,0,-15],"cubes":[{"uv":[37,53],"size":[0.61,2.8,0.46],"from":[-0.305,-1.4,-0.23]}],"motion":{"idle":[1.52,0,1.04],"walk":[3.84,0,1.76],"wind":[-7.04,0,2.64],"hit":[9.04,0,-4.16],"open":[3.36,0,2.96]}}
   ]
 }
