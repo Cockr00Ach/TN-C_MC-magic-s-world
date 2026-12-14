@@ -56,6 +56,14 @@
       "sha256": "b805a2da7964d6cac8ef87e687486f67912f8c4e177fde4878f6e58c423af06d",
       "url": "https://mediafilez.forgecdn.net/files/10246/711/ProjecT-MACH-1.20.1-forge-1.1.9.jar",
       "size": 21742190
+    },
+    {
+      "id": "aevum",
+      "folder": "mods",
+      "name": "aevum-forge-1.20.1-0.14.0.jar",
+      "size": 529573,
+      "sha256": "bcaa0caecf0148657910177364719394408f3899864f8ab8b83d0a436c1d662e",
+      "url": "https://mediafilez.forgecdn.net/files/10239/423/aevum-forge-1.20.1-0.14.0.jar"
     }
   ]
 }
