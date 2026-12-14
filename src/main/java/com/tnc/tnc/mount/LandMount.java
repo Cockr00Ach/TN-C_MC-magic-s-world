@@ -298,9 +298,15 @@ public final class LandMount extends Horse implements GeoEntity {
         getCombatTracker().recordDamage(source, absorbed);
         setHealth(getHealth() - absorbed);
         level().broadcastDamageEvent(this, source);
+        // Transferred hits bypass LivingEntity.hurt and its server-side sound selection.
         if (getHealth() <= 0) {
             die(source);
-            if (!isAlive()) ejectPassengers();
+            if (!isAlive()) {
+                playSound(getDeathSound(), getSoundVolume(), getVoicePitch());
+                ejectPassengers();
+            }
+        } else if (absorbed > 0) {
+            playHurtSound(source);
         }
         return damage - absorbed;
     }
@@ -611,9 +617,66 @@ public final class LandMount extends Horse implements GeoEntity {
             super.positionRider(passenger, move);
         }
     }
-    @Override protected SoundEvent getAmbientSound(){return goat()?SoundEvents.GOAT_AMBIENT:snow()?SoundEvents.WOLF_AMBIENT:super.getAmbientSound();}
-    @Override protected SoundEvent getHurtSound(DamageSource source){return goat()?SoundEvents.GOAT_HURT:snow()?SoundEvents.WOLF_HURT:super.getHurtSound(source);}
-    @Override protected SoundEvent getDeathSound(){return goat()?SoundEvents.GOAT_DEATH:snow()?SoundEvents.WOLF_DEATH:super.getDeathSound();}
+    @Override
+    protected SoundEvent getAmbientSound() {
+        if (snow()) {
+            if (getHealth() <= getMaxHealth() * .3f) return SoundEvents.WOLF_WHINE;
+            return isVehicle() && getDeltaMovement().horizontalDistanceSqr() > .04
+                    ? SoundEvents.WOLF_PANT : SoundEvents.WOLF_AMBIENT;
+        }
+        return goat() ? SoundEvents.GOAT_AMBIENT : super.getAmbientSound();
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        if (goat()) {
+            return getHealth() <= getMaxHealth() * .3f ? SoundEvents.GOAT_SCREAMING_HURT : SoundEvents.GOAT_HURT;
+        }
+        return snow() ? SoundEvents.WOLF_HURT : super.getHurtSound(source);
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return goat() ? SoundEvents.GOAT_DEATH : snow() ? SoundEvents.WOLF_DEATH : super.getDeathSound();
+    }
+
+    @Override
+    protected SoundEvent getAngrySound() {
+        return goat() ? SoundEvents.GOAT_PREPARE_RAM : snow() ? SoundEvents.WOLF_GROWL : super.getAngrySound();
+    }
+
+    @Override
+    protected SoundEvent getEatingSound() {
+        return goat() ? SoundEvents.GOAT_EAT : snow() ? SoundEvents.GENERIC_EAT : super.getEatingSound();
+    }
+
+    @Override
+    protected void playJumpSound() {
+        if (goat()) playSound(SoundEvents.GOAT_LONG_JUMP, .65f, getVoicePitch());
+        else if (snow()) playSound(SoundEvents.WOLF_PANT, .45f, 1.12f);
+        else super.playJumpSound();
+    }
+
+    @Override
+    public void playSound(SoundEvent sound, float volume, float pitch) {
+        // AbstractHorse hard-codes landing and hoof sounds. Keep its timing and surface volume.
+        if (unicorn()) {
+            if (sound == SoundEvents.HORSE_HURT || sound == SoundEvents.HORSE_DEATH
+                    || sound == SoundEvents.HORSE_JUMP || sound == SoundEvents.HORSE_AMBIENT) {
+                boolean dying = sound == SoundEvents.HORSE_DEATH;
+                super.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, volume * .32f, dying ? .76f : 1.32f);
+                if (!dying) pitch *= 1.08f;
+            }
+        } else if (sound == SoundEvents.HORSE_STEP || sound == SoundEvents.HORSE_STEP_WOOD
+                || sound == SoundEvents.HORSE_GALLOP || sound == SoundEvents.HORSE_LAND) {
+            sound = snow() ? SoundEvents.WOLF_STEP : SoundEvents.GOAT_STEP;
+        } else if (sound == SoundEvents.HORSE_BREATHE) {
+            if (!snow()) return;
+            sound = SoundEvents.WOLF_PANT;
+        }
+        super.playSound(sound, volume, pitch);
+    }
+
     @Override public void registerControllers(AnimatableManager.ControllerRegistrar controllers){
         controllers.add(new LandMountAnimationController(this));
     }
