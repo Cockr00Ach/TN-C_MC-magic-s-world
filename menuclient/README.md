@@ -16,7 +16,7 @@ node preview.cjs
 
 ## 随发行同步
 
-- build/libs/tnc-menu-1.0.0.jar → mods/。由 book.py 以 library.png、cover.png、paper.png 渲染 180 帧 1920×1080 开场。内置 pack.mcmeta、opening.ogg、sounds.json、title.png、elements.png、realm.png、rows.png、glint.png 和对应纹理元数据。原 origin.webp 留作构图参考，不随包安装。浮空城菜单用 1672×941 银发少女背景，叠加星轨标题、地图星尘、瀑布水光、七元素印记和蓝白金羽翼行楷按钮。印记为装饰，按水火雷风土光暗顺序点亮。不要把构建中间文件、源图和预览 MP4 放进游戏。
+- build/libs/tnc-menu-1.0.0.jar → mods/。由 book.py 以 library.png、cover.png、paper.png 渲染 180 帧 1920×1080 开场。内置 pack.mcmeta、opening.ogg、sounds.json、title.png、elements.png、realm.png、rows.png、glint.png 和对应纹理元数据。原 origin.webp 留作构图参考，不随包安装。浮空城菜单用 1672×941 银发少女背景，叠加星轨标题、地图星尘、瀑布水光、七元素印记和羊皮纸卷轴行楷按钮（Artwork.java 使用 art/scroll.png 生成 rows.png）。印记为装饰，按水火雷风土光暗顺序点亮。不要把构建中间文件、源图和预览 MP4 放进游戏。
 - art 下 lake.jpg、forest.jpg、title.png、star16.png、star32.png → config/fancymenu/assets/tnc/。
 - config/fancymenu/options.txt 只改窗口标题和两种 Windows 图标。customization/menu.txt 禁用旧 title_screen。drippy_loading_overlay_layout.txt 与 level_loading_screen_layout.txt 使用 2:1 新标题并调整原进度条锚点。select_world_screen_layout.txt 和 join_multiplayer_screen_layout.txt 用湖景，create_world_screen_layout.txt 用雾林。其他配置原样保留。脚本以目标布局原文为基础逐项合并，遇到陌生布局停止。
 - 本次不修改 tools/tnc-client-release.lock.json。仅同步当前主包锁不会安装这套菜单。发行人员需同时纳入独立 JAR、5 个素材和这 7 处配置合并。不要对整个安装目录做覆盖。

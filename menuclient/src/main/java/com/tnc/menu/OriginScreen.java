@@ -152,7 +152,7 @@ final class OriginScreen extends Screen {
                 g.blit(ROWS,448,y-24,384,48,0f,(i+5)*144f,1152,144,1152,1440);
                 float sparkle=(float)(.66+.28*Math.sin(time*3.4));
                 g.setColor(1,.96f,.78f,glow*sparkle);
-                for(int x:new int[]{513,767}) {
+                for(int x:new int[]{503,777}) {
                     g.blit(GLINT,x-13,y-13,26,26,0f,0f,96,96,96,96);
                 }
             }

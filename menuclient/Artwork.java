@@ -51,56 +51,24 @@ class Artwork {
                 new Color(color.getRed(),color.getGreen(),color.getBlue(),0)}));
         g.fill(new Ellipse2D.Float(x-radius,y-radius,radius*2,radius*2));
     }
-    static void row(Graphics2D g,String title,boolean hover,Font font) {
-        var plate=new Path2D.Double();
-        plate.moveTo(-152,0);plate.lineTo(-126,-8);plate.quadTo(-118,-10,-112,-18);
-        plate.lineTo(112,-18);plate.quadTo(118,-10,126,-8);plate.lineTo(152,0);
-        plate.lineTo(126,8);plate.quadTo(118,10,112,18);plate.lineTo(-112,18);
-        plate.quadTo(-118,10,-126,8);plate.closePath();
-        Color brass=new Color(hover?0xffdb68:0xe5ac40);
-        Color edge=new Color(hover?0xfffbdc:0xfff6d4);
-        g.setColor(new Color(21,66,147,195));g.setStroke(new BasicStroke(2.4f,1,1));
-        g.draw(plate);
-        g.setPaint(new LinearGradientPaint(0,-18,0,18,new float[]{0,.12f,.54f,1},
-                hover?new Color[]{new Color(0x65cbff),new Color(0x318ee6),new Color(0x2254b2),new Color(0x143685)}
-                     :new Color[]{new Color(255,255,255,255),new Color(255,254,246,251),
-                                  new Color(242,250,255,244),new Color(183,219,255,248)}));
-        g.fill(plate);
-        g.setPaint(new LinearGradientPaint(0,-18,0,18,new float[]{0,.38f,.65f,1},
-                new Color[]{edge,brass,new Color(0xbf7d22),brass}));
-        g.setStroke(new BasicStroke(hover?1.2f:.82f,1,1));g.draw(plate);
-        for(int sign:new int[]{-1,1}){
-            var h=(Graphics2D)g.create();
-            h.scale(sign,1);h.setStroke(new BasicStroke(.56f,1,1));
-            for(int dy:new int[]{1,-1}){
-                var line=(Graphics2D)h.create();
-                line.scale(1,dy);
-                line.setPaint(new GradientPaint(0,0,new Color(224,168,75,0),112,0,brass));
-                var tracery=new Path2D.Double();
-                tracery.moveTo(0,15.5);tracery.lineTo(110,15.5);
-                tracery.quadTo(116,7,123,6);tracery.lineTo(143,0);
-                tracery.moveTo(90,15.5);tracery.quadTo(109,14,117,5);
-                tracery.quadTo(112,10,109,7);tracery.quadTo(107,4,111,4);
-                line.draw(tracery);
-                line.setColor(brass);line.fill(diamond(112,18,3,1.55));line.dispose();
+    static void row(Graphics2D g,String title,boolean hover,Font font,BufferedImage scroll) {
+        // Keep the rolled ends in proportion and fit the writing area to the menu.
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        g.drawImage(scroll,-155,-23,-95,23,0,216,400,504,null);
+        g.drawImage(scroll,-95,-23,95,23,400,216,1772,504,null);
+        g.drawImage(scroll,95,-23,155,23,1772,216,2172,504,null);
+        if(hover){
+            g.setPaint(new LinearGradientPaint(-125,0,125,0,new float[]{0,.21f,.5f,.79f,1},
+                    new Color[]{new Color(42,103,188,0),new Color(0x2864ad),new Color(0x123273),
+                                new Color(0x2864ad),new Color(42,103,188,0)}));
+            g.fillRect(-125,-11,250,24);
+            for(int sign:new int[]{-1,1}){
+                flare(g,sign*137,0,17,new Color(255,188,40,236));
+                g.setColor(Color.WHITE);g.fill(star(sign*137,0,8,10));
+                g.setColor(ivory);g.fill(star(sign*89,1,4,7));
             }
-            var wing=new Path2D.Double();
-            wing.moveTo(130,-3);wing.quadTo(151,-4,164,-14);
-            wing.quadTo(161,-6,152,-3);wing.lineTo(159,-4);
-            wing.quadTo(154,2,145,2);wing.lineTo(151,4);
-            wing.quadTo(142,8,130,4);wing.closePath();
-            h.setPaint(new GradientPaint(0,-9,Color.WHITE,0,6,new Color(0x9ddcff)));
-            h.fill(wing);h.setColor(brass);h.draw(wing);
-            h.setColor(new Color(0xdc384a));
-            h.fillPolygon(new int[]{131,153,147,149,130},new int[]{1,9,10,15,4},5);
-            h.setColor(edge);h.fill(star(168,-4,3,5));
-            h.setColor(new Color(hover?0xe74244:0x2366ca));h.fill(diamond(127,0,11,10));
-            h.setColor(edge);h.draw(diamond(127,0,11,10));
-            h.setColor(brass);h.draw(diamond(127,0,8,7));
-            if(hover)flare(h,127,0,19,new Color(255,195,89,235));
-            h.setColor(hover?Color.WHITE:ivory);h.fill(star(127,0,6,8));
-            h.dispose();
         }
+        g.translate(0,1);
         if(font.canDisplayUpTo(title)!=-1) throw new IllegalArgumentException(title);
         var run=font.createGlyphVector(g.getFontRenderContext(),title);
         var word=new Path2D.Double();
@@ -178,11 +146,12 @@ class Artwork {
 
         elements();icon(16);icon(32);
         String[] labels={"单人游戏","多人游戏","模组与资源包","选项","退出游戏"};
-        var font=Font.createFont(Font.TRUETYPE_FONT,new File("C:/Windows/Fonts/STXINGKA.TTF")).deriveFont(Font.PLAIN,24f);
+        var font=Font.createFont(Font.TRUETYPE_FONT,new File("C:/Windows/Fonts/STXINGKA.TTF")).deriveFont(Font.PLAIN,22f);
+        var scroll=ImageIO.read(new File("art/scroll.png"));
         var img=new BufferedImage(384*3,48*10*3,2);
         for(int i=0;i<10;i++){
             var g=draw(img);g.scale(3,3);g.translate(192,24+48*i);
-            row(g,labels[i%5],i>=5,font);g.dispose();
+            row(g,labels[i%5],i>=5,font,scroll);g.dispose();
         }
         save(img,"rows");
         img=new BufferedImage(96,96,2);
