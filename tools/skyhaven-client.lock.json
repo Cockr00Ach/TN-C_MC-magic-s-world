@@ -64,6 +64,30 @@
       "size": 529573,
       "sha256": "bcaa0caecf0148657910177364719394408f3899864f8ab8b83d0a436c1d662e",
       "url": "https://mediafilez.forgecdn.net/files/10239/423/aevum-forge-1.20.1-0.14.0.jar"
+    },
+    {
+      "id": "spell_engine",
+      "folder": "mods",
+      "name": "spell_engine-0.15.12+1.20.1.jar",
+      "size": 1459273,
+      "sha256": "abb0ab23961a563d5307d8527f718c0eed4f7f96312178960da4e6769a1012f2",
+      "url": "https://cdn.modrinth.com/data/XvoWJaA2/versions/Fh2MJAAe/spell_engine-0.15.12%2B1.20.1.jar"
+    },
+    {
+      "id": "spell_power",
+      "folder": "mods",
+      "name": "spell_power-0.12.0+1.20.1.jar",
+      "size": 184963,
+      "sha256": "896008ae5bf2869074f7b0a64a18bf12ea258b24da2ffb1ad9a87426db8b8662",
+      "url": "https://cdn.modrinth.com/data/8ooWzSQP/versions/G74msHHs/spell_power-0.12.0%2B1.20.1.jar"
+    },
+    {
+      "id": "runes",
+      "folder": "mods",
+      "name": "runes-0.9.13+1.20.1.jar",
+      "size": 242139,
+      "sha256": "fc715f7d782011cf3161075cc147c501fb8aa673f3e6da44ba298228de30493a",
+      "url": "https://cdn.modrinth.com/data/lP9Yrr1E/versions/Z915LCkR/runes-0.9.13%2B1.20.1.jar"
     }
   ]
 }
