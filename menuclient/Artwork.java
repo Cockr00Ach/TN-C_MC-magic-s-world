@@ -65,7 +65,22 @@ class Artwork {
             g.setStroke(new BasicStroke(1f));g.drawLine(-120,-18,120,-18);g.drawLine(-120,18,120,18);
         }
         var v=font.createGlyphVector(g.getFontRenderContext(),title);
-        var bounds=v.getVisualBounds();
+        if(font.canDisplayUpTo(title)!=-1) throw new IllegalArgumentException(title);
+        var lettering=new Path2D.Double();
+        for(int i=0;i<v.getNumGlyphs();i++){
+            var glyph=v.getGlyphOutline(i);
+            var box=glyph.getBounds2D();
+            var transform=AffineTransform.getTranslateInstance(i*1.35,0);
+            // Keep the opening brush stroke tall and the trailing characters airy.
+            transform.translate(box.getCenterX(),box.getCenterY());
+            if(i==0) transform.scale(1.09,1.09);
+            transform.translate(-box.getCenterX(),-box.getCenterY());
+            lettering.append(transform.createTransformedShape(glyph),false);
+        }
+        var extent=lettering.getBounds2D();
+        var fit=AffineTransform.getScaleInstance(Math.min(1,152/extent.getWidth()),20.6/extent.getHeight());
+        var type=fit.createTransformedShape(lettering);
+        var bounds=type.getBounds2D();
         for(int side:new int[]{-1,1}){
             var original=g.getTransform();g.scale(side,1);
             double start=bounds.getWidth()*.5+12;
@@ -81,15 +96,25 @@ class Artwork {
             }
             g.setTransform(original);
         }
-        Shape path=v.getOutline((float)-bounds.getCenterX(),(float)-bounds.getCenterY());
-        g.setStroke(new BasicStroke(1.5f,1,1));g.setColor(new Color(4,8,25,220));g.draw(path);
-        g.setPaint(new GradientPaint(0,-9,Color.WHITE,0,9,hover?new Color(0xffd27e):new Color(0xf3dbac)));g.fill(path);
+        Shape path=AffineTransform.getTranslateInstance(-bounds.getCenterX(),-bounds.getCenterY())
+                .createTransformedShape(type);
+        var raised=(Graphics2D)g.create();
+        raised.translate(.18,1.0);
+        raised.setColor(new Color(0x05081e));raised.setStroke(new BasicStroke(1.6f,1,1));
+        raised.draw(path);raised.fill(path);
+        raised.translate(0,-.35);
+        raised.setColor(new Color(0x9c571a));raised.setStroke(new BasicStroke(.62f,1,1));
+        raised.draw(path);raised.fill(path);raised.dispose();
+        g.setPaint(new LinearGradientPaint(0,-11,0,11,new float[]{0,.22f,.51f,.56f,.84f,1},
+                new Color[]{new Color(0xffd07e),ivory,Color.WHITE,
+                        new Color(hover?0xffe598:0xf0bb65),new Color(0xffe6a8),ivory}));
+        g.setStroke(new BasicStroke(.28f,1,1));g.draw(path);g.fill(path);
     }
     public static void main(String[] args)throws Exception {
         var enamel=ImageIO.read(new File("art/enchanted.png"));
         icon(16);icon(32);
-        String[] labels={"单人游戏","多人游戏","模组与资源包","选项…","退出游戏"};
-        var font=Font.createFont(Font.TRUETYPE_FONT,new File("C:/Windows/Fonts/NotoSerifSC-VF.ttf")).deriveFont(Font.BOLD,18.5f);
+        String[] labels={"单人游戏","多人游戏","模组与资源包","选项","退出游戏"};
+        var font=Font.createFont(Font.TRUETYPE_FONT,new File("C:/Windows/Fonts/STXINWEI.TTF")).deriveFont(Font.PLAIN,23f);
         var img=new BufferedImage(384*3,48*10*3,2);
         for(int i=0;i<10;i++){
             var g=draw(img);g.scale(3,3);g.translate(192,24+48*i);
