@@ -32,17 +32,31 @@ class Artwork {
     static void icon(int size)throws Exception {
         var img=new BufferedImage(size,size,2);
         var g=draw(img);g.scale(size/64.,size/64.);g.translate(32,32);
-        g.setPaint(new GradientPaint(0,-31,new Color(0x57baff),0,31,new Color(0x173a93)));
-        g.fillRoundRect(-31,-31,62,62,19,19);
-        var jewel=diamond(0,0,24,29);
-        g.setPaint(new GradientPaint(-16,-20,new Color(0xfff6ba),17,17,new Color(0xc37b28)));
-        g.fill(jewel);
-        g.setPaint(new GradientPaint(0,-23,new Color(0xffdf94),0,23,new Color(0x31556b)));
-        g.fill(diamond(0,0,19,23));
-        g.setColor(new Color(0xe54b44));g.fillPolygon(new int[]{0,19,0,-19},new int[]{-23,0,0,0},4);
-        g.setColor(new Color(0xffe1a3));g.fillPolygon(new int[]{0,-19,0},new int[]{-23,0,0},3);
-        g.setColor(new Color(0x49aaff));g.fillPolygon(new int[]{0,19,0},new int[]{0,0,23},3);
-        g.setColor(Color.WHITE);g.fill(star(0,0,17,20));g.fill(star(21,-20,7,9));
+        // The cyan crystal and gold astrolabe from the O, simplified for small icons.
+        g.setPaint(new GradientPaint(-12,-30,new Color(0x30206d),14,30,new Color(0x090940)));
+        g.fillOval(-30,-30,60,60);
+        g.setStroke(new BasicStroke(size==16?4:2.6f));
+        g.setPaint(new GradientPaint(-8,-28,new Color(0xfff5bb),12,23,new Color(0xde8120)));
+        g.drawOval(-27,-27,54,54);
+        if(size>16){
+            g.setStroke(new BasicStroke(1));
+            g.drawOval(-22,-22,44,44);
+            for(int i=0;i<4;i++){
+                g.fill(diamond(17,17,3,3));
+                g.rotate(Math.PI/2);
+            }
+        }
+        for(int i=0;i<4;i++){
+            g.setColor(new Color(0xffdf86));g.fill(diamond(0,-26,4,6));
+            g.setColor(new Color(0x162473));g.fillPolygon(new int[]{-11,0,11},new int[]{0,-28,0},3);
+            g.rotate(Math.PI/2);
+        }
+        for(int i=0;i<4;i++){
+            g.setColor(new Color(0x76ffff));g.fillPolygon(new int[]{-9,0,0},new int[]{0,-25,0},3);
+            g.setColor(new Color(i%2==0?0x228de8:0x9968ff));g.fillPolygon(new int[]{9,0,0},new int[]{0,-25,0},3);
+            g.rotate(Math.PI/2);
+        }
+        g.setColor(Color.WHITE);g.fill(star(0,0,17,17));g.dispose();
         save(img,"star"+size);
     }
     static void flare(Graphics2D g,float x,float y,float radius,Color color) {
@@ -144,7 +158,7 @@ class Artwork {
     }
     public static void main(String[] args)throws Exception {
 
-        elements();icon(16);icon(32);
+        elements();icon(16);icon(32);icon(256);
         String[] labels={"单人游戏","多人游戏","模组与资源包","选项","退出游戏"};
         var font=Font.createFont(Font.TRUETYPE_FONT,new File("C:/Windows/Fonts/STXINGKA.TTF")).deriveFont(Font.PLAIN,22f);
         var scroll=ImageIO.read(new File("art/scroll.png"));

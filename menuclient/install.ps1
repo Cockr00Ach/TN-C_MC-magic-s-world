@@ -20,6 +20,8 @@ function Set-MenuSetting([string]$file,[string]$pattern,[string]$value) {
     $changes[$path]=$regex.Replace($changes[$path],$value)
 }
 Set-MenuSetting 'customization/menu.txt' '^  is_enabled = (true|false)(?=\r?$)' '  is_enabled = false'
+Set-MenuSetting 'customization/menu.txt' '^  source = \[source:local\]/config/fancymenu/assets/(elemental_awakening_9000px_optimized\.png|tnc/title\.png)(?=\r?$)' "  source = [source:local]${root}title.png"
+Set-MenuSetting 'customization/menu.txt' '^  height = (110|82)(?=\r?$)' '  height = 82'
 foreach($pair in @{
     'drippy_loading_overlay'='lake.jpg'
     'level_loading_screen'='forest.jpg'
@@ -51,6 +53,21 @@ foreach($name in $assets){
     $target=Join-Path $assetDir $name
     Copy-Item -LiteralPath $src -Destination $target -Force
     if((Get-FileHash $src).Hash -ne (Get-FileHash $target).Hash){throw $name}
+}
+$pcl=Join-Path $game 'PCL/Setup.ini'
+if(Test-Path -LiteralPath $pcl){
+    $ini=[IO.File]::ReadAllText($pcl)
+    $nl=if($ini.Contains("`r`n")){"`r`n"}else{"`n"}
+    foreach($line in 'Logo:PCL\Logo.png','LogoCustom:True'){
+        $key='(?m)^'+$line.Split(':')[0]+':[^\r\n]*'
+        if($ini -match $key){$ini=$ini -replace $key,$line}
+        else{$ini=$ini.TrimEnd("`r","`n")+$nl+$line+$nl}
+    }
+    $changes[$pcl]=$ini
+    $src=Join-Path $PSScriptRoot 'art/star256.png'
+    $target=Join-Path $game 'PCL/Logo.png'
+    Copy-Item -LiteralPath $src -Destination $target -Force
+    if((Get-FileHash $src).Hash -ne (Get-FileHash $target).Hash){throw 'PCL icon mismatch'}
 }
 Copy-Item -LiteralPath $jar -Destination $dst -Force
 if((Get-FileHash $jar).Hash -ne (Get-FileHash $dst).Hash){throw 'JAR mismatch'}

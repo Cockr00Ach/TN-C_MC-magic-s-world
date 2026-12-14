@@ -100,8 +100,8 @@ final class OriginScreen extends Screen {
         for(int i=0;i<29;i++){
             double phase=time*(.54+(i%7)*.09)+i*12.27;
             float alpha=(float)Math.pow(.5+.5*Math.cos(phase),3);
-            int x=i==0?489:i==1?632:32+(i*211)%1210;
-            int y=i==0?138:i==1?75:(int)(677+(i*71)%42-(time*8+i*19)%155);
+            int x=i==0?514:i==1?641:32+(i*211)%1210;
+            int y=i==0?143:i==1?76:(int)(677+(i*71)%42-(time*8+i*19)%155);
             if (i>=2 && x>430 && x<850 && y<610) continue;
             int r=i<2?14:2+i%4;
             g.setColor(1,.96f,.82f,alpha*(i<2?.78f:.47f));
