@@ -171,6 +171,33 @@ function Move-OldWarriorModels([string]$dir) {
     }
 }
 
+function Move-RetiredSpellOverrides([string]$dir) {
+    $retired = @{
+        earth_stir = 'C68A7C1A4F8D789C0570364A7EFAE9BA6D3F83D1A58B75CACF647E0945179C12'
+        earth_rift = '28A2BD76521AEA49EE02C3EA6B75EFA2D98D6E529ADBF20A3CA58417C4286CF9'
+        star_quake = '5791A61B40944E4575135EE80B5421C03FA313D0C0E34AE27C000ADFB4D28BB2'
+    }
+    $backupRoot = Join-Path $dir ("backups/tnc-team/" + [guid]::NewGuid().ToString('N') + '/spell-overrides')
+    foreach ($name in $retired.Keys) {
+        $relative = "kubejs/data/tnc/spells/$name.json"
+        $path = Join-Path $dir $relative
+        if (![IO.File]::Exists($path)) { continue }
+        Assert-WarriorLocalPath $dir $path
+        if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $retired[$name]) {
+            Write-Warning "Local spell override may take precedence over the team JAR: $relative"
+            continue
+        }
+        if ($VerifyOnly) { throw "A retired spell override is still active: $relative" }
+        $backup = Join-Path $backupRoot $relative
+        Assert-WarriorLocalPath $dir $backup
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($backup))
+        if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $retired[$name]) {
+            throw "Spell override changed during sync: $relative"
+        }
+        [IO.File]::Move($path, $backup)
+    }
+}
+
 function Sync-AcademyQuestChapter([string]$dir) {
     if (!(Get-ChildItem -LiteralPath (Join-Path $dir 'mods') -Filter 'ftb-quests*.jar' -File)) { return }
     $source = Join-Path $TncRepoRoot 'questbook/ftbquests/chapters/tnc_sky_academy.snbt'
@@ -221,6 +248,7 @@ if (!$?) { throw 'Team wand resource verification failed.' }
 Sync-ModernFix $dir
 Move-OldWarriorOverlays $dir
 Move-OldWarriorModels $dir
+Move-RetiredSpellOverrides $dir
 Sync-AcademyQuestChapter $dir
 if ($env:PROCESSOR_ARCHITECTURE -eq 'AMD64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'AMD64') {
     & (Join-Path $PSScriptRoot 'install-free-magic-voice.ps1') -GameDir $dir -VerifyOnly:$VerifyOnly
