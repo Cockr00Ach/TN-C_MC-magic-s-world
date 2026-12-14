@@ -24,7 +24,7 @@ public class Check {
         }
         MemoryUtil.memFree(data);
         for(String path:new String[]{"/pack.mcmeta","/assets/tncmenu/sounds.json","/assets/tncmenu/sounds/opening.ogg",
-                "/assets/tncmenu/textures/realm.png","/assets/tncmenu/textures/rows.png","/assets/tncmenu/textures/glint.png"}){
+                "/assets/tncmenu/textures/elements.png","/assets/tncmenu/textures/title.png","/assets/tncmenu/textures/realm.png","/assets/tncmenu/textures/rows.png","/assets/tncmenu/textures/glint.png"}){
             if(Check.class.getResource(path)==null)throw new IOException(path);
         }
         int total=0;

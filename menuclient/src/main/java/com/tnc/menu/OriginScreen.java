@@ -21,7 +21,8 @@ import net.minecraftforge.versions.forge.ForgeVersion;
 import org.lwjgl.glfw.GLFW;
 
 final class OriginScreen extends Screen {
-    private static final ResourceLocation SKY = ResourceLocation.fromNamespaceAndPath("tncmenu","textures/night.png");
+    private static final ResourceLocation ELEMENTS = ResourceLocation.fromNamespaceAndPath("tncmenu","textures/elements.png");
+    private static final ResourceLocation TITLE = ResourceLocation.fromNamespaceAndPath("tncmenu","textures/title.png");
     private static final ResourceLocation REALM = ResourceLocation.fromNamespaceAndPath("tncmenu","textures/realm.png");
     private static final ResourceLocation ROWS = ResourceLocation.fromNamespaceAndPath("tncmenu","textures/rows.png");
     private static final ResourceLocation GLINT = ResourceLocation.fromNamespaceAndPath("tncmenu","textures/glint.png");
@@ -92,17 +93,48 @@ final class OriginScreen extends Screen {
         g.blit(REALM,0,0,1280,720,0f,0f,1672,941,1672,941);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
+        g.setColor(1,1,1,1);
+        g.blit(TITLE,425,54,430,215,0f,0f,1774,887,1774,887);
         double time=now/1000.0;
-        for (int i=0;i<48;i++) {
-            double phase=time*(.64+(i%7)*.14)+i*12.27;
+        // Catch the two engraved compass stars, then let dust rise over the foreground.
+        for(int i=0;i<29;i++){
+            double phase=time*(.54+(i%7)*.09)+i*12.27;
             float alpha=(float)Math.pow(.5+.5*Math.cos(phase),3);
-            int x=i==0?522:i==1?645:i==2?799:32+(i*211)%1210;
-            int y=i==0?132:i==1?80:i==2?86:i<25?12+(i*83)%165:
-                    (int)(628+(i*71)%75-(time*11+i*19)%102);
-            if (x>440 && x<840 && y>305 && y<613) continue;
-            int r=i<3?17:3+i%5;
-            g.setColor(1,1,1,alpha*(i<3?.94f:.72f));
+            int x=i==0?495:i==1?640:32+(i*211)%1210;
+            int y=i==0?136:i==1?80:(int)(677+(i*71)%42-(time*8+i*19)%155);
+            if (x>430 && x<850 && y<610) continue;
+            int r=i<2?14:2+i%4;
+            g.setColor(1,.96f,.82f,alpha*(i<2?.78f:.47f));
             g.blit(GLINT,x-r,y-r,r*2,r*2,0f,0f,96,96,96,96);
+        }
+        // Local motion follows the rider's hand, the spire and the two cascades.
+        g.setColor(1,.92f,.65f,(float)(.53+.27*Math.sin(time*1.65)));
+        g.blit(GLINT,1137,-2,34,34,0f,0f,96,96,96,96);
+        for(int i=0;i<13;i++){
+            double u=(time*(.37+i*.018)+i*.618)%1;
+            double drift=(12+2*i)*u*Math.sin(i*8.1+2*u);
+            int x=237+(int)(drift+5*Math.sin(u*8+i));
+            int y=392-(int)(u*(38+3*i));
+            int r=i%3+2;
+            g.setColor(1,.55f,.18f,(float)(.94*Math.sin(Math.PI*u)));
+            g.blit(GLINT,x-r,y-r,2*r,2*r,0f,0f,96,96,96,96);
+        }
+        for(int i=0;i<14;i++){
+            double u=(time*.28+i*.618)%1;
+            int x=(int)((i%2==0?940-109*u:1108-100*u)+13*Math.sin(11*u+i));
+            int y=(int)((i%2==0?373+252*u:341+225*u));
+            g.setColor(.42f,.96f,1,(float)(.75*Math.sin(Math.PI*u)));
+            g.blit(GLINT,x-4,y-6,8,12,0f,0f,96,96,96,96);
+        }
+        // Seven non-interactive seals echo the order of the spellbook.
+        g.setColor(1,1,1,1);
+        g.blit(ELEMENTS,500,285,280,40,0f,0f,1120,160,1120,320);
+        double phase=(now-Math.max(started,0L)-6000L)/920.0;
+        for(int i=0;i<7;i++){
+            float light=(float)Math.pow(.5+.5*Math.cos((phase-i)*Math.PI*2/7),9);
+            if(light<.015f)continue;
+            g.setColor(1,1,1,.88f*light);
+            g.blit(ELEMENTS,500+i*40,285,40,40,i*160f,160f,160,160,1120,320);
         }
         float step=Math.min(1f,(now-previousTime)/160f);
         previousTime=now;
@@ -119,19 +151,18 @@ final class OriginScreen extends Screen {
                 g.setColor(1,1,1,glow);
                 g.blit(ROWS,448,y-24,384,48,0f,(i+5)*144f,1152,144,1152,1440);
                 float sparkle=(float)(.66+.28*Math.sin(time*3.4));
-                g.setColor(.92f,.88f,1,glow*sparkle);
-                for(int x:new int[]{512,768}) {
+                g.setColor(1,.96f,.78f,glow*sparkle);
+                for(int x:new int[]{513,767}) {
                     g.blit(GLINT,x-13,y-13,26,26,0f,0f,96,96,96,96);
                 }
             }
         }
         g.setColor(1,1,1,1);
         RenderSystem.disableBlend();
-        g.fillGradient(0,646,170,720,0xb410182a,0xe0080d1c);
-        g.fill(0,646,170,647,0xffbda577);
         g.pose().pushPose();
-        g.pose().scale(1.8f,1.8f,1);
-        for(int i=0;i<3;i++) g.drawString(font,versions[i],10,365+i*12,i==2?0xfff5cf:0xe0e8fd,false);
+        g.pose().translate(21,690,0);
+        g.pose().scale(1.36f,1.36f,1);
+        g.drawString(font,String.join("    /    ",versions),0,0,0xefe6cf,true);
         g.pose().popPose();
         if (!finished) {
             if (started<0 && minecraft.getOverlay()==null) {
@@ -188,7 +219,11 @@ final class OriginScreen extends Screen {
         }
         @Override public void onClose() { minecraft.setScreen(parent); }
         @Override public void render(GuiGraphics g,int x,int y,float tick) {
-            g.blit(SKY,0,0,width,height,0,0,1280,720,1280,720);
+            g.fillGradient(0,0,width,height,0xff253641,0xff101d23);
+            var frame=Layout.fit(width,height);
+            g.blit(REALM,frame.x(),frame.y(),Math.round(1280*frame.scale()),Math.round(720*frame.scale()),
+                    0f,0f,1672,941,1672,941);
+            g.fill(0,0,width,height,0x9909161e);
             g.drawCenteredString(font,title,width/2,height/2-60,0xffe6ae);
             super.render(g,x,y,tick);
         }

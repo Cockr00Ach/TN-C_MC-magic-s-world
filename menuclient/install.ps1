@@ -31,6 +31,13 @@ foreach($pair in @{
     Set-MenuSetting $file '^  image_path = \[source:local\]/config/fancymenu/assets/(minecraft-blurred.png|bj3_blurred.png|bj2.png|tnc/(lake|ridge|forest).jpg)(?=\r?$)' "  image_path = [source:local]$root$($pair.Value)"
     if($pair.Key -in 'drippy_loading_overlay','level_loading_screen'){
         Set-MenuSetting $file '^  source = \[source:local\]/config/fancymenu/assets/(elemental_awakening_9000px_optimized.png|tnc/(seal|title).png)(?=\r?$)' "  source = [source:local]${root}title.png"
+        # 2:1 crest and the progress bar anchored below it.
+        Set-MenuSetting $file '^  x = -(177|180)(?=\r?$)' '  x = -180'
+        Set-MenuSetting $file '^  y = -(144|140|116)(?=\r?$)' '  y = -116'
+        Set-MenuSetting $file '^  width = (363|362)(?=\r?$)' '  width = 362'
+        Set-MenuSetting $file '^  height = (243|181)(?=\r?$)' '  height = 181'
+        Set-MenuSetting $file '^  x = -(64|67|62)(?=\r?$)' '  x = -62'
+        Set-MenuSetting $file '^  y = (263|272|205)(?=\r?$)' '  y = 205'
     }
 }
 Set-MenuSetting 'options.txt' "^S:custom_window_title = '[^']*';" "S:custom_window_title = 'Origin: Miracle';"

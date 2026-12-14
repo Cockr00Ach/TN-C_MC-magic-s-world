@@ -10,7 +10,7 @@ tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 jar { finalizedBy 'reobfJar' }
 processResources {
     from('art') {
-        include 'realm.png','rows.png','glint.png','night.png','*.png.mcmeta'
+        include 'realm.png','rows.png','glint.png','title.png','elements.png','*.png.mcmeta'
         into 'assets/tncmenu/textures'
     }
 }
