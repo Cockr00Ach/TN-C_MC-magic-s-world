@@ -3,13 +3,21 @@ package com.tnc.tnc.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
-/** The authored spear is centered at X/Y=8 and its point is at Z=32. */
+/** Places the positive-Z tip of the baked spear on the impact point. */
 final class EarthSpearLayout {
     private EarthSpearLayout() {}
-    static void apply(PoseStack pose,float width,float length) {
+
+    static void applyStonelancer(PoseStack pose, float width, float length) {
+        apply(pose, width, length, 0, 32);
+    }
+
+    static void apply(PoseStack pose, float width, float length) {
+        apply(pose, width * .5F, length, -.05F, 15.45F);
+    }
+
+    private static void apply(PoseStack pose, float width, float length, float base, float tip) {
         pose.mulPose(Axis.XP.rotationDegrees(90));
-        pose.scale(width,width,length/2);
-        // Two model blocks long: anchor Z=2 to the impact point, not the model center.
-        pose.translate(-.5,-.5,-2);
+        pose.scale(width, width, length * 16 / (tip - base));
+        pose.translate(-.5, -.5, -tip / 16);
     }
 }
