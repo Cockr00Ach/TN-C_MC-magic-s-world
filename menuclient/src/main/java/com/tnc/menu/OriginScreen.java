@@ -22,17 +22,21 @@ import org.lwjgl.glfw.GLFW;
 
 final class OriginScreen extends Screen {
     private static final ResourceLocation SKY = ResourceLocation.fromNamespaceAndPath("tncmenu","textures/night.png");
+    private static final ResourceLocation REALM = ResourceLocation.fromNamespaceAndPath("tncmenu","textures/realm.png");
+    private static final ResourceLocation ROWS = ResourceLocation.fromNamespaceAndPath("tncmenu","textures/rows.png");
+    private static final ResourceLocation GLINT = ResourceLocation.fromNamespaceAndPath("tncmenu","textures/glint.png");
+    private final Button[] buttons = new Button[5];
     private static long started = -1;
     private static boolean finished;
     private final String[] versions = {"Minecraft "+SharedConstants.getCurrentVersion().getName(),
             "Forge "+ForgeVersion.getVersion(), "TN-C "+ModList.get().getModContainerById("tnc")
             .map(m -> m.getModInfo().getVersion().toString()).orElse("—")};
     private Layout layout;
-    private Loop loop;
+
     private Film film;
     private SimpleSoundInstance cue;
-    private long next;
-    OriginScreen() { super(Component.literal("TN-C · Origin Miracle")); }
+
+    OriginScreen() { super(Component.literal("Origin: Miracle")); }
 
     @Override protected void init() {
         layout = Layout.fit(width,height);
@@ -47,22 +51,10 @@ final class OriginScreen extends Screen {
     }
 
     private Button row(int index,String name,Button.OnPress action) {
-        return addRenderableWidget(new Button(layout.left(),layout.top(index),layout.right()-layout.left(),
+        return buttons[index]=addRenderableWidget(new Button(layout.left(),layout.top(index),layout.right()-layout.left(),
                 layout.bottom(index)-layout.top(index),Component.literal(name),action,supplier -> supplier.get()) {
             @Override protected void renderWidget(GuiGraphics g,int mx,int my,float tick) {
-                if (!active) g.fill(getX(),getY(),getX()+getWidth(),getY()+getHeight(),0x7509152c);
-                else if (isHoveredOrFocused()) {
-                    int x=getX(), y=getY(), w=getWidth(), h=getHeight();
-                    g.fillGradient(x,y,x+w,y+h,0x24fff5ca,0x4bffc260);
-                    g.fill(x,y,x+w,y+1,0xfff7e3b4);
-                    g.fill(x,y+h-1,x+w,y+h,0xffe8c384);
-                    int r=Math.max(2,h/5);
-                    for(int cx : new int[]{x-r*2,x+w+r*2})
-                        for(int i=-r;i<=r;i++) {
-                            int d=r-Math.abs(i);
-                            g.fill(cx-d,y+h/2+i,cx+d+1,y+h/2+i+1,0xffffefbd);
-                        }
-                }
+                // Drawn from the shared atlas below, including during the dissolve.
             }
         });
     }
@@ -85,31 +77,40 @@ final class OriginScreen extends Screen {
     }
     @Override public void removed() {
         releaseFilm();
-        if (loop!=null) { loop.close(); loop=null; }
+
         super.removed();
     }
 
     @Override public void render(GuiGraphics g,int mx,int my,float tick) {
         long now=Util.getMillis();
-        if (loop==null || now>=next) {
-            try {
-                if (loop==null) loop=new Loop();
-                loop.advance();
-                next=now+100;
-            } catch(Exception ex) {
-                LogUtils.getLogger().error("TN-C menu unavailable, restoring title screen",ex);
-                MenuMod.Client.failed=true;
-                minecraft.setScreen(new TitleScreen());
-                return;
-            }
-        }
         g.fillGradient(0,0,width,height,0xff161d39,0xff070d1d);
         g.pose().pushPose();
         g.pose().translate(layout.x(),layout.y(),0);
         g.pose().scale(layout.scale(),layout.scale(),1);
-        g.blit(loop.id,0,0,0,0,1280,720,1280,720);
-        // Opaque backing covers the supplied 1.21.1 badge, even at fractional scales.
-        g.fillGradient(0,646,170,720,0xff10182a,0xff080d1c);
+        g.blit(REALM,0,0,1280,720,0f,0f,1672,941,1672,941);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        double time=now/1000.0;
+        for (int i=0;i<48;i++) {
+            double phase=time*(.64+(i%7)*.14)+i*12.27;
+            float alpha=(float)Math.pow(.5+.5*Math.cos(phase),3);
+            int x=i==0?522:i==1?645:i==2?799:32+(i*211)%1210;
+            int y=i==0?132:i==1?80:i==2?86:i<25?12+(i*83)%165:
+                    (int)(628+(i*71)%75-(time*11+i*19)%102);
+            if (x>440 && x<840 && y>305 && y<613) continue;
+            int r=i<3?17:3+i%5;
+            g.setColor(1,1,1,alpha*(i<3?.94f:.72f));
+            g.blit(GLINT,x-r,y-r,r*2,r*2,0f,0f,96,96,96,96);
+        }
+        for(int i=0;i<buttons.length;i++){
+            Button b=buttons[i];
+            boolean hot=finished && b.active && (b.isFocused() || b.isMouseOver(mx,my));
+            g.setColor(1,1,1,b.active?1f:.6f);
+            g.blit(ROWS,448,344+i*48,384,48,0f,(i+(hot?5:0))*144f,1152,144,1152,1440);
+        }
+        g.setColor(1,1,1,1);
+        RenderSystem.disableBlend();
+        g.fillGradient(0,646,170,720,0xb410182a,0xe0080d1c);
         g.fill(0,646,170,647,0xffbda577);
         g.pose().pushPose();
         g.pose().scale(1.8f,1.8f,1);
@@ -121,7 +122,7 @@ final class OriginScreen extends Screen {
                 cue=SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(
                         ResourceLocation.fromNamespaceAndPath("tncmenu","opening")),1f,.72f);
                 minecraft.getSoundManager().play(cue);
-                LogUtils.getLogger().info("TN-C opening started, menu {}",String.join(", ",versions));
+                LogUtils.getLogger().info("Origin: Miracle opening started, menu {}",String.join(", ",versions));
             }
             float t=started<0?0:Math.min(1,(now-started)/6000f);
             if (t>=1) finished=true;
@@ -141,7 +142,7 @@ final class OriginScreen extends Screen {
             if (film==null) film=new Film();
             film.seek(Math.min(179,(int)(180*t)));
         } catch (Exception e) {
-            LogUtils.getLogger().warn("Skipping unavailable TN-C opening",e);
+            LogUtils.getLogger().warn("Skipping unavailable Origin: Miracle opening",e);
             finished=true;
             return;
         }
@@ -149,7 +150,7 @@ final class OriginScreen extends Screen {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         g.setColor(1,1,1,1-u*u*(3-2*u));
-        g.blit(film.id,0,0,0,0,1280,720,1280,720);
+        g.blit(film.id,0,0,1280,720,0f,0f,1920,1080,1920,1080);
         g.setColor(1,1,1,1);
         RenderSystem.disableBlend();
     }

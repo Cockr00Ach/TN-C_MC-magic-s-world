@@ -9,7 +9,7 @@ foreach($proc in Get-CimInstance Win32_Process -Filter "Name like 'java%.exe'"){
     if($proc.CommandLine -match 'gameDir|BootstrapLauncher|minecraft.client.main' -and $proc.CommandLine.Replace('/','\').Contains($game,[StringComparison]::OrdinalIgnoreCase)){throw "Exit Minecraft first (PID $($proc.ProcessId))"}
 }
 if (!(Test-Path -LiteralPath $jar)){throw 'Build menuclient first'}
-$assets=@('lake.jpg','ridge.jpg','seal.png','star16.png','star32.png')
+$assets=@('lake.jpg','forest.jpg','title.png','star16.png','star32.png')
 $root='/config/fancymenu/assets/tnc/'
 $changes=@{}
 function Set-MenuSetting([string]$file,[string]$pattern,[string]$value) {
@@ -22,18 +22,18 @@ function Set-MenuSetting([string]$file,[string]$pattern,[string]$value) {
 Set-MenuSetting 'customization/menu.txt' '^  is_enabled = (true|false)(?=\r?$)' '  is_enabled = false'
 foreach($pair in @{
     'drippy_loading_overlay'='lake.jpg'
-    'level_loading_screen'='ridge.jpg'
+    'level_loading_screen'='forest.jpg'
     'select_world_screen'='lake.jpg'
-    'create_world_screen'='ridge.jpg'
+    'create_world_screen'='forest.jpg'
     'join_multiplayer_screen'='lake.jpg'
 }.GetEnumerator()){
     $file="customization/$($pair.Key)_layout.txt"
-    Set-MenuSetting $file '^  image_path = \[source:local\]/config/fancymenu/assets/(minecraft-blurred.png|bj3_blurred.png|bj2.png|tnc/(lake|ridge).jpg)(?=\r?$)' "  image_path = [source:local]$root$($pair.Value)"
+    Set-MenuSetting $file '^  image_path = \[source:local\]/config/fancymenu/assets/(minecraft-blurred.png|bj3_blurred.png|bj2.png|tnc/(lake|ridge|forest).jpg)(?=\r?$)' "  image_path = [source:local]$root$($pair.Value)"
     if($pair.Key -in 'drippy_loading_overlay','level_loading_screen'){
-        Set-MenuSetting $file '^  source = \[source:local\]/config/fancymenu/assets/(elemental_awakening_9000px_optimized.png|tnc/seal.png)(?=\r?$)' "  source = [source:local]${root}seal.png"
+        Set-MenuSetting $file '^  source = \[source:local\]/config/fancymenu/assets/(elemental_awakening_9000px_optimized.png|tnc/(seal|title).png)(?=\r?$)' "  source = [source:local]${root}title.png"
     }
 }
-Set-MenuSetting 'options.txt' "^S:custom_window_title = '[^']*';" "S:custom_window_title = 'TN-C | Origin Miracle';"
+Set-MenuSetting 'options.txt' "^S:custom_window_title = '[^']*';" "S:custom_window_title = 'Origin: Miracle';"
 foreach($size in 16,32) {
     Set-MenuSetting 'options.txt' "^S:custom_window_icon_$size = '[^']*';" "S:custom_window_icon_$size = '${root}star$size.png';"
 }

@@ -7,8 +7,8 @@ from math import *
 from PIL import Image
 
 ctx=gl.create_standalone_context(require=330)
-W,H=1280,720
-res=(W*2,H*2)
+W,H=1920,1080
+res=(2560,1440)
 hdr=ctx.texture(res,4,dtype='f2')
 scene=ctx.framebuffer([hdr],ctx.depth_renderbuffer(res))
 final=ctx.simple_framebuffer((W,H),components=3)
@@ -42,7 +42,7 @@ void main(){
 }""")
 post,postmesh=screen("""
 void main(){
-    vec3 c=textureLod(img,uv,1.).rgb;
+    vec3 c=textureLod(img,uv,.42).rgb;
     for(int i=2;i<9;i++){
         vec3 l=textureLod(img,uv,float(i)).rgb;
         c+=max(l-.57,vec3(0.))*.19;
@@ -359,6 +359,6 @@ else:
     with open('build/film/intro.bin','wb') as f:
         for i in range(180):
             jpg=io.BytesIO()
-            render(i/30).save(jpg,format='JPEG',quality=89,subsampling=2)
+            render(i/30).save(jpg,format='JPEG',quality=90,subsampling=2)
             f.write(struct.pack('>I',jpg.tell()))
             f.write(jpg.getvalue())

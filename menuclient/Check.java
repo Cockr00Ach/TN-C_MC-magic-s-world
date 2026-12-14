@@ -17,20 +17,15 @@ public class Check {
                 data.clear().put(film.readNBytes(size)).flip();
                 int[] w={0},h={0},n={0};
                 ByteBuffer image=STBImage.stbi_load_from_memory(data,w,h,n,4);
-                if(image==null || w[0]!=1280 || h[0]!=720)throw new IOException("bad frame "+i);
+                if(image==null || w[0]!=1920 || h[0]!=1080)throw new IOException("bad frame "+i);
                 STBImage.stbi_image_free(image);
             }
             if(film.read()!=-1)throw new IOException("unexpected trailing bytes");
         }
         MemoryUtil.memFree(data);
-        try(var menu=new DataInputStream(new InflaterInputStream(Check.class.getResourceAsStream("/origin.bin")))){
-            byte[] pix=new byte[1280*720*4],delta=new byte[pix.length];
-            for(int i=0;i<30;i++){
-                menu.readFully(delta);
-                for(int j=0;j<pix.length;j++)pix[j]^=delta[j];
-                if(pix[3]!=-1)throw new IOException("bad alpha");
-            }
-            if(menu.read()!=-1)throw new IOException("unexpected menu data");
+        for(String path:new String[]{"/pack.mcmeta","/assets/tncmenu/sounds.json","/assets/tncmenu/sounds/opening.ogg",
+                "/assets/tncmenu/textures/realm.png","/assets/tncmenu/textures/rows.png","/assets/tncmenu/textures/glint.png"}){
+            if(Check.class.getResource(path)==null)throw new IOException(path);
         }
         int total=0;
         for(int[] wh:new int[][]{{854,480},{1280,720},{1920,1080},{3840,2160},{1024,768},{3440,1440},{900,1440},{1366,768},{2560,1600}}) {
@@ -46,6 +41,6 @@ public class Check {
                 total++;
             }
         }
-        System.out.println("Verified 180 STB samples, 30 menu frames, "+total+" layout/GUI scale combinations");
+        System.out.println("Verified 180 STB samples, HD resources, "+total+" layout/GUI scale combinations");
     }
 }

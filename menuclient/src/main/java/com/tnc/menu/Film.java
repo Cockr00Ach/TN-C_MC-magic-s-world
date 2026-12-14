@@ -17,7 +17,7 @@ final class Film implements AutoCloseable {
         var bytes=Film.class.getResourceAsStream("/intro.bin");
         if (bytes==null) throw new FileNotFoundException("intro.bin");
         input=new DataInputStream(new BufferedInputStream(bytes,262144));
-        texture=new DynamicTexture(1280,720,false);
+        texture=new DynamicTexture(1920,1080,false);
         id=Minecraft.getInstance().getTextureManager().register("tncintro",texture);
     }
     void seek(int target) throws IOException {
