@@ -26,8 +26,13 @@ final class SeaGodSwordVisuals {
         }
         // Consecutive swords share the same two stationary sky seals.
         if(sealFade>0) {
+            if(!bossCast){
+                TNWaterGateRenderer.grand(buffers,stack,new Vec3(0,sealHeight,0),36,animation,sealFade);
+                TNWaterGateRenderer.grand(buffers,stack,new Vec3(0,sealHeight-4,0),18,-animation,sealFade*.58F);
+            }else{
             WaterGeometry.richCircle(buffers,stack,new Vec3(0,sealHeight,0),UP,36,animation,sealFade,2,3);
             WaterGeometry.richCircle(buffers,stack,new Vec3(0,sealHeight-4,0),UP,24,-animation,sealFade*.85F,2,3);
+            }
         }
         // Stationary gateways along the blade's actual 64-block descent, not on the moving sword.
         // Only boss crypts receive these extra gateways; player swords retain their original presentation.
@@ -63,15 +68,15 @@ final class SeaGodSwordVisuals {
         stack.translate(0,tip-modelScale*5D/48D,0);
         stack.mulPose(com.mojang.math.Axis.YP.rotationDegrees((float)(age*.35)));
         stack.scale(modelScale,modelScale,modelScale);
-        WaterSolidModels.draw("sea_god_sword",stack,buffers,.75F);
+        stack.pushPose();
+        double unit=64D/(modelScale*100D);
+        stack.translate(0,5D/48D,0);
+        TideBlade.draw(stack,buffers,unit,fade);
+        stack.popPose();
         // A visible light sheath stays bright until the sword disappears; body opacity is separate.
         SeaGodSwordRadiance.draw(buffers.getBuffer(WaterRenderTypes.glow()),stack.last().pose(),fieldFade);
         stack.popPose();
         var out=buffers.getBuffer(WaterRenderTypes.geometry());var pose=stack.last().pose();
-        double spin=age*.006;
-        // Three open streams preserve the silhouette even when consecutive swords overlap.
-        for(int i=0;i<3;i++)WaterGeometry.spiral(out,pose,new Vec3(0,tip,0),UP,7,52,-age*.12+i*Math.PI*2/3,.015F,.45F,1,fade*.65F);
-        WaterGeometry.ringColor(out,pose,new Vec3(0,.16,0),UP,radius,.4,.02F,.5F,1,fade,48);
         double impactAge=age-SeaGodSwordRules.IMPACT_TICK;
         if(impactAge>=0)impact(out,pose,impactAge,radius,fade);
     }

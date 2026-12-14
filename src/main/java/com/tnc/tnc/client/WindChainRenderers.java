@@ -37,80 +37,15 @@ public final class WindChainRenderers {
         public Ball(EntityRendererProvider.Context c){super(c);}
         @Override public ResourceLocation getTextureLocation(WindBallEntity e){return LightningRenderTypes.WHITE_TEXTURE;}
         @Override public void render(WindBallEntity e,float yaw,float partial,PoseStack p,MultiBufferSource b,int light){
-            double age=e.level().getGameTime()+partial;
-            float radius=(float)e.radius(partial);
-            if(radius<.02F)return;
-            int tier=WindChainRules.tier(e.tier());
-            int phase=e.phase();
-            // 压缩阶段转得更快（"越吸越紧"），炸开那一瞬几乎不转（冲击波才是主体）✓
-            double spin=Math.toRadians(age*(phase==1?34.0D:phase==2?8.0D:22.0D));
-            double compression=0;
-            if(phase==1){
-                double total=Math.max(1,WindChainRules.compressionTicks(tier));
-                compression=Math.min(1,e.phaseAge(partial)/total);
+            int rank=e.tier(),phase=e.phase();
+            double age=e.phaseAge(partial);
+            if(rank==5&&phase==1){
+                RitualDraw.eye(p,b,age,e.radius(partial),e.fullRadius());
+                return;
             }
-            double blast=phase==2?Math.min(1,e.phaseAge(partial)/12.0D):0;
-            float alpha=phase==2?(float)Math.max(0,1-blast):(float)(.78+.22*compression);
-
-            var cam=net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-            var at=e.getPosition(partial);
-            double camX=cam.x-at.x,camY=cam.y-at.y,camZ=cam.z-at.z;
-            VertexConsumer vc=b.getBuffer(LightningRenderTypes.BOLT);
-            Matrix4f m=p.last().pose();
-            float width=(float)WindBallLines.width(radius);
-
-            // ★ 先画**原有**特效（作者认可的画面，不许删 ✗）
-            p.pushPose();
-            p.scale(radius,radius,radius);
-            if(phase==2){
-                p.pushPose();
-                p.mulPose(Axis.XP.rotationDegrees(80));
-                p.mulPose(Axis.ZP.rotationDegrees((float)(age*8%360)));
-                WindConstructModels.draw("cage",p,b,(float)Math.max(0,1-e.phaseAge(partial)/12));
-                p.popPose();
-            } else {
-                p.translate(0,-.2,0);
-                WindConstructModels.orb(2,age,p,b);
-            }
-            p.popPose();
-
-            // ★ 再把**线条**叠上去（新增那层"裹在外面的风"）✓
-            m=p.last().pose();
-            if(phase!=2){
-                // ① 漩涡风线（作者 2026-11-10：不要组成球，要"漩涡感"；数量三倍、且不是一样的线）✓
-                //    每条线自带宽度／亮度／配色三档渐变 ⇒ 亮白细丝 + 青绿中层 + 深青宽扫叠在一起 ✓
-                for(WindBallLines.Line line:WindBallLines.vortex(radius,tier,spin,e.getId())){
-                    float[] core=switch(line.palette()){
-                        case WindBallLines.PALETTE_CORE -> WindBladeQi.CORE;
-                        case WindBallLines.PALETTE_MID -> WindBladeQi.MID;
-                        default -> WindBladeQi.GLOW;
-                    };
-                    float[] mid=switch(line.palette()){
-                        case WindBallLines.PALETTE_CORE -> WindBladeQi.MID;
-                        default -> WindBladeQi.GLOW;
-                    };
-                    LightningBoltGeometry.polyline(vc,m,line.points(),
-                            (float)(width*line.widthScale()),alpha*line.alphaScale(),
-                            core,mid,WindBladeQi.GLOW,camX,camY,camZ);
-                }
-                // ② 压缩到最紧的那一瞬给一下"亮芯"✓
-                if(compression>.55D){
-                    LightningBoltGeometry.billboardFlash(vc,m,0,0,0,
-                            (float)Math.max(.35D,radius*2.4D),LightningTheme.BLUE,
-                            (float)((compression-.55D)/.45D*.45D),camX,camY,camZ);
-                }
-            } else {
-                // 炸开：在原有 cage 外面再加冲击波环 + 径向风痕 ✓
-                float fade=(float)Math.max(0,1-blast);
-                for(double[][] ring:WindBallLines.shockRings(radius,blast)){
-                    LightningBoltGeometry.polyline(vc,m,ring,(float)(width*1.6D),fade*.75F,
-                            WindBladeQi.CORE,WindBladeQi.MID,WindBladeQi.GLOW,camX,camY,camZ);
-                }
-                for(double[][] streak:WindBallLines.streaks(radius,blast,e.getId())){
-                    LightningBoltGeometry.polyline(vc,m,streak,(float)(width*1.1D),fade*.55F,
-                            WindBladeQi.CORE,WindBladeQi.MID,WindBladeQi.GLOW,camX,camY,camZ);
-                }
-            }
+            var m=TempestDraw.surface(p,b,rank,age,1);
+            if(phase==2)m.burst(e.blastRadius(),Math.min(1,age/12));
+            else m.pressure(e.fullRadius(),e.radius(partial),phase==1?Math.min(1,age/WindChainRules.compressionTicks(rank)):0,phase==0);
         }
     }
     public static final class Volley extends EntityRenderer<WindVolleyEntity>{

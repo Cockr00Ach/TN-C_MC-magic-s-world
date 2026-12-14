@@ -16,6 +16,9 @@ final class WaterRainVisuals {
             {.22F,.52F,.84F}, {.38F,.72F,1F}};
 
     static void render(TNWaterFieldEntity e, double age, float fade, PoseStack stack, MultiBufferSource buffers) {
+        render(e,age,fade,stack,buffers,0);
+    }
+    static void render(TNWaterFieldEntity e,double age,float fade,PoseStack stack,MultiBufferSource buffers,float partial){
         double distance = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(e.position());
         WaterGeometry.staticSeal(buffers,stack,new Vec3(0,.07,0),UP,e.radius(),age,
                 fade*com.tnc.tnc.magic.water.WaterSpellRules.RAIN_SEAL_OPACITY,Math.min(3,e.tier()));
@@ -24,8 +27,27 @@ final class WaterRainVisuals {
         stack.scale((float)(e.radius()*1.5),2,(float)(e.radius()*1.5));
         WaterSolidModels.draw("rain_crown",stack,buffers);stack.popPose();
         if(e.tier()==5)WaterGeometry.staticSeal(buffers,stack,new Vec3(0,e.height()+.15,0),UP,
-                e.radius()*.78,-age,fade*com.tnc.tnc.magic.water.WaterSpellRules.RAIN_SEAL_OPACITY,2);
+                e.radius()*.78,-age,fade*.89F,2);
+        if(e.iceStorm())RitualDraw.snow(e,stack,buffers,fade,age);
+        if(e.tier()>=2){
+            var surface=TNWaterFieldRenderer.surface(stack,buffers);
+            double t=age;
+            TideSculpt.winter(surface,e.tier(),t,e.radius(),e.height(),fade);
+            if(e.tier()>=3 && t%20>=9){
+                double u=(t%20-9)/11;
+                int remaining=12;
+                for(var victim:e.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                    com.tnc.tnc.magic.water.WaterSpellRules.uprightArea(e.position(),e.radius(),e.height()),
+                    x->x.isAlive()&&x instanceof net.minecraft.world.entity.monster.Enemy)){
+                    var d=victim.getPosition(partial).subtract(e.position());if(d.horizontalDistance()>e.radius())continue;
+                    double y=d.y+victim.getBbHeight()*.7+(1-u*u)*Math.max(0,e.height()-d.y-victim.getBbHeight()*.7);
+                    TideSculpt.hail(surface,d.x,y,d.z,.36+.064*e.tier(),t*.115,fade,1.5+u*2.4);
+                    if(--remaining==0)break;
+                }
+            }
+        }
         int count=com.tnc.tnc.magic.water.WaterRainModelLayout.count(e.tier(),distance<64);
+        if(e.tier()>=3)count=Math.max(4,count/4);
         for(int i=0;i<count;i++) {
             Vec3 p=com.tnc.tnc.magic.water.WaterRainModelLayout.drop(i,e.radius(),e.height(),age);
             stack.pushPose();stack.translate(p.x,p.y,p.z);

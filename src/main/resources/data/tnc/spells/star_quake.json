@@ -1,13 +1,13 @@
 {
   "school": "EARTH",
   "group": "earth_shot",
-  "range": 36.0,
+  "range": 16.0,
   "learn": {
-    "tier": 3
+    "tier": 5
   },
   "cast": {
-    "duration": 0.75,
-    "animation": "spell_engine:one_handed_projectile_charge",
+    "duration": 1.2,
+    "animation": "spell_engine:one_handed_area_charge",
     "sound": {
       "id": "spell_engine:generic_arcane_casting",
       "randomness": 0
@@ -15,9 +15,9 @@
     "particles": [
       {
         "particle_id": "tnc:earth_dust",
-        "shape": "SPHERE",
-        "origin": "CENTER",
-        "count": 6,
+        "shape": "CIRCLE",
+        "origin": "FEET",
+        "count": 8,
         "min_speed": 0.08,
         "max_speed": 0.35
       }
@@ -27,14 +27,15 @@
     "target": {
       "type": "SELF"
     },
-    "animation": "spell_engine:one_handed_projectile_release",
+    "animation": "spell_engine:one_handed_area_release",
     "sound": {
-      "id": "spell_engine:generic_arcane_release"
+      "id": "block.stone.break",
+      "volume": 1.0
     }
   },
   "impact": [],
   "cost": {
     "exhaust": 0.0,
-    "cooldown_duration": 4
+    "cooldown_duration": 14
   }
 }

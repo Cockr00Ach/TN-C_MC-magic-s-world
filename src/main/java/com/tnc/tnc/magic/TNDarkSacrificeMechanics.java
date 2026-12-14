@@ -92,6 +92,14 @@ public final class TNDarkSacrificeMechanics {
     // ------------------------------------------------------------------
 
     @SubscribeEvent
+    public static void refuseDamage(net.minecraftforge.event.entity.living.LivingAttackEvent e){
+        if(e.getEntity() instanceof ServerPlayer p && has(p,TNEffects.BLOOD_GOD))e.setCanceled(true);
+    }
+    @SubscribeEvent
+    public static void clearGod(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e){
+        GOD_TRACKER.remove(e.getEntity().getUUID());
+    }
+    @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)
                 || player.level().isClientSide()) {
@@ -99,20 +107,18 @@ public final class TNDarkSacrificeMechanics {
         }
         long time = player.level().getGameTime();
 
-        // 我为神：血锁 1 + 无敌；效果没了就回半血、解除无敌 ✓
-        // （和火系"完全燃烧"同一套做法 —— 关键是**无敌必须由我们自己解除** ✗：
-        //   setInvulnerable 是实体标志位，没恢复的话玩家会永久无敌 ✗）
+        // Damage immunity follows the active effect, never the persisted Invulnerable flag.
         if (has(player, TNEffects.BLOOD_GOD)) {
             if (player.getHealth() > GOD_HEALTH_LOCK) {
                 player.setHealth(GOD_HEALTH_LOCK);
             }
-            player.setInvulnerable(true);
+
             GOD_TRACKER.put(player.getUUID(), time);
             return;
         }
         Long wasGod = GOD_TRACKER.remove(player.getUUID());
         if (wasGod != null) {
-            player.setInvulnerable(false);
+
             player.setHealth((float) (player.getMaxHealth() * GOD_END_HEALTH_FRACTION));
             player.displayClientMessage(Component.literal("§5[TN-C] §r神性褪去 —— 血流回半"), true);
         }
@@ -149,6 +155,9 @@ public final class TNDarkSacrificeMechanics {
     public static void onDeath(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
+        }
+        if(has(player,TNEffects.BLOOD_GOD)){
+            event.setCanceled(true);player.setHealth(1);return;
         }
         RegistryObject<MobEffect> revive = has(player, TNEffects.BLOOD_POSSESS) ? TNEffects.BLOOD_POSSESS
                 : has(player, TNEffects.BLOOD_SACRIFICE) ? TNEffects.BLOOD_SACRIFICE : null;

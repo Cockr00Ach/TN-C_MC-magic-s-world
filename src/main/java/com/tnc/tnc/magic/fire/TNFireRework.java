@@ -183,14 +183,58 @@ public final class TNFireRework {
         sound(player, at, SoundEvents.BLAZE_SHOOT, 1F, .52F);
     }
 
+    static void impactZone(ServerPlayer caster,Vec3 point,int tier){
+        if(tier==5){
+            burst(caster,point,5.8f,100,FireReworkEffects.Kind.MOLTEN_IMPACT);
+            for(var v:nearby(caster,point,5.8,5))if(visible(caster,point.add(0,.25,0),center(v))){
+                detonationDamage(caster,v,22);v.setSecondsOnFire(5);
+            }
+        }else if(tier>=2&&tier<=4){
+            Vec3 at=ground(caster,point);
+            if(at==null)return;
+            if(tier>=3){
+                ServerLevel level=caster.serverLevel();
+                UUID owner=caster.getUUID();
+                for(Scar f:SCARS)if(f.level==level&&f.owner.equals(owner)&&f.rank==tier&&f.at.distanceToSqr(at)<9&&level.getGameTime()-f.start<10)return;
+                if(SCARS.size()>=96)return;
+                SCARS.add(new Scar(level,owner,at,tier,level.getGameTime()));
+                com.tnc.tnc.magic.StoneScene.show(level,tier==4?"blueground":"burnground",tier,null,at,FireGround.duration(tier));
+                return;
+            }
+            float radius=2.7f;
+            for(int time=1;time<=80;time+=10)
+                queue(caster,Step.FOOTPRINT,at,Vec3.ZERO,radius,time,null,new HashSet<>());
+        }
+    }
+    private record Scar(ServerLevel level,UUID owner,Vec3 at,int rank,long start){}
+    private static final List<Scar> SCARS=new ArrayList<>();
+    private static void tickScars(TickEvent.ServerTickEvent e){
+        if(SCARS.isEmpty())return;
+        Map<UUID,Set<UUID>> hits=new HashMap<>();
+        for(var it=SCARS.iterator();it.hasNext();){
+            Scar f=it.next();
+            long now=f.level.getGameTime();
+            if(e.getServer().getLevel(f.level.dimension())!=f.level||now-f.start>=FireGround.duration(f.rank)){
+                it.remove();continue;
+            }
+            if(now%10!=0||!f.level.hasChunkAt(BlockPos.containing(f.at)))continue;
+            if(com.tnc.tnc.dungeon.mirror.MirrorSpellHand.player(f.level,f.owner) instanceof ServerPlayer player
+                && player.isAlive()&&!player.isSpectator()){
+                var seen=hits.computeIfAbsent(f.owner,k->new HashSet<>());
+                for(var target:area(player,f.at,FireGround.radius(f.rank),1.7))
+                    if(seen.add(target.getUUID()))ignite(player,target,1,8);
+            }
+        }
+    }
     private static void martyrBurst(ServerPlayer player) {
+        Vec3 floor=ground(player,player.position());
+        PyreSeal.create(player.serverLevel(),floor==null?player.position():floor,PyreSeal.GROUND,68);
         Vec3 eye = player.getEyePosition();
         nearby(player, eye, 24, 16).stream()
-                .filter(target -> FireHeat.of(target) > 0 && visible(player, eye, center(target)))
-                .limit(12).forEach(target -> {
+                .forEach(target -> {
                     if (queue(player, Step.MARTYR, target.position(), Vec3.ZERO, 3.8F, 12, target.getUUID(), null)) {
                         emit(player, FireReworkEffects.Kind.MARTYR_DRAW, center(target), Vec3.ZERO, 3.8F,
-                                FireHeat.ratio(target), 12);
+                                Math.max(.65F, FireHeat.ratio(target)), 12);
                     }
                 });
     }
@@ -213,6 +257,7 @@ public final class TNFireRework {
     public static void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         tickBurns(event);
+        tickScars(event);
         if (PENDING.isEmpty()) return;
         List<Pending> due = new ArrayList<>();
         PENDING.removeIf(p -> {
@@ -231,6 +276,7 @@ public final class TNFireRework {
     @SubscribeEvent
     public static void stop(ServerStoppedEvent event) {
         PENDING.clear();
+        SCARS.clear();
         BURNING.clear();
     }
 
@@ -238,6 +284,10 @@ public final class TNFireRework {
         Vec3 at = p.at;
         switch (p.step) {
             case FOOTPRINT -> {
+                if(p.radius>2){
+                    emit(player,FireReworkEffects.Kind.FIRE_WAVE,at,Vec3.ZERO,p.radius,.65f,14);
+                    p.level.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME,at.x,at.y+.2,at.z,32,p.radius*.45,.18,p.radius*.45,.025);
+                }
                 for (LivingEntity target : area(player, at, p.radius, 1.7)) {
                     if (p.hit.add(target.getUUID())) ignite(player, target, 1, 8);
                 }
@@ -258,10 +308,9 @@ public final class TNFireRework {
             }
             case MARTYR -> {
                 if (!(p.level.getEntity(p.target) instanceof LivingEntity target)
-                        || !canDamage(player, target) || !visible(player, player.getEyePosition(), center(target))
-                        || player.distanceToSqr(target) > 28 * 28) return;
+                        || !canDamage(player, target) || player.distanceToSqr(target) > 28 * 28) return;
                 float heat = heatFuel(target, 5);
-                if (heat <= 0) return;
+                heat = Math.max(10,heat);
                 float fuel = 1 + (1 - player.getHealth() / player.getMaxHealth()) * 1.5F;
                 if (!detonationDamage(player, target, heat * 4.0F * fuel)) return;
                 spend(player, target, 5);

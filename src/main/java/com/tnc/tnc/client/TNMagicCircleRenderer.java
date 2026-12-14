@@ -99,18 +99,23 @@ public class TNMagicCircleRenderer extends EntityRenderer<TNMagicCircleEntity> {
                        MultiBufferSource buffer, int packedLight) {
         if (entity.isInvisible()) return;
         if(entity.style()==TNMagicCircleEntity.STYLE_DARK_HAND)return;
-        if(entity.style()==TNMagicCircleEntity.STYLE_WIND
-                ||entity.style()==TNMagicCircleEntity.STYLE_LIGHT
-                ||entity.style()==TNMagicCircleEntity.STYLE_LIGHT_SKY
-                ||entity.style()==TNMagicCircleEntity.STYLE_LIGHT_MINOR
-                ||entity.style()==TNMagicCircleEntity.STYLE_LIGHT_GRAND){ElementSealRenderer.render(entity,partialTick,poseStack,buffer);return;}
-        // ★ 2026-11-05 第三批：雷系也分低阶/高阶（照光法的形，材料换成真雷）✓
-        if(entity.style()==TNMagicCircleEntity.STYLE_LIGHTNING_MINOR
-                ||entity.style()==TNMagicCircleEntity.STYLE_LIGHTNING_GRAND){LightningSealRenderer.render(entity,partialTick,poseStack,buffer);return;}
-        // ★ 2026-11-05 第四批：暗系仪式阵（衍 boss 的施法前戏；黑心 ＋ 勾爪，不是雷网 ≠ 雷锲 ✓）
-        if(entity.style()==TNMagicCircleEntity.STYLE_DARK_MINOR
-                ||entity.style()==TNMagicCircleEntity.STYLE_DARK_GRAND){DarkSealRenderer.render(entity,partialTick,poseStack,buffer);return;}
-        if(entity.style()==TNMagicCircleEntity.STYLE_EARTH){EarthSealRenderer.render(entity,partialTick,poseStack,buffer);return;}
+        int styleId=entity.style();
+        if(styleId>=com.tnc.tnc.magic.fire.PyreSeal.SKY&&styleId<=com.tnc.tnc.magic.fire.PyreSeal.PALM){
+            RitualDraw.pyre(entity,partialTick,poseStack,buffer);
+            return;
+        }
+        int[] palette=switch(styleId){
+            case TNMagicCircleEntity.STYLE_WIND->StoneArt.air;
+            case TNMagicCircleEntity.STYLE_EARTH->StoneArt.rock;
+            case TNMagicCircleEntity.STYLE_LIGHT_SKY,TNMagicCircleEntity.STYLE_LIGHT,TNMagicCircleEntity.STYLE_LIGHT_MINOR,TNMagicCircleEntity.STYLE_LIGHT_GRAND->StoneArt.holy;
+            case TNMagicCircleEntity.STYLE_DARK,TNMagicCircleEntity.STYLE_DARK_RITUAL,TNMagicCircleEntity.STYLE_DARK_MINOR,TNMagicCircleEntity.STYLE_DARK_GRAND->StoneArt.voids;
+            default->StoneArt.storm;
+        };
+        if(!(entity instanceof TNShockwaveEntity)){
+            double age=entity.tickCount+partialTick;
+            StoneArt.seal(poseStack,buffer,palette,entity.radius(),age,Math.min(1,Math.min(age,entity.life()-age)/7));
+            return;
+        }
         float age = entity.tickCount + partialTick;
         float life = Math.max(1.0F, entity.life());
         float t = Math.min(1.0F, age / life);

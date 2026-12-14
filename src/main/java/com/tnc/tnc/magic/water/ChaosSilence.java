@@ -42,6 +42,7 @@ public final class ChaosSilence {
             player.displayClientMessage(Component.literal("§7乱魔：没有可命中的敌人，或目标拒绝沉默。"),true);return;
         }
         var level=player.serverLevel();
+        com.tnc.tnc.magic.StoneScene.follow(target,"chaos",1,60);
         level.sendParticles(net.minecraft.core.particles.ParticleTypes.ENCHANT,target.getX(),target.getY()+target.getBbHeight()*.6,target.getZ(),32,.6,.8,.6,.15);
         level.playSound(null,target.blockPosition(),net.minecraft.sounds.SoundEvents.ENCHANTMENT_TABLE_USE,net.minecraft.sounds.SoundSource.PLAYERS,1,.55F);
         player.displayClientMessage(Component.literal("§d乱魔 · "+target.getName().getString()+" · 沉默3秒"),true);

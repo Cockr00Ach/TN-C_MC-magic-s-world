@@ -40,6 +40,7 @@ public final class TNFireballChain {
         final long ends;
         long next;
         int shots;
+        com.tnc.tnc.magic.TNMagicCircleEntity seal;
 
         Rain(ServerPlayer owner, LivingEntity focus, Vec3 center, float range, float radius) {
             this.level = owner.serverLevel();
@@ -60,7 +61,7 @@ public final class TNFireballChain {
             case 1 -> .33F;
             case 2 -> .75F;
             case 3, 4 -> 1.65F;
-            case 5 -> 1.4F;
+            case 5 -> 2.65F;
             default -> throw new IllegalArgumentException("Invalid ignition tier " + tier);
         };
     }
@@ -76,7 +77,9 @@ public final class TNFireballChain {
                     ClipContext.Fluid.NONE, caster));
             Vec3 center = focus == null ? hit.getLocation() : center(focus);
             var rain = new Rain(caster, focus, center, range, size);
-            RAINS.put(caster.getUUID(), rain);
+            Rain old=RAINS.put(caster.getUUID(),rain);
+            if(old!=null&&old.seal!=null)old.seal.discard();
+            rain.seal=PyreSeal.create(rain.level,center.add(0,18,0),PyreSeal.SKY,RAIN_TICKS);
             drop(rain, caster);
             return;
         }
@@ -130,6 +133,7 @@ public final class TNFireballChain {
         if (followed instanceof LivingEntity focus && TNFireRework.canDamage(caster, focus)
                 && caster.distanceToSqr(focus) <= rain.range * rain.range) at = center(focus);
         Vec3 anchor = at;
+        if(rain.seal!=null)rain.seal.setPos(anchor.add(0,18,0));
         var targets = rain.level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(14),
                 target -> TNFireRework.canDamage(caster, target) && center(target).distanceToSqr(anchor) <= 14 * 14)
                 .stream().sorted(Comparator.comparingDouble(target -> center(target).distanceToSqr(anchor))).limit(12).toList();
@@ -138,7 +142,7 @@ public final class TNFireballChain {
 
         double angle = rain.shots * 2.399963;
         double spread = target == null ? 3 + rain.shots % 5 : 2.4;
-        Vec3 source = at.add(Math.cos(angle) * spread, 13 + rain.shots % 4, Math.sin(angle) * spread);
+        Vec3 source = anchor.add(Math.cos(angle) * (spread+rain.shots%4), 17.8, Math.sin(angle) * (spread+rain.shots%4));
         if (rain.level.hasChunkAt(BlockPos.containing(source))) {
             if (source.y > at.y + 1.3 && rain.level.noCollision(new AABB(source, source).inflate(.2))) {
                 Vec3 axis = at.subtract(source).normalize();
@@ -160,6 +164,7 @@ public final class TNFireballChain {
             var caster = com.tnc.tnc.dungeon.mirror.MirrorSpellHand.owner(rain.level,rain.owner);
             if (caster == null || !caster.isAlive() || caster.isSpectator() || caster.level() != rain.level
                     || DownedCombat.isDowned(caster) || rain.level.getGameTime() >= rain.ends) {
+                if(rain.seal!=null)rain.seal.discard();
                 it.remove();
             } else if (rain.level.getGameTime() >= rain.next) {
                 drop(rain, caster);
@@ -168,7 +173,10 @@ public final class TNFireballChain {
     }
 
     @SubscribeEvent
-    public static void logout(PlayerEvent.PlayerLoggedOutEvent event) { RAINS.remove(event.getEntity().getUUID()); }
+    public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
+        var rain=RAINS.remove(event.getEntity().getUUID());
+        if(rain!=null&&rain.seal!=null)rain.seal.discard();
+    }
 
     @SubscribeEvent
     public static void stop(ServerStoppedEvent event) {

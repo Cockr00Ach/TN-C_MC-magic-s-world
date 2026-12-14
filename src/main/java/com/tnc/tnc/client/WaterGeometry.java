@@ -448,24 +448,11 @@ final class WaterGeometry {
     }
     static void richCircle(MultiBufferSource buffers,PoseStack stack,Vec3 center,Vec3 dir,
                            double radius,double time,float alpha,int satellites,int tier) {
-        Matrix4f pose=stack.last().pose();
-        int n=Math.max(0,Math.min(6,satellites));
-        WaterVisualBuffers.draw(buffers,(out,glow) -> {
-            seal(out,glow,pose,center,dir,radius,time,alpha,tier);
-            for(int i=0;i<n;i++) {
-                double a=time*.010D+i*Math.PI*2.0D/Math.max(1,n)+Math.PI/4.0D;
-                Vec3 axis=dir.lengthSqr()<1e-9?UP:dir.normalize();
-                Vec3 right=WaterSpellRules.right(axis),up=right.cross(axis).normalize();
-                Vec3 at=center.add(right.scale(Math.cos(a)*radius*1.13D))
-                        .add(up.scale(Math.sin(a)*radius*1.13D));
-                sealSatellite(out,glow,pose,at,axis,radius*.055D,time,alpha*.88F);
-            }
-        });
+        AstralSeals.water(buffers,stack.last().pose(),center,dir,radius,time,alpha,tier);
     }
     static void staticSeal(MultiBufferSource buffers,PoseStack stack,Vec3 center,Vec3 dir,
                            double radius,double time,float alpha,int tier) {
-        Matrix4f pose=stack.last().pose();
-        WaterVisualBuffers.draw(buffers,(out,glow) -> seal(out,glow,pose,center,dir,radius,time,alpha,tier));
+        AstralSeals.water(buffers,stack.last().pose(),center,dir,radius,time,alpha,tier);
     }
     static void drawCircle(VertexConsumer out,VertexConsumer glow,Matrix4f pose,Vec3 center,Vec3 dir,
                            double radius,double time,float alpha,int satellites) {
@@ -966,47 +953,7 @@ final class WaterGeometry {
      */
     static void rainSeal(MultiBufferSource buffers,PoseStack stack,double radius,double y,double time,float fade,
                          float r,float g,float b) {
-        Vec3 center=new Vec3(0,y,0);
-        var out=buffers.getBuffer(WaterRenderTypes.geometry());Matrix4f pose=stack.last().pose();
-        // ① 实心光面：中心亮、外沿暗 ⇒ 一眼是"发着光的阵面"，不是一圈线 ✗
-        int seg=48;
-        for(int i=0;i<seg;i++) {
-            double a=i*Math.PI*2/seg,c=(i+1)*Math.PI*2/seg;
-            Vec3 pa=radial(new Vec3(1,0,0),new Vec3(0,0,1),a,1),pc=radial(new Vec3(1,0,0),new Vec3(0,0,1),c,1);
-            quad(out,pose,center,center.add(pa.scale(radius*.42)),center.add(pc.scale(radius*.42)),center,r*.75F,g*.9F,1,fade*.16F);
-            quad(out,pose,center.add(pa.scale(radius*.42)),center.add(pa.scale(radius)),center.add(pc.scale(radius)),center.add(pc.scale(radius*.42)),r*.6F,g*.8F,1,fade*.08F);
-        }
-        ringColor(out,pose,center,UP,radius,radius*.026,r+.15F,g+.15F,1,fade*.75F);
-        ringColor(out,pose,center,UP,radius*.72,radius*.018,r+.10F,g+.10F,1,fade*.60F);
-        ringColor(out,pose,center,UP,radius*.38,radius*.022,r+.25F,g+.25F,1,fade*.70F);
-        // ② 加色层：光晕 + 亮环 + 符文刻度 + 旋弧 ✓（加色才会"发光"✗）
-        // ⚠️ 旋弧用**面片**而不是 tube ✗：一根 tube 就是 96 顶点 ✗，30 根直接 3k ✗
-        //（这正是旧雨链"又丑又贵"的同一个坑 ✗ —— 第九批的全部意义就是不再用细管堆细节 ✗）。
-        Vec3 ex=new Vec3(1,0,0),ez=new Vec3(0,0,1);
-        var glow=buffers.getBuffer(WaterRenderTypes.glow());Matrix4f gpose=stack.last().pose();
-        float pulse=(float)(.74+.26*Math.sin(time*.05));
-        for(int i=0;i<2;i++) {
-            float t=i/2F;
-            ringColor(glow,gpose,center,UP,radius*(1-t*.34),radius*(.18F+t*.05F),r,g,1,fade*(.060F+t*.022F));
-        }
-        ringColor(glow,gpose,center,UP,radius,radius*.020,r+.35F,g+.30F,1,fade*.55F*pulse);
-        ringColor(glow,gpose,center,UP,radius*.95,radius*.014,r+.40F,g+.35F,1,fade*.45F*pulse);
-        for(int i=0;i<12;i++) {
-            double a=i*Math.PI/6-time*.008;
-            Vec3 dir=radial(ex,ez,a,1),p=center.add(dir.scale(radius*.86));
-            Vec3 w=radial(ex,ez,a+Math.PI/2,1).scale(radius*.035);
-            quad(glow,gpose,p.subtract(w),p.add(w),p.add(w).subtract(dir.scale(radius*.05)),p.subtract(w).subtract(dir.scale(radius*.05)),r+.4F,g+.35F,1,fade*.60F*pulse);
-        }
-        for(int k=0;k<3;k++) {
-            double rr=radius*(k==0?1:.66-.14*k),a0=time*.020*(k%2==0?1:-1.4)+k*2.1;
-            for(int i=0;i<8;i++) {
-                double a=a0+i*.075,c=a+.075;
-                Vec3 p=center.add(radial(ex,ez,a,rr)),q=center.add(radial(ex,ez,c,rr));
-                Vec3 po=center.add(radial(ex,ez,a,rr+radius*.022)),qo=center.add(radial(ex,ez,c,rr+radius*.022));
-                quad(glow,gpose,p,q,qo,po,r+.4F,g+.35F,1,fade*(.45F-i*.035F)*pulse);
-            }
-        }
-        disk(glow,gpose,center,UP,radius*.12,r+.3F,g+.3F,1,fade*.40F*pulse);
+        AstralSeals.water(buffers,stack.last().pose(),new Vec3(0,y,0),new Vec3(0,1,0),radius,time,fade,5);
     }
 
     /**

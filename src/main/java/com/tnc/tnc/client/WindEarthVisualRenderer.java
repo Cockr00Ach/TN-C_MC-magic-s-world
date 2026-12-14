@@ -71,6 +71,24 @@ public final class WindEarthVisualRenderer extends EntityRenderer<WindEarthVisua
             poses.mulPose(Axis.YP.rotationDegrees(-entity.getYRot()));
             poses.translate(0,.35,.7);
         }
+        if(entity.kind()==6){poses.popPose();return;}
+        if(entity.kind()==4||entity.kind()==5){
+            var surface=LithicDraw.surface(poses,buffers,entity.tier(),age,envelope);
+            if(entity.kind()==4){
+                if(entity.tier()==4){
+                    poses.mulPose(Axis.YP.rotationDegrees(-entity.getYRot()));
+                    double yawRad=Math.toRadians(-entity.getYRot());
+                    var terrain=ground;
+                    surface.fault((x,z)->terrain.y(x*Math.cos(yawRad)+z*Math.sin(yawRad),z*Math.cos(yawRad)-x*Math.sin(yawRad)),17,1.54);
+                }else for(int i=0;i<5;i++){
+                    poses.mulPose(Axis.YP.rotationDegrees(72));
+                    double a=Math.toRadians(72*(i+1));var terrain=ground;
+                    surface.fault((x,z)->terrain.y(x*Math.cos(a)+z*Math.sin(a),z*Math.cos(a)-x*Math.sin(a)),3,.48);
+                }
+            }else if(entity.tier()<5)surface.bog(ground::y,entity.radius());
+            else if(age>135)surface.bog(ground::y,entity.radius());
+            poses.popPose();return;
+        }
         if(entity.kind()>=3) {
             earthModels.render(entity,age,envelope,poses,buffers,light,ground);
             poses.popPose();return;

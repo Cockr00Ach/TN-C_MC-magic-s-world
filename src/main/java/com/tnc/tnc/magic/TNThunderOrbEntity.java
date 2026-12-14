@@ -43,7 +43,15 @@ import java.util.UUID;
 public class TNThunderOrbEntity extends Entity {
 
     /** 同时存在几颗（与机制层的常量一致）。 */
-    public static final int COUNT = 4;
+    public static final int COUNT = 3;
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> GRADE =
+        net.minecraft.network.syncher.SynchedEntityData.defineId(TNThunderOrbEntity.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
+    static int grade(ServerPlayer p){
+        var e=p.getEffect(TNEffects.ORBITING_THUNDER_ORB.get());
+        return e==null?1:Math.min(3,e.getAmplifier()+1);
+    }
+    public static int orbitCount(int rank){return rank>=2?9:3;}
+    public int grade(){return entityData.get(GRADE);}
     /**
      * 环绕半径（格）—— 2026-09-22 作者两次要求"离人物远一点"：1.4 → 4.0 → <b>6.0</b> ✓
      * （球直径 3.21 格，所以球的内缘离玩家还有约 4.4 格 ✓）
@@ -102,7 +110,7 @@ public class TNThunderOrbEntity extends Entity {
 
     @Override
     protected void defineSynchedData() {
-        entityData.define(VIEW_OWNER,java.util.Optional.empty());
+        entityData.define(GRADE,1);entityData.define(VIEW_OWNER,java.util.Optional.empty());
         // 没有需要同步的字段：位置由原版实体同步机制处理 ✓
     }
 
@@ -140,27 +148,29 @@ public class TNThunderOrbEntity extends Entity {
         }
 
         long time = level.getGameTime();
-        double phase = (time % ORBIT_PERIOD) / (double) ORBIT_PERIOD * Math.PI * 2.0D;
-        double a = phase + this.slot * (Math.PI * 2.0D / COUNT);
+        int tier=grade(player);entityData.set(GRADE,tier);
+        int period=tier==2?32:tier==3?48:56;
+        double phase = (time % period) / (double) period * Math.PI * 2.0D;
+        double a = phase + this.slot * (Math.PI * 2.0D / (orbitCount(tier)));
         // 轨道圆心 = 主人的"身体中心"：X/Z 取碰撞箱中心（玩家的碰撞箱本来就在坐标轴上 ✓，
         // 但对别的生物/坐骑也成立 ✓），Y = 脚底 + HEIGHT ✓ —— 这样它绕的**就是这个人** ✓
         net.minecraft.world.phys.Vec3 center = player.getBoundingBox().getCenter();
-        double x = center.x + Math.cos(a) * RADIUS;
-        double z = center.z + Math.sin(a) * RADIUS;
+        double x = center.x + Math.cos(a) * (tier+2.5);
+        double z = center.z + Math.sin(a) * (tier+2.5);
         // 上下浮动 0.18 格（原来是 0.25）：有点"呼吸感"，但不至于让人看不清轨道 ✓
-        double y = player.getY() + HEIGHT + Math.sin(a * 2.0D) * 0.18D;
+        double y = player.getY() + 1.15 + Math.sin(a * 2.0D) * 0.18D;
         this.setPos(x, y, z);
 
         // 球体本身的电弧（让它在飞的时候一直"噼啪"）
-        if (time % 2 == 0) {
+        if ((time+slot) % 6 == 0) {
             TnSpellMechanics.arcBall(level, this.position(), 2, 0.22D);
         }
         // 同款"边缘一圈"粒子 ✓（作者 2026-09-22："怎么没有同款粒子特效"）——
         // 半径 1.6 格 = 这颗球（3.21 格直径）的半径 ✓，和爆炸雷球的环一个观感 ✓
-        TnSpellMechanics.ring(level, this.position(), ORB_RING_RADIUS, ORB_RING_POINTS, time);
+        
 
         // 轮到这颗球电人（错开各颗球，避免四颗同时闪）
-        if (time % ZAP_INTERVAL == this.slot % ZAP_INTERVAL) {
+        if (time % 2 == slot % 2) {
             zapNearby(level, player);
         }
     }
@@ -172,15 +182,21 @@ public class TNThunderOrbEntity extends Entity {
      * <p>作者 2026-09-22："环绕的雷球是爆炸雷球" → 命中时额外炸一圈粒子，
      * 看起来就是"这颗球炸了" ✓（伤害仍是这一下 DAMAGE ✓）。
      */
+    private boolean hasLineOfSightFrom(ServerPlayer player,LivingEntity target){return player.hasLineOfSight(target);}
     private void zapNearby(ServerLevel level, ServerPlayer player) {
         AABB box = this.getBoundingBox().inflate(HIT_RADIUS);
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, box);
         boolean hitAnything = false;
         for (LivingEntity target : targets) {
-            if (!isEnemy(player, target) || target.distanceTo(this) > HIT_RADIUS) {
+            if (!isEnemy(player, target) || target.getBoundingBox().getCenter().distanceTo(position()) > (grade()==3?2.1:1.45) || !hasLineOfSightFrom(player,target)) {
                 continue;
             }
-            target.hurt(level.damageSources().indirectMagic(player, player), DAMAGE);
+            if(!target.hurt(level.damageSources().indirectMagic(this,player), grade()==3?16:grade()==2?8:DAMAGE)) continue;
+            if(grade()==3){
+                var v=target.position().subtract(player.position()).normalize();
+                target.push(v.x*1.65,.76,v.z*1.65);target.hurtMarked=true;
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION,getX(),getY(),getZ(),1,0,0,0,0);
+            }
             TnSpellMechanics.arcLine(level, this.position(),
                     target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D), 6, 0.15D);
             hitAnything = true;
@@ -199,7 +215,7 @@ public class TNThunderOrbEntity extends Entity {
 
     /** 敌人 = 不是自己、不是队友（与机制层同一套判据）。 */
     private static boolean isEnemy(Player player, LivingEntity target) {
-        if (target == player || !target.isAlive()) {
+        if (target == player || !target.isAlive() || player.isAlliedTo(target) || target.isAlliedTo(player) || target instanceof net.minecraft.world.entity.TamableAnimal pet && pet.isTame()) {
             return false;
         }
         if (target instanceof Player other && !player.canHarmPlayer(other)) {
@@ -208,7 +224,7 @@ public class TNThunderOrbEntity extends Entity {
         if (target instanceof Mob mob && mob.getTarget() == player) {
             return true;
         }
-        return !(target instanceof Player);
+        return target instanceof net.minecraft.world.entity.monster.Enemy;
     }
 
     @Override

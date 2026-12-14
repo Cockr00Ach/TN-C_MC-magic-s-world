@@ -92,7 +92,7 @@ public class TNNightGripEntity extends Entity {
      * <p>（原来那行注释说 12 tick 是为了对齐法术 JSON 的 {@code cast.duration}；
      * 手是投射物，晚 6 tick 到达不影响读条，反而更像"甩出去"✓）
      */
-    private static final int FLY_TICKS = 18;
+    private static final int FLY_TICKS = 42;
 
     /** 弧线控制点抬多高（格）⇒ 手"甩"出去而不是直线推出去 ✓。 */
     private static final double ARC_LIFT = 1.35D;
@@ -134,7 +134,7 @@ public class TNNightGripEntity extends Entity {
      * 每一次"捏"都会打范围内**所有**活着的非友军（不只是被抓住的那一只 ✓），
      * 抓住的那一下也会先扫一次 ✓。
      */
-    private static final double[] RADII = {2.0D, 2.5D, 4.0D, 5.5D, 7.0D};
+    private static final double[] RADII = {2.0D, 2.5D, 4.0D, 5.5D, 12.0D};
 
     /** 手永远从这个高度以上"够到"目标 ⇒ 锚点放在脚下，模型底边贴地 ✓（作者："落地点从中心改到底部"）。 */
     private static final double ANCHOR_Y = 0.0D;
@@ -162,7 +162,7 @@ public class TNNightGripEntity extends Entity {
 
 
     /** 抓空之后在原地散掉用多久（tick）✓。 */
-    private static final int FADE_TICKS = 8;
+    private static final int FADE_TICKS = 22;
 
     private record GripStats(int holdTicks, float damage, double pull, float crush) {
     }
@@ -207,6 +207,11 @@ public class TNNightGripEntity extends Entity {
     /** 抓空落地时那一次范围伤害已经打过了吗 ✓（只打一次，免得每 tick 刷 ✗）。 */
     private boolean landedSweep;
     /** 天降：砸地发生在哪一 tick（-1 = 还没砸）✓ —— 砸完还要压在地上一下再散。 */
+    private static final EntityDataAccessor<Long> CLOSE_AT = SynchedEntityData.defineId(TNNightGripEntity.class, EntityDataSerializers.LONG);
+    public double curlAge(float partial){
+        long at=entityData.get(CLOSE_AT);
+        return at<0?0:10+Math.max(0,level().getGameTime()-at+partial)*(skyfall()?.56:.76);
+    }
     private int slamTick = -1;
     /** 这次飞行已经留了几个黑阵 / 上一个阵离起点多远（格）✓ —— 用来按**距离**控制间距 ✓。 */
 
@@ -226,6 +231,7 @@ public class TNNightGripEntity extends Entity {
     @Override
     protected void defineSynchedData() {
         this.entityData.define(DATA_SLOT,0);
+        this.entityData.define(CLOSE_AT,-1L);
         this.entityData.define(DATA_TIER, FALLBACK_TIER);
         this.entityData.define(DATA_OWNER, -1);
         this.entityData.define(DATA_TARGET, -1);
@@ -344,7 +350,7 @@ public class TNNightGripEntity extends Entity {
     public AABB getBoundingBoxForCulling() {
         AABB box = super.getBoundingBoxForCulling().inflate(handHalfExtent() * 2.0D);
         Entity owner = level().getEntity(ownerEntityId());
-        return !skyfall() && owner != null ? box.minmax(owner.getBoundingBox()).inflate(2.0D) : box;
+        return owner != null ? box.minmax(owner.getBoundingBox()).inflate(16.0D) : box;
     }
 
     public double handHalfExtent() {
@@ -460,10 +466,10 @@ public class TNNightGripEntity extends Entity {
     private static final double SKYFALL_HEIGHT = 26.0D;
 
     /** 天降：下落速度（格/tick）✓ —— 不是自由落体，是"压下来"：约 8 tick 落地，看得清整只手 ✓。 */
-    private static final double SKYFALL_SPEED = 3.2D;
+    private static final double SKYFALL_SPEED = .52D;
 
     /** 天降：砸到之后还压在地上多久（tick）✓（"掌心按着地"那一下）。 */
-    private static final int SLAM_LINGER = 12;
+    private static final int SLAM_LINGER = 48;
 
     /** 天降：砸下去那一下的伤害倍率（相对该档每段伤害）✓。 */
     private static final double SLAM_DAMAGE_MULT = 1.6D;
@@ -684,6 +690,7 @@ public class TNNightGripEntity extends Entity {
     }
 
     private void fall(LivingEntity caster) {
+        if(tickCount<28)return;
         Vec3 landing = arcEnd;
 
         if (position().y - landing.y > SKYFALL_SPEED) {
@@ -694,8 +701,23 @@ public class TNNightGripEntity extends Entity {
         setPos(landing.x, landing.y, landing.z);
         if (!landedSweep) {
             landedSweep = true;
-            slam(caster);
+            slamTick=tickCount;
+            entityData.set(CLOSE_AT,level().getGameTime());
         }
+        int closing=tickCount-slamTick;
+        if(closing<18){
+            double r=radius();
+            for(LivingEntity victim:level().getEntitiesOfClass(LivingEntity.class,getBoundingBox().inflate(r),
+                    v->v!=caster && v.isAlive() && !v.isSpectator() && !v.isAlliedTo(caster) && v.distanceToSqr(this)<=r*r)){
+                Vec3 delta=position().subtract(victim.position());
+                double len=delta.horizontalDistance();
+                if(len>.6){
+                    double pull=Math.min(1.32,len*.21)/len;
+                    victim.setDeltaMovement(delta.x*pull,Math.min(0,victim.getDeltaMovement().y),delta.z*pull);
+                    victim.hurtMarked=true;
+                }
+            }
+        }else if(closing==18)slam(caster);
         if (slamTick >= 0 && tickCount > slamTick + SLAM_LINGER) {
             discard();
         }
@@ -703,6 +725,7 @@ public class TNNightGripEntity extends Entity {
 
     /** 下落拖尾：一条黑的竖直烟柱（"很多只大手压下来"的压迫感 ✓）。 */
     private void fallTrail() {
+        if (level().getEntity(casterId) instanceof Player) return;
         if (!(level() instanceof ServerLevel server)) {
             return;
         }
@@ -718,18 +741,19 @@ public class TNNightGripEntity extends Entity {
      * （只打一下，所以给得比"每 0.5 秒捏一次"重 ✓）。
      */
     private void slam(LivingEntity caster) {
-        slamTick = tickCount;
         float dealt = sweep(null, caster, (float) (stats().damage() * SLAM_DAMAGE_MULT));
         dealtTotal += dealt;
         if (level() instanceof ServerLevel server) {
             Vec3 at = position();
-            double r = Math.max(1.2D, radius());
-            server.sendParticles(ParticleTypes.SMOKE, at.x, at.y + 0.4D, at.z,
-                    40, r * 0.35D, 0.25D, r * 0.35D, 0.06D);
-            server.sendParticles(black(), at.x, at.y + 0.3D, at.z,
-                    50, r * 0.4D, 0.2D, r * 0.4D, 0.05D);
-            server.sendParticles(ParticleTypes.SOUL, at.x, at.y + 0.5D, at.z,
-                    12, r * 0.25D, 0.2D, r * 0.25D, 0.02D);
+            if (!(caster instanceof Player)) {
+                double r = Math.max(1.2D, radius());
+                server.sendParticles(ParticleTypes.SMOKE, at.x, at.y + 0.4D, at.z,
+                        40, r * 0.35D, 0.25D, r * 0.35D, 0.06D);
+                server.sendParticles(black(), at.x, at.y + 0.3D, at.z,
+                        50, r * 0.4D, 0.2D, r * 0.4D, 0.05D);
+                server.sendParticles(ParticleTypes.SOUL, at.x, at.y + 0.5D, at.z,
+                        12, r * 0.25D, 0.2D, r * 0.25D, 0.02D);
+            }
             server.playSound(null, at.x, at.y, at.z, SoundEvents.WITHER_BREAK_BLOCK,
                     SoundSource.PLAYERS, 1.0F, 0.55F);
             server.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE,
@@ -751,13 +775,13 @@ public class TNNightGripEntity extends Entity {
         arcControl = controlPoint(arcStart, end, handIndex, handCount);
 
         double progress = Math.min(1.0D, flightAge() / (double) FLY_TICKS);
-        double t = 1.0D - (1.0D - progress) * (1.0D - progress);   // 出得快、收得慢 ⇒ 像甩出去的 ✓
+        double t = progress*progress*(3-2*progress);   // 出得快、收得慢 ⇒ 像甩出去的 ✓
         setPos(bezier(arcStart, arcControl, end, t));
 
         trail();
 
         boolean arrived = progress >= 1.0D
-                || (target != null && position().distanceTo(end) <= GRAB_DISTANCE);
+                ;
         if (!arrived) {
             return;
         }
@@ -765,6 +789,7 @@ public class TNNightGripEntity extends Entity {
             // 没瞄到人：落到准星前方、**扫一次范围伤害**（"甩出去砸了一下"✓），停一下再散掉 ✓
             if (!landedSweep) {
                 landedSweep = true;
+                entityData.set(CLOSE_AT,level().getGameTime());
                 burst(position(), Math.max(0.8D, radius() * 0.5D), 24);
                 sweep(null, caster, stats().damage());
             }
@@ -778,6 +803,7 @@ public class TNNightGripEntity extends Entity {
 
     /** 抓空时最后几帧的收尾（在 {@link #fly} 里已经 discard 了，这里只补特效）✓。 */
     private void trail() {
+        if (level().getEntity(casterId) instanceof Player) return;
         if (!(level() instanceof ServerLevel server)) {
             return;
         }
@@ -790,6 +816,7 @@ public class TNNightGripEntity extends Entity {
     /** 到点了 ⇒ 进入抓住阶段 ✓。 */
     private void startGripping(LivingEntity target, LivingEntity caster) {
         gripping = true;
+        entityData.set(CLOSE_AT,level().getGameTime());
         // 抓住那一刻归零计时 ⇒ 抓住时长与飞行时长互不挤占 ✓
         squeezes = 0;
         setPos(gripPos(target, caster));
@@ -1017,6 +1044,7 @@ public class TNNightGripEntity extends Entity {
 
     /** 目标身上裹一层黑雾 ⇒ 旁边的人看得见"他被什么抓住了" ✓。 */
     private void shroud(LivingEntity victim) {
+        if (level().getEntity(casterId) instanceof Player) return;
         if (!(level() instanceof ServerLevel server)) {
             return;
         }
@@ -1030,6 +1058,7 @@ public class TNNightGripEntity extends Entity {
     }
 
     private void burst(Vec3 at, double radius, int count) {
+        if (level().getEntity(casterId) instanceof Player) return;
         if (!(level() instanceof ServerLevel server)) {
             return;
         }

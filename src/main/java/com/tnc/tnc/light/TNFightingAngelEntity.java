@@ -108,6 +108,60 @@ public class TNFightingAngelEntity extends Monster implements GeoEntity {
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private UUID ownerId;
+    private int formation;
+    private int gestureStart=-100;
+    private boolean casting;
+    public void assignSlot(int slot){formation=Math.max(0,Math.min(14,slot));}
+    @Override public void handleEntityEvent(byte event){
+        if(event==84||event==85){gestureStart=tickCount;casting=event==85;}
+        else super.handleEntityEvent(event);
+    }
+    public double choirMotion(float partial){
+        double t=(tickCount-gestureStart+partial)/(casting?27:17);
+        if(t<0||t>=1)return 0;
+        double amplitude=casting?-.74:tier()==5?1.37:tier()==2?1.16:-.52;
+        if(tier()==4)amplitude=-.81;
+        return amplitude*Math.sin(Math.PI*t);
+    }
+    @Override public boolean doHurtTarget(Entity victim){
+        boolean hit=super.doHurtTarget(victim);
+        if(hit){
+            level().broadcastEntityEvent(this,(byte)84);
+            if(tier()==2&&victim instanceof LivingEntity enemy)
+                enemy.knockback(.55,getX()-enemy.getX(),getZ()-enemy.getZ());
+            if(tier()==5&&level() instanceof ServerLevel world){
+                for(LivingEntity other:world.getEntitiesOfClass(LivingEntity.class,victim.getBoundingBox().inflate(3),this::isValidLightTarget)){
+                    if(other==victim||other==this||!hasLineOfSight(other)||other.position().subtract(position()).dot(getLookAngle())<=0)continue;
+                    other.hurt(damageSources().mobAttack(this),(float)getAttributeValue(Attributes.ATTACK_DAMAGE)*.5f);
+                }
+                world.sendParticles(net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK,victim.getX(),victim.getY(.55),victim.getZ(),3,1,.35,1,.01);
+            }
+        }
+        return hit;
+    }
+    private boolean ranged(){return tier()==3||tier()==4;}
+    private void channel(ServerLevel level,LivingEntity enemy){
+        double distance=distanceTo(enemy);
+        double angle=formation*2.39996+tickCount*.012;
+        double radius=tier()==3?6:8;
+        getLookControl().setLookAt(enemy,45,45);
+        if(distance>14||!hasLineOfSight(enemy)){
+            if(tickCount%10==0)getNavigation().moveTo(enemy,1.1);
+            return;
+        }
+        getNavigation().stop();
+        getMoveControl().setWantedPosition(enemy.getX()+radius*Math.cos(angle),enemy.getY()+2.5+formation%3,enemy.getZ()+radius*Math.sin(angle),1.0);
+        if((tickCount+formation*7)%(tier()==3?38:49)!=0||!enemy.isAlive()||!isValidLightTarget(enemy))return;
+        Vec3 to=enemy.getBoundingBox().getCenter();
+        Vec3 from=tier()==3?getEyePosition():to.add(0,4,0);
+        level.broadcastEntityEvent(this,(byte)85);
+        for(int i=0;i<=12;i++){
+            Vec3 p=from.lerp(to,i/12.);
+            level.sendParticles(tier()==3?net.minecraft.core.particles.ParticleTypes.WITCH:net.minecraft.core.particles.ParticleTypes.FLAME,
+                p.x,p.y,p.z,1,.045,.045,.045,0);
+        }
+        enemy.hurt(damageSources().indirectMagic(this,this),(float)getAttributeValue(Attributes.ATTACK_DAMAGE));
+    }
     /** 寿命（tick ✓）—— 法术召唤时写入（0 = 不自动消散 ✓，给 /summon 调试用 ✓）。 */
     private int lifeTicks;
     /** 距离自己下一发还有多久（tick ✓）。 */
@@ -187,6 +241,7 @@ public class TNFightingAngelEntity extends Monster implements GeoEntity {
         if (this.ownerId != null) {
             tag.putUUID("Owner", this.ownerId);
         }
+        tag.putInt("ChoirSlot",formation);
         tag.putInt("Tier", this.tier());
         tag.putInt("Life", this.lifeTicks);
         tag.putInt("Scale", this.entityData.get(DATA_SCALE));
@@ -195,6 +250,7 @@ public class TNFightingAngelEntity extends Monster implements GeoEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        assignSlot(tag.getInt("ChoirSlot"));
         if (tag.hasUUID("Owner")) {
             this.ownerId = tag.getUUID("Owner");
         }
@@ -211,7 +267,10 @@ public class TNFightingAngelEntity extends Monster implements GeoEntity {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         // 飞过去近战 ✓（路径由 FlyingPathNavigation 给，所以空中/地面都追得到 ✓）
-        this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.15D, true));
+        this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.15D, true){
+            @Override public boolean canUse(){return !ranged()&&super.canUse();}
+            @Override public boolean canContinueToUse(){return !ranged()&&super.canContinueToUse();}
+        });
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 16.0F));
         // 只打敌对生物 ✓：不打玩家、不打别的战斗天使/光天使、不打光系 Boss 阿波罗 ✓
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Monster.class, true,
@@ -234,8 +293,8 @@ public class TNFightingAngelEntity extends Monster implements GeoEntity {
      */
     @Override
     public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
-        double s = this.scale();
-        return this.getBoundingBox().inflate(0.9D * s, 1.3D * s, 0.9D * s);
+        double s = this.scale()*(tier()==5?2.5:1);
+        return this.getBoundingBox().inflate(4 * s, 4.8D * s, 4 * s);
     }
 
     /**
@@ -282,9 +341,9 @@ public class TNFightingAngelEntity extends Monster implements GeoEntity {
             this.castCooldown = 10;                 // 10 tick 后再问一次（别每 tick 查表 ✗）
             return;
         }
-        boolean descent = slot[1] == 1L;
+        boolean descent = tier()==4 || (tier()==5 && slot[1]==1L);
         slot[1] = descent ? 0L : 1L;                // 下一发换另一招 ✓（t1 ↔ t4 轮流 ✓）
-        slot[0] = now + GROUP_CAST_INTERVAL;
+        slot[0] = now + (tier()==5?GROUP_CAST_INTERVAL/2:GROUP_CAST_INTERVAL);
         if (GROUP_CASTS.size() > 64) {
             GROUP_CASTS.clear();                    // 只是防漏（键是玩家 UUID，不会长到哪去 ✓）
         }
@@ -292,7 +351,12 @@ public class TNFightingAngelEntity extends Monster implements GeoEntity {
         // 先扭头对准目标 ✓（光线链是"锥形索敌"：朝向对了才锁得到它 ✓）
         this.lookAt(target, 30.0F, 30.0F);
         TNLightBeamMechanics.onSpellCast(this, descent ? "holy_light_descent" : "light_beam",
-                1.0D, descent ? DESCENT_CIRCLE_SCALE : 1.0D);
+                tier()==5?2.2D:1.0D, descent ? DESCENT_CIRCLE_SCALE : 1.0D);
+        level.broadcastEntityEvent(this,(byte)85);
+        if(tier()==1 && com.tnc.tnc.dungeon.mirror.MirrorSilence.summonOwner(this)==null){
+            Player ally=level.getPlayerByUUID(ownerId);
+            if(ally!=null && distanceTo(ally)<16)ally.heal(3);
+        }
         this.triggerAnim("action", "cast");
     }
 
@@ -303,6 +367,8 @@ public class TNFightingAngelEntity extends Monster implements GeoEntity {
         if (this.ownerId != null && attacker != null && this.ownerId.equals(attacker.getUUID())) {
             return false;
         }
+        if(tier()==2&&source.getSourcePosition()!=null&&source.getSourcePosition().subtract(position()).normalize().dot(getLookAngle())>.2)
+            amount*=.55f;
         return super.hurt(source, amount);
     }
 
@@ -352,14 +418,23 @@ public class TNFightingAngelEntity extends Monster implements GeoEntity {
             this.teleportTo(owner.getX(), owner.getY() + HOVER_HEIGHT, owner.getZ());
         } else if (this.getTarget() == null) {
             // 没敌人 ⇒ 飞回主人斜上方悬停 ✓（主人飞高它跟着升 ✓，因为它用的是飞行移动控制 ✓）
-            double angle = Math.toRadians(owner.getYRot() + 135.0F);
-            double tx = owner.getX() + Math.cos(angle) * HOVER_DISTANCE;
-            double tz = owner.getZ() + Math.sin(angle) * HOVER_DISTANCE;
-            double ty = owner.getY() + HOVER_HEIGHT + Math.sin(this.tickCount * 0.08D) * 0.15D;
+            int count=switch(tier()){case 1->1;case 2,5->3;case 3->5;default->formation<8?8:7;};
+            double angle=Math.toRadians(owner.getYRot()+90)+switch(tier()){
+                case 1->2.42;
+                case 2->(formation-1)*1.1;
+                case 3->Math.PI+(formation-2)*.68;
+                case 4->2*Math.PI*(formation%8)/count+tickCount*.009;
+                default->2*Math.PI*formation/count+Math.PI;
+            };
+            double radius=switch(tier()){case 1->HOVER_DISTANCE;case 2->3.6;case 3->5.8;case 4->formation<8?5:9;default->11;};
+            double tx=owner.getX()+Math.cos(angle)*radius;
+            double tz=owner.getZ()+Math.sin(angle)*radius;
+            double ty=owner.getY()+HOVER_HEIGHT+(tier()==4?formation%3*1.42:tier()==5?2.4:0)+Math.sin(tickCount*.08+formation)*.24;
             this.getMoveControl().setWantedPosition(tx, ty, tz, 1.0D);
         } else {
             // 有敌人 ⇒ 给一点垂直助力，免得目标在地面时它悬在头顶够不着 ✗
             LivingEntity target = this.getTarget();
+            if(ranged()){channel(level,target);return;}
             double dy = (target.getY() + target.getBbHeight() * 0.5D)
                     - (this.getY() + this.getBbHeight() * 0.5D);
             if (Math.abs(dy) > 0.6D) {

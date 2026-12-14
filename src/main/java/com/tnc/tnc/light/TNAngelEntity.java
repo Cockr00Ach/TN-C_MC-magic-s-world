@@ -96,7 +96,7 @@ public class TNAngelEntity extends Monster implements GeoEntity {
     public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
         double h = Math.max(1.0D, this.heightBlocks());
         // 水平按模型最大展开半径撑（天使连翅膀约 ±2 格）✓
-        return this.getBoundingBox().inflate(h * 0.6D, h, h * 0.6D);
+        return this.getBoundingBox().inflate(h * 1.7D, h * 1.95D, h * 1.7D);
     }
 
     /** 纯雕像：一条 goal 都不加 ✓（作者要的是"法阵中心站着一尊天使"✗ 不是战斗宠物 ✓）。 */

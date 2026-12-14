@@ -52,6 +52,7 @@ public final class MagicStoneLearning {
 
     /** 能不能解锁（不改数据），返回不能的原因；能解锁返回 {@link Result#OK}。 */
     public static Result check(MagicStoneData data, SpellCatalog.Entry entry) {
+        if (Chronicle.ID.equals(entry.id()) && !data.hasLearned(entry.id())) return Result.NOT_IMPLEMENTED;
         if (data.hasLearned(entry.id())) {
             return Result.ALREADY_LEARNED;
         }
@@ -122,6 +123,7 @@ public final class MagicStoneLearning {
 
     /** 给玩家看的一句话说明（成功和失败都有）。 */
     public static Component describe(Result result, SpellCatalog.Entry entry, MagicStoneData data) {
+        if(Chronicle.ID.equals(entry.id())&&result==Result.NOT_IMPLEMENTED)return Component.literal("时序回廊只通过特殊传承习得");
         int cost = learningCost(data,entry);
         return switch (result) {
             case OK -> Component.literal("§a[TN-C] §r已解锁 §e" + entry.fullName() + "§r（还剩 "

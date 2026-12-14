@@ -19,41 +19,59 @@ public final class TNWaterFieldRenderer extends EntityRenderer<TNWaterFieldEntit
         Vec3 center=e.waveCenter(e.age());
         double r=(e.kind()==2&&e.tier()==5?Math.max(e.radius(),46.8):e.radius()*1.25), h=e.kind()==2&&e.tier()==5?Math.max(120,SeaGodSwordRules.DROP_HEIGHT+16):e.height()+4;
         // Rolled slash blades also extend below their flight axis.
-        double below=e.kind()==1&&e.tier()==3?r:1;
-        if(e.kind()==2 && e.tier()==4){r=e.radius()*1.28;h=WaterPrisonShape.domeHeight(e.radius(),e.height())+2;}
+        double below=e.blade()?r:1;
+        if(e.playerPrison() && e.tier()<5){r=e.radius()*1.28;h=WaterPrisonShape.domeHeight(e.radius(),e.height())+2;}
         return f.isVisible(new net.minecraft.world.phys.AABB(e.position(),center).inflate(r,below,r).expandTowards(0,h,0));}
+    static TideSculpt.Surface surface(PoseStack stack,MultiBufferSource buffers){
+        var m=stack.last().pose();var v=buffers.getBuffer(WaterRenderTypes.geometry());
+        return (x,y,z,rgb,f)->v.vertex(m,(float)x,(float)y,(float)z).color(rgb>>16,(rgb>>8)&255,rgb&255,(int)(255*Math.min(1,Math.max(0,f)))).endVertex();
+    }
     @Override public void render(TNWaterFieldEntity e,float yaw,float partial,PoseStack stack,MultiBufferSource buffers,int light) {
         buffers=WaterTransparencyPass.route(buffers);
         if(e.isEmitter()) {
+            if(e.playerTide()){
+                double t=e.age()+partial;
+                double fade=Math.min(1,Math.min((t+1)/6,(e.life()-t)/7));
+                AstralSeals.water(buffers,stack.last().pose(),new Vec3(0,-1.45,0),new Vec3(0,1,0),
+                    6.6*(.72+.28*Math.min(1,t/9)),t,fade,4);
+                return;
+            }
             WaterGeometry.staticSeal(buffers,stack,e.direction().scale(.7),e.direction(),1.1,
                     e.visualAge(partial),1,e.tier());
             return;
         }
         double animation=e.visualAge(partial);
         double age=e.age()+partial;float fade=(float)Math.min(1,Math.min(age/5,(e.life()-age)/8))*(e.kind()==2?FirstPersonSpellView.opacity(e.visualOwner(),e.waveCenter(age),Math.min(4,e.radius())):1);if(fade<=0)return;
-        if(e.kind()==3){WaterRainVisuals.render(e,animation,fade,stack,buffers);return;}
-        if (e.kind()==2 && e.tier()==4) {
+        if(e.kind()==3){WaterRainVisuals.render(e,animation,fade,stack,buffers,partial);return;}
+        if(e.playerPrison()) {
             var eye=net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(e.position());
             AbyssDome.render(stack,buffers,e.radius(),e.height(),age,fade,eye);
+            if(e.tier()==3||e.tier()==4)TideSculpt.burial(surface(stack,buffers),age,e.radius(),fade,e.tier()==4);
+            if(e.tier()==5)SeaGodSwordVisuals.render(age,animation,e.radius(),fade,stack,buffers,e.swordCount(),e.skySealHeight(),false);
             return;
         }
-        if (e.kind() == 2 && WaterPrisonShape.usesArches(e.tier())) {
+        if (e.kind() == 2 && e.tier()<=3) {
             WaterPrisonArcade.render(stack, buffers, e.radius(), e.height(), age, fade, e.tier());
             return;
         }
         var out=buffers.getBuffer(WaterRenderTypes.geometry());var pose=stack.last().pose();double radius=e.radius();Vec3 up=new Vec3(0,1,0);
         if(e.kind()==1) {
             Vec3 center=e.waveCenter(age).subtract(e.position());
+            if(e.tier()==1){TideSculpt.blade(surface(stack,buffers),age,radius,fade);return;}
+            if(e.playerTide()){
+                if(FirstPersonSpellView.own(e.visualOwner()))fade*=Math.min(1,age/6);
+                double roll=WaterSpellRules.slashRollRadians(e.roll(),age);
+                WaterWaveVisuals.deepCrescent(out,pose,center,e.direction(),radius,age,fade,roll);
+                WaterWaveVisuals.crescentGlow(buffers.getBuffer(WaterRenderTypes.glow()),pose,center,e.direction(),radius,age,fade*.64F,roll);
+                return;
+            }
             if(e.tier()==4) {
                 boolean near=net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceToSqr(e.waveCenter(age))<64*64;
                 TsunamiVisuals.render(stack,buffers,center,e.direction(),radius,8,age,fade,near);
                 WaterGeometry.richCircle(buffers,stack,new Vec3(0,.05,0),up,8,animation,fade*.9F,3,4);
                 return;
             }
-            if(e.tier()==1) {
-                // 第十批：地面三环原来每圈 96 段（384 顶点 ✗）⇒ 改成 48 段 ✓
-                for(int i=0;i<3;i++)WaterGeometry.ring(out,pose,new Vec3(0,.1+i*.12,0),up,Math.min(radius,age*.2+i*.3),.09,0,fade,48);
-            } else if(e.tier()==5) {
+            if(e.tier()==5) {
                 WaterGeometry.disk(out,pose,new Vec3(0,.08,0),up,radius,.005F,.12F,.42F,fade*.16F);
                 for(int i=0;i<OceanWaveRules.MAX_FRONTS;i++) {
                     double r=OceanWaveRules.frontRadius(age,i);if(r<0)continue;
@@ -72,15 +90,13 @@ public final class TNWaterFieldRenderer extends EntityRenderer<TNWaterFieldEntit
             }
             // t4/t5 释放时在**脚下**铺一个自发光法阵 ✓（作者 2026-10-10："水波链释放 t4t5 脚下要生成魔法阵"✗）
             // 只用 3 个子阵 ✗：这两个阵要和大浪一起画，子阵给 6 个纯属白烧 GPU ✗
-            if(e.tier()>=4)WaterGeometry.richCircle(buffers,stack,new Vec3(0,.05,0),up,e.tier()==5?16:8,animation,fade*.9F,3,e.tier());
+            if(e.tier()==5)TNWaterGateRenderer.grand(buffers,stack,new Vec3(0,.05,0),16,animation,fade*.9F);
             /* ---- 加色发光层（2026-10-10 第二批次 · 水纹链）----
                只给"浪唇 / 环边"补一层加色亮线 ✓：alpha 混合的水体会把重叠处涂浑 ✗，
                加色才会把浪唇推成被光照亮的样子 ✗。kind==2/3 两条链本批**没动** ✗。 */
             var glow=buffers.getBuffer(WaterRenderTypes.glow());var gpose=stack.last().pose();
             float pulse=(float)(.74+.26*Math.sin(age*.45));
-            if(e.tier()==1) {
-                WaterWaveVisuals.rippleGlow(glow,gpose,Math.min(radius,age*.2+.6),age,fade*pulse);
-            } else if(e.tier()==5) {
+            if(e.tier()==5) {
                 for(int i=0;i<OceanWaveRules.MAX_FRONTS;i++) {
                     double r=OceanWaveRules.frontRadius(age,i);if(r<0)continue;
                     float edge=(float)Math.min(1,Math.max(0,(radius-r)/8));

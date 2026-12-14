@@ -706,6 +706,8 @@ public final class TnSpellMechanics {
 
         // 真的放出去了 ⇒ 消掉"放行了却没放出来"的哑火待定项 ✓（见 ManaGate.PENDING）
         ManaGate.noteCastHappened(player);
+        if(Chronicle.ID.equals(spellId)){Chronicle.cast(player,data);return;}
+        StoneRites.start(player,SpellCatalog.byId(spellId));
 
         // ⚠️ 2026-10-05：火系的"施法瞬间"机制（自爆）已随火球链重做删除（那一档换成了熔岳天倾）。
         //    2026-10-11 燃烧线又整条重做成"以伤换伤"（{@link TNFireMechanics}）——
@@ -755,15 +757,6 @@ public final class TnSpellMechanics {
         //   第二批追加："我希望从 t3 开始就有龙，随 t 级变大" ⇒
         //   t3「雷风」0.30 ／ t4「雷充」0.42 ／ t5「闪电登神」0.55（体形，见 COIL_SCALE_*）
         //   施法那一刻立刻盘上，之后由 tickCoilDragon 每秒补一条 ✓
-        if (path.equals("lightning_wind")) {
-            startCoilDragon(player, COIL_SCALE_T3, COIL_TICKS_T3);
-        } else if (path.equals("lightning_recharge")) {
-            startCoilDragon(player, COIL_SCALE_T4, COIL_TICKS_T4);
-        } else if (path.equals("lightning_ascension")) {
-            startCoilDragon(player, COIL_SCALE_T5, COIL_TICKS_T5);
-        }
-
-        // ★ 查一次目录条目：下面的"魔法阵保证"按 **链 + 档位** 判 ✓（不写死法术 id）
         SpellCatalog.Entry castEntry = SpellCatalog.byId(spellId);
         // 这一格里"某个分支已经自己铺过阵了吗"——铺过的（阵摆在该在的位置：脚下 / 准星落点 / 锚点）
         // 就不该再补一张，否则同一个法术脚下会出现两张阵 ✗
@@ -819,8 +812,7 @@ public final class TnSpellMechanics {
             // 雷场：开一个 100 tick 的窗口，第 20 / 60 tick 各劈一轮 ⇒ 场内敌人各挨两下 ✓
             FIELD_UNTIL.put(player.getUUID(), player.level().getGameTime() + FIELD_WINDOW);
             // ★ 2026-11-05：电场也要"围着自己"的雷笼（作者："丰富…自身周围的特效"✓）
-            spawnAura(player, 4.2D, 4.6D, 120, randomLightningTheme(player.serverLevel()),
-                    TNLightningAuraEntity.STYLE_FIELD);
+            
         } else if (path.equals("lightning_strike")) {
             // (无魔法阵：t3 不做 ✗)         // t3 雷击
             bigStrike(player);                            // 准星落点劈一道"超级大雷" ✓
@@ -831,13 +823,12 @@ public final class TnSpellMechanics {
             STORM_UNTIL.put(player.getUUID(), player.level().getGameTime() + STORM_WINDOW);
             STORM_BOOST.put(player.getUUID(),com.tnc.tnc.arcana.ArcanaBeacon.scale(player));
             // ★ 2026-11-05：雷暴 = 一圈持续"炸"的雷笼（比电场大、会脉冲 ✓）
-            spawnAura(player, 5.2D, 6.0D, 205, randomLightningTheme(player.serverLevel()),
-                    TNLightningAuraEntity.STYLE_STORM);
+            
         } else if (path.equals("heavenly_thunder")) {
             spawnMagicCircle(player, 14.0D, 210);        // t5 天雷
             circleOwn = true;
             int theme = randomLightningTheme(player.serverLevel());
-            spawnAura(player, 5.0D, 6.5D, 140, theme, TNLightningAuraEntity.STYLE_STORM);
+            
             // ★★ 2026-11-05 作者："t5 砸下雷电之后，砸中的地面有龙直冲云霄" ✓
             //   先在准星落点蓄 14 tick 雷（这段时间渲染器只画地面的雷网/地光），
             //   然后龙破土、沿螺旋冲上 50 多格 —— 体积比"神在投篮"那 29 格高的神还大 ✓
@@ -1220,7 +1211,7 @@ public final class TnSpellMechanics {
         }
         // 闪电登神：全身电弧 + 环绕电光 + 走过留雷印 + **背后跟着的神** ✓
         if (has(player, TNEffects.LIGHTNING_ASCENSION)) {
-            ascensionAura(player, time);
+            if(time%12==0)arcBall(player.serverLevel(),player.position().add(0,.1,0),2,.42);
             // ★ 2026-11-05 第三批（作者："雷电登神背后的 god 可以删去，就留下雷龙，但是也不要有雷网"）：
             //   跟随神 **不再生成** ✗ —— 登神期间只留盘在身上的那条雷龙 ✓
             //   （removeGodFollower 仍然在 else 分支里做一次兜底清理，防止旧实体残留）
@@ -1322,7 +1313,8 @@ public final class TnSpellMechanics {
         ServerLevel level = player.serverLevel();
         List<TNThunderOrbEntity> near = level.getEntitiesOfClass(TNThunderOrbEntity.class,
                 player.getBoundingBox().inflate(12.0D));
-        boolean[] taken = new boolean[TNThunderOrbEntity.COUNT];
+        int tier=TNThunderOrbEntity.grade(player);
+        boolean[] taken = new boolean[TNThunderOrbEntity.orbitCount(tier)];
         for (TNThunderOrbEntity orb : near) {
             if (!player.getUUID().equals(orb.ownerId())) {
                 continue;

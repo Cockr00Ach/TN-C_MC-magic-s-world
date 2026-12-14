@@ -126,7 +126,8 @@ public class TNFlameHandEntity extends Entity {
         hand.entityData.set(VISUAL_CASTER,java.util.Optional.of(caster.getUUID()));
         // 每一下捏的伤害：档位线性 + 目标热量的一部分（热越高压得越狠）
         hand.crushDamage = (5.0F + 3.2F * hand.tier()) + heat * 0.06F;
-        level.addFreshEntity(hand);
+        if(level.addFreshEntity(hand)&&hand.tier()==5&&!aerial)
+            PyreSeal.create(level,under.add(0,.095,0),PyreSeal.PALM,52);
         level.playSound(null, under.x, under.y, under.z, SoundEvents.BLAZE_SHOOT,
                 SoundSource.PLAYERS, 1.1F, 0.55F);
         return hand;
@@ -140,7 +141,7 @@ public class TNFlameHandEntity extends Entity {
         }
         var caster=caster();if(caster==null||!caster.isAlive()||caster.isSpectator()){discard();return;}
         entityData.set(VISUAL_CASTER,java.util.Optional.of(caster.getUUID()));
-        float age = burstAt >= 0 ? tickCount + 62 - burstAt : tickCount;
+        float age = burstAt >= 0 ? PyreSeal.releasePhase(tier(),tickCount,burstAt) : tickCount;
         float p = Math.min(1.0F, age / LIFE);
         entityData.set(PHASE, p);
 

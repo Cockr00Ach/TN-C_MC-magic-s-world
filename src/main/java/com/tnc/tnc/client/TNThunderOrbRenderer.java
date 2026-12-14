@@ -85,7 +85,7 @@ public class TNThunderOrbRenderer extends EntityRenderer<TNThunderOrbEntity> {
     @Override
     public void render(TNThunderOrbEntity entity, float entityYaw, float partialTick, PoseStack poseStack,
                        MultiBufferSource buffer, int packedLight) {
-        if(FirstPersonSpellView.own(entity.visualOwner()))return;
+        if(FirstPersonSpellView.own(entity.visualOwner()) && entity.getPosition(partialTick).distanceToSqr(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition())<1)return;
         // 自转：让碎块球的面转起来，静态看着像卡住了 ✓
         float spin = (entity.tickCount + partialTick) * 12.0F;
 
@@ -101,7 +101,7 @@ public class TNThunderOrbRenderer extends EntityRenderer<TNThunderOrbEntity> {
 
         poseStack.pushPose();
         poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(spin));
-        poseStack.scale(SCALE, SCALE, SCALE);
+        float size=entity.grade()==3?3.55F:entity.grade()==2?1.32F:.88F;poseStack.scale(size,size,size);
         // 先平移（在缩放后的空间里）→ 球心落在实体原点 ✓
         // ★ 2026-09-29：每个分量 **+0.5** —— 引擎的 CustomModels.render 会再平移
         //   (−0.5,−0.5,−0.5)，而那是**缩放过的坐标系** ⇒ 实际偏移 = SCALE×0.5 ≈ **2 格** ✗。

@@ -130,33 +130,7 @@ public class TNNightGripRenderer extends EntityRenderer<TNNightGripEntity> {
     @Override
     public void render(TNNightGripEntity entity, float entityYaw, float partialTick, PoseStack poseStack,
                        MultiBufferSource buffer, int packedLight) {
-        // ★ 尺寸从**实体**读（唯一来源 ✓）—— 2026-10-08 修正：这里以前是
-        //   "t1..t5 五档"的线性表（t4==t5），作者要求改成**指数增长**，且
-        //   {@code sizeScale()} 以前读的是**只在服务端写的字段** ⇒ 客户端一律按 t1 画 ✗
-        //   （实机日志实证 `tier=5 ... scale=0.98`）。两处现在都修在实体里 ✓。
-        if (!entity.launched()) return;
-        float scale = entity.sizeScale();
-        boolean sky = entity.skyfall();
-        Vec3 direction = directionOf(entity, partialTick);
-        logScaleOnce(entity, scale, sky);
-
-        poseStack.pushPose();
-        // ① 把模型的 +Z（掌心）转到目标方向：抓取 ⇒ 朝被抓的人；天降 ⇒ 朝**正下方** ✓
-        poseStack.mulPose(com.mojang.math.Axis.YP.rotation((float) Math.atan2(direction.x, direction.z)));
-        poseStack.mulPose(com.mojang.math.Axis.XP.rotation(
-                (float) -Math.asin(Mth.clamp(direction.y, -1.0D, 1.0D))));
-        // ② 按档位放大
-        poseStack.scale(scale, scale, scale);
-        // ③ ★ 2026-11-05 作者：「那个手模型可以去掉我觉得，我比较想是就是我们的这个黑线简单勾勒一个手」
-        //    ⇒ 不再走引擎模型，改画**几条黑线/血线**。手腕落在实体锚点上、手指往 +Y 长，
-        //      所以原来"补引擎 −0.5"和"抬半高"都不需要了 ✓（天降仍补一下居中）。
-        if (sky) {
-            poseStack.translate(0.5F, 0.5F, 0.5F);
-        }
-
-        renderLineHand(entity, partialTick, poseStack, buffer);
-        poseStack.popPose();
-
+        if(entity.launched()) Hollow.swarm(entity,partialTick,poseStack,buffer);
         super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
     }
 

@@ -180,6 +180,11 @@ public class TNTornadoEntity extends Entity {
      * @param owner 施法者（可以 null —— 那就谁都不认，只卷怪 ✓）
      * @param tier  档号（会被夹到 3..5 ✓）
      */
+    private Vec3 focus,offset;
+    private int index;
+    public void converge(Vec3 center,int i){
+        focus=new Vec3(center.x,getY(),center.z);offset=position().subtract(focus);index=i;
+    }
     public static TNTornadoEntity summon(ServerLevel level, Vec3 pos, LivingEntity owner, int tier) {
         if (TNOrbEntities.WIND_TORNADO == null || !TNOrbEntities.WIND_TORNADO.isPresent()) {
             return null;
@@ -215,6 +220,11 @@ public class TNTornadoEntity extends Entity {
 
         int tier = tier();
         int age = tickCount;
+        if(tier==5&&focus!=null){
+            if(age>=140&&index!=0){discard();return;}
+            double q=Math.min(1,age/140.);
+            setPos(focus.add(offset.yRot((float)(q*q*12)).scale(1-q*q*(3-2*q))));
+        }
 
         // ② 到点散掉 ✓
         if (age > LIFETIME_SECONDS[tier - 3] * 20) {
@@ -459,7 +469,7 @@ public class TNTornadoEntity extends Entity {
 
     /** 渲染缩放 ✓（渲染器读它 ✓）。★ 作者逐档表：2/5/8 倍 ✓。 */
     public double sizeScale() {
-        return SIZE_MULTIPLIER[tier() - 3];
+        return SIZE_MULTIPLIER[tier() - 3]*(tier()==5?1+2*Math.min(1,Math.max(0,(tickCount-125)/48.)):1);
     }
 
     /**

@@ -48,8 +48,8 @@ public final class TNFireHands {
 
     static double seekRadius(int tier) { return tier == 2 ? 6 : tier >= 3 ? 12 : 0; }
     static int handsPerWave(int tier) { return tier >= 2 && tier < 5 ? 2 : 1; }
-    static int maxActiveHands(int tier) { return tier >= 5 ? 2 : 4; }
-    static int sustainedTicks(int tier) { return tier >= 5 ? 160 : tier == 4 ? 120 : 0; }
+    static int maxActiveHands(int tier) { return tier >= 5 ? 1 : 4; }
+    static int sustainedTicks(int tier) { return tier == 4 ? 120 : 0; }
 
     public static boolean cast(ServerPlayer player, ResourceLocation spellId) {
         int tier = tierOf(spellId);
@@ -100,6 +100,11 @@ public final class TNFireHands {
         for (var entity : level.getAllEntities()) {
             if (entity instanceof TNFlameHandEntity hand && !hand.isRemoved()
                     && caster.getUUID().equals(hand.visualCaster())) active.add(hand);
+        }
+        if(tier==5){
+            FIELDS.remove(caster.getUUID());
+            for(var hand:active)if(hand.tier()==5)hand.discard();
+            active.clear();
         }
         int capacity = Math.max(0, maxActiveHands(tier) - active.size());
         int count = Math.min(handsPerWave(tier), capacity);

@@ -19,7 +19,27 @@ final class WaterPrisonArcade {
         if (opacity <= 0 || radius <= 0 || height <= 0) return;
         var pose = stack.last().pose();
         double crest = height * WaterPrisonShape.rise(age);
-        int bays = WaterPrisonShape.bays(radius);
+        int bays = 4;
+        for(int i=0;i<4;i++){
+            double a=i*Math.PI*.5;
+            for(int strand=0;strand<3;strand++){
+                Vec3 last=null;
+                for(int j=0;j<=16;j++){
+                    double t=j/16.,spin=age*.11+t*6.28+strand*2.094;
+                    double w=(.28+.075*tier)*(1.45-.65*Math.sin(t*Math.PI));
+                    Vec3 next=StoneArt.polar(a,radius,t*crest).add(StoneArt.polar(spin,w,0));
+                    if(last!=null)StoneArt.line(stack,buffers,last,next,w*(strand==0?.56:.32),StoneArt.tide[strand==0?0:strand==1?1:3],opacity*.84);
+                    last=next;
+                }
+            }
+            if(tier==3){
+                double q=(age%32)/28.;
+                if(q<=1)for(int j=-6;j<6;j++){
+                    double y=.13+1.15*Math.sin(q*Math.PI);
+                    StoneArt.line(stack,buffers,StoneArt.polar(a+j*.06,radius*(1-q),y),StoneArt.polar(a+(j+1)*.06,radius*(1-q),y),.21,0x7ceeff,opacity);
+                }
+            }
+        }
         var water = buffers.getBuffer(WaterRenderTypes.geometry());
         WaterGeometry.ringColor(water, pose, new Vec3(0, .12, 0), UP, radius, .22, .02F, .40F, .55F, opacity * .70F);
         for (int bay = 0; bay < bays; bay++) drawBay(water, pose, radius, crest, age, opacity, bay, bays, false);

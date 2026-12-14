@@ -76,7 +76,7 @@ public final class WaterGateRules {
 
     /** 法阵一共几个（t4 六个 / t5 八个 ✓ 越大越多）。 */
     public static int portals(int tier) {
-        return tier >= 5 ? 8 : 6;
+        return switch(tier){case 1->1;case 2->2;case 3->4;case 4->6;default->8;};
     }
 
     /** 从触发到齐射一共等几 tick（OPEN 阶段长度 ✓）。 */
@@ -101,7 +101,7 @@ public final class WaterGateRules {
      * 半径 3.2 / 4.4 → **4.2 / 5.8**，并且改成**只排 240° 的扇面**（见 {@link #portalPos}）✓。
      */
     public static double ringRadius(int tier) {
-        return tier >= 5 ? 5.8D : 4.2D;
+        return tier >= 5 ? 5.8D : 1.4D+tier*.7D;
     }
 
     /** 扇面张角（度 ✓）：240° ⇒ 朝着敌人的那 120° 一律不放阵 ✓ */
@@ -112,7 +112,7 @@ public final class WaterGateRules {
 
     /** 法阵本身的半径（格 ✓ 就是那圈水色阵的半径，和齐射的水波半径是两回事 ✗）。 */
     public static double sealRadius(int tier) {
-        return tier >= 5 ? 0.95D : 0.62D;
+        return tier >= 5 ? 0.95D : .22D+.1D*tier;
     }
 
     /**
@@ -202,7 +202,7 @@ public final class WaterGateRules {
 
     /** 一道水波多粗（格 ✓ t5 比 t4 粗一倍多，作者："t5 就是法阵和水波变大"）。 */
     public static double lanceRadius(int tier) {
-        return tier >= 5 ? 2.2D : 0.9D;
+        return tier >= 5 ? 2.2D : .18D+tier*.18D;
     }
 
     /**
@@ -223,7 +223,7 @@ public final class WaterGateRules {
      * 所以单道必须比原来那根"持续 12 秒的水柱"低一个量级 ✗，否则一秒就能把 Boss 打空 ✗。
      */
     public static float lanceDamage(int tier) {
-        return tier >= 5 ? 7.0F : 4.0F;
+        return tier >= 5 ? 7.0F : 2F+tier*.5F;
     }
 
     /** t5 收尾的巨大水波：作者选的"比普通高一档 ≈ 2 倍"✓。 */

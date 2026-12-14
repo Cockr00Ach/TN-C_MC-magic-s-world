@@ -199,10 +199,10 @@ public final class WaterFx {
     /** 水纹（t1）：地面扩散环上的水滴 ✓，环半径与客户端那三层环同一条公式 ✗。 */
     public static void ripple(ServerLevel level, Vec3 center, double radius, int age) {
         int points = 12;
-        double r = Math.min(radius, age * .2 + .3);
+        double r = TideRhythm.ring(age,radius);
         for (int i = 0; i < points; i++) {
             double a = age * .05 + i * Math.PI * 2 / points;
-            Vec3 at = center.add(radial(UP, a, r)).add(0, .12, 0);
+            Vec3 at = center.add(radial(UP, a, r)).add(0, age>27?1.22:.82, 0);
             aimed(level, ParticleTypes.SPLASH, at, radial(UP, a, .20).add(0, .06, 0));
         }
         if (age % 4 == 0) puff(level, ParticleTypes.BUBBLE, center.add(0, .15, 0), 4, radius * .45, .04);

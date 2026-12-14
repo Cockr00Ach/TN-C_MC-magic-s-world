@@ -589,10 +589,12 @@ public final class TNFireBoltEntity extends Projectile {
         if (ignitionTier > 0) {
             if (hit != null && owner instanceof ServerPlayer caster) {
                 TNFireRework.burnOnHit(caster, hit, ignitionTier);
+                TNFireRework.impactZone(caster,hit.position(),ignitionTier);
                 discard();
                 return;
             }
             if (wall.getType() != HitResult.Type.MISS) {
+                if(owner instanceof ServerPlayer caster)TNFireRework.impactZone(caster,wall.getLocation(),ignitionTier);
                 discard();
                 return;
             }

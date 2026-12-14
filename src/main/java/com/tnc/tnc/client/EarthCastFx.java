@@ -60,7 +60,7 @@ import java.util.UUID;
 public final class EarthCastFx {
 
     private static final Vec3 UP = new Vec3(0, 1, 0);
-    private static final Set<String> EARTH_GROUPS = Set.of("earth_shot");
+    private static final Set<String> EARTH_GROUPS = Set.of("earth_shot","earth_move","earth_mud");
 
     /** 土系配色：岩缝暗褐、裂缝金、余烬橙、石屑灰褐。 */
     private static final float GOLD_R = 1.0F, GOLD_G = .74F, GOLD_B = .28F;

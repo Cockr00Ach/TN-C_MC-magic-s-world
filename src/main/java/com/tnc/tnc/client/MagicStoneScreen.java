@@ -83,9 +83,15 @@ public class MagicStoneScreen extends Screen {
 
 
     private int listX() { return Math.min(LIST_X, (int)(panelWidth()*.35)); }
+    private java.util.List<SpellCatalog.Chain> displayChains(){
+        var list=new java.util.ArrayList<>(SpellCatalog.chainsOf(shownElement));
+        if(shownElement==Element.EARTH&&!list.contains(SpellCatalog.Chain.EARTH_MOVE))
+            list.add(1,SpellCatalog.Chain.EARTH_MOVE);
+        return list;
+    }
     private int chainsPerPage() { return Math.max(1,(panelWidth()-listX()-12)/80); }
     private List<SpellCatalog.Chain> visibleChains() {
-        var all=SpellCatalog.chainsOf(shownElement);
+        var all=displayChains();
         int pages=Math.max(1,(all.size()+chainsPerPage()-1)/chainsPerPage());
         chainPage=Math.max(0,Math.min(pages-1,chainPage));
         int from=chainPage*chainsPerPage();
@@ -166,7 +172,7 @@ public class MagicStoneScreen extends Screen {
      */
     private void initLearnTab(MagicStoneData data) {
         initElementTabs();
-        int pages=Math.max(1,(SpellCatalog.chainsOf(shownElement).size()+chainsPerPage()-1)/chainsPerPage());
+        int pages=Math.max(1,(displayChains().size()+chainsPerPage()-1)/chainsPerPage());
         if(pages>1) {
             Button previous=Button.builder(Component.literal("◀"),b->{chainPage--;rebuildWidgets();}).bounds(left()+panelWidth()-48,top()+LIST_Y-16,18,12).build();
             Button next=Button.builder(Component.literal("▶"),b->{chainPage++;rebuildWidgets();}).bounds(left()+panelWidth()-28,top()+LIST_Y-16,18,12).build();
@@ -380,7 +386,7 @@ public class MagicStoneScreen extends Screen {
         int chainIndex = 0;
         for (SpellCatalog.Chain chain : chains) {
             int colX = left + listX() + chainIndex * colW;
-            graphics.drawString(this.font, fitLabel(chain.cn(), colW - 8), colX, top + LIST_Y, COLOR_TITLE, false);
+            graphics.drawString(this.font, fitLabel(chain==SpellCatalog.Chain.EARTH_MOVE&&SpellCatalog.of(shownElement,chain).isEmpty()?"预留":chain.cn(), colW - 8), colX, top + LIST_Y, COLOR_TITLE, false);
             chainIndex++;
         }
 
@@ -471,11 +477,13 @@ public class MagicStoneScreen extends Screen {
         pendingTooltip = lines;
     }
 
-    /** 把法术图标画在按钮左边（16x16，贴图路径 = assets/tnc/textures/spell/<id>.png）。 */
+    /** 把法术图标画在按钮左边（16x16，贴图路径 = assets/tnc/textures/gui/stone_spells/<id>.png）。 */
     private static void drawSpellIcon(net.minecraft.client.gui.GuiGraphics graphics,
                                       SpellCatalog.Entry entry, int x, int y) {
-        net.minecraft.resources.ResourceLocation icon = net.minecraft.resources.ResourceLocation
-                .fromNamespaceAndPath("tnc", "textures/spell/" + entry.id().getPath() + ".png");
+        net.minecraft.resources.ResourceLocation icon = com.tnc.tnc.magic.compat.SpellEngineBridge.enginePresent()
+                ? net.spell_engine.client.util.SpellRender.iconTexture(entry.id())
+                : net.minecraft.resources.ResourceLocation
+                .fromNamespaceAndPath("tnc", "textures/gui/stone_spells/" + entry.id().getPath() + ".png");
         // Full normalized UVs support both existing 16px and 32px artwork.
         graphics.blit(icon, x, y, 16, 16, 0.0F, 0.0F, 1, 1, 1, 1);
     }
@@ -527,6 +535,8 @@ public class MagicStoneScreen extends Screen {
     }
 
     private static String stateText(MagicStoneLearning.Result state, SpellCatalog.Entry entry) {
+        if(state==MagicStoneLearning.Result.NOT_IMPLEMENTED && entry.id().getPath().equals("chronicle"))
+            return "仅限特殊传承";
         return switch (state) {
             case OK -> "可解锁";
             case ALREADY_LEARNED -> "已学";

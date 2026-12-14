@@ -161,7 +161,8 @@ public final class TNWindGaleMechanics {
                     .add(side.scale(offset));
 
             double y = groundY(level, at);
-            TNTornadoEntity.summon(level, new Vec3(at.x, y, at.z), player, tier);
+            var vortex=TNTornadoEntity.summon(level, new Vec3(at.x, y, at.z), player, tier);
+            if(vortex!=null&&tier==5)vortex.converge(player.position().add(flat.scale(forward)),i);
         }
     }
 

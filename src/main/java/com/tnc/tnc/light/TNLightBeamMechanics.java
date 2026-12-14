@@ -92,7 +92,7 @@ public final class TNLightBeamMechanics {
      * <p>注意：变长**不会**让伤害变多 ✓（每个敌人每条光线仍然只挨一次 ✓）；
      * 变长的效果是"这条锁定激光一直咬着目标"✓ —— 目标跑，光柱跟着转 ✓。
      */
-    private static final int BEAM_LIFE = 120;
+    private static final int BEAM_LIFE = 200;
     /** 天降的魔法阵留在天上的时长（tick）✓ —— 要盖过"1 秒延迟 + 6 秒光柱"✓。 */
     private static final int SKY_CIRCLE_LIFE = 300;
     /** 天降时阵离地多高（格 ✓）—— 作者说光束太短 ⇒ 16 → <b>28</b>（天降那根柱子也更长 ✓）。 */

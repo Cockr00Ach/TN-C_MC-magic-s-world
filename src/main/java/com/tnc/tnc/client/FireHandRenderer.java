@@ -17,10 +17,15 @@ public final class FireHandRenderer extends EntityRenderer<TNFlameHandEntity> {
     private static final ResourceLocation WHITE=ResourceLocation.fromNamespaceAndPath("tnc","textures/entity/ink_crane_primitive.png");
     public FireHandRenderer(EntityRendererProvider.Context context){super(context);shadowRadius=0;}
     @Override public ResourceLocation getTextureLocation(TNFlameHandEntity entity){return WHITE;}
+    @Override public boolean shouldRender(TNFlameHandEntity hand,net.minecraft.client.renderer.culling.Frustum frustum,double x,double y,double z){
+        if(hand.tier()<5)return super.shouldRender(hand,frustum,x,y,z);
+        return hand.distanceToSqr(x,y,z)<256*256 && frustum.isVisible(hand.getBoundingBox().inflate(125,200,125));
+    }
     @Override public void render(TNFlameHandEntity entity,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light){
-        double age=Mth.clamp(entity.phase()*TNFlameHandEntity.LIFE+partial,0,TNFlameHandEntity.LIFE);
+        double age=Mth.clamp(entity.phase()*TNFlameHandEntity.LIFE+partial*(entity.tier()==5&&entity.phase()>=62F/76F?(entity.tickCount<135?.07:.32):1),0,TNFlameHandEntity.LIFE);
         double scale=FireHandPose.scale(entity.tier()),grip=entity.gripHeight(),rise=FireHandPose.emergence(age);
-        float viewOpacity=FirstPersonSpellView.opacity(entity.visualCaster(),
+        boolean solid=entity.tier()==5 && age<=68;
+        float viewOpacity=entity.tier()==5?1F:FirstPersonSpellView.opacity(entity.visualCaster(),
             entity.getPosition(partial).add(0,grip+rise*scale,0),Math.min(2,scale));
         if(viewOpacity<=.002F)return;
         var quads=FireHandMesh.build(age,entity.heat(),entity.aerial(),entity.tier());
@@ -29,23 +34,25 @@ public final class FireHandRenderer extends EntityRenderer<TNFlameHandEntity> {
             pose.translate(0,grip+rise*scale,0);
             pose.scale((float)scale,(float)scale,(float)scale);
             for(var layer:FireHandMesh.Layer.values()){
+                boolean opaque=solid && layer==FireHandMesh.Layer.STRUCTURE;
                 VertexConsumer out=buffers.getBuffer(layer==FireHandMesh.Layer.STRUCTURE?
-                    RenderType.entityTranslucent(WHITE):RenderType.entityTranslucentEmissive(WHITE));
-                for(var quad:quads)if(quad.layer()==layer)draw(out,pose.last(),quad,scale,grip+rise*scale,viewOpacity);
+                    (opaque?RenderType.entityCutoutNoCull(WHITE):RenderType.entityTranslucent(WHITE)):RenderType.entityTranslucentEmissive(WHITE));
+                for(var quad:quads)if(quad.layer()==layer)draw(out,pose.last(),quad,scale,grip+rise*scale,viewOpacity,opaque);
             }
         }finally{pose.popPose();}
     }
-    private static void draw(VertexConsumer out,PoseStack.Pose pose,FireHandMesh.Quad q,double scale,double offset,float viewOpacity){
+    private static void draw(VertexConsumer out,PoseStack.Pose pose,FireHandMesh.Quad q,double scale,double offset,float viewOpacity,boolean opaque){
+        if(opaque && Math.max(Math.max(q.a().y(),q.b().y()),Math.max(q.c().y(),q.d().y()))*scale+offset<=0)return;
         var normal=q.b().sub(q.a()).cross(q.c().sub(q.a())).unit();
-        // This non-culling translucent type already draws both sides. Do not double-submit every surface.
-        vert(out,pose,q.a(),q.color(),normal,scale,offset,viewOpacity,.25F,.25F);
-        vert(out,pose,q.b(),q.color(),normal,scale,offset,viewOpacity,.75F,.25F);
-        vert(out,pose,q.c(),q.color(),normal,scale,offset,viewOpacity,.75F,.75F);
-        vert(out,pose,q.d(),q.color(),normal,scale,offset,viewOpacity,.25F,.75F);
+        // The non-culling material already draws both sides. Do not double-submit every surface.
+        vert(out,pose,q.a(),q.color(),normal,scale,offset,viewOpacity,opaque,.25F,.25F);
+        vert(out,pose,q.b(),q.color(),normal,scale,offset,viewOpacity,opaque,.75F,.25F);
+        vert(out,pose,q.c(),q.color(),normal,scale,offset,viewOpacity,opaque,.75F,.75F);
+        vert(out,pose,q.d(),q.color(),normal,scale,offset,viewOpacity,opaque,.25F,.75F);
     }
-    private static void vert(VertexConsumer out,PoseStack.Pose pose,FireHandPose.V p,FireHandMesh.Color color,FireHandPose.V normal,double scale,double offset,float viewOpacity,float u,float v){
+    private static void vert(VertexConsumer out,PoseStack.Pose pose,FireHandPose.V p,FireHandMesh.Color color,FireHandPose.V normal,double scale,double offset,float viewOpacity,boolean opaque,float u,float v){
         float ground=(float)FireHandPose.smooth((p.y()*scale+offset+.16)/.65);
-        out.vertex(pose.pose(),(float)p.x(),(float)p.y(),(float)p.z()).color(color.r(),color.g(),color.b(),color.a()*ground*viewOpacity)
+        out.vertex(pose.pose(),(float)p.x(),(float)(opaque?Math.max(p.y(),-offset/scale):p.y()),(float)p.z()).color(color.r(),color.g(),color.b(),opaque?1f:color.a()*ground*viewOpacity)
             .uv(u,v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT)
             .normal(pose.normal(),(float)normal.x(),(float)normal.y(),(float)normal.z()).endVertex();
     }

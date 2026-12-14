@@ -15,12 +15,12 @@ public final class EarthTremorClient {
         var mc=Minecraft.getInstance();if(mc.player==null||mc.level==null)return;
         launchKick*=0.86F;
         float strength=0;
-        for(var field:mc.level.getEntitiesOfClass(WindEarthVisualEntity.class,mc.player.getBoundingBox().inflate(34),e->e.kind()==5)) {
+        for(var field:mc.level.getEntitiesOfClass(WindEarthVisualEntity.class,mc.player.getBoundingBox().inflate(34),e->e.kind()==5&&e.tier()==5&&e.tickCount<136)) {
             double dist=mc.player.position().distanceTo(field.position());
             if(dist<field.radius())strength=Math.max(strength,(float)(field.tier()*.2*(1-dist/field.radius())));
         }
         // Fresh ruptures: the columns hitting their final height kick the camera.
-        for(var rupture:mc.level.getEntitiesOfClass(WindEarthVisualEntity.class,mc.player.getBoundingBox().inflate(40),
+        for(var rupture:mc.level.getEntitiesOfClass(WindEarthVisualEntity.class,mc.player.getBoundingBox().inflate(128),
                 e->e.kind()==4||e.kind()==6)) {
             int age=rupture.tickCount;
             if(age>20)continue;
@@ -30,17 +30,26 @@ public final class EarthTremorClient {
             float peak=rupture.kind()==4?rupture.tier()*.38F:rupture.tier()*.16F;
             strength=Math.max(strength,(float)(peak*(1-age/20.0)*(1-distance/reach)));
         }
-        for(var blast:mc.level.getEntitiesOfClass(com.tnc.tnc.magic.EarthAttackEntity.class,mc.player.getBoundingBox().inflate(40),
-                e->e.done()&&(e.mode()==1||e.mode()==2||e.mode()==3||e.mode()==4||e.mode()==6||e.mode()==7))) {
+        for(var blast:mc.level.getEntitiesOfClass(com.tnc.tnc.magic.EarthAttackEntity.class,mc.player.getBoundingBox().inflate(128),
+                e->e.done()&&(e.meteor()||e.mode()==1||e.mode()==2||e.mode()==3||e.mode()==4||e.mode()==6||e.mode()==7))) {
             double elapsed=blast.age((float)event.getPartialTick())-blast.burstAge();
             double distance=mc.player.position().distanceTo(blast.position());
+            if(blast.meteor()){
+                double wave=Math.max(0,elapsed-distance/12);
+                if(elapsed>=0&&wave<36&&distance<128){
+                    double falloff=Math.pow(1-wave/36,2)*(1-distance/128);
+                    strength=Math.max(strength,(float)(5.1*falloff));
+                    launchKick=Math.max(launchKick,(float)(falloff*.91));
+                }
+                continue;
+            }
             float peak=switch(blast.mode()) {
-                case 2->6.5F;
+                case 2,9->3.3F;
                 case 3->3.2F;
                 case 7->2.6F;
                 default->1.7F;
             };
-            double duration=blast.mode()==2?18:blast.mode()==3?10:8;
+            double duration=blast.mode()==2||blast.meteor()?18:blast.mode()==3?10:8;
             if(elapsed>=0&&elapsed<duration&&distance<48)strength=Math.max(strength,(float)(peak*(1-elapsed/duration)*(1-distance/48)));
             // 巨型土核爆炸也给一记短促的尘幕冲击，普通尖刺不抢镜头。
             if(blast.mode()==2&&elapsed>=0&&elapsed<6&&distance<64)

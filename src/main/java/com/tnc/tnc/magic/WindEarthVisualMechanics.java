@@ -49,7 +49,7 @@ public final class WindEarthVisualMechanics {
         if(spec.kind()==WindEarthVisualRules.EARTH_MOVE)
             player.serverLevel().playSound(null,player.getX(),player.getY(),player.getZ(),
                     net.minecraft.sounds.SoundEvents.STONE_BREAK,net.minecraft.sounds.SoundSource.PLAYERS,1.4F,.58F);
-        if((spec.kind()==3&&spec.tier()>=3)||(spec.kind()==4&&spec.tier()>=2))return;
+        if(spec.kind()==3||(spec.kind()==4&&spec.tier()!=1&&spec.tier()!=4))return;
         // Buffs replace an existing aura; static damage fields keep their separate positions.
         if(spec.followsOwner())player.serverLevel().getEntitiesOfClass(WindEarthVisualEntity.class,
                 player.getBoundingBox().inflate(24),e->e.ownerId()==player.getId()&&e.kind()==spec.kind()).forEach(Entity::discard);
