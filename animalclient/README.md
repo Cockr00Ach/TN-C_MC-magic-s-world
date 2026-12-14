@@ -16,4 +16,3 @@ python -X utf8 animalclient/compile_rigs.py <TN-C-Animals目录>
 ```
 
 游戏启动后可在日志搜索 TN-C animated animal renderers active，完整实例应为 57/57。图鉴中的模型按各自画面归一，野境以 Fauna 体长缩放，其他物种以客户端尺寸表匹配体型和坐骑。鱼群保留数量和散开系数，个体分布由新渲染器计算。没有同步专属状态的动物由移动、跳跃或定时动作触发。运行时检查还需覆盖坐骑座位、行走绿洲、群鱼开销、幻影、剪毛、资源重载以及光影兼容性。
-

@@ -51,4 +51,3 @@ public final class ShellDeck extends Entity {
         }
     }
 }
-

@@ -90,4 +90,3 @@ public final class WonderPlant extends Block {
     @Override public void attack(BlockState s,Level l,BlockPos p,Player a){if(l instanceof ServerLevel w&&(k==SNARE||k==MAW)&&s.getValue(PHASE)!=0)Encounter.free(w,p,a);}
     @Override public void onProjectileHit(Level l,BlockState s,BlockHitResult h,Projectile arrow){if(l instanceof ServerLevel w&&k==SNOWBOW)begin(w,h.getBlockPos(),arrow.getOwner() instanceof Player a?a:null,null);}
 }
-

@@ -105,4 +105,3 @@ for name,size in (wild|lengths).items():
     bake(name,size)
 (res/'species.txt').write_text(''.join(('tncwonders:' if n in wild else 'tnc:')+n+'\n' for n in (wild|lengths)),encoding='ascii')
 print('Compiled 57 rigs')
-

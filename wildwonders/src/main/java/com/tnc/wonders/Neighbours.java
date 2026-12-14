@@ -40,4 +40,3 @@ public final class Neighbours {
   if(a.startRiding(b)){b.getPersistentData().putInt("LandAt",b.tickCount+200);e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);e.setCanceled(true);}
  }
 }
-

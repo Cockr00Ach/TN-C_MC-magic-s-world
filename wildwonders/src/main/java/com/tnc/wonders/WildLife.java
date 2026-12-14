@@ -116,6 +116,3 @@ public final class WildLife {
   if(p.closerThan(q,3))awaken(w,q);
  }
 }
-
-
-

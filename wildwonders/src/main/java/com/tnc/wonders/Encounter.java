@@ -95,4 +95,3 @@ final class Encounter {
         boolean basin=d<2.4&&l.getBlockState(q.below()).isFaceSturdy(l,q.below(),Direction.UP);for(Direction face:Direction.Plane.HORIZONTAL)if(!l.getBlockState(q.relative(face)).is(Blocks.WATER)&&!l.getBlockState(q.relative(face)).isFaceSturdy(l,q.relative(face),face.getOpposite()))basin=false;
         l.setBlock(q,basin?Blocks.WATER.defaultBlockState():Blocks.GRASS_BLOCK.defaultBlockState(),3);if(!basin&&(x*x+z*7)%3==0)l.setBlock(q.above(),((x+z)%4==0?Blocks.BLUE_ORCHID:Blocks.GRASS).defaultBlockState(),3);motes(l,ParticleTypes.HAPPY_VILLAGER,c(q.above()),2,.2);}}
 }
-

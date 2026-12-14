@@ -72,7 +72,7 @@ public final class Habitat {
             if(k==UPDEW&&!waterNear(w,p,cp))continue;
             if(!cave&&k!=AIR&&!w.getFluidState(p.below()).is(FluidTags.WATER)&&!(w.getBlockState(p.below()).is(BlockTags.DIRT)||w.getBlockState(p.below()).is(BlockTags.SAND)||w.getBlockState(p.below()).is(BlockTags.BASE_STONE_OVERWORLD)||w.getBlockState(p.below()).is(Blocks.SNOW_BLOCK)||k==TIDE||k==SNOWBOW))continue;
             if(k==SHELTER&&!hollow(w,p,cp))continue;
-            
+
             put(w,p,k,dir);
             if(k==OREMOSS||k==ROCKLAMP&&r.nextInt(3)==0){var mushroom=com.tnc.tnc.life.UncommonMagicPlants.HUSHCAP;if(mushroom!=null)for(Direction d:Direction.Plane.HORIZONTAL){var q=p.relative(d,2);if(in(cp,q)&&w.isEmptyBlock(q)&&Encounter.safe(w,q)){var state=mushroom.defaultBlockState().setValue(com.tnc.tnc.life.UncommonMagicPlants.HushcapBlock.AGE,3).setValue(com.tnc.tnc.life.UncommonMagicPlants.HushcapBlock.QUIET,3);if(state.canSurvive(w,q)){w.setBlock(q,state,2);break;}}}}
             if(k==GRAIN||k==FOOTSTEP||k==WISH||k==REED||k==SHADE){for(int j=0;j<13;j++){var q=p.offset(r.nextInt(9)-4,0,r.nextInt(9)-4);if(!in(cp,q))continue;q=w.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,q);if(Math.abs(q.getY()-p.getY())<3&&w.isEmptyBlock(q)&&Encounter.safe(w,q)&&(w.getBlockState(q.below()).getBlock()==w.getBlockState(p.below()).getBlock()))put(w,q,k,dir);}}

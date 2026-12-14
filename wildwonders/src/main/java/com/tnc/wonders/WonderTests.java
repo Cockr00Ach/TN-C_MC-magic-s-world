@@ -50,5 +50,3 @@ public final class WonderTests {
     @GameTest(template="empty") public static void noOverwrite(GameTestHelper h){var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,3,2));l.setBlockAndUpdate(p,Blocks.CHEST.defaultBlockState());h.assertTrue(!Encounter.temp(l,p,Wonders.LIGHT.get()),"chest preserved");h.succeed();}
     @GameTest(template="empty") public static void gliderNeedsLanding(GameTestHelper h){var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,9,2));for(int i=1;i<=10;i++){l.setBlockAndUpdate(p.east(i),Blocks.AIR.defaultBlockState());l.setBlockAndUpdate(p.east(i).above(),Blocks.AIR.defaultBlockState());l.setBlockAndUpdate(p.east(i).below(),Blocks.AIR.defaultBlockState());}l.setBlockAndUpdate(p.east(6).below(),Blocks.STONE.defaultBlockState());h.assertTrue(p.east(6).equals(Encounter.landing(l,p,new Vec3(1,0,0))),"landing across gap");h.succeed();}
 }
-
-

@@ -39,5 +39,3 @@ public final class Wonders {
         bus.addListener(Wonders::creative);
     }
 }
-
-
