@@ -90,8 +90,8 @@ public final class WarriorComboHud {
         String status=free>0?"无限闪避":cd>0?"闪避冷却":"闪避就绪";
         int remaining=Math.max(free,cd);
         drawFitted(g,mc,key+" · "+status+(remaining>0?String.format(java.util.Locale.ROOT," %.1fs",Math.ceil(remaining/2.0)/10):""),x,y,w,color);
-        g.fill(x,y+10,x+w,y+16,COLOR_BG);
-        g.fill(x+1,y+11,x+1+Math.round((w-2)*ratio),y+15,color);
+        g.drawManaged(() -> com.tnc.tnc.client.Ironwork.meter(g,x,y+10,w,7,12,ratio,color,
+                free>0?0xFFCB8426:cd>0?0xFF44617C:0xFF229A91,free>0?0xFF764021:0xFF173E50));
     }
 
     private static void drawUltimateEnergy(GuiGraphics graphics,Minecraft minecraft,int x,int y,int width,int rank) {
@@ -103,23 +103,9 @@ public final class WarriorComboHud {
         int textColor=unlocked?COLOR_TEXT:COLOR_DIM;
         drawFitted(graphics,minecraft,art.name()+" · "+energy+"/7",x,y,width,textColor);
         drawFitted(graphics,minecraft,"奥义 "+WarriorComboClient.inputLabel(art.keys()),x,y+11,width,textColor);
-        int gap=2;
-        int cellWidth=(width-6*gap)/7;
-        for(int i=0;i<7;i++) {
-            int left=x+i*(cellWidth+gap);
-            int top=y+23;
-            boolean filled=i<energy;
-            graphics.fill(left,top,left+cellWidth,top+8,COLOR_BG);
-            int border=filled?(unlocked?COLOR_NEXT:0xFF8A7857):COLOR_BORDER_DIM;
-            graphics.fill(left,top,left+cellWidth,top+1,border);
-            graphics.fill(left,top+7,left+cellWidth,top+8,border);
-            graphics.fill(left,top,left+1,top+8,border);
-            graphics.fill(left+cellWidth-1,top,left+cellWidth,top+8,border);
-            if(filled) {
-                graphics.fill(left+2,top+2,left+cellWidth-2,top+6,unlocked?0xFFB9914F:0xFF6D6048);
-                graphics.fill(left+2,top+2,left+cellWidth-2,top+3,unlocked?COLOR_FLASH:0xFF9D8B6A);
-            }
-        }
+        graphics.drawManaged(() -> com.tnc.tnc.client.Ironwork.meter(graphics,x,y+23,width,9,7,energy/7f,
+                unlocked?(energy==7?0xFFFFF4B7:0xFFFFCE73):0xFF958575,
+                unlocked?(energy==7?0xFFFFAB28:0xFFC57930):0xFF62534B,0xFF692D23));
     }
 
     private static void drawFitted(GuiGraphics graphics,Minecraft minecraft,String text,int x,int y,int width,int color) {

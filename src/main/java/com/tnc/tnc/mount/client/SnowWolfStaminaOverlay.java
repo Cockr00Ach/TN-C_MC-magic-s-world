@@ -67,13 +67,9 @@ public final class SnowWolfStaminaOverlay {
 
         int track = x + 12;
         int trackEnd = end - 3;
-        graphics.fill(track, y + 7, trackEnd, y + 10, 0xFF253746);
         float fraction = Mth.lerp(partialTick, lastStamina, stamina) / MountMotion.SWIM_CAPACITY;
-        int filled = track + Mth.ceil((trackEnd - track) * fraction);
-        if (filled > track) {
-            graphics.fill(track, y + 8, filled, y + 10, accent);
-            graphics.fill(track, y + 7, filled, y + 8, 0xFFDDEFF4);
-        }
+        graphics.drawManaged(() -> com.tnc.tnc.client.Ironwork.meter(graphics,track-2,y+6,trackEnd-track+4,6,
+                8,fraction,accent,accent==ice?0xFF367DA5:accent==amber?0xFFBB7424:0xFFB53628,0xFF202535));
         Component label = stamina == 0 ? Component.translatable("hud.tnc.snow_wolf.swim_exhausted")
                 : Component.translatable("hud.tnc.snow_wolf.swim_stamina",
                         Mth.ceil(100f * stamina / MountMotion.SWIM_CAPACITY));

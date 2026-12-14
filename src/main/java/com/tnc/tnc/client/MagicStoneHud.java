@@ -12,64 +12,11 @@ import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/**
- * HUD：<b>魔力条</b>（魔法石图标已经并进条子贴图里了，见下）。
- *
- * <h2>版面（按<b>这个整合包实际画出来的</b>位置摆，不是按原版）</h2>
- * <pre>
- *   高-63 : 护甲条(左) [▓◆████ 魔力 ████⚡▓](右)   ← 魔力条就摆这一行
- *   高-50 : 血条(左)                饱食度(右)
- *   高-22 : [            快捷栏            ]
- * </pre>
- * 魔力条和<b>饱食度</b>用同一套贴图规格（原始 168x26、按 0.5 倍画成 84x13），
- * 左边界也一样（{@code 宽/2 + 11}），就贴在饱食度的贴图框正上方 ——
- * 于是它正好落在包内<b>护甲条那一行的右半边</b>（那里本来就是空的）。
- *
- * <h3>条子长什么样</h3>
- * 整条都是贴图（{@code thundermagicbar_empty/fill.png}，用户自己画的）：
- * 左边一颗魔法石、中间一条轨道、右边一道闪电，外面套着和血条同款的金框。
- * 代码只干两件事：<b>按魔力比例把中间那段轨道填起来</b>、把数字压上去。
- *
- * <p>因为贴图自己就带着魔法石，所以原来那个<b>居中单独画的魔法石图标已经去掉了</b>
- * （重复）。{@link #drawStone} 还留着，给物品栏界面那个入口按钮用
- * （{@link MagicStoneButton}）；HUD 上打开界面靠快捷键 V（{@link MagicStoneKeys}）。
- *
- * <h3>为什么不跟血条叠在一起（踩过的坑）</h3>
- * 这个包把血条/饱食度从原版的心/鸡腿换成了 13 像素高的贴图条
- * （{@code whisperingstatusbar}），于是它们比原版的"高-39"整整高了一行。
- * 我们一开始按原版算，条子画在"高-49"，结果<b>正好横在血条身上把它全盖住了</b>。
- * 现在摆在"高-63"（= 护甲条那一行的右半边）。
- *
- * <h3>聊天框那块暗底：真正的坑不是"压暗"，是"整块被丢掉"</h3>
- * 原版聊天框每行消息都铺一条暗底，最新一条的底边在 GUI {@code 高-40}、
- * 一条 9 像素高（见 {@code ChatComponent.render}：{@code fill(-4, i1-9, 宽+8, i1)}，
- * 其中 {@code i1 = (高-40)/缩放}）。血条/饱食度正好长在这条带子里，所以一有聊天消息
- * 它们就会变暗。我们把条子挪到"高-63"（护甲条那一行的右半边）以后，条子基本都在带子
- * 外面（带宽最多到 {@code 宽/2+12} 左右，只有最左边一两个像素压线），干干净净。
- *
- * <p>但<b>发光有 1 像素重叠也会出事</b>，而且出事的样子很吓人：
- * 落在带子里的像素不是变暗，是<b>整个消失</b>。原因是深度缓冲 ——
- * 聊天框暗底画在 {@code z=+50}、文字画在 {@code z=+100}，而 GUI 的渲染类型
- * 既做深度测试又写深度；我们挂在 {@code RenderGuiEvent.Post}（聊天框之后）用默认
- * {@code z=0} 画，深度测试直接失败、被丢掉。所以现在整体抬到 {@code z=+75}：
- * 压过暗底、仍低于文字。详见 {@link #HUD_Z}。
- *
- * <p>历史教训：之前用户报"魔法石被遮住了一半、就少了一半"，
- * 少掉的那半正好是落进暗底矩形的那半 —— 当时误判成"配色不够亮"，
- * 其实跟颜色毫无关系。
- *
- * <h2>为什么是"条"而不是"一排宝石"</h2>
- * 血条是 10 颗心，因为它固定是 20 点。魔力上限会从 210 一路涨到上千，
- * 按心那样画会变成几十上百个图标 —— 所以用按比例填充的条，任何上限都放得下。
- *
- * <h2>数值从哪来</h2>
- * 客户端的魔力值是由服务端同步过来的（{@code MagicStoneNetwork}）。
- * 所以服务端在<b>任何改变魔力</b>的地方都必须发包，否则条子会停在旧值上 ——
- * 施法、命令、以及每秒回魔都发了（见 {@code MagicStone.onPlayerTick}）。
- *
- * <p>HUD 上的东西<b>点不了</b>（游戏里鼠标被锁定、没有光标），所以打开界面靠快捷键
- * {@link MagicStoneKeys}（默认 V）；物品栏界面里那个按钮是另一个入口（可以点）。
- */
+import net.minecraftforge.client.gui.overlay.ForgeGui;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
+import net.minecraft.world.effect.MobEffects;
+
+/** Two rows above the hotbar. Vitals on the left, tempering and mana on the right. */
 @Mod.EventBusSubscriber(modid = TNMod.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class MagicStoneHud {
 
@@ -96,28 +43,6 @@ public final class MagicStoneHud {
     private static final int BAR_W = TEX_W / 2;
     private static final int BAR_H = TEX_H / 2;
 
-    /**
-     * 贴图里"真正会涨的那一段轨道"的范围。
-     *
-     * <p>这张图里 {@code empty} 和 {@code fill} <b>只差轨道那一块</b>，
-     * 所以最可靠的量法是把两张图逐像素相减、差异像素的包围盒就是轨道：
-     * <b>u 46..164, v 13..18</b>（119 x 6 贴图像素）。
-     *
-     * <p>左边 0..26 是魔法石（27x26）、再往右到 45 是金框和翅膀，那两段永远不动；
-     * 轨道最左端（u 46..48）只有 v=18 一行，是画成尖头的引导边 ——
-     * 按比例裁剪时必须整段一起裁，否则会把尖头切掉。
-     */
-    private static final int TRACK_U = 46;
-    private static final int TRACK_V = 13;
-    private static final int TRACK_W = 119;
-    private static final int TRACK_H = 6;
-
-    /** 上面那段轨道换算到游戏坐标（0.5 倍）后在条子里的位置和大小。 */
-    private static final int TRACK_DX = TRACK_U / 2;          // 23
-    private static final int TRACK_DY = TRACK_V / 2;          // 6
-    private static final int TRACK_DW = TRACK_W / 2;          // 59
-
-    /** 原版血条/饱食度那一行的锚点（以屏幕底部为基准）。 */
     private static final int STATUS_ROW_MARGIN = 39;
 
     /**
@@ -157,14 +82,8 @@ public final class MagicStoneHud {
     // 如果哪天看到"两条护甲条"，那就是位置差了几像素，调 TEMPERING_BAR_X_OFFSET 就行。
     private static final ResourceLocation TEMPERING_BAR_EMPTY =
             ResourceLocation.fromNamespaceAndPath(TNMod.MODID, "textures/gui/armor_bar/temperingbar_empty.png");
-    private static final ResourceLocation TEMPERING_BAR_FILL =
-            ResourceLocation.fromNamespaceAndPath(TNMod.MODID, "textures/gui/armor_bar/temperingbar_fill.png");
 
     /** 剑身（轨道）在贴图里的范围：量出来的 u 65..166 / v 14..21，左边 0..64 是剑柄护手。 */
-    private static final int TEMPERING_TRACK_U = 65;
-    private static final int TEMPERING_TRACK_V = 14;
-    private static final int TEMPERING_TRACK_W = 102;
-    private static final int TEMPERING_TRACK_H = 8;
 
     /** 护甲条左边界相对屏幕中心的偏移（和魔力条的 +11 左右对称）。 */
     private static final int TEMPERING_BAR_X_OFFSET = 11;   // 和魔力条一样贴右半边
@@ -204,11 +123,9 @@ public final class MagicStoneHud {
     //  1. 用**带贴图尺寸的 blit 重载**。不带尺寸的那个假设贴图是 256x256，会采样错位。
     //  2. 贴图按 0.5 倍画（168x26 -> 84x13），和包内血条/饱食度一致，见 BAR_W / BAR_H。
     //     这一步要用带 uWidth/vHeight 的那个重载（目标尺寸和取样尺寸可以不同）。
-    //  3. 填充只裁 TRACK_U..TRACK_U+TRACK_W 这一段，别把左边的宝石、右边的闪电切了。
+    //  3. 轨道按原图空槽与满槽之间的单行差异绘制。
     private static final ResourceLocation MANA_BAR_EMPTY =
             ResourceLocation.fromNamespaceAndPath(TNMod.MODID, "textures/gui/mana_bar/thundermagicbar_empty.png");
-    private static final ResourceLocation MANA_BAR_FILL =
-            ResourceLocation.fromNamespaceAndPath(TNMod.MODID, "textures/gui/mana_bar/thundermagicbar_fill.png");
 
     // ---------------- 配色（只给代码画的部分用：中间那颗魔法石图标、条上的数字） ----------------
     //
@@ -244,6 +161,305 @@ public final class MagicStoneHud {
     private MagicStoneHud() {
     }
 
+    // Keep the pack's XP bar and hotbar. Reserve space for bubbles and mount hearts.
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
+    public static void reserveVitals(net.minecraftforge.client.event.RenderGuiOverlayEvent.Pre event) {
+        var mc = Minecraft.getInstance();
+        if (mc.options.hideGui || mc.player == null || !(mc.gui instanceof ForgeGui gui)
+                || !gui.shouldDrawSurvivalElements()) return;
+        var id = event.getOverlay().id();
+        if (id.equals(VanillaGuiOverlay.PLAYER_HEALTH.id()) || id.equals(VanillaGuiOverlay.FOOD_LEVEL.id())
+                || id.equals(VanillaGuiOverlay.ARMOR_LEVEL.id())) {
+            gui.leftHeight = Math.max(gui.leftHeight, TEMPERING_BAR_TOP_MARGIN + 13);
+            gui.rightHeight = Math.max(gui.rightHeight, TEMPERING_BAR_TOP_MARGIN + 25);
+            event.setCanceled(true);
+        }
+    }
+
+    // Pixel indices in the original 168 x 26 artwork's coordinate system.
+    private static final String[] HEART = {
+        "....00000.....00000....",
+        "..001111100.001111100..",
+        ".011222221101122222110.",
+        ".012333322111223332210.",
+        "01234433222222333332210",
+        "01234432222222223332210",
+        "01233222222222222222110",
+        "01232222222222222221110",
+        ".012222222222222221150.",
+        ".011222222222222211550.",
+        "..0112222222222211550..",
+        "...01122222222211550...",
+        "....011222222211550....",
+        ".....0112222211550.....",
+        "......01122211550......",
+        ".......011211550.......",
+        "........0111550........",
+        ".........01550.........",
+        "..........050..........",
+        "...........0..........."
+    };
+    private static final String[] DRUMSTICK = {
+        "...000000.......",
+        "..03333330......",
+        ".0355555230.....",
+        "035445552230....",
+        "035555522220....",
+        "0355552222230...",
+        "0322222221220...",
+        ".022222211110...",
+        "..01222111100...",
+        "...0111110060...",
+        "....00000667000.",
+        ".........0766600",
+        "..........076760",
+        "..........06770.",
+        "...........000.."
+    };
+    private static final int[] RUBY={0x150F1A,0x741934,0xBA263B,0xF25248,0xFFCF99,0x40122E};
+    private static final int[] ABSORPTION={0x29131A,0xAD530F,0xF5AE1F,0xFFDB6E,0xFFFFDC,0x743512};
+    private static final int[] POISON={0x170D25,0x703687,0x679632,0xADDC57,0xF3FFB3,0x41204D};
+    private static final int[] FIRE={0x301015,0xA32A11,0xDF5019,0xFFA427,0xFFEC92,0x6E161D};
+    private static final int[] REGEN={0x2B122C,0x972663,0xD94586,0xFF8FB9,0xFFF0D3,0x511147};
+    private static final int[] BOOST={0x241233,0x6C2C87,0xAF53CD,0xDA97F4,0xFFF5E9,0x47144D};
+    private static final int[] RESIST={0x10182A,0x305082,0x4987AC,0x90C5DF,0xE5FFFE,0x1D3152};
+    private static final int[] SATIATED={0x2C170F,0x96501A,0xD78726,0xFFD262,0xFFFCDC,0xFFD28C,0xFFEAA8,0xBF853B};
+    private static final int[] STARVING={0x241219,0x56232B,0x8F3632,0xD54824,0xFFD997,0xD56D42,0xCA9781,0x864644};
+    private static final String[] SKULL={".11111.","1111111","1001001","1001001",".11111.",".10101."};
+    private static final String[] FLAKE={"...1...",".1.1.1.","..111..","1111111","..111..",".1.1.1.","...1..."};
+    private static final String[] FLAME={"...1...","...11..","..111.1","1.11111","1110111","1100011",".11011."};
+    private static final String[] PLUS={"..111..","..111..","1111111","1111111","1111111","..111..","..111.."};
+    private static final String[] UP={"...1...","..111..",".11.11.","11.1.11","..111..",".11.11.","11...11"};
+    private static final String[] SHIELD={"1111111","1001001","1001001","1001001",".10101.","..111..","...1..."};
+    private static final String[] DROP={"...1...","..111..","..111..",".11111.","1111111","1111111",".11111."};
+    private static final int[] MARK={0x241629,0xFFF4D2};
+    private static final int[] VENOM={0x241629,0x612176};
+    private static final int[] WARNING={0x3D101B,0xFF7043};
+    private static final String[] ALERT={"111","111","111",".1.","...","111","111"};
+
+    private static final int[] WITHER={0x150F21,0x493859,0x665879,0xA997BC,0xE5DEF3,0x271F35};
+    private static final int[] FROZEN={0x103056,0x287FBA,0x6DDCF5,0xB0F4FF,0xFFFFFF,0x204E93};
+    private static final int[] ROAST={0x180F14,0x57242B,0x994226,0xC97738,0xFFE2A2,0xE59262,0xE7C795,0x866255};
+    private static final int[] HUNGER={0x212116,0x63562D,0x929242,0xD6CD73,0xFEFBBD,0xC8D88A,0xE7E2BD,0x989774};
+
+    private static void sprite(GuiGraphics g,String[] rows,int[] palette,int x,int y) {
+        for(int j=0;j<rows.length;j++) {
+            String line=rows[j];
+            for(int i=0,end;i<line.length();i=end) {
+                char pixel=line.charAt(i);
+                end=i+1;
+                while(end<line.length() && line.charAt(end)==pixel) end++;
+                if(pixel!='.') g.fill(x+i,y+j,x+end,y+j+1,0xFF000000|palette[pixel-'0']);
+            }
+        }
+    }
+
+    private static final String[] SPIT={
+        "....000000..........",
+        "..003333330.........",
+        ".03555552230........",
+        "0354455522230.......",
+        "0355555222220.......",
+        "03555222222230......",
+        "03222222222120......",
+        "03222222221110......",
+        ".022222221110.......",
+        "..01222111100.......",
+        "...01111110660......",
+        "....00000007660.....",
+        "...........076600000",
+        "............07666666",
+        ".............0777777",
+        "..............000000"
+    };
+
+    // Ten inset tiles. Each has ten drawable pixels; seams never consume progress.
+    private static void tiles(GuiGraphics g,int from,int to,int base,int light,int shade,boolean food) {
+        for(int i=0;i<10;i++) {
+            int x=44+i*11;
+            int lo=Math.max(0,from-i*10),hi=Math.min(10,to-i*10);
+            if(hi<=lo)continue;
+            // Deep facets below the lit lip. Break up the reflection at each bevel.
+            int glint = switch(i%5) { case 1,4 -> 0x30FFFFFF; case 2 -> 0x16FFFFFF; default -> 0; };
+            g.fill(x+lo,15,x+hi,21,base);
+            g.fill(x+lo,18,x+hi,20,0x410D0727);
+            g.fill(x+lo,17,x+hi,18,0x26FFAD60);
+            if(hi-lo>=4) {
+                g.fill(x+lo,16,x+lo+2,19,0x420D081C);
+                g.fill(x+hi-2,16,x+hi,18,glint);
+            }
+            g.fill(x+lo,15,x+hi,16,light);
+            g.fill(x+lo,20,x+hi,21,shade);
+            if(!food && hi-lo>3) {
+                g.fill(x+lo,16,x+lo+2,17,light);
+                g.fill(x+hi-2,19,x+hi,20,shade);
+            }
+        }
+    }
+
+    private static void leftRail(GuiGraphics g,int[] palette,int rgb,float amount,float max,float extra) {
+        boolean food=palette.length==8;
+        int edge=food?0xFF77502E:0xFF5B5162;
+        int dark=food?0xFF382527:0xFF32283A;
+        int high=food?0xFFDF963E:0xFFCCA065;
+        int root=food?36:11;
+        // Taper the metal rim into a small diamond at the tip.
+        for(int r=0;r<6;r++) {
+            int end=159+Math.min(r,2);
+            int rim=r==0?0xFF0C090E:r==1?edge:r==2?dark:0xFF110F15;
+            g.fill(root,12+r,end,13+r,rim);
+            g.fill(root,23-r,end,24-r,r==1?dark:r==2?0xFF231E28:rim);
+        }
+        // Aged brass insets on a blued iron spine.
+        for(int a=44;a<154;a+=55) {
+            g.fill(a,13,a+16,14,0xFF816745);
+            g.fill(a+2,13,a+7,14,0xFFC69858);
+            g.fill(a+16,13,a+32,14,0xFF504451);
+            g.fill(a+32,13,a+42,14,0xFF3A313C);
+            g.fill(a+47,22,a+54,23,0xFF634333);
+        }
+        g.fill(42,14,155,22,0xFF100C12);
+        for(int i=0;i<10;i++) {
+            int x=44+i*11;
+            g.fill(x,15,x+10,21,food?0xFF2E211E:0xFF271C27);
+            g.fill(x,20,x+10,21,0xFF37303A);
+        }
+        int shield=HudGauge.pixels(extra,max+extra,100);
+        int filled=HudGauge.pixels(amount,max,100-shield);
+        int shine=food?0xFFE09B47:0xFFED6464;
+        int shadow=food?0xFF582126:0xFF501631;
+        if(palette==POISON || palette==HUNGER) {
+            shine=0xFFA3D758;shadow=0xFF4B6526;
+        } else if(!food && palette!=ABSORPTION && palette!=RUBY) {
+            shine=0xFF000000|palette[3];shadow=0xFF000000|palette[5];
+        }
+        tiles(g,0,filled,0xFF000000|rgb,shine,shadow,food);
+        tiles(g,filled,filled+shield,0xFFE4A329,0xFFFFE18A,0xFF8C4519,food);
+        if(amount>=max && max>0) {
+            int glow=(int)(10+9*Math.sin(net.minecraft.Util.getMillis()*.0026));
+            for(int i=0;i<10;i++)g.fill(44+i*11,16,54+i*11,19,(glow<<24)|0xFFFFFF);
+        }
+        for(int r=-5;r<=5;r++) {
+            int d=5-Math.abs(r);
+            g.fill(161-d,18+r,162+d,19+r,0xFF1B1017);
+            if(d>0)g.fill(162-d,18+r,161+d,19+r,r<0?high:edge);
+            if(d>2)g.fill(164-d,18+r,159+d,19+r,dark);
+        }
+        g.fill(160,17,162,19,high);
+        if((food && amount<=6) || (!food && amount<=max*.2f)) {
+            g.fill(158,14,165,23,0xFF391420);
+            sprite(g,ALERT,WARNING,160,15);
+        }
+        // The collar wraps the full rail. Its narrow waist sits under the icon.
+        g.fill(root,14,42,22,dark);
+        g.fill(root,16,42,20,0xFF000000|rgb);
+        for(int r=0;r<5;r++) {
+            int x=39+r;
+            g.fill(x,10+r/2,x+1,25-r/2,0xFF110B10);
+            g.fill(x,11+r/2,x+1,24-r/2,r==1?high:r==2?edge:dark);
+        }
+        if(food) {
+            sprite(g,SPIT,palette,23,4);
+            for(int i=2;i>=0;i--)sprite(g,DRUMSTICK,palette,i*7,10-i*2);
+            if(palette==HUNGER)sprite(g,DROP,VENOM,25,6);
+            if(palette==SATIATED)sprite(g,PLUS,MARK,25,6);
+        } else {
+            // A pulse travels from the heart through a dark enamel socket.
+            g.fill(12,14,39,22,0xFF291222);
+            for(int x=12;x<39;x++) {
+                int offset=switch(x) {
+                    case 21,27 -> -2;
+                    case 22,26 -> -4;
+                    case 23,25 -> -6;
+                    case 24 -> -8;
+                    case 28,30 -> 2;
+                    case 29 -> 4;
+                    default -> 0;
+                };
+                g.fill(x,16+offset,x+1,20+offset,0xFF000000|palette[1]);
+                g.fill(x,17+offset,x+1,19+offset,0xFF000000|palette[3]);
+            }
+            sprite(g,HEART,palette,0,2);
+            if(extra>0 && palette!=ABSORPTION) {
+                for(int j=0;j<HEART.length;j++)for(int i=0;i<HEART[j].length();i++)
+                    if(HEART[j].charAt(i)=='0')g.fill(i,2+j,i+1,3+j,0xFFFFBD40);
+            }
+            String[] mark=palette==WITHER?SKULL:palette==POISON?DROP:palette==FROZEN?FLAKE:
+                    palette==FIRE?FLAME:palette==REGEN?PLUS:palette==BOOST?UP:palette==RESIST?SHIELD:null;
+            if(mark!=null)sprite(g,mark,palette==POISON?VENOM:MARK,8,7);
+        }
+    }
+
+    // The two source images differ on a single scanline only. Draw in texel
+    // coordinates so an odd start (the sword at 65) never rounds into the hilt.
+    private static void gauge(GuiGraphics g, int x, int y, boolean sword, int[] palette,
+                              int rgb, float amount, float max, float absorption) {
+        int u = sword ? 65 : 46;
+        int row = sword ? 19 : 18;
+        int span = 167 - u;
+        int filled = HudGauge.pixels(amount, max, span);
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().scale(.5f, .5f, 1);
+        if (palette == null) {
+            var frame = sword ? TEMPERING_BAR_EMPTY : MANA_BAR_EMPTY;
+            g.blit(frame,0,0,TEX_W,TEX_H,0f,0f,TEX_W,TEX_H,TEX_W,TEX_H);
+        } else {
+            g.drawManaged(() -> leftRail(g,palette,rgb,amount,max,absorption));
+            g.pose().popPose();
+            return;
+        }
+        // At GUI scale 1 the source line is half a framebuffer pixel high.
+        // Snap it to the single centre pixel, still inside the two metal edges.
+        boolean compact = Minecraft.getInstance().getWindow().getGuiScale() < 2;
+        int top = compact ? row & ~1 : row;
+        int bottom = top + (compact ? 2 : 1);
+        if (filled > 0) {
+            // One luminous thread inside the original metal borders. No outer bloom.
+            int brightness = filled == span ? (int)(42+32*Math.sin(net.minecraft.Util.getMillis()*.0026)) : 0;
+            int end = u + filled;
+            g.fill(u,top,end,bottom,0xFF000000 | rgb);
+            if (brightness > 0) g.fill(u,top,end,bottom,(brightness<<24)|0xFFFFFF);
+        }
+
+        g.pose().popPose();
+    }
+
+    private static void valueText(Minecraft mc,GuiGraphics g,int x,int y,boolean sword,String label) {
+        var font=mc.font;
+        int u=sword?65:46;
+        float scale=Math.min(TEXT_SCALE,(167-u)*.5f/Math.max(1,font.width(label)));
+        g.pose().pushPose();
+        g.pose().translate(x+(u+167)*.25f,y+4.5f,0);
+        g.pose().scale(scale,scale,1);
+        g.drawString(font,label,-font.width(label)/2,-font.lineHeight/2,COLOR_TEXT,true);
+        g.pose().popPose();
+    }
+
+    private static void drawVitals(Minecraft mc,GuiGraphics g,int left,int bottom) {
+        var p=mc.player;
+        float hp=p.getHealth(), max=p.getMaxHealth(), extra=p.getAbsorptionAmount();
+        int[] heart=p.hasEffect(MobEffects.WITHER)?WITHER
+                :p.hasEffect(MobEffects.POISON)?POISON
+                :p.isFullyFrozen()?FROZEN
+                :p.isOnFire()&&!p.hasEffect(MobEffects.FIRE_RESISTANCE)?FIRE
+                :extra>0?ABSORPTION
+                :p.hasEffect(MobEffects.REGENERATION)?REGEN
+                :p.hasEffect(MobEffects.HEALTH_BOOST)?BOOST
+                :p.hasEffect(MobEffects.DAMAGE_RESISTANCE)?RESIST:RUBY;
+        int food=p.getFoodData().getFoodLevel();
+        int[] meal=p.hasEffect(MobEffects.HUNGER)?HUNGER:food<=6?STARVING:
+                p.hasEffect(MobEffects.SATURATION)||p.getFoodData().getSaturationLevel()>=10?SATIATED:ROAST;
+        String label=(int)Math.ceil(hp)+"/"+(int)Math.ceil(max);
+        if(extra>0)label+=" §6+"+(int)Math.ceil(extra);
+        int y=bottom-TEMPERING_BAR_TOP_MARGIN;
+        gauge(g,left,y,false,heart,heart==ABSORPTION?RUBY[2]:heart[2],hp,max,extra);
+        valueText(mc,g,left,y,false,label);
+        y=bottom-MANA_BAR_TOP_MARGIN;
+        gauge(g,left,y,false,meal,meal==ROAST?0xB76024:meal[2],food,20,0);
+        valueText(mc,g,left,y,false,food+"/20");
+    }
+
     @SubscribeEvent
     public static void onRenderGui(RenderGuiEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
@@ -256,7 +472,7 @@ public final class MagicStoneHud {
         //    我们原先写了 `screen != null` 就 return，结果全场只有魔力条整条消失，
         //    玩家一眼就看出是 bug（"血条饱食度半透明还在，魔力条没了"）。
         //    现在跟原版一致：照画，界面自己会盖在上面，该压暗就压暗。
-        if (minecraft.options.hideGui || minecraft.player == null) {
+        if (minecraft.options.hideGui || minecraft.player == null || minecraft.player.isSpectator()) {
             return;
         }
         GuiGraphics graphics = event.getGuiGraphics();
@@ -268,6 +484,9 @@ public final class MagicStoneHud {
         graphics.pose().pushPose();
         graphics.pose().translate(0.0F, 0.0F, HUD_Z);
 
+        if (minecraft.gui instanceof ForgeGui gui && gui.shouldDrawSurvivalElements()) {
+            drawVitals(minecraft,graphics,width/2 - MANA_BAR_X_OFFSET - BAR_W,height);
+        }
         // 剑形条：加入战士磨砺后显示真实磨砺；未加入者保留旧护甲显示。
         drawTemperingBar(minecraft, graphics, width / 2 + TEMPERING_BAR_X_OFFSET, height);
         int staminaY = height - TEMPERING_BAR_TOP_MARGIN - BAR_H - 3;
@@ -298,32 +517,12 @@ public final class MagicStoneHud {
         int max = tempering ? com.tnc.tnc.warrior.client.TemperingClient.cap() : Math.max(VANILLA_ARMOR_MAX, value);
         int y = height - TEMPERING_BAR_TOP_MARGIN;   // 上面那一行
 
-        // 整条（含剑柄、护手、边框）：168x26 -> 84x13
-        graphics.blit(TEMPERING_BAR_EMPTY, x, y, BAR_W, BAR_H, 0.0F, 0.0F, TEX_W, TEX_H, TEX_W, TEX_H);
-
-        // 剑身按比例从左往右填（只裁 u 65..166 那一段，别把剑柄切了）
-        int filled = (int) Math.round((TEMPERING_TRACK_W / 2) * (double) value / max);
-        if (filled > 0) {
-            graphics.blit(TEMPERING_BAR_FILL,
-                    x + TEMPERING_TRACK_U / 2, y + TEMPERING_TRACK_V / 2,
-                    filled, TEMPERING_TRACK_H / 2,
-                    TEMPERING_TRACK_U, TEMPERING_TRACK_V, filled * 2, TEMPERING_TRACK_H,
-                    TEX_W, TEX_H);
-        }
-
-        // 数字压在剑身上（和魔力条同一套做法：先挪到中线再缩放）
-        String text = value + "/" + max;
-        var font = minecraft.font;
-        int trackCx = x + (TEMPERING_TRACK_U + TEMPERING_TRACK_W / 2) / 2;
-        int trackCy = y + (TEMPERING_TRACK_V + TEMPERING_TRACK_H / 2) / 2;
-        graphics.pose().pushPose();
-        graphics.pose().translate(trackCx, trackCy, 0.0F);
-        graphics.pose().scale(TEXT_SCALE, TEXT_SCALE, 1.0F);
-        graphics.drawString(font, text, -font.width(text) / 2, -font.lineHeight / 2 + 1, COLOR_TEXT, true);
-        graphics.pose().popPose();
+        gauge(graphics,x,y,true,null,0xCFD6E6,value,max,0);
+        valueText(minecraft,graphics,x,y,true,value+"/"+max);
     }
 
-    /** 画魔力条 + 条上的数字；拿不到数据（还没同步过来）就什么都不画。 */    private static void drawManaBar(Minecraft minecraft, GuiGraphics graphics, int x, int height) {
+    /** 画魔力条 + 条上的数字；拿不到数据（还没同步过来）就什么都不画。 */
+    private static void drawManaBar(Minecraft minecraft, GuiGraphics graphics, int x, int height) {
         MagicStoneData data = MagicStone.getOrNull(minecraft.player);
         if (data == null || data.getMaxMana() <= 0) {
             return;     // 避免除以 0：数据还没同步到客户端时 maxMana 是 0
@@ -333,45 +532,12 @@ public final class MagicStoneHud {
 
         int y = height - MANA_BAR_TOP_MARGIN;
 
-        // 1) 整条：贴图 168x26 -> 84x13（0.5 倍），左边宝石、右边闪电、金框都在贴图里
-        graphics.blit(MANA_BAR_EMPTY, x, y, BAR_W, BAR_H, 0.0F, 0.0F, TEX_W, TEX_H, TEX_W, TEX_H);
-
-        // 2) 填充：只取"轨道"那一段（u 42..148 / v 14..19）按比例从左往右裁。
-        //    用带 uWidth/vHeight 的重载 —— 它允许"目标宽"和"取样宽"不一样，
-        //    所以既能裁剪、又能顺便维持 0.5 倍缩放。
-        //    宽度按屏幕像素取整（= 半个贴图像素），所以一格一格地涨。
-        int filled = (int) Math.round(TRACK_DW * (double) mana / max);
-        if (filled > 0) {
-            graphics.blit(MANA_BAR_FILL,
-                    x + TRACK_DX, y + TRACK_DY,
-                    filled, TRACK_H / 2,
-                    TRACK_U, TRACK_V, filled * 2, TRACK_H,
-                    TEX_W, TEX_H);
-        }
-
-        // 3) 数字：压在轨道正中间，白字带阴影 ——
-        //    轨道底色是紫的，白字在任何填充比例下都清晰。
-        //    中线按**贴图坐标**算再除以 2，比先用 0.5 倍取整更准。
-        //    字号由 TEXT_SCALE 控制：先把原点挪到轨道中线，再缩放，最后以原点为中心画，
-        //    这样改缩放不用重算坐标。
-        boolean mirrorSilence = com.tnc.tnc.dungeon.mirror.client.MirrorEffects.silent();
-        if (mirrorSilence) {
-            graphics.fill(x + TRACK_DX, y + TRACK_DY - 1, x + TRACK_DX + TRACK_DW,
-                    y + TRACK_DY + TRACK_H / 2 + 1, 0xf04b4858);
-        }
-        String text = mirrorSilence ? "静默 · 锁定" : mana + "/" + max;
-        var font = minecraft.font;
-        int trackCx = x + (TRACK_U + TRACK_W / 2) / 2;
-        int trackCy = y + (TRACK_V + TRACK_H / 2) / 2;
-        graphics.pose().pushPose();
-        graphics.pose().translate(trackCx, trackCy, 0.0F);
-        graphics.pose().scale(TEXT_SCALE, TEXT_SCALE, 1.0F);
-        graphics.drawString(font, text, -font.width(text) / 2, -font.lineHeight / 2 + 1,
-                COLOR_TEXT, true);
-        graphics.pose().popPose();
+        boolean silent = com.tnc.tnc.dungeon.mirror.client.MirrorEffects.silent();
+        gauge(graphics,x,y,false,null,0xAD79F2,silent?0:mana,max,0);
+        valueText(minecraft,graphics,x,y,false,silent?"静默 · 锁定":mana+"/"+max);
 
         // 4) 热键页号（只有"确实有多页"时才画）
-        drawPageIndicator(minecraft, graphics, x, y);
+        drawPageIndicator(minecraft, graphics, x - 2*MANA_BAR_X_OFFSET - BAR_W, height - TEMPERING_BAR_TOP_MARGIN);
     }
 
     /**
