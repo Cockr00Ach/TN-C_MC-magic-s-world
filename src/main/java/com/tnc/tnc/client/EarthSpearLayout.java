@@ -12,7 +12,7 @@ final class EarthSpearLayout {
     }
 
     static void apply(PoseStack pose, float width, float length) {
-        apply(pose, width * .5F, length, -.05F, 15.45F);
+        apply(pose, width * .45F, length, -.05F, 15.45F);
     }
 
     private static void apply(PoseStack pose, float width, float length, float base, float tip) {

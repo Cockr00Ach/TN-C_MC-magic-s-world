@@ -112,6 +112,19 @@ def publish(jar, addons):
             source = ROOT / "src/main/resources" / resource
             if not source.is_file() or resource not in names or archive.read(resource) != source.read_bytes():
                 raise SystemExit(f"Packaged asset differs from the repository: {resource}")
+        resources = ROOT / "src/main/resources"
+        spell_folders = (
+            "data/tnc/spells",
+            "assets/tnc/textures/gui/stone_spells",
+            "assets/tnc/textures/spell",
+        )
+        for folder in spell_folders:
+            for source in (resources / folder).rglob("*"):
+                if not source.is_file() or source.suffix not in {".json", ".png"}:
+                    continue
+                member = source.relative_to(resources).as_posix()
+                if member not in names or archive.read(member) != source.read_bytes():
+                    raise SystemExit(f"Spell release asset missing or outdated: {member}")
     tag = f"team-client-{commit[:12]}"
     # Publish the source snapshot without making an incomplete runtime lock visible on main.
     git("push", "origin", f"{commit}:refs/tags/{tag}")
