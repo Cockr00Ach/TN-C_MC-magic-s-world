@@ -1,0 +1,1 @@
+{"loader":"tnc:botanical_mesh","textures":{"plant":"tncwonders:block/fauna/spring_camel","particle":"tncwonders:block/fauna/spring_camel"},"geometry":"tncwonders:botanical_meshes/fauna/spring_camel_2.json","ambientocclusion":false,"render_type":"minecraft:cutout"}

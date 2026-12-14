@@ -13,7 +13,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "Cockr00Ach/TN-C_MC-magic-s-world"
 API = f"https://api.github.com/repos/{REPO}"
-INPUTS = ("src/main", "build.gradle", "gradle.properties", "settings.gradle", "gradle/wrapper")
+INPUTS = ("src/main", "build.gradle", "gradle.properties", "settings.gradle", "gradle/wrapper", "wildwonders", "animalclient")
 FILENAME = "tnc-1.0.0.jar"
 
 
@@ -52,7 +52,33 @@ def github(token, endpoint, method="GET", payload=None, length=None):
         return None if response.status == 204 else json.load(response)
 
 
-def publish(jar):
+ADDONS = {"tnc-wild-wonders-1.0.0.jar": "tncwonders", "tncanimals-1.0.0.jar": "tncanimals"}
+
+
+def upload(token, release, path):
+    name = path.name
+    sha = digest(path)
+    asset = next((a for a in release["assets"] if a["name"] == name), None)
+    if asset and release["draft"] and asset["state"] == "starter" and not asset["size"]:
+        github(token, f"{API}/releases/assets/{asset['id']}", "DELETE")
+        asset = None
+    if asset is None:
+        url = f"https://uploads.github.com/repos/{REPO}/releases/{release['id']}/assets?name={name}"
+        print(f"Uploading {path.stat().st_size:,} bytes to {release['tag_name']}: {name}", flush=True)
+        with path.open("rb") as stream:
+            asset = github(token, url, "POST", stream, path.stat().st_size)
+    if asset.get("digest") != f"sha256:{sha}" or asset["size"] != path.stat().st_size:
+        raise SystemExit(f"Published asset differs from the local build: {name}")
+    return asset["id"], sha
+
+
+def publish(jar, addons):
+    if jar.name != FILENAME or {path.name for path in addons} != set(ADDONS) or len(addons) != len(ADDONS):
+        raise SystemExit("Provide the TN-C JAR, wild wonders JAR and animated animals JAR.")
+    for path in addons:
+        with zipfile.ZipFile(path) as archive:
+            if f'modId="{ADDONS[path.name]}"'.encode() not in archive.read("META-INF/mods.toml") or archive.testzip():
+                raise SystemExit(f"Invalid add-on archive: {path}")
     sha = digest(jar)
     if git("status", "--porcelain", "--untracked-files=normal", "--", *INPUTS):
         raise SystemExit("Commit all build inputs before publishing.")
@@ -94,35 +120,32 @@ def publish(jar):
                 "name": f"TN-C team client · {commit[:12]}",
                 "body": f"TN-C 客户端构建。源码 {commit}。SHA-256 \x60{sha}\x60。队友拉取后由 tools/sync-team-client.ps1 安装。",
             })
-    asset = next((a for a in release["assets"] if a["name"] == FILENAME), None)
-    if asset and release["draft"] and asset["state"] == "starter" and asset["size"] == 0:
-        github(token, f"{API}/releases/assets/{asset['id']}", "DELETE")
-        asset = None
-    if asset is None:
-        url = f"https://uploads.github.com/repos/{REPO}/releases/{release['id']}/assets?name={FILENAME}"
-        print(f"Uploading {jar.stat().st_size:,} bytes to the GitHub release {tag}", flush=True)
-        with jar.open("rb") as stream:
-            asset = github(token, url, "POST", stream, jar.stat().st_size)
-    if asset.get("digest") != f"sha256:{sha}" or asset["size"] != jar.stat().st_size:
-        raise SystemExit("Published asset differs from the verified local build. A published tag is immutable.")
+    uploaded = {path.name: upload(token, release, path) for path in [jar, *addons]}
     if release["draft"]:
         github(token, f"{API}/releases/{release['id']}", "PATCH", {"draft": False, "make_latest": "false"})
-    # A draft asset can still report an 'untagged-...' download URL until publication.
     published = github(token, f"{API}/releases/tags/{tag}")
-    asset = next(a for a in published["assets"] if a["id"] == asset["id"])
-    if published["draft"] or asset["browser_download_url"] != f"https://github.com/{REPO}/releases/download/{tag}/{FILENAME}":
-        raise SystemExit("Published asset does not yet have its public tagged URL. Retry this command.")
-    lock = {"sourceCommit": commit, "sourceTrees": trees,
-            "entry": {"id": "tnc", "folder": "mods", "name": FILENAME,
-                      "url": asset["browser_download_url"], "size": asset["size"], "sha256": sha}}
+    if published["draft"]:
+        raise SystemExit("Wait until GitHub makes the tagged release downloadable.")
+    entries = {}
+    for name, (asset_id, asset_sha) in uploaded.items():
+        asset = next(a for a in published["assets"] if a["id"] == asset_id)
+        url = f"https://github.com/{REPO}/releases/download/{tag}/{name}"
+        if asset["browser_download_url"] != url or asset.get("digest") != f"sha256:{asset_sha}":
+            raise SystemExit(f"Release asset is not ready: {name}")
+        entries[name] = {"id": ADDONS.get(name, "tnc"), "folder": "mods", "name": name,
+                         "url": url, "size": asset["size"], "sha256": asset_sha}
+    lock = {"sourceCommit": commit, "sourceTrees": trees, "entry": entries[FILENAME],
+            "addons": [entries[name] for name in ADDONS]}
     output = ROOT / "tools/tnc-client-release.lock.json"
     temp = output.with_suffix(".tmp")
-    temp.write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
+    temp.write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8", newline="\n")
     temp.replace(output)
-    print(f"{asset['browser_download_url']}\nSHA-256 {sha}\nUpdated {output}")
+    print(f"Updated {output} with {len(entries)} verified assets")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jar", type=Path, required=True, help="Verified public first-party JAR from this source revision")
-    publish(parser.parse_args().jar)
+    parser.add_argument("--addon", action="append", type=Path, required=True)
+    args = parser.parse_args()
+    publish(args.jar, args.addon)

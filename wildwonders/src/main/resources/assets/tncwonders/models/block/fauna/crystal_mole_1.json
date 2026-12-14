@@ -1,0 +1,1 @@
+{"loader":"tnc:botanical_mesh","textures":{"plant":"tncwonders:block/fauna/crystal_mole","particle":"tncwonders:block/fauna/crystal_mole"},"geometry":"tncwonders:botanical_meshes/fauna/crystal_mole_1.json","ambientocclusion":false,"render_type":"minecraft:cutout"}

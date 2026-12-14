@@ -1,0 +1,1 @@
+{"loader":"tnc:botanical_mesh","render_type":"minecraft:cutout","ambientocclusion":false,"textures":{"plant":"tnc:block/wild_encounters/wild_hearth","particle":"tnc:block/wild_encounters/wild_hearth"},"geometry":"tnc:botanical_meshes/wild_encounters/wild_hearth_3.json"}

@@ -1,0 +1,1 @@
+{"loader":"tnc:botanical_mesh","textures":{"plant":"tncwonders:block/fauna/blossom_rabbit","particle":"tncwonders:block/fauna/blossom_rabbit"},"geometry":"tncwonders:botanical_meshes/fauna/blossom_rabbit_1.json","ambientocclusion":false,"render_type":"minecraft:cutout"}

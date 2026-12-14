@@ -1,0 +1,14 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+[[mods]]
+modId="tncwonders"
+version="1.0.0"
+displayName="TN-C 野生植物奇遇"
+description="主世界野生魔法植物与环境互动"
+[[dependencies.tncwonders]]
+modId="tnc"
+mandatory=true
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"

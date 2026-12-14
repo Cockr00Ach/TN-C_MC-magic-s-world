@@ -1,0 +1,1 @@
+{"loader":"tnc:botanical_mesh","textures":{"plant":"tncwonders:block/fauna/treasure_cat","particle":"tncwonders:block/fauna/treasure_cat"},"geometry":"tncwonders:botanical_meshes/fauna/treasure_cat_2.json","ambientocclusion":false,"render_type":"minecraft:cutout"}

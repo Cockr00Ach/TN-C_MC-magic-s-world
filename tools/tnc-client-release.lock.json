@@ -1,18 +1,38 @@
 {
-  "sourceCommit": "86619b8a0848b1e324b367d504a6d4f3e6bffdbb",
+  "sourceCommit": "698d3b7bde4b11e964f2d4c6733e1184adf6c447",
   "sourceTrees": {
-    "src/main": "47589b716679996389e86ab749820954eaf7eb4e",
-    "build.gradle": "0bc9c1bd8bcc164b9dada5da580bcf2fa8d04a18",
+    "src/main": "ce1a5181d8a5e6f70b87ad803141e627fbfe2f00",
+    "build.gradle": "3065e44962432c30bab18c5599d75e2cb2dd8fb5",
     "gradle.properties": "221940de3a996a25dde293417d320a6c184b2f36",
     "settings.gradle": "758df8b3aff684c767e6121a5549e4f0d934d2b4",
-    "gradle/wrapper": "70acb378054fe4fa598ea78e240dc3fa18cd63ee"
+    "gradle/wrapper": "70acb378054fe4fa598ea78e240dc3fa18cd63ee",
+    "wildwonders": "5f8eeb09c296442fdc24a771311cebd7af37f2a0",
+    "animalclient": "ff1620353e19ca5dff4db4f7a6acd863a6f5495b"
   },
   "entry": {
     "id": "tnc",
     "folder": "mods",
     "name": "tnc-1.0.0.jar",
-    "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-86619b8a0848/tnc-1.0.0.jar",
-    "size": 200235841,
-    "sha256": "89f6269a210558a6a2e84d19e983f155ac38fd54a1257ef45d22c5d449a0bf59"
-  }
+    "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-698d3b7bde4b/tnc-1.0.0.jar",
+    "size": 200294376,
+    "sha256": "79df63b6ac3dd70b445fac0ac2cf91cf16c2a0dca4b3329e509a1f2662a0a02a"
+  },
+  "addons": [
+    {
+      "id": "tncwonders",
+      "folder": "mods",
+      "name": "tnc-wild-wonders-1.0.0.jar",
+      "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-698d3b7bde4b/tnc-wild-wonders-1.0.0.jar",
+      "size": 5853465,
+      "sha256": "23b91098f3aa9563006c8b7373d1bc3197e363d02b264d9397ac3391a94103f5"
+    },
+    {
+      "id": "tncanimals",
+      "folder": "mods",
+      "name": "tncanimals-1.0.0.jar",
+      "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-698d3b7bde4b/tncanimals-1.0.0.jar",
+      "size": 621390,
+      "sha256": "df6a225656bb52c86395168cc34aaef09157f6c8f62ea2d3051e1d5be43da831"
+    }
+  ]
 }

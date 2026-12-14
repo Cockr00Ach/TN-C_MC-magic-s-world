@@ -24,13 +24,14 @@ public final class MechClient {
     @SubscribeEvent public static void tick(TickEvent.ClientTickEvent event){
         if(event.phase!=TickEvent.Phase.END)return;var mc=Minecraft.getInstance();if(mc.player==null||mc.level==null)return;
         boolean worn=mc.player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof RouteMechItem;
+        if(!MachIntegration.active())SkyInstruments.input(mc,worn);
         while(DASH.consumeClick())if(worn&&mc.screen==null)MechNetwork.send(mc.player.isShiftKeyDown()?MechNetwork.Action.NOVA:MechNetwork.Action.DASH);
         while(SHIELD.consumeClick())if(worn&&mc.screen==null)MechNetwork.send(MechNetwork.Action.SHIELD);
-        while(OVERDRIVE.consumeClick())if(worn&&mc.screen==null)MechNetwork.send(MechNetwork.Action.OVERDRIVE);
+        while(OVERDRIVE.consumeClick()) { /* MACH reads the assigned key directly. */ }
         if(mc.isPaused()||mc.player.tickCount%4!=0)return;
         long time=mc.level.getGameTime();for(var p:mc.level.players())if(p.distanceToSqr(mc.player)<40*40){var stack=p.getItemBySlot(EquipmentSlot.CHEST);if(!(stack.getItem() instanceof RouteMechItem)||!stack.hasTag())continue;var tag=stack.getTag();
             if(tag.getLong("MechShield")>time)for(int i=0;i<8;i++){double a=(time+i*17)*.28;Vec3 at=p.position().add(Math.cos(a)*.9,.2+((time+i*31)%100)/60.,Math.sin(a)*.9);ManaSightParticles.effect(at,at.add(0,.08,0),0xa2eaff,1,0,.065f,12);}
-            if(tag.getLong("MechBoost")>time||tag.getLong("MechOverdrive")>time){Vec3 at=p.position().add(p.getLookAngle().scale(-.5)).add(0,1,0);for(int i=0;i<6;i++)ManaSightParticles.effect(at,at.add((Math.random()-.5)*.7,-.6,0),0x5ce4ee,0,3,.09f,12);}
+            if(tag.getLong("MechBoost")>time){Vec3 at=p.position().add(p.getLookAngle().scale(-.5)).add(0,1,0);for(int i=0;i<6;i++)ManaSightParticles.effect(at,at.add((Math.random()-.5)*.7,-.6,0),0x5ce4ee,0,3,.09f,12);}
         }
     }
     @SubscribeEvent public static void pose(net.minecraftforge.client.event.RenderLivingEvent.Pre<?,?> e){if(e.getEntity() instanceof net.minecraft.world.entity.player.Player p&&p.isUsingItem()&&(p.getUseItem().is(com.tnc.tnc.life.routes.RouteContent.item("mech_spellgun"))||p.getUseItem().getItem() instanceof ZeroGunItem)&&e.getRenderer().getModel() instanceof net.minecraft.client.model.HumanoidModel<?> m){if(p.getMainArm()==net.minecraft.world.entity.HumanoidArm.RIGHT){m.rightArmPose=net.minecraft.client.model.HumanoidModel.ArmPose.CROSSBOW_HOLD;m.leftArmPose=net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;}else{m.leftArmPose=net.minecraft.client.model.HumanoidModel.ArmPose.CROSSBOW_HOLD;m.rightArmPose=net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;}}}
@@ -49,5 +50,55 @@ public final class MechClient {
             int n=fx.type()==4?140:80;for(int i=0;i<n;i++){double a=i*2.3999632,y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),radius=fx.type()==4?5.5:fx.type()==2?1.3:2.2;Vec3 to=fx.from().add(Math.cos(a)*r*radius,y*radius,Math.sin(a)*r*radius);ManaSightParticles.effect(fx.type()==2?to:fx.from(),to,fx.type()==2?0xb5edff:color,i%9==0?1:0,3,.08f,15+i%12);}
         }
     }
-    @SubscribeEvent public static void hud(RenderGuiEvent.Post event){var mc=Minecraft.getInstance();if(mc.player==null||mc.options.hideGui||mc.screen!=null)return;var stack=mc.player.getItemBySlot(EquipmentSlot.CHEST);if(!(stack.getItem() instanceof RouteMechItem))return;var tag=stack.getOrCreateTag();GuiGraphics g=event.getGuiGraphics();boolean zero=mc.player.getMainHandItem().getItem() instanceof ZeroGunItem;var mode=ZeroGunItem.form(mc.player.getMainHandItem());int x=10,y=g.guiHeight()-91,w=zero?224:192;g.fill(x,y,x+w,y+52,0xd00a141d);g.fill(x,y,x+2,y+52,0xff77dbd4);int element=Math.floorMod(tag.getInt("MechElement"),7);g.drawString(mc.font,(zero?"零式 · "+mode.name+"形态 / "+mode.spellName:"天穹式 · "+MechRules.ELEMENTS[element]+"晶铳"),x+8,y+5,0xffead7b2,false);g.drawString(mc.font,"储魔 "+tag.getInt("ChargedMana")+" / "+MechRules.CAPACITY+(zero?" · 余 "+String.format(java.util.Locale.ROOT,"%.1f",ZeroRules.seconds(tag.getInt("ChargedMana")))+"s":""),x+8,y+17,0xffa8e7e1,false);g.fill(x+8,y+30,x+w-8,y+33,0xff1a2b34);g.fill(x+8,y+30,x+8+(w-16)*(zero?Math.min(MechRules.CAPACITY,tag.getInt("ChargedMana")):Math.min(1000,tag.getInt("MechHeat")))/(zero?MechRules.CAPACITY:1000),y+33,zero?0xff000000|MechRules.COLORS[mode.colorIndex]:0xffe7a25e);g.drawString(mc.font,DASH.getTranslatedKeyMessage().getString()+" 推进 / 潜行震荡  "+SHIELD.getTranslatedKeyMessage().getString()+" 屏障  "+OVERDRIVE.getTranslatedKeyMessage().getString()+" 过载",x+8,y+39,0xffb9c5c5,false);}
+    @SubscribeEvent public static void flightFov(ViewportEvent.ComputeFov event){
+        var mc=Minecraft.getInstance();
+        var player=mc.player;
+        if(MachIntegration.active()||player==null||event.getCamera().getEntity()!=player||!mc.options.getCameraType().isFirstPerson()
+            ||!player.isFallFlying()||!(player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof RouteMechItem))return;
+        double speed=player.getDeltaMovement().length();
+        double effect=Math.max(0,Math.min(1,(speed-1.7)/4.3));
+        event.setFOV(event.getFOV()+8*effect*mc.options.fovEffectScale().get());
+    }
+
+    @SubscribeEvent public static void hud(RenderGuiEvent.Post event){
+        var mc=Minecraft.getInstance();
+        if(mc.player==null||mc.options.hideGui||mc.screen!=null||mc.player.isSpectator())return;
+        var stack=mc.player.getItemBySlot(EquipmentSlot.CHEST);
+        if(!(stack.getItem() instanceof RouteMechItem))return;
+        GuiGraphics graphics=event.getGuiGraphics();
+        if(MachIntegration.active())drawMachControls(mc,graphics);
+        else SkyInstruments.draw(mc,graphics,stack);
+    }
+
+    private static void drawMachControls(Minecraft mc,GuiGraphics graphics){
+        String panel="R";
+        for(KeyMapping key:mc.options.keyMappings){
+            if(key.getName().equals("key.projectmach.panel")){
+                panel=key.getTranslatedKeyMessage().getString();
+                break;
+            }
+        }
+        String jump=mc.options.keyJump.getTranslatedKeyMessage().getString();
+        String boost=OVERDRIVE.getTranslatedKeyMessage().getString();
+        String forward=mc.options.keyUp.getTranslatedKeyMessage().getString();
+        String back=mc.options.keyDown.getTranslatedKeyMessage().getString();
+        String down=mc.options.keyShift.getTranslatedKeyMessage().getString();
+        String first=mc.player.isFallFlying()
+            ? forward+" 加油门  ·  "+back+" 收油门 / 制动  ·  "+boost+" 升档"
+            : "双击 "+jump+" 悬停  ·  悬停后按 "+boost+" 巡航";
+        String second=mc.player.isFallFlying()
+            ? "速度进红区后双击 "+boost+" 超限  ·  "+panel+" 控制面板"
+            : jump+" 上升 / "+down+" 下降  ·  "+panel+" 控制面板";
+        int contentWidth=Math.max(mc.font.width(first),mc.font.width(second));
+        float scale=Math.min(1,(graphics.guiWidth()-16f)/(contentWidth+16));
+        var pose=graphics.pose();
+        pose.pushPose();
+        pose.translate(graphics.guiWidth()/2f,6,0);
+        pose.scale(scale,scale,1);
+        int halfWidth=(contentWidth+1)/2+7;
+        graphics.fill(-halfWidth,0,halfWidth,25,0x9a101a28);
+        graphics.drawCenteredString(mc.font,first,0,4,0xffe0f3ff);
+        graphics.drawCenteredString(mc.font,second,0,15,0xffacd4ec);
+        pose.popPose();
+    }
 }

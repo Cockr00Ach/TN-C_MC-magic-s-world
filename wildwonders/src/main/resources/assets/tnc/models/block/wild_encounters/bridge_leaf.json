@@ -1,0 +1,1 @@
+{"loader":"tnc:botanical_mesh","render_type":"minecraft:cutout","ambientocclusion":false,"textures":{"plant":"tnc:block/wild_encounters/bridge_leaf","particle":"tnc:block/wild_encounters/bridge_leaf"},"geometry":"tnc:botanical_meshes/wild_encounters/bridge_leaf.json"}

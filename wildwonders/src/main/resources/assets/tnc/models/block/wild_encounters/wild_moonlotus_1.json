@@ -1,0 +1,1 @@
+{"loader":"tnc:botanical_mesh","render_type":"minecraft:cutout","ambientocclusion":false,"textures":{"plant":"tnc:block/wild_encounters/wild_moonlotus","particle":"tnc:block/wild_encounters/wild_moonlotus"},"geometry":"tnc:botanical_meshes/wild_encounters/wild_moonlotus_1.json"}

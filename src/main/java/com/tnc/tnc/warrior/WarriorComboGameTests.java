@@ -218,11 +218,11 @@ public final class WarriorComboGameTests {
         helper.runAfterDelay(7, () -> {
             // 先按一下（客户端按下瞬间发的轻点），再补长按包 —— 服务端应该把轻点替换成长按
             WarriorComboService.input(player, WarriorMove.RIGHT);
-            helper.assertTrue(WarriorComboService.state(player.getUUID()).tracker.size() == 3,
-                    "E Q E 轻点应作为长按的前缀留在缓冲里");
+            helper.assertTrue(WarriorComboService.state(player.getUUID()).heldSkill == null,
+                    "旧的 E Q E 不再触发振刀");
         });
         helper.runAfterDelay(9, () -> {
-            WarriorComboService.input(player, WarriorMove.RIGHT, true);
+            WarriorComboService.input(player, WarriorMove.RIGHT, WarriorComboInputPacket.PARRY_START);
             helper.assertTrue(zombie.getHealth() == before, "架势起手不应主动伤害远处目标");
             helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE),
                     "振刀要给自己短时抗性");
@@ -409,6 +409,7 @@ public final class WarriorComboGameTests {
         ServerPlayer player = warrior(helper, 1000);
         WarriorComboService.step(player, false);
         double tap = player.getDeltaMovement().horizontalDistance();
+        WarriorComboService.state(player.getUUID()).dodge.reset();
         player.setDeltaMovement(Vec3.ZERO);
         player.removeEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED);
         WarriorComboService.step(player, true);
@@ -499,7 +500,7 @@ public final class WarriorComboGameTests {
         helper.runAfterDelay(1, () -> WarriorComboService.input(player, WarriorMove.RIGHT));
         helper.runAfterDelay(4, () -> WarriorComboService.input(player, WarriorMove.LEFT));
         helper.runAfterDelay(7, () -> {
-            WarriorComboService.input(player, WarriorMove.RIGHT, true);
+            WarriorComboService.input(player, WarriorMove.RIGHT, WarriorComboInputPacket.PARRY_START);
             var state = WarriorComboService.state(player.getUUID());
             long now = WarriorComboService.gameTime(player);
             helper.assertTrue(state.stanceUntil > now, "壁立放出去要开一个架势窗口");

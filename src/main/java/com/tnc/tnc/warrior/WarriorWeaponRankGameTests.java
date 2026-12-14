@@ -99,6 +99,7 @@ public final class WarriorWeaponRankGameTests {
 
     private static boolean castUltimate(net.minecraft.server.level.ServerPlayer player, String id) {
         long time = player.level().getGameTime();
+        player.getPersistentData().putInt(WarriorUltimateService.ENERGY,7);
         for (var move : WarriorMove.parse(WarriorUltimates.forId("tnc:" + id).keys())) {
             if (WarriorUltimateService.input(player, move, time)) return true;
             time += 2;

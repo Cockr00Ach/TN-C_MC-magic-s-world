@@ -1,0 +1,1 @@
+{"loader":"tnc:botanical_mesh","render_type":"minecraft:cutout","ambientocclusion":false,"textures":{"plant":"tnc:block/wild_encounters/wild_shade","particle":"tnc:block/wild_encounters/wild_shade"},"geometry":"tnc:botanical_meshes/wild_encounters/wild_shade_2.json"}

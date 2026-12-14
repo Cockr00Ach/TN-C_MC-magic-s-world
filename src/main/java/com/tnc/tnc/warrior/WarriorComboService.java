@@ -54,6 +54,7 @@ public final class WarriorComboService {
 
     /** 两次输入之间的最小间隔（tick）：防连点脚本，人手正常速度远达不到。 */
     static final int MIN_INPUT_GAP = 2;
+    static final int FAILED_PARRY_COOLDOWN = 100;
     /** Q/E 轻击的伤害冷却（tick）。 */
     static final int SLASH_COOLDOWN = 10;
     /** Q/E 各自的基础攻击冷却：比 10 tick 短，左右交替按能连着出刀。 */
@@ -102,7 +103,7 @@ public final class WarriorComboService {
         final ComboTracker tracker = new ComboTracker();
         PendingCut pendingCut;
         final Map<String, Long> cooldowns = new HashMap<>();
-        ItemStack comboWeapon = ItemStack.EMPTY;
+        ItemStack comboWeapon; // Identity only. Null until the first weapon input.
         long lastInput = Long.MIN_VALUE;
         long lastSlash = Long.MIN_VALUE;
         /** 上一条广播出去的基础动作，用来去重（见 basicAttack）。 */
@@ -115,8 +116,11 @@ public final class WarriorComboService {
         long stanceUntil = Long.MIN_VALUE;
         long guardRaisedAt = Long.MIN_VALUE;
         long evasionAt = Long.MIN_VALUE;
+        final WarriorDodge dodge = new WarriorDodge();
         long counterAt = Long.MIN_VALUE;
         long counterReady = Long.MIN_VALUE;
+        long parryReady = 0L;
+        ItemStack guardWeapon;
         /** 正在“按着不放”的架势招（振刀）；松手时据此收势。 */
         WarriorSkill heldSkill;
         /** 上一次收到“还按着”包的 tick：久不续就自动收架。 */
@@ -135,6 +139,21 @@ public final class WarriorComboService {
         /** 最近一次连招伤害落地的 tick，以及那一下的对拼定位（谁先造成伤害的判定依据）。 */
         long comboAt = Long.MIN_VALUE;
         WarriorComboRole comboRole = WarriorComboRole.NEUTRAL;
+
+        /** One consumed attempt owns the cooldown across all weapon families. */
+        boolean finishParry(long now, boolean success) {
+            if (heldSkill == null && guardRaisedAt == Long.MIN_VALUE && stanceUntil <= now) return false;
+            parryReady = success ? 0L : now + FAILED_PARRY_COOLDOWN;
+            heldSkill = null;
+            stanceUntil = Long.MIN_VALUE;
+            guardRaisedAt = Long.MIN_VALUE;
+            guardWeapon = null;
+            finisherUntil = 0;
+            for (var skill : WarriorCombos.all()) {
+                if (skill.slot() == 1) cooldowns.remove(skill.id());
+            }
+            return true;
+        }
     }
 
     // ------------------------------------------------------------------
@@ -164,20 +183,30 @@ public final class WarriorComboService {
      * （振刀）：按着时架势窗口不断续，松手才算收架。
      */
     public static void input(ServerPlayer player, WarriorMove move, int mode) {
+        if (player != null && move == WarriorMove.RIGHT && mode == WarriorComboInputPacket.PARRY_RELEASE) {
+            cancelParry(player);
+            return;
+        }
         if (player == null || move == null || !eligible(player)) {
             return;
         }
         if (WarriorTutorial.cinematic(player)) return;
         try {
             if (WarriorUltimateService.active(player)) return;
+            if (mode == WarriorComboInputPacket.PARRY_START) {
+                if (move == WarriorMove.RIGHT) startParry(player);
+                return;
+            }
+            if (mode == WarriorComboInputPacket.PARRY_KEEPALIVE) {
+                if (move == WarriorMove.RIGHT) keepHold(player);
+                return;
+            }
             if (WarriorBowCharge.input(player,move,mode)) return;
             if(mode==WarriorComboInputPacket.CHARGE_START)return;
             if (mode == WarriorComboInputPacket.RELEASE) {
-                releaseHold(player);
                 return;
             }
             if (mode == WarriorComboInputPacket.KEEPALIVE) {
-                keepHold(player);
                 return;
             }
             handleInput(player, move, mode == WarriorComboInputPacket.HOLD);
@@ -186,16 +215,32 @@ public final class WarriorComboService {
         }
     }
 
-    /** 松手：把按着不放的架势收掉（摆姿由客户端软落地）。 */
-    private static void releaseHold(ServerPlayer player) {
+    private static void startParry(ServerPlayer player) {
+        var family = WarriorWeapons.family(player.getMainHandItem());
+        if (family == null) return;
         State state = state(player.getUUID());
-        WarriorSkill skill = state.heldSkill;
-        if (skill == null) {
-            return;
-        }
-        state.heldSkill = null;
-        state.stanceUntil = gameTime(player);
-        WarriorActionCue.GUARD_LOWER.play(player,6);
+        if (state.heldSkill != null) return;
+        WarriorSkill skill = WarriorCombos.bySlot(family, 1);
+        if (skill == null) return;
+        WarriorBowCharge.cancel(player);
+        state.tracker.clear();
+        state.comboWeapon = player.getMainHandItem();
+        state.counterAt = Long.MIN_VALUE;
+        int flashed = resolve(player, state, skill, gameTime(player), true);
+        sync(player, state, flashed);
+    }
+
+    static void cancelParry(ServerPlayer player) {
+        State state = STATES.get(player.getUUID());
+        if (state != null) finishParry(player, state, false);
+    }
+
+    private static void finishParry(ServerPlayer player, State state, boolean success) {
+        if (!state.finishParry(gameTime(player), success)) return;
+        player.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE);
+        WarriorAnimationPacket.cancel(player);
+        if (!success) WarriorActionCue.GUARD_LOWER.play(player, 6);
+        sync(player, state, -1);
     }
 
     /** 还按着：架势窗口续上，抗性也续上（每 10 tick 一次）。 */
@@ -206,7 +251,8 @@ public final class WarriorComboService {
             return;
         }
         long now = gameTime(player);
-        if (now < state.interruptedUntil) { releaseHold(player); return; }
+        if (now < state.interruptedUntil || !eligible(player) || state.guardWeapon != player.getMainHandItem()
+                || now >= state.stanceUntil) { finishParry(player, state, false); return; }
         state.stanceUntil = now + skill.guardTicks();
         state.holdKeepAliveAt = now;
         player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
@@ -254,7 +300,8 @@ public final class WarriorComboService {
 
         WarriorInput input = held ? WarriorInput.hold(move) : WarriorInput.tap(move);
         int rank = WarriorWeaponRanks.rank(weapon);
-        WarriorSkill matched = state.tracker.push(input, now, WarriorCombos.inputsForFamily(family, rank));
+        WarriorSkill matched = state.tracker.push(input, now, WarriorCombos.inputsForFamily(family, rank)
+                .stream().filter(skill -> skill.slot() != 1).toList());
         int flashed = -1;
         if (matched != null) {
             flashed = resolve(player, state, matched, now, held);
@@ -272,17 +319,18 @@ public final class WarriorComboService {
         }
         int index = WarriorCombos.indexOf(skill);
         skill = WarriorPerformance.forWeapon(skill, weapon);
-        long ready = state.cooldowns.getOrDefault(skill.id(), 0L);
+        long ready = skill.slot() == 1 ? state.parryReady : state.cooldowns.getOrDefault(skill.id(), 0L);
         if (now < ready) {
             hint(player, "§7" + skill.name() + " 冷却 " + seconds(ready - now));
             return -1;
         }
-        state.cooldowns.put(skill.id(), now + skill.cooldownTicks());
+        if (skill.slot() != 1) state.cooldowns.put(skill.id(), now + skill.cooldownTicks());
         if (!finisher(player, skill, state, now, held)) {
             // 条件不足（例如弓弦空了）：撤掉刚记的冷却，玩家补完箭可以立刻再试
             state.cooldowns.remove(skill.id());
             return -1;
         }
+        WarriorUltimateService.onComboCast(player, skill);
         player.displayClientMessage(Component.literal("§6连招 · " + skill.name() + "！"), true);
         return index;
     }
@@ -427,6 +475,7 @@ public final class WarriorComboService {
             hint(player, "§7弓弦空了 · 没有箭，补一捆再放「" + skill.name() + "」");
             return false;
         }
+        if (skill.slot() != 1) finishParry(player, state, false);
         // 按着不放的架势招（振刀）：动作演到最后一帧就停住，直到松手
         // （客户端看到 HOLD 就不再过期，收到收势包才软落地）
         state.pendingCut = null;
@@ -475,6 +524,7 @@ public final class WarriorComboService {
         }
         if (skill.role() == WarriorComboRole.STANCE) {
             state.guardRaisedAt = now;
+            state.guardWeapon = player.getMainHandItem();
             // 振刀架势窗口：这之后一段时间里，攻击链打到你会被架住（见 melee 里的 parried）
             state.stanceUntil = now + skill.guardTicks();
         }
@@ -496,6 +546,7 @@ public final class WarriorComboService {
             return;
         }
         State state = state(player.getUUID());
+        finishParry(player, state, false);
         state.pendingCut = null;
         if (!state.tracker.isEmpty()) {
             state.tracker.clear();
@@ -526,7 +577,12 @@ public final class WarriorComboService {
         if (WarriorWeapons.family(player.getMainHandItem()) == null) {
             return;
         }
+        State state = state(player.getUUID());
+        long now = gameTime(player);
+        if (WarriorTutorial.cinematic(player) || WarriorUltimateService.active(player) || !state.dodge.begin(now)) return;
         interrupt(player);
+        state.evasionAt = now;
+        sync(player, state, -1);
         if (sprint) {
             // 长按：小步 + 加速跑，用来贴着打、绕后
             dash(player, SHIFT_STEP_TAP_BLOCKS * 0.3);
@@ -539,7 +595,6 @@ public final class WarriorComboService {
             }
         } else {
             // 短按：一大段前冲，用来贴脸或拉开
-            state(player.getUUID()).evasionAt = gameTime(player);
             dash(player, SHIFT_STEP_TAP_BLOCKS);
         }
         (sprint?WarriorActionCue.STEP_BURST:WarriorActionCue.STEP_DASH).play(player,sprint?6:8);
@@ -548,17 +603,31 @@ public final class WarriorComboService {
                 SoundSource.PLAYERS, .5f, sprint ? 1.4f : 1.7f);
     }
 
+    static void sprintAfterStep(ServerPlayer player) {
+        State state = STATES.get(player.getUUID());
+        if(state == null || !eligible(player) || WarriorUltimateService.active(player)
+                || WarriorWeapons.family(player.getMainHandItem()) == null || !state.dodge.sprint(gameTime(player))) return;
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED,120,1,false,false));
+        if(!player.isCrouching()) player.setSprinting(true);
+        WarriorActionCue.STEP_BURST.play(player,6);
+    }
+
+    @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
+    public static void dodgeDamage(net.minecraftforge.event.entity.living.LivingAttackEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)
+                || event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        State state = STATES.get(player.getUUID());
+        if(state != null && state.dodge.immune(gameTime(player))) event.setCanceled(true);
+    }
+
     /** A scripted boss may expose a short counter window on explicitly telegraphed heavy attacks. */
     public static boolean consumePrecisionCounter(ServerPlayer player, boolean facing) {
         State state = STATES.get(player.getUUID());
         if (state == null || !eligible(player) || WarriorWeapons.family(player.getMainHandItem()) == null) return false;
         long now = gameTime(player);
         if (facing && now < state.stanceUntil && state.guardRaisedAt >= now - 6 && state.guardRaisedAt <= now) {
-            state.guardRaisedAt = Long.MIN_VALUE;
-            state.stanceUntil = Long.MIN_VALUE;
-            state.heldSkill = null;
-            player.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE);
-            WarriorAnimationPacket.cancel(player);
+            finishParry(player, state, true);
             WarriorActionCue.PARRY_CONTACT.play(player,5);
             return true;
         }
@@ -626,6 +695,7 @@ public final class WarriorComboService {
             return false;
         }
         stagger(player, WarriorDuel.PARRY_STAGGER);
+        finishParry(target, state(target.getUUID()), true);
         WarriorActionCue.PARRY_CONTACT.play(target,5);
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.SHIELD_BLOCK,
                 SoundSource.PLAYERS, 1.0f, 1.25f);
@@ -647,6 +717,7 @@ public final class WarriorComboService {
         WarriorDuel.Outcome outcome = WarriorDuel.afterHit(role, inStance, other.comboRole,
                 elapsed(now, other.comboAt));
         if (outcome == WarriorDuel.Outcome.STANCE_BROKEN) {
+            finishParry(victim, other, false);
             // 破振刀：打散架势、撤掉抗性，压 2 秒僵直
             other.stanceUntil = Long.MIN_VALUE;
             victim.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE);
@@ -687,6 +758,7 @@ public final class WarriorComboService {
         victim.hurtMarked = true;
         clearCombo(victim);
         State state = state(victim.getUUID());
+        finishParry(victim, state, false);
         state.heldSkill=null;state.stanceUntil=Long.MIN_VALUE;state.counterAt=Long.MIN_VALUE;
         WarriorAnimationPacket.cancel(victim);
         state.interruptedUntil = Math.max(state.interruptedUntil, gameTime(victim) + ticks);
@@ -915,7 +987,7 @@ public final class WarriorComboService {
         List<WarriorSkill> all = WarriorCombos.all();
         int[] cooldowns = new int[all.size()];
         for (int i = 0; i < all.size(); i++) {
-            long ready = state.cooldowns.getOrDefault(all.get(i).id(), 0L);
+            long ready = all.get(i).slot() == 1 ? state.parryReady : state.cooldowns.getOrDefault(all.get(i).id(), 0L);
             cooldowns[i] = (int) Math.max(0, Math.min(Integer.MAX_VALUE, ready - now));
         }
         List<WarriorInput> inputs = state.tracker.inputs();
@@ -925,7 +997,7 @@ public final class WarriorComboService {
             buffer[i] = (byte) (inputs.get(i).move().ordinal() | (inputs.get(i).held() ? 0x80 : 0));
         }
         MagicStoneNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                new WarriorComboSyncPacket(buffer, cooldowns, flashed));
+                new WarriorComboSyncPacket(buffer, cooldowns, flashed, WarriorUltimateService.energy(player), state.dodge.cooldown(now), state.dodge.free(now)));
     }
 
     private static void hint(ServerPlayer player, String text) {
@@ -971,6 +1043,10 @@ public final class WarriorComboService {
             return;
         }
         long now = gameTime(player);
+        if (state.heldSkill != null && (!eligible(player) || state.guardWeapon != player.getMainHandItem()
+                || now >= state.stanceUntil || now - state.holdKeepAliveAt > 40)) {
+            finishParry(player, state, false);
+        }
         if (state.comboWeapon != player.getMainHandItem()) {
             state.comboWeapon = player.getMainHandItem();
             if (!state.tracker.isEmpty()) {
@@ -996,13 +1072,6 @@ public final class WarriorComboService {
         if (state.tracker.size() != before) {
             // 缓冲过期了要主动推一次，否则 HUD 还挂着已经不存在的进度
             sync(player, state, -1);
-        }
-        if (state.heldSkill != null && now - state.holdKeepAliveAt > 40) {
-            WarriorActionCue.GUARD_LOWER.play(player,6);
-            // 玩家按着架势时客户端会每 10 tick 续一次；突然不续了（关界面、切线、
-            // 按键被卡住），不能让他一直摆着架势站在那里
-            state.heldSkill = null;
-            state.stanceUntil = now;
         }
         state.cooldowns.values().removeIf(ready -> ready <= now);
     }
@@ -1047,13 +1116,12 @@ public final class WarriorComboService {
         if (!(event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.Mob mob)
                 || event.getSource().getEntity()!=mob || !smallCounterTarget(p,mob)) return;
         var state=STATES.get(p.getUUID());long now=gameTime(p);
-        if(state==null || now>=state.stanceUntil || now<state.counterReady)return;
+        if(state==null || now>=state.stanceUntil)return;
         event.setCanceled(true);
         state.pendingCut = null;
-        state.stanceUntil=Long.MIN_VALUE;state.heldSkill=null;state.counterReady=now+18;state.counterAt=now+2;
+        finishParry(p, state, true);
+        state.counterReady=now+18;state.counterAt=now+2;
         if (mob instanceof WeaponChampionEntity champion) champion.onParried(p);
-        p.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE);
-        WarriorAnimationPacket.cancel(p);
         WarriorActionCue.PARRY_CONTACT.play(p,5);
         WarriorImpactPacket.send(p,p.getEyePosition().add(p.getLookAngle().scale(.6)).add(0,-.35,0),1);
         p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.SHIELD_BLOCK,SoundSource.PLAYERS,1.0f,1.35f);
@@ -1143,6 +1211,8 @@ public final class WarriorComboService {
                             State state = state(player.getUUID());
                             state.tracker.clear();
                             state.cooldowns.clear();
+                            state.parryReady = 0L;
+                            state.dodge.reset();
                             state.pendingCut = null;
                             sync(player, state, -1);
                             context.getSource().sendSuccess(() -> Component.literal("连招缓冲与冷却已清空。"), false);

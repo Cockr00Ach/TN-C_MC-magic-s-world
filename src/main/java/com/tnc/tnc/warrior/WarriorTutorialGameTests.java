@@ -217,7 +217,7 @@ public final class WarriorTutorialGameTests {
             WarriorComboService.input(player, WarriorMove.RIGHT);
             WarriorComboService.input(player, WarriorMove.LEFT);
             h.assertTrue(state.cooldowns.equals(before) && state.lastInput == Long.MIN_VALUE
-                            && state.comboWeapon.isEmpty() && state.heldSkill == null,
+                            && state.comboWeapon == null && state.heldSkill == null,
                     "Cinematic taps cannot touch cooldowns, input timing, combo weapon or guard stance");
             age(player, WarriorTutorialScript.duration(1));
             tick(player);
@@ -356,9 +356,9 @@ public final class WarriorTutorialGameTests {
         lessonStep(h, f, 18, () -> WarriorComboService.input(player, WarriorMove.LEFT));
         lessonStep(h, f, 22, () -> WarriorComboService.input(player, WarriorMove.RIGHT));
         lessonStep(h, f, 32, () -> {
-            WarriorComboService.input(player, WarriorMove.RIGHT, WarriorComboInputPacket.HOLD);
+            WarriorComboService.input(player, WarriorMove.RIGHT, WarriorComboInputPacket.PARRY_START);
             h.assertTrue(WarriorComboService.state(player.getUUID()).heldSkill != null,
-                    "EQ and a genuinely held final E must create the real guard stance");
+                    "Right click must create the real guard stance");
             // This only advances dialogue time to the next authored teaching strike.
             age(player, 210);
             h.assertTrue(WarriorComboService.state(player.getUUID()).stanceUntil > player.level().getGameTime()

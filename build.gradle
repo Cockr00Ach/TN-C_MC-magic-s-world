@@ -548,7 +548,7 @@ tasks.named('processResources', ProcessResources).configure {
 // Example for how to get properties into the manifest for reading at runtime.
 // The public client release is tied to committed inputs on the reviewed source tree.
 if (project.hasProperty('teamPublicRelease')) {
-    def paths = ['src/main', 'build.gradle', 'gradle.properties', 'settings.gradle', 'gradle/wrapper']
+    def paths = ['src/main', 'build.gradle', 'gradle.properties', 'settings.gradle', 'gradle/wrapper', 'wildwonders', 'animalclient']
     def gitOutput = { List<String> args ->
         providers.exec {
             workingDir project.projectDir
@@ -632,3 +632,21 @@ tasks.withType(JavaCompile).configureEach {
 // IntelliJ 默认不下载 sources/javadoc。开启后 IDE 里可以直接跳进 Minecraft 源码，
 // 这对查 1.20.1 的 API 非常有用（否则只能看到反编译的类签名，没有方法体）。
 idea.module { downloadJavadoc = downloadSources = true }
+
+sourceSets {
+    wildWonders {
+        java.srcDir 'wildwonders/src/main/java'
+        resources.srcDir 'wildwonders/src/main/resources'
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+tasks.register('wildWondersJar', Jar) {
+    archiveFileName = 'tnc-wild-wonders-1.0.0.jar'
+    from sourceSets.wildWonders.output
+    exclude '**/WonderTests*.class', 'data/tncwonders/structures/**'
+    finalizedBy 'reobfWildWondersJar'
+}
+reobf {
+    wildWondersJar { classpath.from(sourceSets.wildWonders.compileClasspath) }
+}

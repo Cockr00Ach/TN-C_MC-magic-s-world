@@ -32,9 +32,13 @@ public final class WarriorComboClient {
     private static byte[] buffer = new byte[0];
     private static int[] cooldowns = new int[0];
     private static int flashed = -1;
+    private static int ultimateEnergy;
     private static long receivedAt;
     private static long flashAt = -10_000;
     private static long ticks;
+    private static long dodgeReady,freeUntil;
+    public static int dodgeCooldown(){return (int)Math.max(0,dodgeReady-ticks);}
+    public static int freeDodge(){return (int)Math.max(0,freeUntil-ticks);}
 
     private WarriorComboClient() {
     }
@@ -51,6 +55,9 @@ public final class WarriorComboClient {
         buffer = packet.buffer() == null ? new byte[0] : packet.buffer().clone();
         cooldowns = packet.cooldowns() == null ? new int[0] : packet.cooldowns().clone();
         flashed = packet.flashed();
+        ultimateEnergy = packet.ultimateEnergy();
+        dodgeReady=ticks+packet.dodgeCooldown();
+        freeUntil=ticks+packet.freeDodge();
         receivedAt = ticks;
         if (flashed >= 0 && flashed < WarriorCombos.all().size()) {
             flashAt = ticks;
@@ -72,9 +79,11 @@ public final class WarriorComboClient {
         buffer = new byte[0];
         cooldowns = new int[0];
         flashed = -1;
+        ultimateEnergy = 0;
         receivedAt = 0;
         flashAt = -10_000;
         ticks = 0;
+        dodgeReady=freeUntil=0;
     }
 
     /** 缓冲区里的输入（旧 → 新，含长按标记）。 */
@@ -105,7 +114,7 @@ public final class WarriorComboClient {
         }
         WarriorWeaponFamily family = heldFamily();
         return family == null ? null : ComboTracker.progressOfInputs(inputs(),
-                WarriorCombos.inputsForFamily(family, heldRank()).stream().map(WarriorComboClient::heldVariant).toList());
+                WarriorCombos.inputsForFamily(family, heldRank()).stream().filter(skill -> skill.slot()!=1).map(WarriorComboClient::heldVariant).toList());
     }
     public static WarriorSkill heldVariant(WarriorSkill skill) {
         var player=Minecraft.getInstance().player;
@@ -142,6 +151,24 @@ public final class WarriorComboClient {
     public static int heldRank() {
         var player = Minecraft.getInstance().player;
         return player == null ? 0 : WarriorWeaponRanks.rank(player.getMainHandItem());
+    }
+
+    public static int ultimateEnergy() {
+        return ultimateEnergy;
+    }
+
+    /** Translate the authored combo through the player's current Q/E/Z bindings. */
+    public static String inputLabel(String sequence) {
+        var labels=new ArrayList<String>();
+        for(var move:WarriorMove.parse(sequence)) {
+            var binding=switch(move) {
+                case LEFT -> WarriorComboKeys.LEFT;
+                case RIGHT -> WarriorComboKeys.RIGHT;
+                case HORIZONTAL -> WarriorComboKeys.BOW_HORIZONTAL;
+            };
+            labels.add(binding.getTranslatedKeyMessage().getString());
+        }
+        return String.join(" ",labels);
     }
 
     /** 手上是不是长剑（和"拿法杖才能施法"同一条规矩，保留给旧调用）。 */

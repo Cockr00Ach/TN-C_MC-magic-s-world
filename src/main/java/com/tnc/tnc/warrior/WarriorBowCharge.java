@@ -74,7 +74,7 @@ public final class WarriorBowCharge {
     }
     private static void activate(ServerPlayer p,Charge c){
         c.activated=true;c.pulse=p.level().getGameTime();
-        WarriorComboService.clearCombo(p);var state=WarriorComboService.state(p.getUUID());state.heldSkill=null;state.stanceUntil=Long.MIN_VALUE;state.finisherUntil=0;
+        WarriorComboService.cancelParry(p);WarriorComboService.clearCombo(p);var state=WarriorComboService.state(p.getUUID());state.heldSkill=null;state.stanceUntil=Long.MIN_VALUE;state.finisherUntil=0;
         WarriorAnimationPacket.cancel(p);
         if(c.family==WarriorWeaponFamily.BOW)p.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
         WarriorAnimationPacket.hold(p,c.animation,c.animation.durationTicks());

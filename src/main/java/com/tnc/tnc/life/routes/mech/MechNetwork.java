@@ -9,9 +9,15 @@ import net.minecraftforge.fml.DistExecutor;
 import java.util.Optional;
 public final class MechNetwork {
     public enum Action{DASH,SHIELD,OVERDRIVE,NOVA}
-    private static final net.minecraftforge.network.simple.SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(ResourceLocation.fromNamespaceAndPath("tnc","skyward_mech"),()->"1","1"::equals,"1"::equals);
+    private static final net.minecraftforge.network.simple.SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(ResourceLocation.fromNamespaceAndPath("tnc","skyward_mech"),()->"3","3"::equals,"3"::equals);
+    record Throttle(int bits){}
+    static void throttle(int bits){CHANNEL.sendToServer(new Throttle(bits));}
     public record Fx(Vec3 from,Vec3 to,int element,int type){}
     public static void register(){
+        CHANNEL.registerMessage(2,Throttle.class,(m,b)->b.writeByte(m.bits),b->new Throttle(b.readUnsignedByte()),(m,c)->{
+            var ctx=c.get();ctx.enqueueWork(()->{if(ctx.getSender()!=null)SkyFlight.controls(ctx.getSender(),m.bits);});
+            ctx.setPacketHandled(true);
+        },Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(0,Action.class,(m,b)->b.writeEnum(m),b->b.readEnum(Action.class),(m,c)->{var ctx=c.get();ctx.enqueueWork(()->{if(ctx.getSender()!=null)MechCombat.activate(ctx.getSender(),m);});ctx.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(1,Fx.class,(m,b)->{vec(b,m.from);vec(b,m.to);b.writeByte(m.element);b.writeByte(m.type);},b->new Fx(vec(b),vec(b),b.readUnsignedByte(),b.readUnsignedByte()),(m,c)->{var ctx=c.get();ctx.enqueueWork(()->DistExecutor.unsafeRunWhenOn(Dist.CLIENT,()->()->MechClient.accept(m)));ctx.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }

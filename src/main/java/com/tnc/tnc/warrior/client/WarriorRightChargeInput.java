@@ -1,11 +1,12 @@
 package com.tnc.tnc.warrior.client;
-/** Right-use lifecycle is independent of immediate combo taps. */
+/** Charge lifecycle is independent of immediate combo taps. */
 public final class WarriorRightChargeInput {
     public enum Action { NONE,HOLD,KEEPALIVE,RELEASE,CANCEL }
     private boolean active,held,blocked;
     private long start,lastPulse;
     public boolean begin(long now){if(active||blocked)return false;active=true;held=false;start=lastPulse=now;return true;}
     public boolean active(){return active;}
+    public boolean held(){return held;}
     public boolean blocked(){return blocked;}
     public void cancel(boolean down){active=false;held=false;blocked=down;}
     public Action update(boolean down,boolean ready,long now){

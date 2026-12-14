@@ -29,6 +29,9 @@ public record WarriorComboInputPacket(int move, int mode) {
     public static final int RELEASE = 2;
     public static final int KEEPALIVE = 3;
     public static final int CHARGE_START = 4;
+    public static final int PARRY_START = 5;
+    public static final int PARRY_RELEASE = 6;
+    public static final int PARRY_KEEPALIVE = 7;
 
     public static void send(WarriorMove move) {
         send(move, TAP);
@@ -48,7 +51,7 @@ public record WarriorComboInputPacket(int move, int mode) {
     }
 
     private static int clamp(int mode) {
-        return mode < TAP || mode > CHARGE_START ? TAP : mode;
+        return mode < TAP || mode > PARRY_KEEPALIVE ? TAP : mode;
     }
 
     public void encode(FriendlyByteBuf buffer) {

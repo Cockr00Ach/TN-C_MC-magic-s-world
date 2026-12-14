@@ -42,7 +42,10 @@ public final class FireHeatHud {
         int color=displayed>=60?0xFFFFDDA1:0xFFF39254;
         String label=(target.heat()==0?"余烬 · ":displayed>=99.5F?"满热 · ":displayed>=60?"燃点 · ":"热量 · ")+Math.round(displayed)+" / 100";
         g.drawCenteredString(mc.font,label,cx,y,color);
-        for(int i=0;i<20;i++)g.fill(cx-50+i*5,y+12,cx-46+i*5,y+15,i*5<displayed?color:0x80362A28);
-        g.fill(cx+9,y+11,cx+10,y+17,0xFFFAE9C6);
+        g.drawManaged(()->{
+            Ironwork.meter(g,cx-53,y+11,106,7,20,displayed/100f,color,
+                    displayed>=60?0xFFE36124:0xFF9C3B25,0xFF651C26);
+            g.fill(cx+9,y+10,cx+10,y+19,0xFFFFE4AA);
+        });
     }
 }

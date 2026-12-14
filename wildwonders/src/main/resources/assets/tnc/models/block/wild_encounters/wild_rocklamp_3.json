@@ -1,0 +1,1 @@
+{"loader":"tnc:botanical_mesh","render_type":"minecraft:cutout","ambientocclusion":false,"textures":{"plant":"tnc:block/wild_encounters/wild_rocklamp","particle":"tnc:block/wild_encounters/wild_rocklamp"},"geometry":"tnc:botanical_meshes/wild_encounters/wild_rocklamp_3.json"}

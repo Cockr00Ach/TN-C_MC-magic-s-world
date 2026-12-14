@@ -1,0 +1,1 @@
+{"loader":"tnc:botanical_mesh","textures":{"plant":"tncwonders:block/fauna/elder_stag","particle":"tncwonders:block/fauna/elder_stag"},"geometry":"tncwonders:botanical_meshes/fauna/elder_stag_3.json","ambientocclusion":false,"render_type":"minecraft:cutout"}

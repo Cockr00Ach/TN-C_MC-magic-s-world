@@ -1,4 +1,4 @@
-﻿# Synchronize the pinned Forge client profile. Run with Windows PowerShell 5.1 or PowerShell 7.
+# Synchronize the pinned Forge client profile. Run with Windows PowerShell 5.1 or PowerShell 7.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$GameDir,
@@ -12,6 +12,7 @@ $utf8 = New-Object Text.UTF8Encoding($false)
 $profile = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'skyhaven-client.lock.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $release = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'tnc-client-release.lock.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $entries = @($profile.entries) + @($release.entry)
+if ($release.addons) { $entries += @($release.addons) }
 $root = (Get-Item -LiteralPath $GameDir).FullName
 if (-not [IO.Directory]::Exists((Join-Path $root 'mods'))) { throw "Expected an existing game directory with mods: $root" }
 $managedNames = @{}
@@ -94,14 +95,14 @@ function Get-ReleaseCurlProxy([uri]$address) {
         # Let curl use its normal environment and direct connection when proxy discovery fails.
     }
 }
-function Get-GitHubAsset($Entry, $Target) {
+function Get-GitHubAsset($Entry, $Target, [switch]$Direct) {
     $length = [long]$Entry.size
     $step = if ($length -gt 64MB) { 2MB } else { 512KB }
     $partDir = Join-Path (Join-Path $stateDir 'partial') $Entry.sha256
     [void][IO.Directory]::CreateDirectory($partDir)
     $url = $Entry.url
     $headProxy = Get-ReleaseCurlProxy ([uri]$url)
-    $headOptions = if ($headProxy) { @('--proxy', $headProxy) } else { @() }
+    $headOptions = if ($Direct) { @('--noproxy', '*') } elseif ($headProxy) { @('--proxy', $headProxy) } else { @() }
     $redirect = & curl.exe @headOptions --silent --head --ssl-revoke-best-effort --connect-timeout 10 --max-time 20 --output NUL --write-out '%{redirect_url}' "$($Entry.url)?tnc=$([DateTime]::UtcNow.Ticks)"
     if ($LASTEXITCODE -eq 0 -and $redirect -cmatch '^https://release-assets\.githubusercontent\.com/[^"\s\\]+$') {
         $url = $redirect
@@ -130,7 +131,8 @@ function Get-GitHubAsset($Entry, $Target) {
             [IO.File]::Delete((Join-Path $staging $delta))
             [IO.File]::Delete((Join-Path $staging $headers))
             if ($options.Count) { $options.Add('next') }
-            if ($rangeProxy) { $options.Add("proxy = `"$rangeProxy`"") }
+            if ($Direct) { $options.Add('noproxy = "*"') }
+            elseif ($rangeProxy) { $options.Add("proxy = `"$rangeProxy`"") }
             foreach ($line in @('location','fail','silent','show-error','ssl-revoke-best-effort','connect-timeout = 20','speed-limit = 1024','speed-time = 35','max-time = 120',
                                 "range = `"$($part.From)-$($part.Last)`"","dump-header = `"$headers`"","output = `"$delta`"","url = `"$url`"")) {
                 $options.Add($line)
@@ -188,7 +190,14 @@ function Download-Verified($Entry, $Target) {
     for ($attempt = 1; $attempt -le 3; $attempt++) {
         try {
             Write-Host "Downloading $($Entry.name) ($attempt/3)"
-            if ($attempt -lt 3 -and $Entry.size -ge 4MB -and $Entry.url -like 'https://github.com/*/releases/download/*' -and (Get-Command curl.exe -ErrorAction SilentlyContinue)) {
+            $github = $Entry.url -like 'https://github.com/*/releases/download/*'
+            $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
+            if ($attempt -eq 1 -and $Entry.size -ge 4MB -and $github -and $curl) {
+                Get-GitHubAsset $Entry $Target -Direct
+            } elseif ($attempt -eq 1 -and $github -and $curl) {
+                & curl.exe --noproxy '*' --location --fail --silent --show-error --ssl-revoke-best-effort --connect-timeout 12 --speed-limit 8192 --speed-time 25 --max-time 900 --output $Target $Entry.url
+                if ($LASTEXITCODE -ne 0) { throw 'Direct download failed. Trying the configured network route next.' }
+            } elseif ($attempt -eq 2 -and $Entry.size -ge 4MB -and $github -and $curl) {
                 Get-GitHubAsset $Entry $Target
             } else {
                 Invoke-WebRequest -UseBasicParsing -Uri $Entry.url -OutFile $Target -TimeoutSec 1800 -UserAgent 'TN-C-client-sync/1.0'

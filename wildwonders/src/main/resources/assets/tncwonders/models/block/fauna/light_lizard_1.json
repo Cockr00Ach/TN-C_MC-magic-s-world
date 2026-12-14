@@ -1,0 +1,1 @@
+{"loader":"tnc:botanical_mesh","textures":{"plant":"tncwonders:block/fauna/light_lizard","particle":"tncwonders:block/fauna/light_lizard"},"geometry":"tncwonders:botanical_meshes/fauna/light_lizard_1.json","ambientocclusion":false,"render_type":"minecraft:cutout"}
