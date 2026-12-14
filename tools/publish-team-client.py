@@ -138,7 +138,7 @@ def publish(jar, addons):
             "addons": [entries[name] for name in ADDONS]}
     output = ROOT / "tools/tnc-client-release.lock.json"
     temp = output.with_suffix(".tmp")
-    temp.write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
+    temp.write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8", newline="\n")
     temp.replace(output)
     print(f"Updated {output} with {len(entries)} verified assets")
 

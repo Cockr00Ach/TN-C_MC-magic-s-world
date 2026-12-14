@@ -189,7 +189,12 @@ function Download-Verified($Entry, $Target) {
     for ($attempt = 1; $attempt -le 3; $attempt++) {
         try {
             Write-Host "Downloading $($Entry.name) ($attempt/3)"
-            if ($attempt -lt 3 -and $Entry.size -ge 4MB -and $Entry.url -like 'https://github.com/*/releases/download/*' -and (Get-Command curl.exe -ErrorAction SilentlyContinue)) {
+            $github = $Entry.url -like 'https://github.com/*/releases/download/*'
+            $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
+            if ($attempt -eq 1 -and $github -and $curl) {
+                & curl.exe --noproxy '*' --location --fail --silent --show-error --ssl-revoke-best-effort --connect-timeout 12 --speed-limit 8192 --speed-time 25 --max-time 900 --output $Target $Entry.url
+                if ($LASTEXITCODE -ne 0) { throw 'Direct download failed. Trying the configured network route next.' }
+            } elseif ($attempt -eq 2 -and $Entry.size -ge 4MB -and $github -and $curl) {
                 Get-GitHubAsset $Entry $Target
             } else {
                 Invoke-WebRequest -UseBasicParsing -Uri $Entry.url -OutFile $Target -TimeoutSec 1800 -UserAgent 'TN-C-client-sync/1.0'
