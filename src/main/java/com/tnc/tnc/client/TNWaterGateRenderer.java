@@ -68,10 +68,11 @@ public final class TNWaterGateRenderer extends EntityRenderer<TNWaterGateEntity>
 
         if (phase == TNWaterGateEntity.IDLE) {
             double seal = WaterGateRules.sealRadius(tier) * 0.72;
-            for (int i = 0; i < 2; i++) {
-                Vec3 at = WaterGateRules.orbitPos(Vec3.ZERO, i, 2, age);
+            int idle=tier==1?1:tier==2?2:tier==3?3:2;
+            for (int i = 0; i < idle; i++) {
+                Vec3 at = WaterGateRules.orbitPos(Vec3.ZERO, i, idle, age);
                 // 平时只有两座 ⇒ 画满 ✓（作者："法阵太简陋了"✗）
-                seal(body, glow, pose, at, WaterGateRules.facing(at, aim), seal, age + i * 17,
+                AstralSeals.water(buffers, pose, at, WaterGateRules.facing(at, aim), seal, age + i * 17,
                         0.72F * pulse, tier, true);
             }
             return;
@@ -99,7 +100,7 @@ public final class TNWaterGateRenderer extends EntityRenderer<TNWaterGateEntity>
                 double radius = WaterGateRules.sealRadius(tier) * (0.30D + 0.70D * open) * (1.0D + 0.25D * flash);
                 // 残留时阵稍微再胀一点点（0.5 秒里 +6% ✓ 像"余波还没散"✓）
                 radius *= lingerPhase ? 1.0D + 0.06D * (1.0D - remain) : 1.0D;
-                seal(body, glow, pose, at, WaterGateRules.facing(at, aim), radius,
+                AstralSeals.water(buffers, pose, at, WaterGateRules.facing(at, aim), radius,
                         age * (1.0D + open) + i * 23, open * (0.78F + 0.9F * flash) * remain, tier, false);
             }
             return;
@@ -115,14 +116,14 @@ public final class TNWaterGateRenderer extends EntityRenderer<TNWaterGateEntity>
             Vec3 at = from.lerp(converge, ease);
             double radius = WaterGateRules.sealRadius(tier) * (1.0D - 0.45D * ease)
                     * (phase == TNWaterGateEntity.GIANT ? 1.0D + 0.35D * Mth.clamp(phaseTick / 4.0D, 0.0D, 1.0D) : 1.0D);
-            seal(body, glow, pose, at, WaterGateRules.facing(at, aim), radius, age + i * 13, 0.85F * pulse, tier, false);
+            AstralSeals.water(buffers, pose, at, WaterGateRules.facing(at, aim), radius, age + i * 13, 0.85F * pulse, tier, false);
         }
         if (phase == TNWaterGateEntity.GIANT) {
             // 收尾：身前那一点撑开一座巨大的阵（那道巨大水波就是从这里出去的 ✓）
             //  ★ 2026-11-10 作者："t5 汇聚成的大小要是小的的 5 倍大" ⇒ giantSealRadius = 小阵 × 5 ✓
             float grow = Mth.clamp((float)phaseTick / 4.0F, 0.0F, 1.0F);
             float fade = 1.0F - Mth.clamp((float)(phaseTick - 6.0D) / (WaterGateRules.GIANT_TICKS - 6.0F), 0.0F, 1.0F);
-            seal(body, glow, pose, converge, look,
+            AstralSeals.water(buffers, pose, converge, look,
                     WaterGateRules.giantSealRadius(tier) * (0.35D + 0.65D * grow),
                     age * 1.7D, 0.95F * fade, tier);
         }
@@ -148,6 +149,9 @@ public final class TNWaterGateRenderer extends EntityRenderer<TNWaterGateEntity>
      * 一座就要 **2856~3808** 个顶点 ✗（实测），而这里同一帧最多十座 ✗。
      * 这一版的单座成本约 700（小阵）/ 1300（巨大阵）✓，形状还是同一种"潮汐阵"的语言 ✓。
      */
+    static void grand(MultiBufferSource buffers,PoseStack stack,Vec3 at,double radius,double age,float fade){
+        AstralSeals.water(buffers,stack.last().pose(),at,new Vec3(0,1,0),radius,age*.38,fade,5,true);
+    }
     static void seal(VertexConsumer body, VertexConsumer glow, Matrix4f pose, Vec3 center,
                      Vec3 facing, double radius, double time, float alpha, int tier) {
         seal(body, glow, pose, center, facing, radius, time, alpha, tier, radius > 1.2D);
@@ -214,26 +218,19 @@ public final class TNWaterGateRenderer extends EntityRenderer<TNWaterGateEntity>
         }
 
         // ⑤ 六芒星：两个三角形反向转 ✓
-        triangle(body, glow, pose, center, right, up, axis, radius * 0.66D, spin * 1.6D, alpha, full);
-        if (rich) {
-            triangle(body, glow, pose, center, right, up, axis, radius * 0.66D,
-                    -spin * 0.9D + Math.PI / 3.0D, alpha * 0.7F, false);
-        }
-
-        // ⑥ 六片水瓣（小阵，干净）／三条水涡臂（大阵，有流动感 ✓）
-        if (rich) {
-            for (int i = 0; i < 3; i++) {
-                arm(body, glow, pose, center, right, up, axis, radius,
-                        spin * 0.9D + i * Math.PI * 2.0D / 3.0D, alpha);
+        int lobes=3+tier;
+        for(int k=0;k<lobes;k++){
+            double a=Math.PI*2*k/lobes+.14*Math.sin(time*.08);
+            double delta=Math.PI/lobes;
+            Vec3 tip=point(center,right,up,axis,a,radius*.84,.009);
+            for(int side=-1;side<=1;side+=2){
+                Vec3 bend=point(center,right,up,axis,a+delta*.67*side,radius*.53,.009);
+                Vec3 foot=point(center,right,up,axis,a+delta*.9*side,radius*.28,.009);
+                WaterGeometry.stroke(body,pose,axis,tip,bend,radius*.028,.04F,.66F,.93F,alpha);
+                WaterGeometry.stroke(glow,pose,axis,bend,foot,radius*.014,.71F,1F,1F,alpha*.92F);
             }
-        } else {
-            for (int i = 0; i < 4; i++) {
-                petal(body, glow, pose, center, right, up, axis, radius,
-                        spin * 0.7D + i * Math.PI / 2.0D, alpha);
-            }
+            if(full)petal(body,glow,pose,center,right,up,axis,radius*.75,a,alpha*.68F);
         }
-
-        // ⑦ 阵心：双环 + 白核 + 四道短光（法阵的"眼"✓）
         WaterGeometry.ringColor(glow, pose, center, axis, radius * 0.26D, radius * 0.020D + 0.008D,
                 0.30F, 0.82F, 1.0F, alpha * 0.90F, 14);
         WaterGeometry.ringColor(glow, pose, center, axis, radius * 0.16D, radius * 0.012D + 0.006D,

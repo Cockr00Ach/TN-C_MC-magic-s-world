@@ -75,6 +75,12 @@ public class DarkFogCloudEntity extends SpellCloud {
 
     /** t5：绕着施法者转的角速度（度/tick）与额外半径（格）。 */
     private static final double T5_ORBIT_DEGREES_PER_TICK = 0.35D;
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Long> PORTAL_BIRTH =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(DarkFogCloudEntity.class,net.minecraft.network.syncher.EntityDataSerializers.LONG);
+    public double gateAge(float partial){
+        long start=entityData.get(PORTAL_BIRTH);
+        return start<0?0:Math.max(0,level().getGameTime()-start+partial);
+    }
     private static final double T5_ORBIT_RADIUS = 1.2D;
 
     /**
@@ -178,6 +184,7 @@ public class DarkFogCloudEntity extends SpellCloud {
         // Initialise them before extending the tracker table with our overlay fields.
         // The Connector compile-time engine jar exposes this inherited method under its SRG name.
         super.m_8097_();
+        this.entityData.define(PORTAL_BIRTH,-1L);
         this.entityData.define(DATA_FOG_TIER, 0);
         this.entityData.define(DATA_FOG_RADIUS, 0);
         this.entityData.define(DATA_FOG_HEIGHT, 0);
@@ -321,6 +328,15 @@ public class DarkFogCloudEntity extends SpellCloud {
                     isDarkFog(), tier(), circleRadius, FOLLOW_FROM_TIER, position());
         }
 
+        if(isDarkFog()&&tier()==5&&resolveOwner() instanceof net.minecraft.server.level.ServerPlayer p){
+            if(entityData.get(PORTAL_BIRTH)<0){
+                entityData.set(PORTAL_BIRTH,level().getGameTime());
+                Vec3 at=p.pick(10,1,false).getLocation();
+                setPos(at.x,Math.min(at.y+.15,p.getY()+3),at.z);
+                setYRot(p.getYRot());
+            }
+            placeCircle();purgeExtraCircles();syncAppearance();gripIntruders();return;
+        }
         placeCircle();
         purgeExtraCircles();
         syncAppearance();
@@ -388,6 +404,8 @@ public class DarkFogCloudEntity extends SpellCloud {
         }
         LivingEntity owner = resolveOwner();
         int tier = Math.max(1, tier());
+        if(tier>=4&&owner instanceof net.minecraft.server.level.ServerPlayer caster)StoneRites.eclipse(caster.serverLevel());
+        if(tier==5 && owner instanceof net.minecraft.server.level.ServerPlayer && gateAge(0)<39)return;
         int slowAmp = domain ? Math.min(3, tier) : Math.min(4, tier);
         // ★ 2026-11-11：雾现在是一个"圆柱"——半高也跟着档位长（见 fogHalfHeightFor）✓
         double halfHeight = fogHalfHeight();
@@ -421,6 +439,25 @@ public class DarkFogCloudEntity extends SpellCloud {
                 continue;
             }
             double d = Math.sqrt(d2);
+            if(owner instanceof net.minecraft.server.level.ServerPlayer caster && tier>=4){
+                if(victim instanceof net.minecraft.world.entity.monster.Monster monster){
+                    monster.setTarget(null);monster.getNavigation().stop();
+                    monster.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.BLINDNESS,32,0,false,false));
+                    monster.getPersistentData().putLong("tncStoneDaze",level().getGameTime()+20);
+                }
+                if(tier==5){
+                    if(victim instanceof net.minecraft.world.entity.player.Player user&&(user.isCreative()||user.isSpectator()))continue;
+                    var towards=position().add(0,2,0).subtract(victim.position()).normalize().scale(Math.min(2.4,.25+d*.17));
+                    victim.setDeltaMovement(towards);victim.hurtMarked=true;
+                    if(d<4){
+                        if(victim instanceof net.minecraft.world.entity.player.Player)
+                            victim.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.BLINDNESS,100,0,false,false));
+                        else if(StoneRites.boss(victim)||victim instanceof net.minecraft.world.entity.monster.Enemy)
+                            victim.hurt(level().damageSources().indirectMagic(this,caster),StoneRites.boss(victim)?16:victim.getMaxHealth()*8);
+                    }
+                    continue;
+                }
+            }
             // ★ 2026-11-11 作者：「我要你瞬间给他拉进来」——
             //   以前是每 6 tick 给一个很小的速度（0.10×距离），要拽好几秒才进得去 ✗；
             //   现在够到就直接**瞬移进雾里**（离雾心 ≈ 半径 45% 的地方）✓，

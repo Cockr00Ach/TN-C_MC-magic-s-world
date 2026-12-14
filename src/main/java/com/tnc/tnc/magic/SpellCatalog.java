@@ -32,7 +32,7 @@ public final class SpellCatalog {
         CORE("主链", "基础雷法"),
 
         /** 雷球线：把雷电做成会飞的球，一级比一级大。 */
-        ORB("雷球", "会飞出去的雷球"),
+        ORB("雷轨", "低阶环身迎击，高阶释放雷核"),
 
         /** 雷速线：加速、位移、以及"以雷的速度"带来的各种强化。 */
         SPEED("雷速", "加速与位移"),
@@ -59,19 +59,19 @@ public final class SpellCatalog {
         SUMMON("风球", "召唤物"),
 
         /** 范围风线：大范围减速敌人/加速队友，并甩出风刃。 */
-        GALE("范围风", "大范围风场与风刃"),
+        GALE("岚舞", "回旋气流与汇聚风暴"),
 
         // ---- 水魔法（文档：全能 —— 控制 / 输出 / 防御 / 回血）----
-        WATER_BALL("水球", "凝聚水元素射出的水球"),
+        WATER_BALL("潮印", "魔法命中时由水阵协同射击"),
         WATER_WAVE("水纹", "向前扩散的水波"),
         WATER_BIND("水缚", "用水流锁住目标"),
         WATER_RAIN("雨滴", "从天空落下的水滴"),
 
         // ---- 土魔法（文档：防御与控制为核心）----
-        EARTH_SHOT("土弹", "泥土与岩石形成的弹丸"),
+        EARTH_SHOT("地脉", "裂地起势，万岩贯空，终引崩星"),
         EARTH_MOVE("土动", "操纵脚下土地"),
         EARTH_MUD("土泥", "把地面变成泥沼"),
-        EARTH_RING("土环", "环形土墙保护自己"),
+        EARTH_RING("岩铠", "环盾护身，高阶庇护队友并赐予护甲"),
 
         // ---- 暗系（文档：以离奇手段压倒对手）----
         DARK_HAND("黑夜之手", "暗影之手抓向目标"),
@@ -88,7 +88,7 @@ public final class SpellCatalog {
          * 飞行改成"身上有光耀 buff 就能飞" ✓（时长 = 该档 buff 时长 12/14/16/18/20 秒 ✓，
          * 背后的光翼也一起点亮 ✓）。所以这条链现在同时管：治疗 / 减伤 / 飞行 ✓。
          */
-        LIGHT_GRACE("光耀", "治疗、减伤与飞行（光系第二条链）"),
+        LIGHT_GRACE("光耀", "治疗、减伤、飞行与光镜共鸣"),
         /**
          * ★ 光系<b>第三条链</b>「光线」（作者 2026-10-01 指定）：
          * 光线（向前数道细彩色光线）→ 大光线（粗）→ 巨大光线（极粗）
@@ -99,7 +99,7 @@ public final class SpellCatalog {
          *
          * <p>⚠️ 和其它新链一样：**必须追加在枚举末尾** ✗（存档按链的序数存进度 ✗）。
          */
-        LIGHT_BEAM("光线", "向前/天降的彩色光线（光系第三条链）"),
+        LIGHT_BEAM("光线", "向前/天降的彩色光线"),
         /**
          * ★ 光系<b>第四条链</b>「召唤天使」（作者 2026-10-02 指定 ✓）：
          * 召唤天使 → 天使双卫 → 天使军团 → 炽天使降临 → 大天使长 ✓。
@@ -110,7 +110,7 @@ public final class SpellCatalog {
          *
          * <p>⚠️ 和其它新链一样：**必须追加在枚举末尾** ✗（存档按链的序数存进度 ✗）。
          */
-        LIGHT_SUMMON("召唤天使", "召唤会飞的战斗天使（光系第四条链）"),
+        LIGHT_SUMMON("召唤天使", "召唤会飞的战斗天使"),
         /**
          * ★ 光系<b>第五条链</b>「光龙」（作者 2026-10-02 指定 ✓）：
          * 光龙吐息 → 光龙鳞甲 → 光龙出击 → 光龙俯冲 → 光龙降世 ✓。
@@ -134,7 +134,7 @@ public final class SpellCatalog {
          * <p>⚠️ 和其它新链一样：**必须追加在枚举末尾** ✗（存档按链的序数存进度 ✗）。
          */
         DARK_DRAGON("暗龙", "放出一条暗龙向前冲（暗系第五条链）"),
-        WIND_BALL("风球", "吸引、压缩与升空爆炸"),
+        WIND_BALL("风压", "吸引、压缩与升空爆炸"),
         WIND_WEAPON("风兵", "幻化飞剑、长矛与天降兵器"),
         // Append only: existing saved chain ordinals must never change.
         LIGHT_MIRROR("光镜", "布置光镜，将白光折射为多色光线"),
@@ -201,9 +201,9 @@ public final class SpellCatalog {
     private static final List<Entry> ENTRIES = List.of(
             // ---- 主链：最初那五个 ----
             entry("spark", Chain.CORE, 1, "小闪电"),
-            entry("lightning_field", Chain.CORE, 2, "雷场"),
+            entry("lightning_field", Chain.CORE, 2, "雷云庭"),
             entry("lightning_strike", Chain.CORE, 3, "雷击"),
-            entry("lightning_storm", Chain.CORE, 4, "雷暴"),
+            entry("lightning_storm", Chain.CORE, 4, "苍穹雷暴"),
             entry("heavenly_thunder", Chain.CORE, 5, "天打五雷轰"),
 
             entry("thunder_seal_1", Chain.THUNDER_SEAL, 1, "雷楔烙印"),
@@ -213,18 +213,18 @@ public final class SpellCatalog {
             entry("thunder_seal_5", Chain.THUNDER_SEAL, 5, "九霄天刑"),
 
             // ---- 雷球线：把雷电做成会飞的球，一级比一级大 ----
-            entry("thunder_orb", Chain.ORB, 1, "雷球"),
-            entry("great_thunder_orb", Chain.ORB, 2, "大雷球"),
+            entry("thunder_orb", Chain.ORB, 1, "三星巡雷"),
+            entry("great_thunder_orb", Chain.ORB, 2, "九曜雷轮"),
             // 2026-09-22 作者调序：爆炸雷球降到 t3、环绕雷球升到 t4（环绕的球就是爆炸雷球 ✓）
-            entry("explosive_thunder_orb", Chain.ORB, 3, "爆炸雷球"),
-            entry("cataclysm_thunder_orb", Chain.ORB, 4, "超级无敌大雷球"),
-            entry("god_descent", Chain.ORB, 5, "神在投篮"),
+            entry("explosive_thunder_orb", Chain.ORB, 3, "崩星雷轨"),
+            entry("cataclysm_thunder_orb", Chain.ORB, 4, "神罚雷核"),
+            entry("god_descent", Chain.ORB, 5, "雷神掷星"),
 
             // ---- 雷速线：加速、位移、以及"以雷的速度"带来的强化 ----
             entry("lightning_haste", Chain.SPEED, 1, "雷速"),
             entry("lightning_blink", Chain.SPEED, 2, "闪电移位"),
-            entry("lightning_wind", Chain.SPEED, 3, "极速雷风"),
-            entry("lightning_recharge", Chain.SPEED, 4, "闪电降低冷却"),
+            entry("lightning_wind", Chain.SPEED, 3, "霆光披风"),
+            entry("lightning_recharge", Chain.SPEED, 4, "霆衣回响"),
             entry("lightning_ascension", Chain.SPEED, 5, "闪电登神"),
 
             // ---- 火射线线：1 穿透 → 2 更粗 → 3 火龙吐息（穿透 + 终点爆炸）→ 4 炎魔龙之怒（法阵）→ 5 太阳审判（烈日坠）----
@@ -248,7 +248,7 @@ public final class SpellCatalog {
             fireEntry("great_fireball", Chain.BALL, 2, "连爆"),
             fireEntry("lava_fireball", Chain.BALL, 3, "火种"),
             fireEntry("molten_skyfall", Chain.BALL, 4, "熔核"),
-            fireEntry("meteor_fall", Chain.BALL, 5, "殉爆"),
+            fireEntry("meteor_fall", Chain.BALL, 5, "万烬殉爆"),
 
             // ---- 燃烧线（2026-10-11 重做）：以伤换伤 —— 火伤越高，自己挨打越疼
             //   1 燎肤(+10%火伤/+10%受伤/结束反噬20%最大生命) → 2 灼脉(+25%/+20%/40%)
@@ -258,7 +258,7 @@ public final class SpellCatalog {
             fireEntry("ember_burn", Chain.BURN, 2, "灼脉"),
             fireEntry("blaze_burn", Chain.BURN, 3, "焚元"),
             fireEntry("inferno_burn", Chain.BURN, 4, "烬魂"),
-            fireEntry("total_burn", Chain.BURN, 5, "殉命"),
+            fireEntry("total_burn", Chain.BURN, 5, "殉命·炎神"),
 
             // ---- 火手链（2026-11-13 新增）：燃烧的巨人手掌从地下伸出，抓住并捏爆 ----
             //   爆炸规模 = 档位 + 目标身上的热量；目标在天上时手臂会一路烧上天（火柱）✓
@@ -272,18 +272,18 @@ public final class SpellCatalog {
             //              → 4 永久起飞+速300%30s+风伤100% → 5 再加无冷却+蓝耗减半 ----
             windEntry("wind_field", Chain.FLIGHT, 1, "风场"),
             windEntry("wind_speed", Chain.FLIGHT, 2, "风速"),
-            windEntry("greater_wind_speed", Chain.FLIGHT, 3, "顶级风速"),
-            windEntry("super_wind_speed", Chain.FLIGHT, 4, "超级风速"),
+            windEntry("greater_wind_speed", Chain.FLIGHT, 3, "疾风行"),
+            windEntry("super_wind_speed", Chain.FLIGHT, 4, "天风疾驰"),
             windEntry("wind_god_descent", Chain.FLIGHT, 5, "风神降临"),
 
             // ---- 风球线：1 三个风球 → 2 五个风球 → 3 风灵 → 4 三个风灵
             //              → 5 用户还没定，先占位（名字/效果待确认） ----
 
-            windEntry("wind_ball_1", Chain.WIND_BALL, 1, "风球"),
-            windEntry("wind_ball_2", Chain.WIND_BALL, 2, "大风球"),
-            windEntry("wind_ball_3", Chain.WIND_BALL, 3, "压缩风球"),
-            windEntry("wind_ball_4", Chain.WIND_BALL, 4, "风压核心"),
-            windEntry("wind_ball_5", Chain.WIND_BALL, 5, "升空风暴"),
+            windEntry("wind_ball_1", Chain.WIND_BALL, 1, "压风缚"),
+            windEntry("wind_ball_2", Chain.WIND_BALL, 2, "重岚合围"),
+            windEntry("wind_ball_3", Chain.WIND_BALL, 3, "空压崩解"),
+            windEntry("wind_ball_4", Chain.WIND_BALL, 4, "天穹重压"),
+            windEntry("wind_ball_5", Chain.WIND_BALL, 5, "虚空风穴"),
             windEntry("wind_weapon_1", Chain.WIND_WEAPON, 1, "风之三剑"),
             windEntry("wind_weapon_2", Chain.WIND_WEAPON, 2, "十剑齐发"),
             windEntry("wind_weapon_3", Chain.WIND_WEAPON, 3, "破甲风矛"),
@@ -292,11 +292,11 @@ public final class SpellCatalog {
 
             // ---- 范围风线：1 范围风+小风刃 → 2 大范围20s+中风刃 → 3 超大30s+大风刃
             //              → 4 超大30s+巨型风刃 → 5 三个巨型风刃+无视防御 ----
-            windEntry("gale", Chain.GALE, 1, "范围风"),
-            windEntry("great_gale", Chain.GALE, 2, "大范围风"),
-            windEntry("vast_gale", Chain.GALE, 3, "超大范围风"),
-            windEntry("giant_gale", Chain.GALE, 4, "巨型风刃风暴"),
-            windEntry("wind_god_gale", Chain.GALE, 5, "风神风暴"),
+            windEntry("gale", Chain.GALE, 1, "回风"),
+            windEntry("great_gale", Chain.GALE, 2, "千流乱舞"),
+            windEntry("vast_gale", Chain.GALE, 3, "岚柱"),
+            windEntry("giant_gale", Chain.GALE, 4, "苍天风暴"),
+            windEntry("wind_god_gale", Chain.GALE, 5, "风神·归墟"),
 
             // ---- 光耀线（光系第二条链，作者 2026-10-01 定）----
             //   1 光芒照耀：范围 8，队友 25% 减伤 + 立刻回 20 血，地面铺同半径法阵
@@ -368,12 +368,12 @@ public final class SpellCatalog {
 
             // ================= 骨架（法术 JSON 待补，先占名字对齐文档）=================
             // 水魔法：水球 / 水纹 / 水缚 / 雨滴
-            of(Element.WATER, "water_ball", Chain.WATER_BALL, 1, "水球"),
-            of(Element.WATER, "water_cannon", Chain.WATER_BALL, 2, "水炮弹"),
-            of(Element.WATER, "dragon_roar", Chain.WATER_BALL, 3, "龙王吼"),
+            of(Element.WATER, "water_ball", Chain.WATER_BALL, 1, "潮汐刻印"),
+            of(Element.WATER, "water_cannon", Chain.WATER_BALL, 2, "双潮奏鸣"),
+            of(Element.WATER, "dragon_roar", Chain.WATER_BALL, 3, "四海龙吟"),
             of(Element.WATER, "dragon_howl", Chain.WATER_BALL, 4, "龙啸"),
             of(Element.WATER, "dragon_ruin", Chain.WATER_BALL, 5, "龙滅"),
-            of(Element.WATER, "water_ripple", Chain.WATER_WAVE, 1, "水纹"),
+            of(Element.WATER, "water_ripple", Chain.WATER_WAVE, 1, "回澜环刃"),
             of(Element.WATER, "water_wave", Chain.WATER_WAVE, 2, "水波"),
             of(Element.WATER, "wave_slash", Chain.WATER_WAVE, 3, "海浪斩击"),
             of(Element.WATER, "tsunami", Chain.WATER_WAVE, 4, "海啸"),
@@ -383,15 +383,16 @@ public final class SpellCatalog {
             of(Element.WATER, "water_burial", Chain.WATER_BIND, 3, "水葬"),
             of(Element.WATER, "abyss", Chain.WATER_BIND, 4, "深渊"),
             of(Element.WATER, "sea_god_crypt", Chain.WATER_BIND, 5, "水神的冥穴"),
-            of(Element.WATER, "raindrop", Chain.WATER_RAIN, 1, "雨滴"),
-            of(Element.WATER, "first_rain", Chain.WATER_RAIN, 2, "初雨"),
-            of(Element.WATER, "rainfall", Chain.WATER_RAIN, 3, "雨落"),
-            of(Element.WATER, "downpour", Chain.WATER_RAIN, 4, "暴雨落"),
-            of(Element.WATER, "flood_of_heaven", Chain.WATER_RAIN, 5, "天洪"),
+            of(Element.WATER, "raindrop", Chain.WATER_RAIN, 1, "甘霖"),
+            of(Element.WATER, "first_rain", Chain.WATER_RAIN, 2, "初雪"),
+            of(Element.WATER, "rainfall", Chain.WATER_RAIN, 3, "寒雹"),
+            of(Element.WATER, "downpour", Chain.WATER_RAIN, 4, "暴雪结界"),
+            of(Element.WATER, "flood_of_heaven", Chain.WATER_RAIN, 5, "天洪·冰葬"),
             // Null element is deliberate: independent skills never enter the seven-element NBT arrays.
             new Entry(ResourceLocation.fromNamespaceAndPath(TNMod.MODID, "chaos_magic"), null, Chain.INDEPENDENT, 1, "乱魔"),
             new Entry(ResourceLocation.fromNamespaceAndPath(TNMod.MODID, "concealment"), null, Chain.INDEPENDENT, 1, "隐匿"),
             // 2026-11-15：凝聚魔力的护盾，挡一次任意伤害就碎，最多叠 3 层，无冷却
+            new Entry(Chronicle.ID, null, Chain.INDEPENDENT, 1, "时序回廊"),
             new Entry(ResourceLocation.fromNamespaceAndPath(TNMod.MODID, "mana_shield"), null, Chain.INDEPENDENT, 1, "法力护盾"),
             // ★ 2026-11-08 领域法术（作者："这个领域法术放在独立法术那里，并且告知玩家只能选择一个"）
             //   id 和 {@link #specials()} 一条条对应（七个元素各一条），
@@ -407,23 +408,19 @@ public final class SpellCatalog {
             new Entry(ResourceLocation.fromNamespaceAndPath(TNMod.MODID, "light_domain"), null, Chain.INDEPENDENT, 1, "圣光领域"),
 
             // 土魔法：土弹 / 土动 / 土泥 / 土环
-            of(Element.EARTH, "earth_shot", Chain.EARTH_SHOT, 1, "土弹"),
-            of(Element.EARTH, "earth_ball", Chain.EARTH_SHOT, 2, "土球"),
-            of(Element.EARTH, "rock_cannon", Chain.EARTH_SHOT, 3, "岩炮弹"),
-            of(Element.EARTH, "ten_thousand_rocks", Chain.EARTH_SHOT, 4, "万岩穿"),
-            of(Element.EARTH, "earth_god_spear", Chain.EARTH_SHOT, 5, "土神的枪"),
-            of(Element.EARTH, "earth_stir", Chain.EARTH_MOVE, 1, "土动"),
-            of(Element.EARTH, "earth_spike", Chain.EARTH_MOVE, 2, "土刺"),
-            of(Element.EARTH, "rock_burst", Chain.EARTH_MOVE, 3, "岩突"),
-            of(Element.EARTH, "earth_rift", Chain.EARTH_MOVE, 4, "大地之裂"),
-            of(Element.EARTH, "star_quake", Chain.EARTH_MOVE, 5, "震星"),
-            of(Element.EARTH, "mud", Chain.EARTH_MUD, 1, "土泥"),
-            of(Element.EARTH, "pit", Chain.EARTH_MUD, 2, "土坑"),
-            of(Element.EARTH, "mire", Chain.EARTH_MUD, 3, "泥沼"),
-            of(Element.EARTH, "earth_flow", Chain.EARTH_MUD, 4, "土泷"),
+            of(Element.EARTH, "earth_stir", Chain.EARTH_SHOT, 1, "裂地"),
+            of(Element.EARTH, "ten_thousand_rocks", Chain.EARTH_SHOT, 2, "万岩穿"),
+            of(Element.EARTH, "earth_rift", Chain.EARTH_SHOT, 3, "大地之裂"),
+            of(Element.EARTH, "earth_god_spear", Chain.EARTH_SHOT, 4, "土神之枪"),
+            of(Element.EARTH, "star_quake", Chain.EARTH_SHOT, 5, "崩星"),
+            // EARTH_MOVE is reserved. Keep its enum ordinal stable for save data.
+            of(Element.EARTH, "mud", Chain.EARTH_MUD, 1, "陷足泥"),
+            of(Element.EARTH, "pit", Chain.EARTH_MUD, 2, "泥吞"),
+            of(Element.EARTH, "mire", Chain.EARTH_MUD, 3, "流沙沼"),
+            of(Element.EARTH, "earth_flow", Chain.EARTH_MUD, 4, "地脉洪流"),
             of(Element.EARTH, "earth_core_burst", Chain.EARTH_MUD, 5, "地爆天星"),
-            of(Element.EARTH, "earth_ring", Chain.EARTH_RING, 1, "土环"),
-            of(Element.EARTH, "earth_prison", Chain.EARTH_RING, 2, "土牢"),
+            of(Element.EARTH, "earth_ring", Chain.EARTH_RING, 1, "岩甲轮"),
+            of(Element.EARTH, "earth_prison", Chain.EARTH_RING, 2, "玄岩壁"),
             of(Element.EARTH, "rock_kingdom", Chain.EARTH_RING, 3, "岩国"),
             of(Element.EARTH, "all_things_grow", Chain.EARTH_RING, 4, "万物生"),
             of(Element.EARTH, "earth_god_blessing", Chain.EARTH_RING, 5, "大地神恩"),
@@ -433,22 +430,22 @@ public final class SpellCatalog {
             of(Element.DARK, "night_raid", Chain.DARK_HAND, 2, "黑夜之袭"),
             of(Element.DARK, "night_embrace", Chain.DARK_HAND, 3, "黑夜之拥"),
             of(Element.DARK, "black_ruin", Chain.DARK_HAND, 4, "黑之破灭"),
-            of(Element.DARK, "slay_light", Chain.DARK_HAND, 5, "戮光"),
+            of(Element.DARK, "slay_light", Chain.DARK_HAND, 5, "裂界·戮光"),
             of(Element.DARK, "trade_wounds", Chain.DARK_SACRIFICE, 1, "以伤换伤"),
             of(Element.DARK, "blood_burn", Chain.DARK_SACRIFICE, 2, "燃血"),
             of(Element.DARK, "sacrifice", Chain.DARK_SACRIFICE, 3, "献祭"),
             of(Element.DARK, "possess", Chain.DARK_SACRIFICE, 4, "夺舍"),
             of(Element.DARK, "i_am_god", Chain.DARK_SACRIFICE, 5, "我为神"),
-            of(Element.DARK, "summon_dark", Chain.DARK_SUMMON, 1, "召唤"),
+            of(Element.DARK, "summon_dark", Chain.DARK_SUMMON, 1, "影仆"),
             of(Element.DARK, "summon_elite", Chain.DARK_SUMMON, 2, "召唤精兵"),
             of(Element.DARK, "summon_lord", Chain.DARK_SUMMON, 3, "召唤统领"),
             of(Element.DARK, "dark_king", Chain.DARK_SUMMON, 4, "暗之国王"),
-            of(Element.DARK, "evil_god", Chain.DARK_SUMMON, 5, "邪神"),
+            of(Element.DARK, "evil_god", Chain.DARK_SUMMON, 5, "邪神·万喉"),
             of(Element.DARK, "black_mist", Chain.DARK_FOG, 1, "黑雾"),
-            of(Element.DARK, "night_grace", Chain.DARK_FOG, 2, "黑夜眷顾"),
+            of(Element.DARK, "night_grace", Chain.DARK_FOG, 2, "百鬼夜行"),
             of(Element.DARK, "dark_city", Chain.DARK_FOG, 3, "暗之都"),
             of(Element.DARK, "where_light_cannot_reach", Chain.DARK_FOG, 4, "光无法到达之地"),
-            of(Element.DARK, "devour_light", Chain.DARK_FOG, 5, "吞光领域")
+            of(Element.DARK, "devour_light", Chain.DARK_FOG, 5, "吞光之门")
     );
 
     private SpellCatalog() {

@@ -12,7 +12,7 @@ public final class FireHandPose {
         public V mix(V p,double t){return mul(1-t).add(p.mul(t));}
     }
     public static double smooth(double t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
-    public static double scale(int tier){return tier>=5?4.4:.7+.3*Math.max(1,tier);}
+    public static double scale(int tier){return tier>=5?52.5:.7+.3*Math.max(1,tier);}
     public static double emergence(double age){return -2.8*(1-smooth(age/14));}
     public static double pulse(double age){double out=0;for(int beat:new int[]{36,46,56}){double d=(age-beat)/2.1;out=Math.max(out,Math.exp(-d*d));}return out;}
     public static double curl(double age,int digit){

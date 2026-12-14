@@ -33,6 +33,11 @@ public final class TNEffects {
     public static final DeferredRegister<MobEffect> EFFECTS =
             DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, TNMod.MODID);
 
+    public static final RegistryObject<MobEffect> EARTH_AEGIS = EFFECTS.register("earth_aegis",
+            () -> new MobEffect(MobEffectCategory.BENEFICIAL,0xD6A25D) {}
+                .addAttributeModifier(Attributes.ARMOR,"ed6872ce-f944-4247-91b3-d19eb5cbb501",12,AttributeModifier.Operation.ADDITION)
+                .addAttributeModifier(Attributes.ARMOR_TOUGHNESS,"ed6872ce-f944-4247-91b3-d19eb5cbb502",6,AttributeModifier.Operation.ADDITION));
+
     public static final RegistryObject<MobEffect> WATER_CAST = EFFECTS.register("water_cast",
             () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x54CEF7) {});
     public static final RegistryObject<MobEffect> CHAOS_SILENCE = EFFECTS.register("chaos_silence",

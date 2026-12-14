@@ -1,10 +1,7 @@
 {
   "school": "EARTH",
-  "group": "earth_shot",
+  "group": "tnc_internal_zero",
   "range": 36.0,
-  "learn": {
-    "tier": 2
-  },
   "cast": {
     "duration": 0.6,
     "animation": "spell_engine:one_handed_projectile_charge",

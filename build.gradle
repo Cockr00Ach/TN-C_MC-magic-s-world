@@ -433,6 +433,7 @@ dependencies {
     // ------------------------------------------------------------------
     compileOnly fg.deobf('touhoulittlemaid:touhoulittlemaid:1.5.2')
     compileOnly fg.deobf('geckolib:geckolib:4.8.4')
+    compileOnly files(findProperty('aevumJar') ?: 'libs/aevum-forge-1.20.1-0.14.0.jar')
     // The client pose adapter only uses Player Animator's stable, public API.
     compileOnly files('libs/player-animation-lib-forge-1.0.2-rc1+1.20.jar')
     // Custom Molang queries use GeckoLib's embedded parser API; runtime still comes from GeckoLib.

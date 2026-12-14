@@ -16,19 +16,20 @@ class EquippedHomophoneTest {
         assertEquals("紫火", ElementalSpeech.resolve("死火","紫火",Element.FIRE));
         assertEquals("或者", ElementalSpeech.resolve("或者","火蛇",Element.WIND));
     }
-    @Test void fullHomophonesReachTheEquippedSkillBeforeWaterAliases() {
+    @Test void renamedWaterSkillRepairsHomophonesWhileWaterBallStaysAFreeShape() {
         var data = new MagicStoneData();
         var ball = ResourceLocation.fromNamespaceAndPath("tnc", "water_ball");
         data.learn(ball);
         for (int slot = 0; slot < MagicStoneData.LOADOUT_SLOTS; slot++) data.clearSlot(slot);
-        var heard = new FreeMagicVoice.Update(FreeMagicVoice.Kind.FINAL, "谁 秋", "水弹");
-        assertEquals("谁 秋", heard.forLoadout(data).text());
-        assertEquals(FreeMagicIntent.Shape.BALL, FreeMagicIntent.parse(heard.text()).orElseThrow().shape());
+        var heard = new FreeMagicVoice.Update(FreeMagicVoice.Kind.FINAL, "朝夕刻印", "水弹");
+        assertEquals("朝夕刻印", heard.forLoadout(data).text());
         data.setSlot(10, ball);
-        assertEquals("水球", heard.forLoadout(data).text());
+        assertEquals("潮汐刻印", heard.forLoadout(data).text());
         assertEquals("水弹", heard.forLoadout(data).shapeHint());
         assertEquals(10, EquippedSpellVoice.match(heard.forLoadout(data).text(),data).orElseThrow().slot());
-        assertEquals("技能水球", EquippedSpellVoice.repairName("技能税球",data));
+        assertEquals("技能潮汐刻印", EquippedSpellVoice.repairName("技能朝夕刻印",data));
+        assertTrue(EquippedSpellVoice.match("水球", data).isEmpty());
+        assertEquals(FreeMagicIntent.Shape.BALL, FreeMagicIntent.parse("谁 秋").orElseThrow().shape());
         assertEquals("巨大谁秋", EquippedSpellVoice.repairName("巨大谁秋",data));
         assertTrue(FreeMagicIntent.parse("巨大谁秋").orElseThrow().has(FreeMagicIntent.GIANT));
         assertEquals("追求", EquippedSpellVoice.repairName("追求",data));

@@ -127,6 +127,32 @@ final class WaterWaveVisuals {
             }
         }
     }
+    static void deepCrescent(VertexConsumer out,Matrix4f pose,Vec3 center,Vec3 dir,double r,double time,float alpha,double roll) {
+        // Tapered three-dimensional water blade: pointed tips, a dark swept belly and a pearl cutting edge.
+        Vec3[] basis=WaterGeometry.rolledBasis(dir,roll);Vec3 up=basis[1];
+        int segments=30;double limit=Math.PI*.58;
+        for(int i=0;i<segments;i++) {
+            double a=-limit+i*limit*2/segments,b=-limit+(i+1)*limit*2/segments;
+            double ta=i/(double)segments,tb=(i+1)/(double)segments;
+            double wa=.08+1.62*Math.pow(Math.sin(Math.PI*ta),1.45);
+            double wb=.08+1.62*Math.pow(Math.sin(Math.PI*tb),1.45);
+            Vec3 p=center.add(WaterSpellRules.slashArc(dir,roll,a,r));
+            Vec3 q=center.add(WaterSpellRules.slashArc(dir,roll,b,r));
+            Vec3 v=p.subtract(dir.scale(wa)),u=q.subtract(dir.scale(wb));
+            Vec3 thickness=up.scale(.22+.08*Math.sin(Math.PI*(ta+tb)*.5));
+            WaterGeometry.quad(out,pose,p,q,u,v,.012F,.095F,.49F,alpha*.92F);
+            WaterGeometry.quad(out,pose,p.subtract(thickness),v.subtract(thickness),u.subtract(thickness),q.subtract(thickness),.006F,.035F,.23F,alpha*.88F);
+            WaterGeometry.quad(out,pose,p,q,q.subtract(thickness),p.subtract(thickness),.08F,.58F,.97F,alpha*.92F);
+            WaterGeometry.stroke(out,pose,up,p,q,.062+.026*Math.sin(Math.PI*ta),.90F,.99F,1,alpha);
+            WaterGeometry.quad(out,pose,v,u,u.subtract(thickness),v.subtract(thickness),.012F,.21F,.62F,alpha*.78F);
+            WaterGeometry.stroke(out,pose,dir,v,u,.078,.11F,.47F,1,alpha*.66F);
+            if(i%6==2&&i>4&&i<segments-5) {
+                double flutter=.10+.08*Math.sin(time*.32+i);
+                Vec3 tail=v.subtract(dir.scale(.14+flutter));
+                WaterGeometry.stroke(out,pose,up,v,tail,.028,.32F,.82F,1,alpha*.46F);
+            }
+        }
+    }
     static void rollingWave(VertexConsumer out,Matrix4f pose,Vec3 center,Vec3 dir,double radius,double height,double time,float alpha,double bulk) {
         Vec3 right=WaterSpellRules.right(dir),up=new Vec3(0,1,0);
         // 2026-10-10 作者："水波的那个模型也可以改改，精细多一点，加点浪花的感觉" ⇒ 段数 40→64、层数 6→10 ✗

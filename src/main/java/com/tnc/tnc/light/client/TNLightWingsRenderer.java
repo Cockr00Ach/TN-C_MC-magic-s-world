@@ -67,64 +67,21 @@ public final class TNLightWingsRenderer {
         // ★ 2026-11-07 作者："升到光法 t5 的玩家可以永久有这个翅膀" ✓
         //   ⇒ 两条来源：① 光耀 buff（t4+ 放的，限时 ✓）；② 光耀链点满 t5（永久 ✓）。
         //   永久那条只改"看不看得见" ✗ 飞行——mayfly 还挂在 buff 上 ✓。
-        boolean buffed = TNEffects.LIGHT_WINGS.isPresent() && player.hasEffect(TNEffects.LIGHT_WINGS.get());
-        if (!buffed && !LightWingOwners.hasPermanentWings(player)) {
-            FLIGHT_START.remove(player.getUUID());
-            return;
-        }
         if(com.tnc.tnc.client.FirstPersonSpellView.own(player))return;
-        float partial = event.getPartialTick();
-        boolean flying = player.getAbilities().flying;
-        double vy = player.getDeltaMovement().y;
-
-        // ★★ 2026-10-01 作者："我希望在站着的时候翅膀不动的，你只有起飞的时候就播放那个 waving" ✓
-        //   ⇒ ① 站着（没飞）默认**完全静止**（备用扇动的幅度默认 0 ✓，可在 config 里调回来 ✓）；
-        //     ② 飞起来就播作者的 waving **关键帧**动画 ✓（没有动画文件时退回程序化扇动 ✓）。
-        TNLightWingsModel.ensureAnimationLoaded();
-        long now = player.level().getGameTime();
-        if (flying) {
-            FLIGHT_START.putIfAbsent(player.getUUID(), now);
-        } else {
-            FLIGHT_START.remove(player.getUUID());
-        }
-        Long start = FLIGHT_START.get(player.getUUID());
-        float flightSeconds = start == null ? 0.0F : (now - start + partial) / 20.0F;
-        boolean animated = flying && TNLightWingsPlacement.wavingWhenFlying && TNLightWingsModel.hasAnimation();
-        boolean idleWaving = !flying && TNLightWingsPlacement.wavingWhenIdle;
-        float animTime = flightSeconds * TNLightWingsPlacement.animationSpeed;
-
-        // 备用扇动：飞行时又快又大，平时慢慢摆 ✓（站着时幅度默认 0 ⇒ 静止 ✓）
-        float speed = flying ? TNLightWingsPlacement.flapSpeedFlying : TNLightWingsPlacement.flapSpeedIdle;
-        float amp = flying ? TNLightWingsPlacement.flapAmpFlying : TNLightWingsPlacement.flapAmpIdle;
-        float flap = animated ? 0.0F : (float) Math.sin((player.tickCount + partial) * speed) * amp;
-        if (!flying && !idleWaving) {
-            flap = 0.0F;                     // ★ 站着不动：连备用扇动都不给 ✗
-        }
-        // 竖直速度带来的仰角：只在飞的时候用 ✓（站着时翅膀不该跟着掉落的 vy 动 ✗）
-        float pitch = flying
-                ? (float) Math.max(-18.0D, Math.min(18.0D, vy * 40.0D)) * TNLightWingsPlacement.pitchFactor
-                : 0.0F;
-
-        PoseStack pose = event.getPoseStack();
-        MultiBufferSource buffers = event.getMultiBufferSource();
-        int light = LightTexture.FULL_BRIGHT;
-        // ★ 2026-10-01 换成作者的 geo 模型（半透明 + 自发光，见 TNLightWingsModel ✓）；
-        //   geo 读不进来时**退回**程序化的两片翅膀 ✓ —— 作者要的是"飞的时候看得见翅膀"✗，
-        //   宁可画得糙一点，也不能什么都没有 ✗（原来读失败是静默的 ⇒ 只有"没翅膀"这一个现象 ✗）
-        boolean geo = TNLightWingsModel.isLoaded();
-        if (!announced) {
-            announced = true;
-            org.apache.logging.log4j.LogManager.getLogger("TN-C/light").info(
-                    "TN-C/light: 光翼渲染已启动（{}，{}，动画 {}，{}）",
-                    geo ? "作者 geo 模型" : "备用程序化翅膀", TNLightWingsModel.describe(),
-                    TNLightWingsModel.describeAnimation(), TNLightWingsPlacement.describe());
-        }
-        TNLightWingsModel.setAlpha(TNLightWingsPlacement.alpha);
-        VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucentEmissive(
-                geo ? GEO_TEXTURE : TEXTURE));
-
+        int tier=player.hasEffect(TNEffects.LIGHT_MERCY.get())?5:
+                player.hasEffect(TNEffects.LIGHT_DESCENT.get())?4:
+                player.hasEffect(TNEffects.LIGHT_DIVINE.get())?3:
+                player.hasEffect(TNEffects.LIGHT_HOLY.get())?2:
+                player.hasEffect(TNEffects.LIGHT_RADIANCE.get())?1:0;
+        if(tier==0&&LightWingOwners.hasPermanentWings(player))tier=5;
+        if(tier==0&&player.hasEffect(TNEffects.LIGHT_WINGS.get()))tier=4;
+        if(tier==0)return;
+        float partial=event.getPartialTick();
+        boolean flying=player.getAbilities().flying||player.isFallFlying();
+        var pose=event.getPoseStack();
+        var buffers=event.getMultiBufferSource();
         pose.pushPose();
-        pose.mulPose(Axis.YP.rotationDegrees(-player.yBodyRot + TNLightWingsPlacement.yawOffset));
+        pose.mulPose(Axis.YP.rotationDegrees(-net.minecraft.util.Mth.rotLerp(partial,player.yBodyRotO,player.yBodyRot) + TNLightWingsPlacement.yawOffset));
         if (TNLightWingsPlacement.mirrorX) {
             // ★ 左右镜像（作者 2026-10-01："翅膀的左右反了" ✗）—— 只换左右，不动前后 ✓。
             //   渲染是正反两面都提交的 ✓，所以负缩放不会因为背面剔除把翅膀弄没 ✓。
@@ -135,13 +92,12 @@ public final class TNLightWingsRenderer {
             float s = TNLightWingsPlacement.scale;
             pose.scale(s, s, s);
         }
-        if (geo) {
-            TNLightWingsModel.render(pose, vc, flap, animTime, animated);
-        } else {
-            Matrix4f m = pose.last().pose();
-            drawWing(vc, m, true, flap, pitch);
-            drawWing(vc, m, false, flap, pitch);
-        }
+        double angle=player.tickCount+partial;
+        double rate=TNLightWingsPlacement.animationSpeed;
+        if(flying)pose.mulPose(Axis.XP.rotationDegrees((float)Math.max(-16,Math.min(16,player.getDeltaMovement().y*30))));
+        double effort=flying?1:Math.min(.52,player.getDeltaMovement().horizontalDistance()*1.55);
+        if(player.isCrouching())pose.translate(0,-.17,-.12);
+        com.tnc.tnc.client.ChoirArt.player(pose,buffers,tier,angle*rate,TNLightWingsPlacement.alpha,effort);
         pose.popPose();
     }
 

@@ -18,6 +18,7 @@ public final class EarthAttackRenderer extends EntityRenderer<EarthAttackEntity>
     public EarthAttackRenderer(EntityRendererProvider.Context c){super(c);}
     public ResourceLocation getTextureLocation(EarthAttackEntity e){return ResourceLocation.fromNamespaceAndPath("minecraft","textures/block/stone.png");}
     public void render(EarthAttackEntity e,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light) {
+        if(LithicDraw.render(e,partial,pose,buffers))return;
         double age=e.age(partial)-e.waitTicks();if(e.done()){renderBurst(e,partial,pose,buffers,light);if(e.mode()!=7&&e.mode()!=3)return;}if(age<0&&e.mode()!=0&&e.mode()!=3)return;
         if(e.mode()==8){renderLaunch(e,partial,pose,buffers,light);return;}
         if(e.mode()==3){renderSkySpear(e,partial,age,pose,buffers);return;}
@@ -25,8 +26,8 @@ public final class EarthAttackRenderer extends EntityRenderer<EarthAttackEntity>
         float growth=e.mode()==2?(float)Math.max(.04,Math.min(1,age/45)):e.mode()==1?(float)EarthRuptureLayout.rise(Math.max(0,Math.min(1,age/8))):1;
         pose.pushPose();if(e.mode()==0||e.mode()==3||e.mode()==5){pose.mulPose(Axis.YP.rotationDegrees(e.getYRot()));pose.mulPose(Axis.XP.rotationDegrees(e.getXRot()));}
         // earth_pillar is authored upright; stand it onto the +Z flight axis the entity renderer expects.
-        if(e.mode()==0&&e.model().equals("earth_pillar"))pose.mulPose(Axis.XP.rotationDegrees(90));
-        if(e.mode()==0&&e.model().equals("earth_pillar"))pose.scale(e.scale(),e.height(),e.scale());
+        if(e.mode()==0&&(e.model().equals("earth_pillar")||e.model().equals("earth_spike_sharp")))pose.mulPose(Axis.XP.rotationDegrees(90));
+        if(e.mode()==0&&(e.model().equals("earth_pillar")||e.model().equals("earth_spike_sharp")))pose.scale(e.scale(),e.height(),e.scale());
         else if(e.mode()==0||e.mode()==3||e.mode()==5)pose.scale(e.scale(),e.scale(),e.height());else pose.scale(e.scale()*growth,e.height()*growth,e.scale()*growth);
         if(e.model().startsWith("stone_lancer_")&&(e.mode()==0||e.mode()==5))
             pose.translate(0,0,-1.5); // Centered model tip Z=1.5 stays on the swept impact point.
@@ -164,9 +165,14 @@ public final class EarthAttackRenderer extends EntityRenderer<EarthAttackEntity>
         pose.pushPose();
         // The network entity stays near the target; the visible point is suspended above it.
         pose.translate(0,!e.done()&&age<=0?e.dropHeight():0,0);
-        EarthSpearLayout.apply(pose,e.scale(),e.height());
+        boolean stoneLancer = e.model().startsWith("stone_lancer_");
+        if (stoneLancer) {
+            EarthSpearLayout.applyStonelancer(pose, e.scale(), e.height());
+        } else {
+            EarthSpearLayout.apply(pose, e.scale(), e.height());
+        }
         var mc=Minecraft.getInstance();
-        var model=mc.getModelManager().getModel(ResourceLocation.fromNamespaceAndPath("tnc","projectile/"+(e.model().startsWith("stone_lancer_")?e.model():"earth_spear_sharp")));
+        var model=mc.getModelManager().getModel(ResourceLocation.fromNamespaceAndPath("tnc","projectile/"+(stoneLancer ? e.model() : "earth_spear_sharp")));
         mc.getItemRenderer().renderModelLists(model,net.minecraft.world.item.ItemStack.EMPTY,LightTexture.FULL_BRIGHT,
                 OverlayTexture.NO_OVERLAY,pose,buffers.getBuffer(RenderType.entityCutoutNoCull(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS)));
         pose.popPose();

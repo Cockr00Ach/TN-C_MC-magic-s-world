@@ -65,6 +65,57 @@ public class TNDarkSummonEntity extends Monster implements GeoEntity {
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private UUID ownerId;
+    private Vec3 anchor;
+    private LivingEntity prey;
+    private int nextHunt,started,gesture=-100;
+    private int span(){return switch(tier()){case 1->19;case 2->28;case 3->25;case 4->36;default->52;};}
+    @Override public void handleEntityEvent(byte event){
+        if(event==91)gesture=tickCount;else super.handleEntityEvent(event);
+    }
+    public double motion(float partial){
+        double u=(tickCount-gesture+partial)/span();
+        if(u<0||u>1)return 0;
+        return u<.32?-.42*Math.sin(u/.32*Math.PI):Math.sin((u-.32)/.68*Math.PI);
+    }
+    private boolean hostile(LivingEntity e,LivingEntity owner,double reach){
+        return e instanceof net.minecraft.world.entity.monster.Enemy && e!=this && e.isAlive() &&
+            e.level()==level() && !e.isSpectator() && !e.isAlliedTo(owner) && isValidDarkTarget(e) &&
+            distanceToSqr(e)<=reach*reach;
+    }
+    private void hunt(ServerLevel w,LivingEntity owner){
+        int k=tier(),life=span();
+        double reach=switch(k){case 1->8;case 2->14;case 3->11;case 4->24;default->72;};
+        if(prey==null){
+            if(tickCount<nextHunt||tickCount%6!=0||k==5&&tickCount<54)return;
+            prey=w.getEntitiesOfClass(LivingEntity.class,getBoundingBox().inflate(reach),
+                e->hostile(e,owner,reach)&&(k==5||hasLineOfSight(e))).stream()
+                .min(java.util.Comparator.comparingDouble(e->distanceToSqr(e))).orElse(null);
+            if(prey==null)return;
+            started=tickCount;nextHunt=started+life+10;
+            w.broadcastEntityEvent(this,(byte)91);
+            com.tnc.tnc.magic.StoneScene.show(w,"hunt",prey.getId(),this,prey.getBoundingBox().getCenter(),life);
+        }
+        int t=tickCount-started;
+        if(t>=life||!hostile(prey,owner,reach+4)){prey=null;return;}
+        lookAt(prey,25,20);
+        if(k==1&&t==6)setDeltaMovement(prey.position().subtract(position()).normalize().scale(1.04).add(0,.25,0));
+        if(t!=(int)Math.round((life-1)*.6))return;
+        if(k!=5&&!hasLineOfSight(prey))return;
+        double radius=k==5?6:k==3?3.8:0;
+        var victims=radius==0?java.util.List.of(prey):w.getEntitiesOfClass(LivingEntity.class,prey.getBoundingBox().inflate(radius),
+            e->hostile(e,owner,reach+radius)&&e.distanceToSqr(prey)<=radius*radius);
+        for(var v:victims){
+            if(k==1&&distanceTo(v)>3.5)continue;
+            float damage=(float)getAttributeValue(Attributes.ATTACK_DAMAGE);
+            if(!v.hurt(damageSources().mobAttack(this),damage))continue;
+            if(k==2||k==4)v.addEffect(new net.minecraft.world.effect.MobEffectInstance(k==2?
+                net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN:net.minecraft.world.effect.MobEffects.WITHER,60,k==2?3:1));
+            if(k==3||k==5){
+                var away=v.position().subtract(position()).multiply(1,0,1).normalize();
+                v.push(away.x*.72,k==5?.96:.35,away.z*.72);
+            }
+        }
+    }
     private int lifeTicks;
 
     public TNDarkSummonEntity(EntityType<? extends TNDarkSummonEntity> type, Level level) {
@@ -172,7 +223,8 @@ public class TNDarkSummonEntity extends Monster implements GeoEntity {
 
     @Override
     public net.minecraft.world.phys.AABB getBoundingBoxForCulling(){
-        return super.getBoundingBoxForCulling().inflate(Math.max(0,scale()-1)*3);
+        if(tier()==5)return getBoundingBox().inflate(94,38,94).expandTowards(0,195,0);
+        return super.getBoundingBoxForCulling().inflate(Math.max(2,scale()*2));
     }
 
 
@@ -296,15 +348,30 @@ public class TNDarkSummonEntity extends Monster implements GeoEntity {
             this.discard();
             return;
         }
+        if(owner instanceof Player){
+            if(tier()==5){
+                setNoGravity(true);setDeltaMovement(Vec3.ZERO);
+                if(anchor==null){
+                    anchor=position();
+                    getNavigation().stop();
+                    goalSelector.removeAllGoals(goal->true);
+                    targetSelector.removeAllGoals(goal->true);
+                    setTarget(null);
+                }
+                setPos(anchor);
+            }
+            hunt(level,owner);
+            if(tier()==5||prey!=null)return;
+        }
         if(owner instanceof net.minecraft.world.entity.Mob ownerMob){
             LivingEntity commanded=ownerMob.getTarget();
             this.setTarget(commanded!=null&&commanded.isAlive()&&commanded!=this&&!commanded.isAlliedTo(owner)?commanded:null);
         }
-        double escort=owner instanceof com.tnc.tnc.boss.TNDarkGiantEntity?owner.getBbWidth()+4:HOVER_DISTANCE;
+        double escort=owner instanceof com.tnc.tnc.boss.TNDarkGiantEntity?owner.getBbWidth()+4:tier()==5?23:HOVER_DISTANCE;
         double d = this.distanceTo(owner);
-        if (d > TELEPORT_DISTANCE+(owner instanceof net.minecraft.world.entity.Mob?escort:0)) {
+        if (d > TELEPORT_DISTANCE+(owner instanceof net.minecraft.world.entity.Mob||tier()==5?escort:0)) {
             this.getNavigation().stop();
-            this.teleportTo(owner.getX()+(owner instanceof net.minecraft.world.entity.Mob?escort:0), owner.getY() + HOVER_HEIGHT, owner.getZ());
+            this.teleportTo(owner.getX()+(owner instanceof net.minecraft.world.entity.Mob||tier()==5?escort:0), owner.getY() + HOVER_HEIGHT, owner.getZ());
         } else if (this.getTarget() == null) {
             double angle = Math.toRadians(owner.getYRot() + 135.0F);
             this.getMoveControl().setWantedPosition(

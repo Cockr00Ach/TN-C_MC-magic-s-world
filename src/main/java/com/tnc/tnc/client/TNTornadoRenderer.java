@@ -89,6 +89,15 @@ public class TNTornadoRenderer extends EntityRenderer<TNTornadoEntity> {
         poseStack.pushPose();
         // 只放大，不旋转（自转已烘进顶点，见类注释）✓
         poseStack.scale((float) scale, (float) scale, (float) scale);
+        if(tier==5&&age>125){
+            float fade=(float)Math.min(1,(age-125)/40)*alpha;
+            for(int strand=0;strand<5;strand++)for(int i=0;i<24;i++){
+                double u=i/24.,q=(i+1)/24.,a=spinRad*.62+strand*1.256;
+                Vec3 from=StoneArt.polar(a+u*9,bottom+(top-bottom)*u*u,height*u);
+                Vec3 to=StoneArt.polar(a+q*9,bottom+(top-bottom)*q*q,height*q);
+                StoneArt.line(poseStack,buffer,from,to,.04+.083*u,0x77efcf,fade*.24);
+            }
+        }
         VertexConsumer vc = buffer.getBuffer(LightningRenderTypes.BOLT);
         WindTornadoLines.draw(vc, poseStack.last().pose(),
                 spinRad, alpha, bottom, top, height,

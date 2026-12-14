@@ -34,7 +34,9 @@ public final class EarthAttackEntity extends Entity {
     public boolean gravityCore(){return model().equals("stone_lancer_gravity_core");}
     public float dropHeight(){return entityData.get(DROP_HEIGHT);}
     public int burstAge(){return entityData.get(BURST_AGE);}
-    public int burstLife(){return mode()==2?24:14;}
+    public boolean tectonic(){return mode()==2&&model().equals("earth_orb")&&scale()==32;}
+    public boolean meteor(){return mode()==9&&model().equals("earth_orb")&&scale()==36;}
+    public int burstLife(){return tectonic()||meteor()?42:mode()==2?24:14;}
     public boolean done(){return entityData.get(DONE);}public double age(float partial){return clock.phase(tickCount,partial,entityData.get(AGE),1);}
     public boolean launch(){return entityData.get(LAUNCH);}public void setLaunch(boolean value){entityData.set(LAUNCH,value);}
     public void configure(LivingEntity caster,int mode,String model,Vec3 start,Vec3 end,float scale,float height,int wait,int ttl,float damage,double radius,DamageSource source) {
@@ -43,8 +45,8 @@ public final class EarthAttackEntity extends Entity {
         entityData.set(DROP_HEIGHT,mode==3?(float)Math.max(0,start.y-end.y):0F);
         velocity=end.subtract(start).normalize().scale(mode==3?start.distanceTo(end)+2:model.startsWith("stone_lancer_")?9:1.8);
         // Track the target on the ground while the renderer shows the suspended spear above it.
-        setPos(mode==3?end:start);
-        setYRot((float)Math.toDegrees(Math.atan2(velocity.x,velocity.z)));
+        setPos(mode==3||meteor()?end:start);
+        setYRot(meteor()?caster.getYRot():(float)Math.toDegrees(Math.atan2(velocity.x,velocity.z)));
         setXRot((float)-Math.toDegrees(Math.asin(Math.max(-1,Math.min(1,velocity.normalize().y)))));
     }
     public void tick(){super.tick();if(level().isClientSide()){clientFx();return;}
@@ -79,7 +81,19 @@ public final class EarthAttackEntity extends Entity {
             if(age==18)burst(living);
         } else if(mode()==8) {
             launch(living,age);
+        } else if(mode()==9){
+            if(meteor()){
+                if(age>=148)burst(living);
+                return;
+            }
+            double q=Math.min(1,age/36.0);setPos(start.lerp(end,q*q));
+            if(age>=36)burst(living);
         } else if(mode()==2) {
+            if(tectonic()){
+                setPos(start.lerp(end,FaultRules.rise(age)));
+                if(age<FaultRules.COLLAPSE)attract(living,age);else burst(living);
+                return;
+            }
             double t=Math.max(0,Math.min(1,age/60.0));t=t*t*(3-2*t);setPos(start.lerp(end,t));
             if(age<80&&tickCount%2==0)attract(living,age);
             if(age>=80)burst(living);
@@ -130,19 +144,25 @@ public final class EarthAttackEntity extends Entity {
         }
     }
     private void attract(LivingEntity caster,int age) {        Vec3 centre=position();
-        Vec3 ground=damageCentre==null?end:damageCentre;
+        Vec3 ground=tectonic()?start.add(0,-5,0):damageCentre==null?end:damageCentre;
         double reach=gravityCore()?420:Math.max(radius*1.7,scale()*.75);
         // Keep catching ground targets as the sphere rises, and retain lifted targets near it.
         var area=AABB.ofSize(centre,reach*2,reach*2,reach*2).minmax(AABB.ofSize(ground,reach*2,reach*2,reach*2));
         var enemies=level().getEntitiesOfClass(LivingEntity.class,area,
                 e->e.isAlive()&&e!=caster&&!e.isAlliedTo(caster)&&!e.isSpectator());
-        if(gravityCore())enemies.sort(java.util.Comparator.<LivingEntity>comparingInt(e->e instanceof net.minecraft.world.entity.player.Player?0:1).thenComparingDouble(e->e.distanceToSqr(centre)));
+        if(tectonic()||gravityCore())enemies.sort(java.util.Comparator.<LivingEntity>comparingInt(e->e instanceof net.minecraft.world.entity.player.Player?0:1).thenComparingDouble(e->e.distanceToSqr(centre)));
         int pulled=0;
         for(var enemy:enemies) {
             Vec3 body=enemy.getBoundingBox().getCenter();
             Vec3 delta=centre.subtract(body);double distance=delta.length();
             if(Math.min(distance,ground.distanceTo(body))>reach||!gravityCore()&&!caster.hasLineOfSight(enemy))continue;
-            if(gravityCore()&&pulled++>=64)break;
+            if((tectonic()||gravityCore())&&pulled++>=64)break;
+            if(tectonic()){
+                Vec3 pull=delta.normalize().scale(Math.min(1.65,distance*.24));
+                Vec3 motion=enemy.getDeltaMovement().scale(.25).add(pull).add(0,enemy.isNoGravity()?0:.09,0);
+                enemy.setDeltaMovement(motion);enemy.fallDistance=0;enemy.hurtMarked=true;
+                continue;
+            }
             if(gravityCore()){
                 enemy.setDeltaMovement(com.tnc.tnc.boss.earth.StoneGravityPull.motion(enemy.getDeltaMovement(),delta,enemy.isNoGravity(),age));
                 enemy.hurtMarked=true;continue;
@@ -210,7 +230,7 @@ public final class EarthAttackEntity extends Entity {
         entityData.set(DONE,true);hitAt=tickCount;entityData.set(BURST_AGE,tickCount);
         var server=(ServerLevel)level();
         int cloud=mode()==2?260:mode()==3?100:55;
-        if(mode()==2) {
+        if(mode()==2||meteor()) {
             server.sendParticles(ParticleTypes.EXPLOSION_EMITTER,centre.x,centre.y+1,centre.z,1,0,0,0,0);
             server.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,centre.x,centre.y+1,centre.z,54,radius*.35,2,radius*.35,.14);
         }
@@ -274,7 +294,7 @@ public final class EarthAttackEntity extends Entity {
             var casterEntity=level().getEntity(owner);
             var pillar=WindEarthVisualMechanics.ATTACK.get().create(level());
             if(pillar!=null&&casterEntity instanceof LivingEntity living) {
-                pillar.configure(living,8,"earth_pillar",ground,ground.add(0,1,0),2.6F,96F,0,170,0,3.0,source);
+                pillar.configure(living,8,"earth_pillar",ground,ground.add(0,1,0),8.5F,96F,0,170,0,3.0,source);
                 level().addFreshEntity(pillar);
             }
         }
@@ -287,6 +307,8 @@ public final class EarthAttackEntity extends Entity {
     public boolean isPickable(){return false;}public boolean isAttackable(){return false;}
     public boolean shouldRenderAtSqrDistance(double distance){return distance<512*512;}
     public AABB getBoundingBoxForCulling(){
+        if(meteor())return super.getBoundingBoxForCulling().inflate(175,195,175);
+        if(tectonic())return super.getBoundingBoxForCulling().inflate(74,110,74);
         if(mode()==8)return new AABB(getX()-6,getY()-1,getZ()-6,getX()+6,getY()+height()+3,getZ()+6);
         if(mode()==3) {
             double lift=done()?0:dropHeight();

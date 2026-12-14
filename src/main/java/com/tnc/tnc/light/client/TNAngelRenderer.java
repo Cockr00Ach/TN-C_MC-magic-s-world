@@ -63,4 +63,9 @@ public class TNAngelRenderer extends GeoEntityRenderer<TNAngelEntity> {
             poseStack.scale(s, s, s);
         }
     }
+
+    @Override public void render(TNAngelEntity e,float yaw,float partial,PoseStack pose,net.minecraft.client.renderer.MultiBufferSource buffers,int light){
+        if(e.isInvisible())return;
+        com.tnc.tnc.client.ChoirArt.angel(pose,buffers,e.heightBlocks()<6?1:6,e.heightBlocks(),e.tickCount+partial,yaw,0,true);
+    }
 }

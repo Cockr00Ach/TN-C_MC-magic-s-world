@@ -4,11 +4,18 @@ package com.tnc.tnc.magic.wind;
 public final class WindChainRules {
     public static int tier(int t){return Math.max(1,Math.min(5,t));}
     public static double ballRadius(int t){return new double[]{0,2,4.8,9,30,67.5}[tier(t)];}
-    public static int compressionTicks(int t){return t==5?30:t==4?40:60;}
+    public static int compressionTicks(int t){return 60+12*tier(t);}
     public static double ballSize(int t,double age){
-        if(t<3)return ballRadius(t);
+
         double f=Math.min(1,Math.max(0,age)/compressionTicks(t));
-        return .12+(ballRadius(t)-.12)*Math.pow(1-f,2.4);
+        double s=Math.min(1,f/.93);
+        return ballRadius(t)*(1-.92*s*s*(3-2*s));
+    }
+    // Preserve each tier's former number of damage pulses while extending the hold.
+    public static boolean pulse(int t,int tick){
+        int n=t<3?6:t==3?7:t==4?5:3;
+        int total=compressionTicks(t);
+        return tick>0 && tick<total && tick*(n+1)/total!=(tick-1)*(n+1)/total;
     }
     public static double pullRange(int t){return Math.min(112,ballRadius(t)*2.8);}
     public static int orbitStart(){return 38;}

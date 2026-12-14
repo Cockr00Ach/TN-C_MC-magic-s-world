@@ -48,7 +48,7 @@ final class AbyssDome extends RenderType {
         double height=WaterPrisonShape.domeHeight(radius,fieldHeight)*(.08+.92*rise);
         double r=radius*(.78+.22*rise);
         Matrix4f m=stack.last().pose();
-        floor(buffers.getBuffer(SEAL),m,r*1.26,time,fade);
+        AstralSeals.water(buffers,m,new Vec3(0,.05,0),new Vec3(0,1,0),r,time,fade,4);
         surface(buffers,m,r,height,time,fade,eye);
         var surf=buffers.getBuffer(SURF);
         breakingFoot(surf,m,r,height,time,fade);

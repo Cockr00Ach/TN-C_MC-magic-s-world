@@ -41,6 +41,10 @@ public final class WaterGateEvents {
         var player=source instanceof ServerPlayer p ? p : source instanceof com.tnc.tnc.dungeon.mirror.EchoDouble echo
                 && !echo.melee() ? com.tnc.tnc.dungeon.mirror.MirrorSpellHand.owner((net.minecraft.server.level.ServerLevel)echo.level(),echo.getUUID()) : null;
         if (player == null) return;
+        var type=event.getSource().typeHolder().unwrapKey().map(k->k.location()).orElse(null);
+        if(type==null || !type.getNamespace().equals("spell_power") && !type.getNamespace().equals("spell_engine") && !type.getNamespace().equals("tnc") &&
+                !event.getSource().is(net.minecraft.tags.DamageTypeTags.WITCH_RESISTANT_TO)
+                && !type.getPath().contains("magic") && !type.getPath().equals("lightning_bolt"))return;
         LivingEntity victim = event.getEntity();
         if (victim == player || !WaterSpellRules.enemy(player, victim)) {
             return;

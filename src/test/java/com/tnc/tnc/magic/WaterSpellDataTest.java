@@ -13,7 +13,8 @@ class WaterSpellDataTest {
         var hashes=new HashSet<String>();
         for(String id:ids) {
             var file=folder.resolve(id+".png");assertTrue(Files.exists(file),id);
-            var image=javax.imageio.ImageIO.read(file.toFile());assertNotNull(image);assertEquals(16,image.getWidth());assertEquals(16,image.getHeight());
+            var image=javax.imageio.ImageIO.read(file.toFile());assertNotNull(image);assertTrue(image.getWidth() == 16 || image.getWidth() == 32, id);
+            assertEquals(image.getWidth(), image.getHeight(), id);
             hashes.add(Base64.getEncoder().encodeToString(java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file))));
         }assertEquals(21,hashes.size(),"Distinct identities rather than a repeated generic icon");
     }

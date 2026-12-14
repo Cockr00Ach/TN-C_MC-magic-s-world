@@ -31,6 +31,7 @@ public final class DarkSiphonMechanics {
         // Refresh this player's channel rather than stacking duplicate drains on recasts.
         player.serverLevel().getEntitiesOfClass(TNDarkDrainEntity.class,player.getBoundingBox().inflate(40),
                 e->e.casterId()==player.getId()).forEach(net.minecraft.world.entity.Entity::discard);
+        if(tier!=1)return;
         for(var victim:targets(player,tier)) {
             var drain=TNOrbEntities.DRAIN.get().create(player.serverLevel());
             if(drain==null)continue;

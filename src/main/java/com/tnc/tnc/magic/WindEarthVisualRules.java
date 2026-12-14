@@ -8,7 +8,6 @@ public final class WindEarthVisualRules {
     public record Spec(int kind, int tier, double radius, int life, boolean followsOwner, String effects) {}
     private static final Map<String, Spec> SPECS=Map.ofEntries(
         Map.entry("all_things_grow", new Spec(6, 4, 2.400D, 400, true, "minecraft:absorption,minecraft:regeneration,minecraft:resistance")),
-        Map.entry("earth_ball", new Spec(3, 2, 1.600D, 36, false, "")),
         Map.entry("earth_core_burst", new Spec(5, 5, 16.000D, 245, false, "tnc:gale_slow")),
         Map.entry("earth_flow", new Spec(5, 4, 13.000D, 245, false, "tnc:gale_slow")),
         Map.entry("earth_god_blessing", new Spec(6, 5, 2.650D, 500, true, "minecraft:absorption,minecraft:regeneration,minecraft:resistance")),
@@ -16,8 +15,6 @@ public final class WindEarthVisualRules {
         Map.entry("earth_prison", new Spec(6, 2, 1.900D, 240, true, "minecraft:absorption,minecraft:resistance")),
         Map.entry("earth_rift", new Spec(4, 4, 7.000D, 284, false, "minecraft:slowness")),
         Map.entry("earth_ring", new Spec(6, 1, 1.650D, 200, true, "minecraft:absorption,minecraft:resistance")),
-        Map.entry("earth_shot", new Spec(3, 1, 1.350D, 36, false, "")),
-        Map.entry("earth_spike", new Spec(4, 2, 4.500D, 204, false, "minecraft:slowness")),
         Map.entry("earth_stir", new Spec(4, 1, 4.000D, 164, false, "minecraft:slowness")),
         Map.entry("gale", new Spec(2, 1, 1.350D, 36, false, "tnc:gale_slow,tnc:gale_haste")),
         Map.entry("giant_gale", new Spec(2, 4, 2.100D, 48, false, "tnc:gale_slow,tnc:gale_haste")),
@@ -26,8 +23,6 @@ public final class WindEarthVisualRules {
         Map.entry("mire", new Spec(5, 3, 11.000D, 245, false, "tnc:gale_slow")),
         Map.entry("mud", new Spec(5, 1, 8.000D, 245, false, "tnc:gale_slow")),
         Map.entry("pit", new Spec(5, 2, 9.000D, 245, false, "tnc:gale_slow")),
-        Map.entry("rock_burst", new Spec(4, 3, 5.500D, 244, false, "minecraft:slowness")),
-        Map.entry("rock_cannon", new Spec(3, 3, 1.850D, 36, false, "")),
         Map.entry("rock_kingdom", new Spec(6, 3, 2.150D, 300, true, "minecraft:absorption,minecraft:resistance")),
         Map.entry("star_quake", new Spec(4, 5, 9.000D, 324, false, "minecraft:slowness")),
         Map.entry("super_wind_speed", new Spec(0, 4, 1.700D, 600, true, "tnc:wind_speed_iii,tnc:wind_power_ii")),

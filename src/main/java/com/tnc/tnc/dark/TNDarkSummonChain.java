@@ -115,8 +115,6 @@ public final class TNDarkSummonChain {
                     summon.scale(), summon.seconds(), spawned);
         }
 
-        level.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL,
-                caster.getX(), caster.getY() + 1.0D, caster.getZ(), 45, 1.0D, 0.8D, 1.0D, 0.05D);
         level.sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE,
                 caster.getX(), caster.getY() + 1.0D, caster.getZ(), 30, 1.2D, 0.7D, 1.2D, 0.04D);
         level.playSound(null, caster.getX(), caster.getY(), caster.getZ(),
@@ -137,8 +135,8 @@ public final class TNDarkSummonChain {
         for (int i = 0; i < count; i++) {
             double angle = Math.toRadians(caster.getYRot() + 40.0F)
                     + Math.PI * 2.0D * (offset + i) / Math.max(1, CAP);
-            double x = caster.getX() + Math.cos(angle) * RING;
-            double z = caster.getZ() + Math.sin(angle) * RING;
+            double x = caster.getX() + Math.cos(angle) * (tier==5?23:RING);
+            double z = caster.getZ() + Math.sin(angle) * (tier==5?23:RING);
             if (spawnOne(level, caster, tier, scale, seconds, x, caster.getY() + 0.9D, z)) {
                 spawned++;
             }
@@ -164,8 +162,6 @@ public final class TNDarkSummonChain {
         entity.setLifetime(seconds * 20);
         entity.moveTo(x, y, z, caster.getYRot(), 0.0F);
         level.addFreshEntity(entity);
-        level.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME,
-                x, y + 0.6D, z, 20, 0.4D, 0.5D, 0.4D, 0.03D);
         return true;
     }
 

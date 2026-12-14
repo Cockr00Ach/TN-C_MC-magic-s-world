@@ -68,6 +68,7 @@ public final class WaterCastFx {
     private static final float G_R = .95F, G_G = .74F, G_B = .30F;
     private static final float D_R = .02F, D_G = .10F, D_B = .28F;
 
+    private static final MultiBufferSource.BufferSource SEALS=MultiBufferSource.immediate(new BufferBuilder(4096));
     private static final MultiBufferSource.BufferSource BUFFERS =
             MultiBufferSource.immediate(new BufferBuilder(1 << 22));
     private static final RandomSource RANDOM = RandomSource.create();
@@ -450,6 +451,7 @@ public final class WaterCastFx {
         }
         if (any) {
             BUFFERS.endBatch(RenderType.lightning());
+            SEALS.endBatch();
         }
         if (!ghosts.isEmpty()) {
             boolean drew = false;
@@ -475,6 +477,7 @@ public final class WaterCastFx {
             }
             if (wisp) {
                 BUFFERS.endBatch(RenderType.lightning());
+            SEALS.endBatch();
             }
             if (drew) {
                 BUFFERS.endBatch(LeviathanGhostVisual.renderType());
@@ -509,6 +512,10 @@ public final class WaterCastFx {
         // 逆雨接管前戏：地面先湿、水线往天上收、头顶聚云。
         // 旧的地面潮汐阵 + 四系法阵整段还在下面（ENABLED 改成 false 就退回去），
         // 旁边的门/回声门和水渊兽残影不动——它们和"水往上走"不冲突。
+        if(tier==5 && (info.family()==Family.WAVE||info.family()==Family.BIND) && state!=null && state.playerCast){
+            AstralSeals.water(SEALS,pose,new Vec3(0,.055,0),UP,R*(.72+.28*formation(p)),time*.38,.22F+.57F*chargeGlow(p),5,true);
+            return;
+        }
         if (WaterReverseRain.ENABLED) {
             WaterReverseRain.draw(out, pose, tier, p, R, time);
             if (state != null && state.playerCast) {
@@ -523,7 +530,7 @@ public final class WaterCastFx {
         float alpha = .20F + .62F * glow;
 
         // 地面潮汐阵：同一套环／波纹／水滴母题；半径随读条张开一点。
-        WaterGeometry.seal(out, out, pose, new Vec3(0, .045, 0), UP, grown, time, alpha, tier);
+        AstralSeals.water(SEALS, pose, new Vec3(0, .045, 0), UP, grown, time, alpha, tier);
         WaterGeometry.disk(out, pose, new Vec3(0, .035, 0), UP, grown * .98,
                 D_R, D_G, D_B, alpha * .10F, 48);
 
@@ -550,7 +557,7 @@ public final class WaterCastFx {
         Vec3 mouth = new Vec3(0, TNWaterLeviathanEntity.MOUTH_HEIGHT, 0)
                 .add(look.scale(TNWaterLeviathanEntity.MOUTH_FORWARD));
         float alpha = .20F + .48F * chargeGlow(info.ratio());
-        WaterGeometry.seal(out, out, pose, mouth, look, 3.5 + info.tier() * .5,
+        AstralSeals.water(SEALS, pose, mouth, look, 3.5 + info.tier() * .5,
                 time * .8, alpha, info.tier());
         WaterGeometry.ringColor(out, pose, mouth, look, 3.8 + info.tier() * .5, .035,
                 W_R, W_G, W_B, .22F + .25F * chargeGlow(info.ratio()), 48);
@@ -903,7 +910,7 @@ public final class WaterCastFx {
 
         WaterGeometry.disk(out, pose, new Vec3(0, .04, 0), UP, R * (.80 + .08 * form),
                 D_R, D_G, D_B, a * .35F, 44);
-        WaterGeometry.seal(out, out, pose, new Vec3(0, sky, 0), UP, skyR, time, a, Math.min(4, tier));
+        AstralSeals.water(SEALS, pose, new Vec3(0, sky, 0), UP, skyR, time, a, Math.min(4, tier));
         WaterGeometry.ringColor(out, pose, new Vec3(0, sky, 0), UP, skyR * 1.03, .022,
                 C_R, C_G, C_B, .20F + .22F * glow, 48);
 
@@ -920,7 +927,7 @@ public final class WaterCastFx {
                     C_R, C_G, C_B, .18F + .18F * glow);
         }
         if (tier >= 5) {
-            WaterGeometry.seal(out, out, pose, new Vec3(0, sky + .2, 0), UP, skyR * .72,
+            AstralSeals.water(SEALS, pose, new Vec3(0, sky + .2, 0), UP, skyR * .72,
                     -time, a * .55F, 2);
         }
     }
@@ -940,8 +947,10 @@ public final class WaterCastFx {
             WaterGeometry.disk(out, pose, new Vec3(0, .05, 0), UP, R * (.5 + f * .5),
                     C_R, C_G, C_B, a * .35F, 40);
         }
-        if (tier >= 4) {
-            WaterGeometry.seal(out, out, pose, new Vec3(0, .06, 0), UP, R * (.7 + .3 * f),
+        if(tier==5&&(family==Family.WAVE||family==Family.BIND)){
+            AstralSeals.water(SEALS,pose,new Vec3(0,.06,0),UP,R*(.7+.3*f),age*.38,a*.36F,5,true);
+        }else if (tier >= 4) {
+            AstralSeals.water(SEALS, pose, new Vec3(0, .06, 0), UP, R * (.7 + .3 * f),
                     age, a * .35F, tier);
         }
     }

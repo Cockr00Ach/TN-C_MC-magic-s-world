@@ -1,7 +1,7 @@
 package com.tnc.tnc.magic;
 
 public final class DarkSiphonRules {
-    private static final double[] RANGES={5,7,10,14,18};
+    private static final double[] RANGES={14,7,10,14,18};
     private static final int[] TARGETS={2,3,4,5,6},STRANDS={1,2,3,4,5};
     public static final int BEADS=8;
     private DarkSiphonRules(){}

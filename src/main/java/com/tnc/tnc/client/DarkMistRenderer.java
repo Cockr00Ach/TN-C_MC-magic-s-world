@@ -41,7 +41,7 @@ public final class DarkMistRenderer extends EntityRenderer<DarkFogCloudEntity> {
         double r = entity.syncedRadius();
         return entity.distanceToSqr(x,y,z) < (r+128)*(r+128) && frustum.isVisible(
                 new AABB(entity.getX()-r,entity.getY()-.5,entity.getZ()-r,
-                        entity.getX()+r,entity.getY()+6,entity.getZ()+r));
+                        entity.getX()+r,entity.getY()+32,entity.getZ()+r));
     }
     @Override public void render(DarkFogCloudEntity entity, float yaw, float partial,
                                  PoseStack pose, MultiBufferSource buffers, int light) {
@@ -77,6 +77,13 @@ public final class DarkMistRenderer extends EntityRenderer<DarkFogCloudEntity> {
         //   同时这里改用会测深度的 {@code DARK}（原来是 NO_DEPTH_TEST 的 DARK_OVERLAY，
         //   那层天生"永远压在最上面"，也是"手一直看得见"的另一半原因 ✗）。
         renderHands(entity, pose, buffers, age, radius, tier, appear);
+        if(tier>=2&&!domain)Hollow.mist(LithicDraw.surface(pose,buffers,tier,age,appear),radius,tier);
+        if(tier==5&&!domain&&entity.level().getEntity(entity.syncedOwnerId()) instanceof net.minecraft.world.entity.player.Player){
+            pose.pushPose();
+            pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180-entity.getYRot()));
+            NetherDoors.draw(pose,buffers,entity.gateAge(partial),camera.length());
+            pose.popPose();
+        }
 
         VertexConsumer out=buffers.getBuffer(RenderType.entityTranslucent(vapor));
         float halfWidth=(float)Math.max(1.2,radius*(domain?.08:.38));

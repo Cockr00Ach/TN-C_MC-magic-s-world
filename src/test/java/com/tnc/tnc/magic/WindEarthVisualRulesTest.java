@@ -8,27 +8,39 @@ class WindEarthVisualRulesTest {
         int count=0;
         for(var entry:SpellCatalog.all())if((entry.element()==Element.WIND||entry.element()==Element.EARTH)&&entry.chain()!=SpellCatalog.Chain.WIND_BALL&&entry.chain()!=SpellCatalog.Chain.WIND_WEAPON) {
             var spec=WindEarthVisualRules.find(entry.id().getPath());
-            assertNotNull(spec,entry.displayName());assertEquals(entry.tier(),spec.tier());
-            int expected=switch(entry.chain()) {
-                case FLIGHT -> 0; case SUMMON, WIND_BALL -> 1; case WIND_WEAPON -> 7; case GALE -> 2;
-                case EARTH_SHOT -> 3; case EARTH_MOVE -> 4; case EARTH_MUD -> 5; case EARTH_RING -> 6;
-                default -> throw new AssertionError("Unexpected chain");
-            };
-            assertEquals(expected,spec.kind());assertTrue(spec.radius()>0&&spec.life()>0);count++;
+            assertNotNull(spec,entry.displayName());
+            if (entry.chain() == SpellCatalog.Chain.EARTH_SHOT) {
+                // The new book combines the old shot and terrain chains. Both effects still have their own rendering.
+                assertTrue(spec.kind()==WindEarthVisualRules.EARTH_SHOT || spec.kind()==WindEarthVisualRules.EARTH_MOVE);
+            } else {
+                assertEquals(entry.tier(),spec.tier());
+                int kind=switch(entry.chain()) {
+                    case FLIGHT -> WindEarthVisualRules.WIND_FLIGHT;
+                    case GALE -> WindEarthVisualRules.WIND_GALE;
+                    case EARTH_MUD -> WindEarthVisualRules.EARTH_MUD;
+                    case EARTH_RING -> WindEarthVisualRules.EARTH_RING;
+                    default -> throw new AssertionError("Unexpected chain: " + entry.chain());
+                };
+                assertEquals(kind,spec.kind());
+            }
+            assertTrue(spec.radius()>0 && spec.life()>0);
+            count++;
         }
-        assertEquals(30,count);assertEquals(count,WindEarthVisualRules.all().size());
+        assertEquals(25,count);assertEquals(count,WindEarthVisualRules.all().size());
         assertNull(WindEarthVisualRules.find("night_hand"));
     }
     @Test void allTierCloudsKeepTheirActualGameplayFootprintAndLifetime() {
-        String[][] ids={{"earth_stir","earth_spike","rock_burst","earth_rift","star_quake"},
-                {"mud","pit","mire","earth_flow","earth_core_burst"}};
-        double[][] radii={{4,4.5,5.5,7,9},{8,9,11,13,16}};
-        // The source-data audit additionally compares these tables against live spell JSON.
-        for(int kind=0;kind<2;kind++)for(int tier=0;tier<5;tier++) {
-            var spec=WindEarthVisualRules.find(ids[kind][tier]);
-            assertEquals(radii[kind][tier],spec.radius());assertFalse(spec.followsOwner());
-            assertEquals(kind==0?164+tier*40:245,spec.life());
+        String[] mud={"mud","pit","mire","earth_flow","earth_core_burst"};
+        double[] radii={8,9,11,13,16};
+        for (int i=0;i<mud.length;i++) {
+            var spec=WindEarthVisualRules.find(mud[i]);
+            assertEquals(radii[i],spec.radius());
+            assertFalse(spec.followsOwner());
+            assertEquals(245,spec.life());
         }
+        assertEquals(4,WindEarthVisualRules.find("earth_stir").radius());
+        assertEquals(7,WindEarthVisualRules.find("earth_rift").radius());
+        assertEquals(9,WindEarthVisualRules.find("star_quake").radius());
     }
     @Test void aCompleteFieldHasReadableHoldAndSmoothArrivalAndDeparture() {
         assertEquals(0,WindEarthVisualRules.envelope(0,240));

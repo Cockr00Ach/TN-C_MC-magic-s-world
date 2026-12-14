@@ -6,7 +6,7 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
-/** Non-colliding presentation; never edits terrain, attacks, or grants effects. */
+/** Non-colliding spell field. Mud applies movement control, the existing spell cloud owns damage. */
 public final class WindEarthVisualEntity extends Entity {
     private static final EntityDataAccessor<Integer> KIND=SynchedEntityData.defineId(WindEarthVisualEntity.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TIER=SynchedEntityData.defineId(WindEarthVisualEntity.class,EntityDataSerializers.INT);
@@ -27,6 +27,7 @@ public final class WindEarthVisualEntity extends Entity {
     public void configure(WindEarthVisualRules.Spec spec,LivingEntity owner) {
         entityData.set(KIND,spec.kind());entityData.set(TIER,spec.tier());entityData.set(LIFE,spec.life());
         entityData.set(RADIUS,(float)spec.radius());entityData.set(OWNER,owner.getId());
+        if(spec.kind()==4&&spec.tier()==4){entityData.set(RADIUS,29F);entityData.set(LIFE,92);}
         follows=spec.followsOwner();effects=spec.effects().isEmpty()?new String[0]:spec.effects().split(",");
         setPos(owner.position());setYRot(owner.getYRot());
     }
@@ -39,7 +40,7 @@ public final class WindEarthVisualEntity extends Entity {
     public double visualAge(float partial){return clock.phase(tickCount,partial,entityData.get(AGE),1);}
     @Override public void tick() {
         super.tick();if(level().isClientSide()) {
-            if(kind()>=3)EarthSpellParticles.tick(this);
+            if(kind()>=3&&!(kind()==4&&tier()==4))EarthSpellParticles.tick(this);
             return;
         }
         if(follows) {
@@ -54,6 +55,24 @@ public final class WindEarthVisualEntity extends Entity {
             }
             if(tickCount>3 && remaining==0){discard();return;}
             if(remaining>0)entityData.set(LIFE,(int)Math.min(Integer.MAX_VALUE,(long)tickCount+remaining));
+        }
+        if(kind()==5&&tier()>=2&&tier()<=4&&tickCount>=5&&tickCount%5==0&&level().getEntity(ownerId()) instanceof net.minecraft.server.level.ServerPlayer player){
+            double r=radius();
+            for(var target:level().getEntitiesOfClass(LivingEntity.class,getBoundingBox().inflate(r,2,r),
+                    e->com.tnc.tnc.magic.water.WaterSpellRules.enemy(player,e)&&e.onGround()&&e.position().subtract(position()).horizontalDistanceSqr()<r*r)){
+                var v=target.getDeltaMovement();
+                if(tier()==2){
+                    target.setDeltaMovement(v.x*.18,v.y,v.z*.18);
+                }else if(tier()==3){
+                    var delta=position().subtract(target.position()).multiply(1,0,1);
+                    target.setDeltaMovement(v.scale(.45).add(delta.normalize().scale(Math.min(.44,delta.length()*.12))));
+                }else{
+                    double wave=1.2*(target.getZ()-getZ())-tickCount*.165;
+                    if(Math.cos(wave)<.66)continue;
+                    target.push(0,.17,.66);
+                }
+                target.hurtMarked=true;
+            }
         }
         if(tickCount%10==0)entityData.set(AGE,tickCount);
         if(tickCount>life())discard();

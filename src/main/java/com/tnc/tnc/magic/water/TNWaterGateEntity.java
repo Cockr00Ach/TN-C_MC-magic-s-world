@@ -118,7 +118,7 @@ public final class TNWaterGateEntity extends Entity {
             return null;
         }
         gate.owner = player.getUUID();
-        gate.entityData.set(TIER, Math.max(4, tier));
+        gate.entityData.set(TIER, Math.max(1, Math.min(5,tier)));
         gate.entityData.set(PHASE, IDLE);
         gate.entityData.set(PHASE_START, 0);
         gate.entityData.set(TARGET_ID, -1);

@@ -89,7 +89,7 @@ public final class TNDarkHandMechanics {
     private static final int SKYFALL_TIER = 5;
 
     /** 天降同时落几只 ✓（作者："很多个大手"）。 */
-    private static final int SKYFALL_HANDS = 7;
+    private static final int SKYFALL_HANDS = 1;
 
     /** 天降：在瞄准点多大范围里找敌人（一只敌人落一只手 ✓）。 */
     private static final double SKYFALL_RADIUS = 12.0D;
@@ -203,16 +203,18 @@ public final class TNDarkHandMechanics {
     private static void skyfall(ServerPlayer player, ServerLevel level, int targetId, int tier) {
         Vec3 center = aimPointOf(player, targetId);
         List<LivingEntity> victims = victimsNear(level, player, center);
+        
         int spawned = 0;
         for (int i = 0; i < SKYFALL_HANDS; i++) {
             LivingEntity victim = i < victims.size() ? victims.get(i) : null;
             Vec3 landing = victim != null
                     ? groundNear(level, victim.position(), 3)
-                    : groundNear(level, ringPoint(center, i - victims.size()), 24);
+                    : groundNear(level, center, 24);
             TNNightGripEntity hand = create(level);
             if (hand == null) {
                 return;
             }
+            StoneScene.show(level,"tear",5,null,landing.add(0,26,0),88);
             hand.launchSkyfall(player, victim == null ? -1 : victim.getId(), tier, i, SKYFALL_HANDS, landing);
             level.addFreshEntity(hand);
             spawned++;

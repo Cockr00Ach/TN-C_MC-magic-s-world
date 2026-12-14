@@ -84,8 +84,8 @@ public final class TNLightChainMechanics {
             new Spell("light_radiance", 1, 8.0D, 20, 0.0D, TNEffects.LIGHT_RADIANCE, 12, false, false),
             new Spell("holy_light", 2, 10.0D, 30, 0.0D, TNEffects.LIGHT_HOLY, 14, false, false),
             new Spell("divine_light", 3, 12.0D, 30, 4.0D, TNEffects.LIGHT_DIVINE, 16, true, false),
-            new Spell("angel_descent", 4, 14.0D, 30, 6.0D, TNEffects.LIGHT_DESCENT, 18, false, false),
-            new Spell("angel_mercy", 5, 16.0D, 30, 10.0D, TNEffects.LIGHT_MERCY, 20, false, true),
+            new Spell("angel_descent", 4, 14.0D, 30, 24.0D, TNEffects.LIGHT_DESCENT, 18, false, false),
+            new Spell("angel_mercy", 5, 16.0D, 30, 32.0D, TNEffects.LIGHT_MERCY, 20, false, true),
     };
 
     /** 法阵存在时长（tick）：光耀的阵留得久一点（作者要给玩家看清 ✓）。 */
@@ -468,10 +468,10 @@ public final class TNLightChainMechanics {
             int ring = i / SUMMON_PER_RING;
             int inRing = Math.min(SUMMON_PER_RING, toSpawn - ring * SUMMON_PER_RING);
             int indexInRing = i - ring * SUMMON_PER_RING;
-            double radius = SUMMON_RING * (1.0D + ring * 0.9D);
+            double radius = (summon.tier()==5?11:summon.tier()==4?5:SUMMON_RING) * (1.0D + ring * 0.9D);
             double angle = Math.toRadians(caster.getYRot())
                     + (Math.PI * 2.0D * indexInRing) / Math.max(1, inRing);
-            summonOne(level, caster, summon,
+            summonOne(level, caster, summon, i,
                     caster.getX() + Math.cos(angle) * radius,
                     caster.getY() + 1.0D,
                     caster.getZ() + Math.sin(angle) * radius);
@@ -494,13 +494,14 @@ public final class TNLightChainMechanics {
     }
 
     /** 放下一只天使 ✓：档位 / 主人 / 寿命 / 血伤全在这里写进去 ✓。 */
-    private static void summonOne(ServerLevel level, LivingEntity caster, Summon summon,
+    private static void summonOne(ServerLevel level, LivingEntity caster, Summon summon, int slot,
                                   double x, double y, double z) {
         TNFightingAngelEntity angel = TNOrbEntities.FIGHTING_ANGEL.get().create(level);
         if (angel == null) {
             return;
         }
         angel.setTier(summon.tier());
+        angel.assignSlot(slot);
         angel.setScale(summon.scale());            // ★ 个头由法术定 ✓（不再等于档位 ✗）
         angel.setOwner(caster.getUUID());
         angel.setLifetime(summon.seconds() * 20);

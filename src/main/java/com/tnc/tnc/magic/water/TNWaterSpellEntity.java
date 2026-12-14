@@ -39,46 +39,8 @@ public final class TNWaterSpellEntity extends Entity {
     public static void cast(ServerPlayer player,ResourceLocation spell) {
         if(!spell.getNamespace().equals("tnc"))return;
         int tier=WaterSpellRules.tier(spell.getPath()); if(tier==0)return;
-        if(tier<=2) { bolt(player, tier,player.getEyePosition().add(player.getLookAngle().scale(.5)),player.getLookAngle().scale(tier==1?1.5:2));
-            WaterFx.muzzle(player.serverLevel(),player.getEyePosition().add(player.getLookAngle().scale(.5)),player.getLookAngle(),tier);return; }
-        // ★★ 2026-11-09 作者重做 t4/t5：「直接射一个太单调了」——
-        //   t4 龙啸 / t5 龙滅 不再当场放一根持续光柱 ✗，改成先挂一组**环绕法阵** ✓
-        //   （两个小阵绕着玩家转 20 秒 ✓），玩家打中敌人时那一圈法阵亮起来、
-        //   全部亮完再**一起**射出水波 ✓；t5 最后还要汇聚成一道巨大水波 ✓。
-        //   时间线在 WaterGateRules、状态机在 TNWaterGateEntity、画面在 TNWaterGateRenderer ✓。
-        if(tier>=4) {
-            TNWaterGateEntity.cast(player, tier);
-            WaterFx.aperture(player.serverLevel(), player.position().add(0, 1.15, 0),
-                    player.getLookAngle(), com.tnc.tnc.magic.water.WaterGateRules.sealRadius(tier));
-            return;
-        }
-        // One active large cast per player; repeated release cannot multiply drilling work.
-        for(var old:player.serverLevel().getEntitiesOfClass(TNWaterSpellEntity.class,player.getBoundingBox().inflate(128)))
-            if(player.getUUID().equals(old.owner))old.discard();
-        var cast=TNOrbEntities.WATER_SPELL.get().create(player.serverLevel());
-        if(cast==null)return;
-        cast.owner=player.getUUID();cast.entityData.set(TIER,tier);
-        cast.entityData.set(YAW,player.getYRot());cast.entityData.set(PITCH,player.getXRot());
-        LivingEntity target=tier==3?TNWaterFieldEntity.aimEnemy(player,48):null;
-        var aimWall=player.level().clip(new ClipContext(player.getEyePosition(),player.getEyePosition().add(player.getLookAngle().scale(48)),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,player));
-        cast.barrageAim=target!=null?target.getBoundingBox().getCenter():aimWall.getLocation();
-        Vec3 desired=player.getEyePosition().add(player.getLookAngle().scale(tier==3?-2:2)).add(0,tier==3?2.5:0,0);
-        if(tier==5) {
-            // The complete aperture must not start buried in the caster's own ground.
-            // 2026-10-10：法阵半径改成水柱半径的**一倍**（15 → 30 格 ✗）⇒ 这条抬高必须跟着按**法阵**
-            // 算 ✗，否则 30 格的大阵会有一半埋进地里 ✗。纯摆位 ✗：不碰破坏半径/伤害/时长 ✓。
-            double verticalRadius=WaterSpellRules.circleRadius(tier)*Math.sqrt(Math.max(0,1-player.getLookAngle().y*player.getLookAngle().y));
-            desired=desired.add(0,Math.max(0,verticalRadius-player.getEyeHeight()+.8-2*player.getLookAngle().y),0);
-        }
-        var obstacle=player.level().clip(new ClipContext(player.getEyePosition(),desired,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,player));
-        cast.setPos(obstacle.getType()==HitResult.Type.MISS?desired:obstacle.getLocation().subtract(desired.subtract(player.getEyePosition()).normalize().scale(.2)));
-        if(tier==5) {
-            Vec3 aim=aimWall.getType()==HitResult.Type.MISS?player.getEyePosition().add(player.getLookAngle().scale(96)):aimWall.getLocation();
-            Vec3 direction=aim.subtract(cast.position()).normalize();
-            cast.entityData.set(YAW,(float)Math.toDegrees(Math.atan2(-direction.x,direction.z)));
-            cast.entityData.set(PITCH,(float)-Math.toDegrees(Math.asin(direction.y)));
-        }
-        player.serverLevel().addFreshEntity(cast);
+        TNWaterGateEntity.cast(player,tier);
+        WaterFx.aperture(player.serverLevel(),player.position().add(0,1.15,0),player.getLookAngle(),WaterGateRules.sealRadius(tier));
     }
     public static boolean castBoss(com.tnc.tnc.boss.TNWaterLeviathanEntity caster,
                                    LivingEntity target, String spell) {

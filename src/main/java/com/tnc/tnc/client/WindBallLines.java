@@ -112,9 +112,9 @@ public final class WindBallLines {
             for (int k = 0; k <= segments; k++) {
                 double local = k / (double) segments;
                 double u = from + (to - from) * local;            // 0 ＝ 底、1 ＝ 顶 ✓
-                double r = radius * (narrow + (wide - narrow) * u);
-                double theta = spin + phase + drift * u + localTurns * Math.PI * 2.0D * local;
-                double y = radius * VORTEX_HEIGHT * (u - 0.5D);
+                double latitude=(u-.5)*Math.PI; double compression=.54+.46*(1-((spin*.22+i*.137)%1+1)%1); double r=radius*compression*Math.cos(latitude);
+                double theta=phase+drift*u+.48*Math.sin(spin*.45+phase)+u*1.25;
+                double y=radius*compression*Math.sin(latitude);
                 double wob = 1.0D + wobble * Math.sin(u * 7.0D + phase * 3.0D);
                 points[k][0] = Math.cos(theta) * r * wob;
                 points[k][1] = y;

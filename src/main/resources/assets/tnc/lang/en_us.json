@@ -1083,5 +1083,6 @@
   "entity.tnc.leatherworker": "Stoneanvil Leatherworker",
   "entity.tnc.porter": "Stoneanvil Porter",
   "entity.tnc.rivet_smith": "Stoneanvil Rivet Smith",
-  "block.tnc.dwarf_workbench": "Dwarven Workshop Bench"
+  "block.tnc.dwarf_workbench": "Dwarven Workshop Bench",
+  "effect.tnc.earth_aegis": "Earthbound Aegis"
 }

@@ -52,4 +52,10 @@ public class TNFightingAngelRenderer extends GeoEntityRenderer<TNFightingAngelEn
         float s = (float) animatable.scale();
         poseStack.scale(s, s, s);
     }
+
+    @Override public void render(TNFightingAngelEntity e,float yaw,float partial,PoseStack pose,net.minecraft.client.renderer.MultiBufferSource buffers,int light){
+        if(e.isInvisible())return;
+        com.tnc.tnc.client.ChoirArt.angel(pose,buffers,e.tier(),e.scale()*2.5*(e.tier()==5?2.5:1),
+            e.tickCount+partial+(e.getId()%19)*2.3F,yaw,e.choirMotion(partial),false);
+    }
 }

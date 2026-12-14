@@ -1,7 +1,7 @@
 {
   "school": "LIGHTNING",
   "group": "orb",
-  "range": 40.0,
+  "range": 0,
   "learn": {
     "tier": 2,
     "level_cost_per_tier": 5,
@@ -27,83 +27,25 @@
   },
   "release": {
     "target": {
-      "type": "PROJECTILE",
-      "projectile": {
-        "launch_properties": {
-          "velocity": 1.1
-        },
-        "projectile": {
-          "homing_angle": 0.8,
-          "client_data": {
-            "travel_particles": [
-              {
-                "particle_id": "spell_engine:electric_arc_a",
-                "shape": "CIRCLE",
-                "rotation": "LOOK",
-                "origin": "CENTER",
-                "count": 3,
-                "min_speed": 0.0,
-                "max_speed": 0.15
-              },
-              {
-                "particle_id": "spell_engine:electric_arc_b",
-                "shape": "SPHERE",
-                "rotation": "LOOK",
-                "origin": "CENTER",
-                "count": 3,
-                "min_speed": 0.05,
-                "max_speed": 0.4
-              }
-            ],
-            "model": {
-              "model_id": "tnc:projectile/lightingball",
-              "light_emission": "RADIATE",
-              "scale": 4.79
-            }
-          }
-        }
-      }
+      "type": "SELF"
     },
-    "animation": "spell_engine:one_handed_projectile_release",
-    "sound": {
-      "id": "spell_engine:generic_lightning_release"
-    }
+    "animation": "spell_engine:one_handed_area_release"
   },
   "impact": [
     {
       "action": {
-        "type": "DAMAGE",
-        "damage": {
-          "spell_power_coefficient": 1.8,
-          "knockback": 0.4
+        "type": "STATUS_EFFECT",
+        "status_effect": {
+          "effect_id": "tnc:orbiting_thunder_orb",
+          "duration": 20,
+          "amplifier": 1,
+          "show_particles": false
         }
-      },
-      "particles": [
-        {
-          "particle_id": "spell_engine:electric_arc_b",
-          "shape": "SPHERE",
-          "origin": "CENTER",
-          "count": 10,
-          "min_speed": 0.2,
-          "max_speed": 0.8
-        },
-        {
-          "particle_id": "spell_engine:electric_arc_a",
-          "shape": "SPHERE",
-          "origin": "CENTER",
-          "count": 4,
-          "min_speed": 0.3,
-          "max_speed": 1.1
-        }
-      ],
-      "sound": {
-        "id": "entity.lightning_bolt.impact",
-        "volume": 0.6
       }
     }
   ],
   "cost": {
     "exhaust": 0.0,
-    "cooldown_duration": 2.0
+    "cooldown_duration": 8
   }
 }

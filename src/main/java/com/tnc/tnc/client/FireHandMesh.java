@@ -12,8 +12,8 @@ public final class FireHandMesh {
     private final List<Quad> quads=new ArrayList<>(2300);
     private final double age,heat,pulse,fade;
     private final FireFlamePalette.Palette palette;
-    private final boolean ghost;
-    private FireHandMesh(double age,double heat,int tier){palette=FireFlamePalette.forTier(tier);ghost=tier==4;this.age=age;this.heat=Math.max(0,Math.min(1,heat/100));pulse=FireHandPose.pulse(age);fade=smooth(age/6)*(1-smooth((age-67)/9));}
+    private final boolean ghost,giant;
+    private FireHandMesh(double age,double heat,int tier){palette=tier==5?new FireFlamePalette.Palette(0x510e21,0xdf310b,0xffa315,0xfff9ad,1.15F):FireFlamePalette.forTier(tier);ghost=tier==4;giant=tier==5;this.age=age;this.heat=Math.max(0,Math.min(1,heat/100));pulse=FireHandPose.pulse(age);fade=giant?1-smooth((age-68)/8):smooth(age/6)*(1-smooth((age-67)/9));}
     public static List<Quad> build(double age,double heat,boolean aerial){return build(age,heat,aerial,3);}
     public static List<Quad> build(double age,double heat,boolean aerial,boolean blueGhost){return build(age,heat,aerial,blueGhost?4:3);}
     public static List<Quad> build(double age,double heat,boolean aerial,int tier){FireHandMesh m=new FireHandMesh(age,heat,tier);m.hand();if(aerial)m.feed();return m.quads;}
@@ -34,6 +34,14 @@ public final class FireHandMesh {
     private void skin(V a,V b,V c,V d,double seed){
         V center=a.add(b).add(c).add(d).mul(.25);double flow=.5+.5*Math.sin(center.y()*10-age*.23*palette.motion()+center.x()*3+seed);
         double grain=noise(center),seam=Math.pow(Math.max(0,1-Math.abs(Math.sin(grain*2.6+seed*.17))),8);
+        if(giant){
+            V normal=b.sub(a).cross(d.sub(a)).unit();
+            double lit=.5+.5*(normal.x()*.46+normal.y()*.76+normal.z()*.44);
+            double magma=.5+.5*Math.sin(center.y()*7-age*.24+grain*.9);
+            double vein=Math.pow(Math.max(0,1-Math.abs(Math.sin(1.7*grain+center.y()*3))),5);
+            add(a,b,c,d,hot(.075+.28*lit+.25*magma+.52*vein+.13*pulse,1),Layer.STRUCTURE);
+            return;
+        }
         boolean island=grain+Math.sin(seed*1.37)>.18&&seam<.45;
         add(a,b,c,d,hot(.20+heat*.13+pulse*.17+flow*.14+seam*.36,(island?.07:.22)+flow*.10+pulse*.055),Layer.PLASMA);
         if(Math.sin(seed*17.13)>.72){
@@ -80,6 +88,12 @@ public final class FireHandMesh {
     }
     private void digit(V[] joints,int digit){
         double radius=digit==4?.222:1.35*(digit==1?.145:digit==3?.115:.135);
+        if(giant){
+            for(int i=0;i<4;i++){
+                double r=radius*(i==0?1.10:i==1?1.07:i==2?.97:.79);
+                ellipsoid(joints[i],v(r,r,r),10,6,101+digit*7+i);
+            }
+        }
         for(int segment=0;segment<3;segment++){
             V a=joints[segment],b=joints[segment+1];V[] centers=new V[5];double[] r=new double[5];
             for(int i=0;i<5;i++){double t=i/4.;centers[i]=a.mix(b,t);r[i]=radius*(segment==0?1.05:segment==1?.94:.76)*(1+.11*Math.sin(t*Math.PI*2));}tube(centers,r,10,.83,30+digit*4+segment);
@@ -94,7 +108,7 @@ public final class FireHandMesh {
         for(int i=0;i<6;i++){double t=i/5.;spine[i]=root.add(v(Math.sin(time-t*3.4)*t*.19,t*height*(1+.23*pulse+.15*heat),Math.cos(time*.83-t*4)*t*.13));}
         for(int side=0;side<2;side++)for(int i=0;i<5;i++){
             double t=i/5.,next=(i+1)/5.,flutter=.67+.33*Math.sin(time*1.7+i*1.9);V direction=side==0?v(1,0,.26):v(.22,0,1),a=direction.mul(width*(1-t)*flutter),b=direction.mul(width*(1-next)*flutter);
-            add(spine[i].sub(a),spine[i].add(a),spine[i+1].add(b),spine[i+1].sub(b),hot(.48-.26*t+.19*pulse,(.16+.08*heat)*(1-t)),Layer.CORONA);
+            add(spine[i].sub(a),spine[i].add(a),spine[i+1].add(b),spine[i+1].sub(b),hot((giant?.86:.48)-.26*t+.19*pulse,((giant?.43:.16)+.08*heat)*(1-t)),Layer.CORONA);
             if(i==3){V branch=spine[i].add(v(Math.sin(time)*.12,.18,Math.cos(time)*.12));add(spine[i].sub(a.mul(.5)),spine[i].add(a.mul(.5)),branch,branch,hot(.66,.12),Layer.CORONA);}
         }
     }
