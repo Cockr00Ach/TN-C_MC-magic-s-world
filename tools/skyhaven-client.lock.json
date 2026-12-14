@@ -48,6 +48,14 @@
       "sha256": "bb89b1fc54687d4147a837fb2e3c3f7261a13bee51819761e9b6a91cb7915965",
       "url": "https://cdn.modrinth.com/data/R6NEzAwj/versions/VMHXIk50/ComplementaryUnbound_r5.8.1.zip",
       "size": 546928
+    },
+    {
+      "id": "projectmach",
+      "folder": "mods",
+      "name": "ProjecT-MACH-1.20.1-forge-1.1.9.jar",
+      "sha256": "b805a2da7964d6cac8ef87e687486f67912f8c4e177fde4878f6e58c423af06d",
+      "url": "https://mediafilez.forgecdn.net/files/10246/711/ProjecT-MACH-1.20.1-forge-1.1.9.jar",
+      "size": 21742190
     }
   ]
 }

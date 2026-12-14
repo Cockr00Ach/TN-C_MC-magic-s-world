@@ -1,4 +1,4 @@
-﻿# Synchronize the pinned Forge client profile. Run with Windows PowerShell 5.1 or PowerShell 7.
+# Synchronize the pinned Forge client profile. Run with Windows PowerShell 5.1 or PowerShell 7.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$GameDir,
@@ -12,6 +12,7 @@ $utf8 = New-Object Text.UTF8Encoding($false)
 $profile = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'skyhaven-client.lock.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $release = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'tnc-client-release.lock.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $entries = @($profile.entries) + @($release.entry)
+if ($release.addons) { $entries += @($release.addons) }
 $root = (Get-Item -LiteralPath $GameDir).FullName
 if (-not [IO.Directory]::Exists((Join-Path $root 'mods'))) { throw "Expected an existing game directory with mods: $root" }
 $managedNames = @{}
