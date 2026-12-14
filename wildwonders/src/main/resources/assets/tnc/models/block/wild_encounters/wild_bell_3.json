@@ -1,0 +1,1 @@
+{"loader":"tnc:botanical_mesh","render_type":"minecraft:cutout","ambientocclusion":false,"textures":{"plant":"tnc:block/wild_encounters/wild_bell","particle":"tnc:block/wild_encounters/wild_bell"},"geometry":"tnc:botanical_meshes/wild_encounters/wild_bell_3.json"}

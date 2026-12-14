@@ -1,0 +1,1 @@
+{"loader":"tnc:botanical_mesh","render_type":"minecraft:cutout","ambientocclusion":false,"textures":{"plant":"tnc:block/wild_encounters/wild_glider","particle":"tnc:block/wild_encounters/wild_glider"},"geometry":"tnc:botanical_meshes/wild_encounters/wild_glider_1.json"}

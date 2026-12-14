@@ -28,15 +28,15 @@ public final class MechCombat {
         RouteChargeLedger.get(p.serverLevel()).sync(stack);
     }
     public static boolean fire(ServerPlayer p){
-        var stack=suit(p);if(stack.isEmpty()||!(p.getUseItem().getItem() instanceof RouteAccessory gun)||gun.kind!=RouteAccessory.Kind.GUN)return false;var tag=stack.getOrCreateTag();long now=now(p);boolean over=tag.getLong("MechOverdrive")>now;
+        var stack=suit(p);if(stack.isEmpty()||!(p.getUseItem().getItem() instanceof RouteAccessory gun)||gun.kind!=RouteAccessory.Kind.GUN)return false;var tag=stack.getOrCreateTag();long now=now(p);
         if(tag.getLong("MechVent")>now)return false;
-        if(now-tag.getLong("MechLastShot")<MechRules.shotPeriod(over))return true;
-        if(!RouteChargeLedger.get(p.serverLevel()).spend(stack,MechRules.shotCost(over)))return false;
-        int element=Math.floorMod(tag.getInt("MechElement"),7);tag.putLong("MechLastShot",now);p.getUseItem().getOrCreateTag().putLong("MechFiring",now);p.getUseItem().getOrCreateTag().putInt("MechElement",element);tag.putInt("MechHeat",MechRules.nextHeat(tag.getInt("MechHeat"),over));
+        if(now-tag.getLong("MechLastShot")<MechRules.SHOT_PERIOD)return true;
+        if(!RouteChargeLedger.get(p.serverLevel()).spend(stack,MechRules.SHOT_COST))return false;
+        int element=Math.floorMod(tag.getInt("MechElement"),7);tag.putLong("MechLastShot",now);p.getUseItem().getOrCreateTag().putLong("MechFiring",now);p.getUseItem().getOrCreateTag().putInt("MechElement",element);tag.putInt("MechHeat",MechRules.nextHeat(tag.getInt("MechHeat")));
         Vec3 direction=p.getLookAngle(),from=p.getEyePosition(),to=from.add(direction.scale(64));
         var wall=p.serverLevel().clip(new ClipContext(from,to,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));to=wall.getLocation();
         var hit=ProjectileUtil.getEntityHitResult(p,from,to,p.getBoundingBox().expandTowards(direction.scale(64)).inflate(1),e->canHit(p,e),from.distanceToSqr(to));
-        if(hit!=null&&hit.getEntity() instanceof LivingEntity victim){to=hit.getLocation();victim.invulnerableTime=Math.min(victim.invulnerableTime,1);float damage=over?6:4.5f;if(element==4)damage+=2;
+        if(hit!=null&&hit.getEntity() instanceof LivingEntity victim){to=hit.getLocation();victim.invulnerableTime=Math.min(victim.invulnerableTime,1);float damage=4.5f;if(element==4)damage+=2;
             if(victim.hurt(p.damageSources().indirectMagic(p,p),damage)){
                 if(element==0)victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,50,1));
                 if(element==1)victim.setSecondsOnFire(3);
@@ -52,15 +52,16 @@ public final class MechCombat {
     }
     public static boolean canHit(ServerPlayer p,Entity e){return e instanceof LivingEntity&&e.isAlive()&&e.isPickable()&&e!=p&&!p.isAlliedTo(e)&&!(e instanceof AbstractVillager)&&!(e instanceof TamableAnimal pet&&pet.isTame())&&(!(e instanceof Player other)||p.server.isPvpAllowed()&&p.canHarmPlayer(other))&&!(e.getType().getCategory()==MobCategory.MISC);}
     public static boolean activate(ServerPlayer p,MechNetwork.Action action){
+        if(action==MechNetwork.Action.OVERDRIVE)return false;
         var stack=suit(p);if(stack.isEmpty()||!p.isAlive()||p.isSpectator())return false;var tag=stack.getOrCreateTag();long now=now(p);String key="MechCooldown"+action.name();if(tag.getLong(key)>now)return false;
-        int cost=switch(action){case DASH->150;case SHIELD->200;case OVERDRIVE->1000;case NOVA->800;};
+        int cost=switch(action){case DASH->150;case SHIELD->200;case OVERDRIVE->throw new IllegalStateException();case NOVA->800;};
         if(!RouteChargeLedger.get(p.serverLevel()).spend(stack,cost)){p.displayClientMessage(Component.literal("机铠储魔不足"),true);return false;}
-        int cooldown=switch(action){case DASH->100;case SHIELD->240;case OVERDRIVE->600;case NOVA->400;};tag.putLong(key,now+cooldown);
+        int cooldown=switch(action){case DASH->100;case SHIELD->240;case OVERDRIVE->throw new IllegalStateException();case NOVA->400;};tag.putLong(key,now+cooldown);
         int element=Math.floorMod(tag.getInt("MechElement"),7);
         switch(action){
             case DASH->{var look=p.getLookAngle();p.setDeltaMovement(look.x*1.65,Math.max(.2,Math.min(.8,look.y*1.4)),look.z*1.65);p.hurtMarked=true;tag.putLong("MechBoost",now+35);}
             case SHIELD->tag.putLong("MechShield",now+160);
-            case OVERDRIVE->tag.putLong("MechOverdrive",now+160);
+            case OVERDRIVE->throw new IllegalStateException();
             case NOVA->{for(var target:p.serverLevel().getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(6),e->e instanceof Monster&&canHit(p,e))){target.hurt(p.damageSources().indirectMagic(p,p),12);double dx=target.getX()-p.getX(),dz=target.getZ()-p.getZ();target.knockback(1.3,-dx,-dz);}}
         }
         MechNetwork.fx(p,p.position().add(0,1,0),p.position().add(0,1,0),element,action.ordinal()+1);

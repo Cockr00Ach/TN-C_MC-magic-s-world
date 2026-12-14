@@ -11,7 +11,7 @@
     "WhisperQuestDumpMixin",
     "WhisperSyncDumpMixin",
     "WhisperClientDumpMixin",
-    "StatusBarBarsMixin"
+    "StatusBarBarsMixin", "SkyFlightTravelMixin", "MachDriveCompatibilityMixin"
   ],
   "client": [
     "BronzeHandInvoker",
@@ -22,7 +22,7 @@
     "OpeningHeldItemMixin",
     "SkyhavenVoxyImportMixin",
     "OpeningPlayerPoseMixin",
-    "EchoPlayerPoseMixin"
+    "EchoPlayerPoseMixin", "SkyFlightPoseMixin", "MachBoostKeyMixin"
   ],
   "injectors": {
     "defaultRequire": 0

@@ -1,0 +1,1 @@
+{"loader":"tnc:botanical_mesh","textures":{"plant":"tncwonders:block/fauna/oasis_turtle","particle":"tncwonders:block/fauna/oasis_turtle"},"geometry":"tncwonders:botanical_meshes/fauna/oasis_turtle_2.json","ambientocclusion":false,"render_type":"minecraft:cutout"}

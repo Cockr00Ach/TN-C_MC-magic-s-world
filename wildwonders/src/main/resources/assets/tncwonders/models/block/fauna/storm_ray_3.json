@@ -1,0 +1,1 @@
+{"loader":"tnc:botanical_mesh","textures":{"plant":"tncwonders:block/fauna/storm_ray","particle":"tncwonders:block/fauna/storm_ray"},"geometry":"tncwonders:botanical_meshes/fauna/storm_ray_3.json","ambientocclusion":false,"render_type":"minecraft:cutout"}

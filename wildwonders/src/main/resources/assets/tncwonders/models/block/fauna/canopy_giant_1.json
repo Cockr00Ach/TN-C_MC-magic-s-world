@@ -1,0 +1,1 @@
+{"loader":"tnc:botanical_mesh","textures":{"plant":"tncwonders:block/fauna/canopy_giant","particle":"tncwonders:block/fauna/canopy_giant"},"geometry":"tncwonders:botanical_meshes/fauna/canopy_giant_1.json","ambientocclusion":false,"render_type":"minecraft:cutout"}

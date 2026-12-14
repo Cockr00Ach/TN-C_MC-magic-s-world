@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+[[mods]]
+modId="tncanimals"
+version="1.0.0"
+displayName="TN-C 魔法动物"
+displayTest="IGNORE_ALL_VERSION"
+description="TN-C 的客户端骨骼动画与像素外观"
+[[dependencies.tncanimals]]
+modId="tnc"
+mandatory=true
+versionRange="[0,)"
+ordering="AFTER"
+side="CLIENT"
+[[dependencies.tncanimals]]
+modId="tncwonders"
+mandatory=false
+versionRange="[0,)"
+ordering="AFTER"
+side="CLIENT"
+[[dependencies.tncanimals]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="CLIENT"

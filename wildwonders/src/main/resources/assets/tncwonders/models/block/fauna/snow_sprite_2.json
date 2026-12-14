@@ -1,0 +1,1 @@
+{"loader":"tnc:botanical_mesh","textures":{"plant":"tncwonders:block/fauna/snow_sprite","particle":"tncwonders:block/fauna/snow_sprite"},"geometry":"tncwonders:botanical_meshes/fauna/snow_sprite_2.json","ambientocclusion":false,"render_type":"minecraft:cutout"}

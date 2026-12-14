@@ -1,0 +1,1 @@
+{"loader":"tnc:botanical_mesh","textures":{"plant":"tncwonders:block/fauna/cloud_sheep","particle":"tncwonders:block/fauna/cloud_sheep"},"geometry":"tncwonders:botanical_meshes/fauna/cloud_sheep_0.json","ambientocclusion":false,"render_type":"minecraft:cutout"}
