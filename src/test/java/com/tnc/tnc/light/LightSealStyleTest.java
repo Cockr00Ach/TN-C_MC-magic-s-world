@@ -34,8 +34,8 @@ class LightSealStyleTest {
                     "TNMagicCircleRenderer 必须认识 " + style
                             + "，否则新阵会掉进雷法默认渲染/贴图 ✗");
         }
-        assertTrue(renderer.contains("ElementSealRenderer.render"),
-                "光阵必须交给 ElementSealRenderer");
+        assertTrue(renderer.contains("StoneArt.holy"),
+                "四种光阵使用新版神圣光阵图层");
     }
 
     @Test void lightBeamSealsUseTheLightStylesOnly() throws Exception {
