@@ -26,6 +26,8 @@ final class OriginScreen extends Screen {
     private static final ResourceLocation ROWS = ResourceLocation.fromNamespaceAndPath("tncmenu","textures/rows.png");
     private static final ResourceLocation GLINT = ResourceLocation.fromNamespaceAndPath("tncmenu","textures/glint.png");
     private final Button[] buttons = new Button[5];
+    private final float[] illumination = new float[5];
+    private long previousTime;
     private static long started = -1;
     private static boolean finished;
     private final String[] versions = {"Minecraft "+SharedConstants.getCurrentVersion().getName(),
@@ -102,11 +104,26 @@ final class OriginScreen extends Screen {
             g.setColor(1,1,1,alpha*(i<3?.94f:.72f));
             g.blit(GLINT,x-r,y-r,r*2,r*2,0f,0f,96,96,96,96);
         }
+        float step=Math.min(1f,(now-previousTime)/160f);
+        previousTime=now;
         for(int i=0;i<buttons.length;i++){
             Button b=buttons[i];
-            boolean hot=finished && b.active && (b.isFocused() || b.isMouseOver(mx,my));
+            boolean hot=finished && b.active && (minecraft.getLastInputType().isKeyboard()
+                    ? b.isFocused() : b.isMouseOver(mx,my));
+            float u=illumination[i]=Math.max(0,Math.min(1,illumination[i]+(hot?step:-step)));
+            float glow=u*u*(3-2*u);
+            int y=368+i*48;
             g.setColor(1,1,1,b.active?1f:.6f);
-            g.blit(ROWS,448,344+i*48,384,48,0f,(i+(hot?5:0))*144f,1152,144,1152,1440);
+            g.blit(ROWS,448,y-24,384,48,0f,i*144f,1152,144,1152,1440);
+            if(glow>0) {
+                g.setColor(1,1,1,glow);
+                g.blit(ROWS,448,y-24,384,48,0f,(i+5)*144f,1152,144,1152,1440);
+                float sparkle=(float)(.66+.28*Math.sin(time*3.4));
+                g.setColor(.92f,.88f,1,glow*sparkle);
+                for(int x:new int[]{512,768}) {
+                    g.blit(GLINT,x-13,y-13,26,26,0f,0f,96,96,96,96);
+                }
+            }
         }
         g.setColor(1,1,1,1);
         RenderSystem.disableBlend();
