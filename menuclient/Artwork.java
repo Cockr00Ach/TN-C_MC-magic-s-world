@@ -64,73 +64,44 @@ class Artwork {
                 new Color[]{new Color(255,200,116,0),ivory,new Color(255,200,116,0)}));
             g.setStroke(new BasicStroke(1f));g.drawLine(-120,-18,120,-18);g.drawLine(-120,18,120,18);
         }
-        var v=font.createGlyphVector(g.getFontRenderContext(),title);
         if(font.canDisplayUpTo(title)!=-1) throw new IllegalArgumentException(title);
-        var lettering=new Path2D.Double();
-        int count=v.getNumGlyphs();
-        double cursor=0;
-        for(int i=0;i<count;i++){
-            var glyph=v.getGlyphOutline(i);
-            var box=glyph.getBounds2D();
-            double w=i==0?34:i==count-1?30:25;
-            double h=i==0?27:i==count-1?24:i%2==1?20.5:22;
-            if(count==2) w+=4;
-            var tr=AffineTransform.getTranslateInstance(cursor+w/2,i==0?-.5:i%2==1?.5:-.35);
-            tr.shear(-.19,0);
-            tr.rotate(Math.toRadians(i==0?-6:i==count-1?-3:-1));
-            tr.scale(w/box.getWidth(),h/box.getHeight());
-            tr.translate(-box.getCenterX(),-box.getCenterY());
-            lettering.append(tr.createTransformedShape(glyph),false);
-            cursor+=w+2;
+        var run=font.createGlyphVector(g.getFontRenderContext(),title);
+        var word=new Path2D.Double();
+        for(int i=0;i<run.getNumGlyphs();i++){
+            var tr=AffineTransform.getTranslateInstance(i*.85,0);
+            word.append(tr.createTransformedShape(run.getGlyphOutline(i)),false);
         }
-        var extent=lettering.getBounds2D();
-        double sx=Math.min(1,163/extent.getWidth()),sy=25/extent.getHeight();
-        var fit=AffineTransform.getScaleInstance(sx,sy);
-        fit.translate(-extent.getCenterX(),-extent.getCenterY()-.5);
-        Shape path=fit.createTransformedShape(lettering);
-        double edge=extent.getWidth()*sx/2;
+        var bounds=word.getBounds2D();
+        var path=AffineTransform.getTranslateInstance(-bounds.getCenterX(),-bounds.getCenterY())
+                .createTransformedShape(word);
         for(int side:new int[]{-1,1}){
-            var original=g.getTransform();g.scale(side,side);
-            double x=edge+11;
-            g.translate(x,0);
-            g.setPaint(new GradientPaint(0,0,ivory,(float)(117-x),0,new Color(251,174,65,38)));
-            var wing=new Path2D.Double();
-            wing.moveTo(-27,6);wing.curveTo(-13,15,-2,8,6,3);
-            wing.quadTo(13,-1,117-x,-2);
-            wing.quadTo(14,-3,5,2);wing.curveTo(-3,6,-9,12,-27,6);
-            g.fill(wing);
-            g.setStroke(new BasicStroke(.48f));
-            g.draw(new CubicCurve2D.Double(-19,10,-4,16,1,1,115-x,1));
-            g.draw(diamond(0,0,7,5));
-            flare(g,0,0,10,new Color(255,167,35,152));
-            g.setColor(ivory);g.fill(star(0,0,7,8));g.fill(star(11,-4,1.6,2.3));
-            g.setTransform(original);
+            var h=(Graphics2D)g.create();
+            h.scale(side,1);
+            double start=bounds.getWidth()/2+13;
+            h.translate(start,0);
+            h.setPaint(new GradientPaint(0,0,new Color(0xf4d79b),(float)(115-start),0,new Color(244,215,155,0)));
+            h.fill(star(1,0,2,2.5));
+            h.fill(star(7,0,1,1));
+            h.dispose();
             if(hover){
                 flare(g,128*side,0,19,new Color(203,121,255,210));
                 g.setColor(ivory);g.fill(star(128*side,0,4,6));
                 g.fill(star(110*side,-10,2,3));
             }
         }
-        var raised=(Graphics2D)g.create();
-        raised.translate(-.55,1.4);
-        raised.setColor(new Color(0x040619));raised.setStroke(new BasicStroke(2.2f,1,1));
-        raised.draw(path);raised.fill(path);
-        raised.translate(.18,-.52);
-        raised.setColor(new Color(0x944016));raised.setStroke(new BasicStroke(1.1f,1,1));
-        raised.draw(path);raised.fill(path);raised.dispose();
-        g.setColor(new Color(0xffdf91));g.setStroke(new BasicStroke(.75f,1,1));g.draw(path);
-        g.setPaint(new LinearGradientPaint(-2,-13,2,13,new float[]{0,.18f,.44f,.50f,.72f,.93f,1},
-                new Color[]{new Color(0xffb748),ivory,Color.WHITE,new Color(hover?0xffdf82:0xda812b),
-                        new Color(0xffce60),ivory,new Color(0xf59624)}));
-        g.fill(path);
-        flare(g,(float)-edge+12,-10,9,new Color(255,175,57,135));
-        g.setColor(Color.WHITE);g.fill(star(-edge+12,-9,5,4.6));
+        g.translate(0,.9);
+        g.setStroke(new BasicStroke(1.2f,1,1));g.setColor(new Color(0x070b1b));
+        g.draw(path);g.fill(path);g.translate(0,-.9);
+        var light=new Color(0xffecb1);
+        g.setPaint(new LinearGradientPaint(0,-10,0,10,new float[]{0,.37f,.77f,1},
+                new Color[]{light,Color.WHITE,new Color(0xf4b96b),light}));
+        g.setStroke(new BasicStroke(.18f,1,1));g.draw(path);g.fill(path);
     }
     public static void main(String[] args)throws Exception {
         var enamel=ImageIO.read(new File("art/enchanted.png"));
         icon(16);icon(32);
         String[] labels={"单人游戏","多人游戏","模组与资源包","选项","退出游戏"};
-        var font=Font.createFont(Font.TRUETYPE_FONT,new File("C:/Windows/Fonts/STXINWEI.TTF")).deriveFont(Font.PLAIN,23f);
+        var font=Font.createFont(Font.TRUETYPE_FONT,new File("C:/Windows/Fonts/STXINGKA.TTF")).deriveFont(Font.PLAIN,24f);
         var img=new BufferedImage(384*3,48*10*3,2);
         for(int i=0;i<10;i++){
             var g=draw(img);g.scale(3,3);g.translate(192,24+48*i);

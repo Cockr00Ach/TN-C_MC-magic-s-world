@@ -4,7 +4,7 @@
 
 ## 构建与安装
 
-在 menuclient 运行，需 JDK 17、Node、Python 3（Pillow、numpy、moderngl）和 OpenGL 3.3。游戏只需要构建后的 JAR 和下面的配置素材。已提交合成的 OGG 与徽记，若重做可用 python chime.py（需 ffmpeg）及 javac -encoding UTF-8 -d build Artwork.java 和 java -cp build Artwork（Windows STXINWEI.TTF）。
+在 menuclient 运行，需 JDK 17、Node、Python 3（Pillow、numpy、moderngl）和 OpenGL 3.3。游戏只需要构建后的 JAR 和下面的配置素材。已提交合成的 OGG 与徽记，若重做可用 python chime.py（需 ffmpeg）及 javac -encoding UTF-8 -d build Artwork.java 和 java -cp build Artwork（Windows STXINGKA.TTF）。
 
 ```powershell
 ../gradlew.bat -p . jar
