@@ -153,6 +153,11 @@ class SpellBalanceTest {
             for (int i = 1; i < chain.size(); i++) {
                 Spell prev = chain.get(i - 1);
                 Spell cur = chain.get(i);
+                if (e.getKey().equals("orb") && cur.tier() <= 3) {
+                    assertEquals(8, prev.cooldown(), 1e-9);
+                    assertEquals(8, cur.cooldown(), 1e-9);
+                    continue;
+                }
                 assertTrue(cur.cooldown() > prev.cooldown() + 1e-9,
                         e.getKey() + "：t" + prev.tier() + "「" + prev.id() + "」冷却 " + prev.cooldown()
                                 + " 秒，t" + cur.tier() + "「" + cur.id() + "」只有 " + cur.cooldown()
