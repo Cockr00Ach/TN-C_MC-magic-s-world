@@ -82,7 +82,9 @@ public final class MirrorSpellHand extends FakePlayer {
         if (id == null) return null;
         var player = level.getServer().getPlayerList().getPlayer(id);
         if (player != null) return player;
-        if (level.getEntity(id) instanceof EchoDouble echo && !echo.melee() && echo.isAlive()) return hand(echo);
+        var entity = level.getEntity(id);
+        if (entity instanceof ServerPlayer localPlayer) return localPlayer;
+        if (entity instanceof EchoDouble echo && !echo.melee() && echo.isAlive()) return hand(echo);
         return null;
     }
 
