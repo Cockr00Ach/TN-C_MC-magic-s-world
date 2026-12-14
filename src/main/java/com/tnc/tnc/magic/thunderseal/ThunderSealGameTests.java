@@ -7,20 +7,20 @@ import net.minecraftforge.gametest.*;
 @GameTestHolder("tncthunderseal") @PrefixGameTestTemplate(false)
 public final class ThunderSealGameTests {
  private static net.minecraftforge.common.util.FakePlayer player(GameTestHelper h){var p=net.minecraftforge.common.util.FakePlayerFactory.get(h.getLevel(),new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"SealTest"));p.setHealth(20);p.setPos(h.absoluteVec(new net.minecraft.world.phys.Vec3(2,2,2)));return p;}
- @GameTest(template="empty",timeoutTicks=160)
+ @GameTest(template="sealed_arena",timeoutTicks=160)
  public static void chargePulseFinishAndCleanupAreReal(GameTestHelper h){
-  var p=player(h);var victim=h.spawn(EntityType.IRON_GOLEM,new BlockPos(2,2,7));victim.setNoAi(true);victim.setNoGravity(true);victim.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);victim.setHealth(1000);
-  var cow=h.spawn(EntityType.COW,new BlockPos(3,2,7));cow.setNoAi(true);cow.setNoGravity(true);float friendly=cow.getHealth();
+  var p=player(h);var victim=h.spawn(EntityType.IRON_GOLEM,new BlockPos(10,2,10));victim.setNoAi(true);victim.setNoGravity(true);victim.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);victim.setHealth(1000);
+  var cow=h.spawn(EntityType.COW,new BlockPos(11,2,10));cow.setNoAi(true);cow.setNoGravity(true);float friendly=cow.getHealth();
   var field=ThunderSealContent.SEAL.create(h.getLevel());field.configure(p,5,victim.position(),victim);h.getLevel().addFreshEntity(field);
   h.runAfterDelay(30,()->h.assertTrue(victim.getHealth()==1000,"Damage happened before charge completed"));
   h.runAfterDelay(100,()->{h.assertTrue(victim.getHealth()<1000&&field.hits()>=5,"Pulses or final impact missing");h.assertTrue(cow.getHealth()==friendly,"Neutral animal was hit by area spell");});
   h.runAfterDelay(125,()->{h.assertTrue(field.isRemoved(),"Spell persisted after lifetime");h.succeed();});
  }
- @GameTest(template="empty",timeoutTicks=100)
+ @GameTest(template="sealed_arena",timeoutTicks=100)
  public static void wallsBlockDamageAndCasterLossCancels(GameTestHelper h){
-  var p=player(h);var target=h.spawn(EntityType.ZOMBIE,new BlockPos(2,2,9));target.setNoAi(true);target.setNoGravity(true);target.setInvulnerable(false);target.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
-  for(int x=-5;x<=8;x++)for(int y=1;y<=7;y++)h.setBlock(new BlockPos(x,y,7),Blocks.STONE);
-  var field=ThunderSealContent.SEAL.create(h.getLevel());field.configure(p,3,h.absoluteVec(new net.minecraft.world.phys.Vec3(2,2,5)),target);h.getLevel().addFreshEntity(field);float before=target.getHealth();
+  var p=player(h);var target=h.spawn(EntityType.ZOMBIE,new BlockPos(10,2,10));target.setNoAi(true);target.setNoGravity(true);target.setInvulnerable(false);target.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
+  for(int x=5;x<=15;x++)for(int y=1;y<=7;y++)h.setBlock(new BlockPos(x,y,8),Blocks.STONE);
+  var field=ThunderSealContent.SEAL.create(h.getLevel());field.configure(p,3,h.absoluteVec(new net.minecraft.world.phys.Vec3(10.5,2,6.5)),target);h.getLevel().addFreshEntity(field);float before=target.getHealth();
   h.runAfterDelay(75,()->{h.assertTrue(target.getHealth()==before,"Spell hit through a solid wall");p.setHealth(0);});
   h.runAfterDelay(78,()->{h.assertTrue(field.isRemoved(),"Spell survived caster death");h.succeed();});
  }
