@@ -30,6 +30,14 @@ final class Rig {
         if (stream == null) throw new FileNotFoundException(path);
         return new BufferedInputStream(stream);
     }
+    // TN-C already owns their GeckoLib gait controller, seat anchors and first-person camera.
+    static boolean usesLandMountRenderer(String id) {
+        return switch (id) {
+            case "tnc:rainbow_unicorn", "tnc:mountain_goat", "tnc:snow_wolf" -> true;
+            default -> false;
+        };
+    }
+
     static List<String> species() throws IOException {
         try (var r = new BufferedReader(new InputStreamReader(resource("species.txt"), StandardCharsets.US_ASCII))) {
             return r.lines().toList();

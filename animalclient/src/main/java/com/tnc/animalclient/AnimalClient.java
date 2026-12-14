@@ -28,8 +28,13 @@ public final class AnimalClient {
         public static void check(EntityRenderersEvent.AddLayers event) {
             int active=0;
             for (EntityType<? extends Mob> type:tracked) {
-                if ((Object)event.getEntityRenderer(type) instanceof View) active++;
-                else LOG.warn("TN-C renderer replaced: {}",ForgeRegistries.ENTITY_TYPES.getKey(type));
+                var key=ForgeRegistries.ENTITY_TYPES.getKey(type);
+                Object renderer=event.getEntityRenderer(type);
+                boolean expected=Rig.usesLandMountRenderer(String.valueOf(key))
+                    ? renderer!=null && renderer.getClass().getName().equals("com.tnc.tnc.mount.client.LandMountRenderer")
+                    : renderer instanceof View;
+                if (expected) active++;
+                else LOG.warn("TN-C renderer missing or replaced: {}",key);
             }
             LOG.info("TN-C animated animal renderers active: {}/57",active);
         }
@@ -44,13 +49,14 @@ public final class AnimalClient {
                     LOG.warn("TN-C animal not installed: {}",id);
                     continue;
                 }
-                // Only the bundled allowlist of 57 living entity types can get this renderer.
                 var type=(EntityType<? extends Mob>)ForgeRegistries.ENTITY_TYPES.getValue(key);
+                tracked.add(type);
+                // Verify all species in AddLayers, but leave the three native renderers intact.
+                if (Rig.usesLandMountRenderer(id)) continue;
                 var rig=new Rig(key.getPath());
                 event.registerEntityRenderer(type,(EntityRendererProvider<Mob>)ctx->new View(ctx,key,rig));
-                tracked.add(type);
             }
-            LOG.info("TN-C animated animal renderers registered: {}/57",tracked.size());
+            LOG.info("TN-C animated animal renderers tracked: {}/57",tracked.size());
         }
     }
 

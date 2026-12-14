@@ -9,6 +9,13 @@ public final class VerifyRigs {
     public static void main(String[] args) throws Exception {
         var list=Rig.species();
         if (new HashSet<>(list).size()!=57) throw new AssertionError();
+        Set<String> nativeMounts=Set.of("tnc:rainbow_unicorn", "tnc:mountain_goat", "tnc:snow_wolf");
+        if (!list.containsAll(nativeMounts)) throw new AssertionError("Missing land mount IDs");
+        for (String key:list) {
+            if (Rig.usesLandMountRenderer(key)!=nativeMounts.contains(key))
+                throw new AssertionError("Incorrect renderer for "+key);
+        }
+        if (Rig.usesLandMountRenderer("tncwonders:snow_wolf")) throw new AssertionError("Foreign namespace");
         int points=0, boxes=0;
         float max=0;
         Vector3f v=new Vector3f();
