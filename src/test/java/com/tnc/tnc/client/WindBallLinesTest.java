@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class WindBallLinesTest {
 
     @Test
-    void theLinesFormAVortexNotASphere() {
+    void theCompressedWindLinesSpanBothPolesWithoutEscapingTheField() {
         double radius = 3.0D;
         List<WindBallLines.Line> lines = WindBallLines.vortex(radius, 3, 0.0D, 7L);
         assertEquals(WindBallLines.count(3), lines.size(), "漩涡线条数不对 ✗");
@@ -54,17 +54,14 @@ class WindBallLinesTest {
                 topRadius += Math.hypot(last[0], last[2]);
                 assertTrue(first[1] < 0.0D, "主线没有从球心下方起（漩涡下口）✗");
                 assertTrue(last[1] > 0.0D, "主线没有收在球心上方（漩涡上口）✗");
-                assertEquals(radius * WindBallLines.VORTEX_HEIGHT * 0.5D, last[1], radius * 0.12D,
-                        "漩涡的总高度不对 ✗");
+                assertTrue(last[1] <= radius && last[1] >= radius * .54);
+                assertEquals(-first[1], last[1], 1E-9);
             }
         }
         bottomRadius /= bold;
         topRadius /= bold;
-        assertTrue(topRadius > bottomRadius * 1.8D,
-                "漩涡应该是下窄上宽（实际 " + bottomRadius + " → " + topRadius + "）✗");
-        // 不是一个球：上下半径差这么多，说明它是漏斗不是球面 ✓
-        assertTrue(topRadius <= radius * WindBallLines.VORTEX_WIDE * 1.25D,
-                "漩涡上口张得太大 ✗");
+        assertEquals(0, bottomRadius, 1E-9);
+        assertEquals(0, topRadius, 1E-9);
     }
 
     @Test
@@ -174,17 +171,13 @@ class WindBallLinesTest {
      * 渲染器里必须**同时**有原有 {@code WindConstructModels} 和新的漩涡线。
      */
     @Test
-    void theRendererLayersTheVortexOnTopOfTheOriginalEffects() throws Exception {
+    void theRendererUsesPressureBeforeBurstAndASeparateEyeForTierFive() throws Exception {
         String renderer = Files.readString(Path.of(
                 "src/main/java/com/tnc/tnc/client/WindChainRenderers.java"));
-        assertTrue(renderer.contains("WindConstructModels.orb("),
-                "原有的 orb 色带/核心被删了 ⇒ 不是「在原有特效上加线条」✗");
-        assertTrue(renderer.contains("WindConstructModels.draw(\"cage\""), "炸开时原有的 cage 被删了 ✗");
-        assertTrue(renderer.contains("WindBallLines.vortex("), "新的漩涡线没画 ✗");
-        assertTrue(renderer.contains("WindBallLines.shockRings("), "炸开的冲击波环没画 ✗");
-        int original = renderer.indexOf("WindConstructModels.orb(");
-        int lines = renderer.indexOf("WindBallLines.vortex(");
-        assertTrue(original >= 0 && lines > original, "顺序反了：应该先画原有、再叠漩涡 ✗");
+        assertTrue(renderer.contains("rank==5&&phase==1"));
+        assertTrue(renderer.contains("RitualDraw.eye("));
+        assertTrue(renderer.contains("m.pressure(e.fullRadius(),e.radius(partial),"));
+        assertTrue(renderer.contains("m.burst(e.blastRadius(),"));
     }
 
     // ------------------------------------------------------------------

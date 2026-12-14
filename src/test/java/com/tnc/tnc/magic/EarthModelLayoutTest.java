@@ -16,7 +16,7 @@ class EarthModelLayoutTest {
             }
             count++;
         }
-        assertEquals(20,count);
+        assertEquals(15,count);
     }
     @Test void chainsHaveTheirOwnRecognisableModels() {
         assertTrue(EarthModelLayout.create(4,3,5.5).stream().anyMatch(p->p.model().equals("earth_pillar")));

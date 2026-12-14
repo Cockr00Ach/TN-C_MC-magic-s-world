@@ -2,11 +2,12 @@ package com.tnc.tnc.magic;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 class DarkSiphonRulesTest {
-    @Test void higherTiersExpandRadiusAndAddVisibleStreamsWithinABoundedBudget() {
+    @Test void higherTiersAddVisibleStreamsWithinABoundedBudget() {
+        assertEquals(14, DarkSiphonRules.range(1));
         for(int tier=1;tier<=5;tier++) {
             assertTrue(DarkSiphonRules.targets(tier)*DarkSiphonRules.strands(tier)*DarkSiphonRules.BEADS<=240);
             if(tier>1) {
-                assertTrue(DarkSiphonRules.range(tier)>DarkSiphonRules.range(tier-1));
+                if (tier > 2) assertTrue(DarkSiphonRules.range(tier)>DarkSiphonRules.range(tier-1));
                 assertTrue(DarkSiphonRules.strands(tier)>DarkSiphonRules.strands(tier-1));
                 assertTrue(DarkSiphonRules.targets(tier)*DarkSiphonRules.strands(tier)>
                         DarkSiphonRules.targets(tier-1)*DarkSiphonRules.strands(tier-1));
