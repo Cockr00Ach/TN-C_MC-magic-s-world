@@ -1,0 +1,56 @@
+param([Parameter(Mandatory)][string]$GameDir)
+$ErrorActionPreference='Stop'
+$game=(Resolve-Path -LiteralPath $GameDir).Path.TrimEnd('\')
+$fancy=Join-Path $game 'config/fancymenu'
+$jar=Join-Path $PSScriptRoot 'build/libs/tnc-menu-1.0.0.jar'
+$dst=Join-Path $game 'mods/tnc-menu-1.0.0.jar'
+if (!(Test-Path "$game/mods/tnc-*.jar") -or !(Test-Path "$game/mods/drippyloadingscreen*.jar")) { throw 'Expected TN-C and Drippy Loading Screen' }
+foreach($proc in Get-CimInstance Win32_Process -Filter "Name like 'java%.exe'"){
+    if($proc.CommandLine -match 'gameDir|BootstrapLauncher|minecraft.client.main' -and $proc.CommandLine.Replace('/','\').Contains($game,[StringComparison]::OrdinalIgnoreCase)){throw "Exit Minecraft first (PID $($proc.ProcessId))"}
+}
+if (!(Test-Path -LiteralPath $jar)){throw 'Build menuclient first'}
+$assets=@('lake.jpg','ridge.jpg','seal.png','star16.png','star32.png')
+$root='/config/fancymenu/assets/tnc/'
+$changes=@{}
+function Set-MenuSetting([string]$file,[string]$pattern,[string]$value) {
+    $path=Join-Path $fancy $file
+    if(!$changes.ContainsKey($path)){$changes[$path]=[IO.File]::ReadAllText($path)}
+    $regex=[regex]::new($pattern,[Text.RegularExpressions.RegexOptions]::Multiline)
+    if($regex.Matches($changes[$path]).Count -ne 1){throw "Unexpected FancyMenu layout in $file ($pattern)"}
+    $changes[$path]=$regex.Replace($changes[$path],$value)
+}
+Set-MenuSetting 'customization/menu.txt' '^  is_enabled = (true|false)(?=\r?$)' '  is_enabled = false'
+foreach($pair in @{
+    'drippy_loading_overlay'='lake.jpg'
+    'level_loading_screen'='ridge.jpg'
+    'select_world_screen'='lake.jpg'
+    'create_world_screen'='ridge.jpg'
+    'join_multiplayer_screen'='lake.jpg'
+}.GetEnumerator()){
+    $file="customization/$($pair.Key)_layout.txt"
+    Set-MenuSetting $file '^  image_path = \[source:local\]/config/fancymenu/assets/(minecraft-blurred.png|bj3_blurred.png|bj2.png|tnc/(lake|ridge).jpg)(?=\r?$)' "  image_path = [source:local]$root$($pair.Value)"
+    if($pair.Key -in 'drippy_loading_overlay','level_loading_screen'){
+        Set-MenuSetting $file '^  source = \[source:local\]/config/fancymenu/assets/(elemental_awakening_9000px_optimized.png|tnc/seal.png)(?=\r?$)' "  source = [source:local]${root}seal.png"
+    }
+}
+Set-MenuSetting 'options.txt' "^S:custom_window_title = '[^']*';" "S:custom_window_title = 'TN-C | Origin Miracle';"
+foreach($size in 16,32) {
+    Set-MenuSetting 'options.txt' "^S:custom_window_icon_$size = '[^']*';" "S:custom_window_icon_$size = '${root}star$size.png';"
+}
+$assetDir=Join-Path $fancy 'assets/tnc'
+[IO.Directory]::CreateDirectory($assetDir) | Out-Null
+foreach($name in $assets){
+    $src=Join-Path $PSScriptRoot "art/$name"
+    $target=Join-Path $assetDir $name
+    Copy-Item -LiteralPath $src -Destination $target -Force
+    if((Get-FileHash $src).Hash -ne (Get-FileHash $target).Hash){throw $name}
+}
+Copy-Item -LiteralPath $jar -Destination $dst -Force
+if((Get-FileHash $jar).Hash -ne (Get-FileHash $dst).Hash){throw 'JAR mismatch'}
+foreach ($entry in $changes.GetEnumerator()){
+    if([IO.File]::ReadAllText($entry.Key) -cne $entry.Value){
+        [IO.File]::WriteAllText($entry.Key,$entry.Value,[Text.UTF8Encoding]::new($false))
+    }
+    if([IO.File]::ReadAllText($entry.Key) -cne $entry.Value){throw $entry.Key}
+}
+Get-FileHash $dst

@@ -1,0 +1,35 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '6.0.54'
+}
+version = '1.0.0'
+group = 'com.tnc.menu'
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+minecraft { mappings channel: 'official', version: '1.20.1' }
+dependencies { minecraft 'net.minecraftforge:forge:1.20.1-47.4.22' }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.register('transcode', Exec) {
+    inputs.files 'art/origin.webp', 'transcode.cjs'
+    outputs.file 'build/frames/origin.bin'
+    commandLine 'node', 'transcode.cjs'
+}
+processResources {
+    dependsOn 'transcode'
+    from 'build/frames'
+}
+jar { finalizedBy 'reobfJar' }
+processResources {
+    from('art') {
+        include 'seal.png','night.png'
+        into 'assets/tncmenu/textures'
+    }
+}
+processResources {
+    dependsOn 'renderBook'
+    from 'build/film'
+}
+
+tasks.register('renderBook', Exec) {
+    inputs.files 'book.py', 'art/cover.png', 'art/library.png', 'art/paper.png'
+    outputs.file 'build/film/intro.bin'
+    commandLine 'python', 'book.py'
+}

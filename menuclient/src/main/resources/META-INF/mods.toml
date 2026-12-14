@@ -1,0 +1,8 @@
+modLoader="javafml"
+loaderVersion="[47,48)"
+license="All Rights Reserved"
+[[mods]]
+modId="tncmenu"
+version="1.0.0"
+displayName="TN-C · Origin Miracle"
+displayTest="IGNORE_ALL_VERSION"
