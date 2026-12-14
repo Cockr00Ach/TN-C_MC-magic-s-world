@@ -100,29 +100,29 @@ final class OriginScreen extends Screen {
         for(int i=0;i<29;i++){
             double phase=time*(.54+(i%7)*.09)+i*12.27;
             float alpha=(float)Math.pow(.5+.5*Math.cos(phase),3);
-            int x=i==0?495:i==1?640:32+(i*211)%1210;
-            int y=i==0?136:i==1?80:(int)(677+(i*71)%42-(time*8+i*19)%155);
-            if (x>430 && x<850 && y<610) continue;
+            int x=i==0?489:i==1?632:32+(i*211)%1210;
+            int y=i==0?138:i==1?75:(int)(677+(i*71)%42-(time*8+i*19)%155);
+            if (i>=2 && x>430 && x<850 && y<610) continue;
             int r=i<2?14:2+i%4;
             g.setColor(1,.96f,.82f,alpha*(i<2?.78f:.47f));
             g.blit(GLINT,x-r,y-r,r*2,r*2,0f,0f,96,96,96,96);
         }
-        // Local motion follows the rider's hand, the spire and the two cascades.
+        // Local motion follows the traveler's map, the spire and the two cascades.
         g.setColor(1,.92f,.65f,(float)(.53+.27*Math.sin(time*1.65)));
-        g.blit(GLINT,1137,-2,34,34,0f,0f,96,96,96,96);
+        g.blit(GLINT,187,-2,34,34,0f,0f,96,96,96,96);
         for(int i=0;i<13;i++){
             double u=(time*(.37+i*.018)+i*.618)%1;
             double drift=(12+2*i)*u*Math.sin(i*8.1+2*u);
-            int x=237+(int)(drift+5*Math.sin(u*8+i));
-            int y=392-(int)(u*(38+3*i));
+            int x=929+(int)(drift+5*Math.sin(u*8+i));
+            int y=282-(int)(u*(38+3*i));
             int r=i%3+2;
-            g.setColor(1,.55f,.18f,(float)(.94*Math.sin(Math.PI*u)));
+            g.setColor(1,.91f,.48f,(float)(.94*Math.sin(Math.PI*u)));
             g.blit(GLINT,x-r,y-r,2*r,2*r,0f,0f,96,96,96,96);
         }
         for(int i=0;i<14;i++){
             double u=(time*.28+i*.618)%1;
-            int x=(int)((i%2==0?940-109*u:1108-100*u)+13*Math.sin(11*u+i));
-            int y=(int)((i%2==0?373+252*u:341+225*u));
+            int x=(int)((i%2==0?189-2*u:235-3*u)+4*Math.sin(11*u+i));
+            int y=(int)((i%2==0?173+134*u:181+119*u));
             g.setColor(.42f,.96f,1,(float)(.75*Math.sin(Math.PI*u)));
             g.blit(GLINT,x-4,y-6,8,12,0f,0f,96,96,96,96);
         }
@@ -162,7 +162,10 @@ final class OriginScreen extends Screen {
         g.pose().pushPose();
         g.pose().translate(21,690,0);
         g.pose().scale(1.36f,1.36f,1);
-        g.drawString(font,String.join("    /    ",versions),0,0,0xefe6cf,true);
+        String info=String.join("    /    ",versions);
+        g.fill(-7,-3,font.width(info)+7,12,0xb4143472);
+        g.fill(-7,-3,-6,12,0xffffda82);
+        g.drawString(font,info,0,0,0xfffcf1,true);
         g.pose().popPose();
         if (!finished) {
             if (started<0 && minecraft.getOverlay()==null) {
@@ -219,11 +222,11 @@ final class OriginScreen extends Screen {
         }
         @Override public void onClose() { minecraft.setScreen(parent); }
         @Override public void render(GuiGraphics g,int x,int y,float tick) {
-            g.fillGradient(0,0,width,height,0xff253641,0xff101d23);
+            g.fillGradient(0,0,width,height,0xff529ee9,0xff183e8f);
             var frame=Layout.fit(width,height);
             g.blit(REALM,frame.x(),frame.y(),Math.round(1280*frame.scale()),Math.round(720*frame.scale()),
                     0f,0f,1672,941,1672,941);
-            g.fill(0,0,width,height,0x9909161e);
+            g.fill(0,0,width,height,0x99133163);
             g.drawCenteredString(font,title,width/2,height/2-60,0xffe6ae);
             super.render(g,x,y,tick);
         }

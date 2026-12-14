@@ -32,16 +32,16 @@ class Artwork {
     static void icon(int size)throws Exception {
         var img=new BufferedImage(size,size,2);
         var g=draw(img);g.scale(size/64.,size/64.);g.translate(32,32);
-        g.setPaint(new GradientPaint(0,-31,new Color(0x3d5562),0,31,new Color(0x0c1b24)));
+        g.setPaint(new GradientPaint(0,-31,new Color(0x57baff),0,31,new Color(0x173a93)));
         g.fillRoundRect(-31,-31,62,62,19,19);
         var jewel=diamond(0,0,24,29);
         g.setPaint(new GradientPaint(-16,-20,new Color(0xfff6ba),17,17,new Color(0xc37b28)));
         g.fill(jewel);
         g.setPaint(new GradientPaint(0,-23,new Color(0xffdf94),0,23,new Color(0x31556b)));
         g.fill(diamond(0,0,19,23));
-        g.setColor(new Color(0x726043));g.fillPolygon(new int[]{0,19,0,-19},new int[]{-23,0,0,0},4);
+        g.setColor(new Color(0xe54b44));g.fillPolygon(new int[]{0,19,0,-19},new int[]{-23,0,0,0},4);
         g.setColor(new Color(0xffe1a3));g.fillPolygon(new int[]{0,-19,0},new int[]{-23,0,0},3);
-        g.setColor(new Color(0x98bfce));g.fillPolygon(new int[]{0,19,0},new int[]{0,0,23},3);
+        g.setColor(new Color(0x49aaff));g.fillPolygon(new int[]{0,19,0},new int[]{0,0,23},3);
         g.setColor(Color.WHITE);g.fill(star(0,0,17,20));g.fill(star(21,-20,7,9));
         save(img,"star"+size);
     }
@@ -57,17 +57,17 @@ class Artwork {
         plate.lineTo(112,-18);plate.quadTo(118,-10,126,-8);plate.lineTo(152,0);
         plate.lineTo(126,8);plate.quadTo(118,10,112,18);plate.lineTo(-112,18);
         plate.quadTo(-118,10,-126,8);plate.closePath();
-        Color brass=new Color(hover?0xffde95:0xcead72);
-        Color edge=new Color(hover?0xfff7cb:0xf6deb1);
-        g.setColor(new Color(5,14,21,100));g.setStroke(new BasicStroke(2.4f,1,1));
+        Color brass=new Color(hover?0xffdb68:0xe5ac40);
+        Color edge=new Color(hover?0xfffbdc:0xfff6d4);
+        g.setColor(new Color(21,66,147,195));g.setStroke(new BasicStroke(2.4f,1,1));
         g.draw(plate);
         g.setPaint(new LinearGradientPaint(0,-18,0,18,new float[]{0,.12f,.54f,1},
-                hover?new Color[]{new Color(0x987842),new Color(0x5b6159),new Color(0x33454b),new Color(0x202e37)}
-                     :new Color[]{new Color(58,79,86,235),new Color(34,54,65,223),
-                                  new Color(20,37,49,213),new Color(12,25,35,238)}));
+                hover?new Color[]{new Color(0x65cbff),new Color(0x318ee6),new Color(0x2254b2),new Color(0x143685)}
+                     :new Color[]{new Color(255,255,255,255),new Color(255,254,246,251),
+                                  new Color(242,250,255,244),new Color(183,219,255,248)}));
         g.fill(plate);
         g.setPaint(new LinearGradientPaint(0,-18,0,18,new float[]{0,.38f,.65f,1},
-                new Color[]{edge,brass,new Color(0x95713c),brass}));
+                new Color[]{edge,brass,new Color(0xbf7d22),brass}));
         g.setStroke(new BasicStroke(hover?1.2f:.82f,1,1));g.draw(plate);
         for(int sign:new int[]{-1,1}){
             var h=(Graphics2D)g.create();
@@ -75,7 +75,7 @@ class Artwork {
             for(int dy:new int[]{1,-1}){
                 var line=(Graphics2D)h.create();
                 line.scale(1,dy);
-                line.setPaint(new GradientPaint(0,0,new Color(221,206,164,0),112,0,edge));
+                line.setPaint(new GradientPaint(0,0,new Color(224,168,75,0),112,0,brass));
                 var tracery=new Path2D.Double();
                 tracery.moveTo(0,15.5);tracery.lineTo(110,15.5);
                 tracery.quadTo(116,7,123,6);tracery.lineTo(143,0);
@@ -84,8 +84,17 @@ class Artwork {
                 line.draw(tracery);
                 line.setColor(brass);line.fill(diamond(112,18,3,1.55));line.dispose();
             }
-            h.setColor(brass);h.drawLine(135,0,166,0);h.fill(diamond(160,0,4,1.65));
-            h.setColor(new Color(0x122738));h.fill(diamond(127,0,11,10));
+            var wing=new Path2D.Double();
+            wing.moveTo(130,-3);wing.quadTo(151,-4,164,-14);
+            wing.quadTo(161,-6,152,-3);wing.lineTo(159,-4);
+            wing.quadTo(154,2,145,2);wing.lineTo(151,4);
+            wing.quadTo(142,8,130,4);wing.closePath();
+            h.setPaint(new GradientPaint(0,-9,Color.WHITE,0,6,new Color(0x9ddcff)));
+            h.fill(wing);h.setColor(brass);h.draw(wing);
+            h.setColor(new Color(0xdc384a));
+            h.fillPolygon(new int[]{131,153,147,149,130},new int[]{1,9,10,15,4},5);
+            h.setColor(edge);h.fill(star(168,-4,3,5));
+            h.setColor(new Color(hover?0xe74244:0x2366ca));h.fill(diamond(127,0,11,10));
             h.setColor(edge);h.draw(diamond(127,0,11,10));
             h.setColor(brass);h.draw(diamond(127,0,8,7));
             if(hover)flare(h,127,0,19,new Color(255,195,89,235));
@@ -103,12 +112,12 @@ class Artwork {
         var path=AffineTransform.getTranslateInstance(-bounds.getCenterX(),-bounds.getCenterY())
                 .createTransformedShape(word);
         g.translate(0,.9);
-        g.setStroke(new BasicStroke(1.2f,1,1));g.setColor(new Color(0x070b1b));
+        g.setStroke(new BasicStroke(1.2f,1,1));g.setColor(hover?new Color(0x142d65):Color.WHITE);
         g.draw(path);g.fill(path);g.translate(0,-.9);
-        var light=hover?new Color(0xffe8aa):new Color(0xfff6df);
+        var light=hover?new Color(0xffedbd):new Color(0x163581);
         g.setPaint(new LinearGradientPaint(0,-10,0,10,new float[]{0,.37f,.77f,1},
-                new Color[]{light,Color.WHITE,hover?new Color(0xffcf77):new Color(0xe3d5b8),light}));
-        g.setStroke(new BasicStroke(.18f,1,1));g.draw(path);g.fill(path);
+                new Color[]{light,hover?Color.WHITE:new Color(0x194d98),hover?new Color(0xffdf88):new Color(0x102e66),light}));
+        g.setStroke(new BasicStroke(.46f,1,1));g.draw(path);g.fill(path);
     }
     // The order matches the grimoire in book.py.
     static void sigil(Graphics2D g,int i) {
@@ -152,8 +161,8 @@ class Artwork {
                 h.setStroke(new BasicStroke(.7f));h.setColor(new Color(0xffdda2));
                 if(i>0)h.drawLine(-20,0,-11,0);
                 if(i<6)h.drawLine(11,0,20,0);
-                h.setColor(new Color(13,29,40,222));h.fillOval(-11,-11,22,22);
-                h.setColor(new Color(0xf1cf90));h.drawOval(-11,-11,22,22);
+                h.setColor(new Color(22,59,132,243));h.fillOval(-11,-11,22,22);
+                h.setColor(new Color(0xffdd83));h.drawOval(-11,-11,22,22);
                 h.fill(diamond(0,11,1.45,2.6));h.fill(diamond(0,-11,1.45,2.6));
                 h.setColor(c);sigil(h,i);
             }else{

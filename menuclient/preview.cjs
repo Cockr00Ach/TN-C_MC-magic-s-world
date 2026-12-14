@@ -7,7 +7,7 @@ for (let i=0;i<180;i++) {
     ptr+=size+4
 }
 if(ptr!==film.length) throw Error('Bad stream')
-const labels="drawtext=fontfile='C\\:/Windows/Fonts/consola.ttf':fontsize=25:x=42:y=1380:shadowx=2:shadowy=2:shadowcolor=black:fontcolor=0xefe6cf:text='Minecraft 1.20.1    /    Forge 47.4.22    /    TN-C 1.0.0'"
+const labels="drawtext=fontfile='C\\:/Windows/Fonts/consola.ttf':box=1:boxcolor=0x143472@0.71:boxborderw=9:fontsize=25:x=42:y=1380:shadowx=2:shadowy=2:shadowcolor=black:fontcolor=0xfffcf1:text='Minecraft 1.20.1    /    Forge 47.4.22    /    TN-C 1.0.0'"
 const menu=process.argv[3]||'build/menu.png'
 function ffmpeg(args,input) {
     cp.execFileSync('ffmpeg',['-v','error','-y',...args],{input})
