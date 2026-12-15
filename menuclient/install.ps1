@@ -1,12 +1,12 @@
-param([Parameter(Mandatory)][string]$GameDir)
+param([Parameter(Mandatory)][string]$GameDir,[string]$JarPath,[switch]$VerifyOnly)
 $ErrorActionPreference='Stop'
 $game=(Resolve-Path -LiteralPath $GameDir).Path.TrimEnd('\')
 $fancy=Join-Path $game 'config/fancymenu'
-$jar=Join-Path $PSScriptRoot 'build/libs/tnc-menu-1.0.0.jar'
+$jar=if($JarPath){$JarPath}else{Join-Path $PSScriptRoot 'build/libs/tnc-menu-1.0.0.jar'}
 $dst=Join-Path $game 'mods/tnc-menu-1.0.0.jar'
 if (!(Test-Path "$game/mods/tnc-*.jar") -or !(Test-Path "$game/mods/drippyloadingscreen*.jar")) { throw 'Expected TN-C and Drippy Loading Screen' }
 foreach($proc in Get-CimInstance Win32_Process -Filter "Name like 'java%.exe'"){
-    if($proc.CommandLine -match 'gameDir|BootstrapLauncher|minecraft.client.main' -and $proc.CommandLine.Replace('/','\').Contains($game,[StringComparison]::OrdinalIgnoreCase)){throw "Exit Minecraft first (PID $($proc.ProcessId))"}
+    if(!$VerifyOnly -and $proc.CommandLine -match 'gameDir|BootstrapLauncher|minecraft.client.main' -and $proc.CommandLine.Replace('/','\').Contains($game,[StringComparison]::OrdinalIgnoreCase)){throw "Exit Minecraft first (PID $($proc.ProcessId))"}
 }
 if (!(Test-Path -LiteralPath $jar)){throw 'Build menuclient first'}
 $assets=@('lake.jpg','forest.jpg','title.png','star16.png','star32.png')
@@ -47,11 +47,13 @@ foreach($size in 16,32) {
     Set-MenuSetting 'options.txt' "^S:custom_window_icon_$size = '[^']*';" "S:custom_window_icon_$size = '${root}star$size.png';"
 }
 $assetDir=Join-Path $fancy 'assets/tnc'
-[IO.Directory]::CreateDirectory($assetDir) | Out-Null
+if(!$VerifyOnly){[IO.Directory]::CreateDirectory($assetDir) | Out-Null}
 foreach($name in $assets){
     $src=Join-Path $PSScriptRoot "art/$name"
     $target=Join-Path $assetDir $name
-    Copy-Item -LiteralPath $src -Destination $target -Force
+    if(!$VerifyOnly -and (!(Test-Path -LiteralPath $target) -or (Get-FileHash $src).Hash -ne (Get-FileHash $target).Hash)){
+        Copy-Item -LiteralPath $src -Destination $target -Force
+    }
     if((Get-FileHash $src).Hash -ne (Get-FileHash $target).Hash){throw $name}
 }
 $pcl=Join-Path $game 'PCL/Setup.ini'
@@ -66,13 +68,17 @@ if(Test-Path -LiteralPath $pcl){
     $changes[$pcl]=$ini
     $src=Join-Path $PSScriptRoot 'art/star256.png'
     $target=Join-Path $game 'PCL/Logo.png'
-    Copy-Item -LiteralPath $src -Destination $target -Force
+    if(!$VerifyOnly -and (!(Test-Path -LiteralPath $target) -or (Get-FileHash $src).Hash -ne (Get-FileHash $target).Hash)){
+        Copy-Item -LiteralPath $src -Destination $target -Force
+    }
     if((Get-FileHash $src).Hash -ne (Get-FileHash $target).Hash){throw 'PCL icon mismatch'}
 }
-Copy-Item -LiteralPath $jar -Destination $dst -Force
+if(!$VerifyOnly -and (!(Test-Path -LiteralPath $dst) -or (Get-FileHash $jar).Hash -ne (Get-FileHash $dst).Hash)){
+    Copy-Item -LiteralPath $jar -Destination $dst -Force
+}
 if((Get-FileHash $jar).Hash -ne (Get-FileHash $dst).Hash){throw 'JAR mismatch'}
 foreach ($entry in $changes.GetEnumerator()){
-    if([IO.File]::ReadAllText($entry.Key) -cne $entry.Value){
+    if(!$VerifyOnly -and [IO.File]::ReadAllText($entry.Key) -cne $entry.Value){
         [IO.File]::WriteAllText($entry.Key,$entry.Value,[Text.UTF8Encoding]::new($false))
     }
     if([IO.File]::ReadAllText($entry.Key) -cne $entry.Value){throw $entry.Key}

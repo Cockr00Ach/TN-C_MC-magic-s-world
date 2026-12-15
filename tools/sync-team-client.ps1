@@ -255,4 +255,5 @@ if ($env:PROCESSOR_ARCHITECTURE -eq 'AMD64' -or $env:PROCESSOR_ARCHITEW6432 -eq 
 } else {
     Write-Warning 'Automatic voice runtime setup requires Windows x64. See tools/free_magic_voice/README.md.'
 }
+& (Join-Path $TncRepoRoot 'menuclient/sync.ps1') -GameDir $dir -VerifyOnly:$VerifyOnly
 Write-Host "Verified team runtime $($lock.sourceCommit) SHA256 $($lock.entry.sha256), dependencies, wands, ModernFix and the Academy chapter if FTB Quests is installed."
