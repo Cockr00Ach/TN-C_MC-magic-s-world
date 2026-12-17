@@ -15,10 +15,11 @@ public final class SkyColors {
     private static volatile Biome island;
     private static volatile SkyPhase phase;
     public static SkyPhase forBiome(Object biome){return biome==island ? phase : null;}
-    static void update(SkyPhase next){
+    static void update(SkyPhase next,int offset){
         var mc=Minecraft.getInstance();
         var level=mc.level;
         if(level==null || !level.dimension().location().toString().equals("tnc:skyhaven"))return;
+        SolarClock.bindClient(level.dimensionType(),offset);
         var biome=level.registryAccess().registryOrThrow(Registries.BIOME).get(ResourceLocation.parse("tnc:skyhaven"));
         if(phase==next && island==biome)return;
         phase=next;
@@ -27,7 +28,7 @@ public final class SkyColors {
         mc.levelRenderer.allChanged();
     }
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event){
-        phase=null; island=null;
+        phase=null; island=null; SolarClock.bindClient(null,0);
     }
     @SubscribeEvent public static void fog(ViewportEvent.ComputeFogColor event){
         var level=Minecraft.getInstance().level;
