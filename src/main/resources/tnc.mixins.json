@@ -14,7 +14,7 @@
     "StatusBarBarsMixin", "SkyFlightTravelMixin", "MachDriveCompatibilityMixin"
   ],
   "client": [
-    "BronzeHandInvoker",
+    "SkySeasonMixin", "BronzeHandInvoker",
     "MountCameraInvoker",
     "VoiceSpellHotbarMixin",
     "BronzeHeldItemMixin",
