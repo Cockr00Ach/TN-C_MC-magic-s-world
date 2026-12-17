@@ -55,6 +55,7 @@ public final class RouteContent {
         for(String id:new String[]{"spirit_iron","radiant_gold","star_marrow"})GOODS.put(id,ITEMS.register(id,()->new Item(new Item.Properties())));
         GOODS.put("packed_meal",ITEMS.register("packed_meal",()->new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(8).saturationMod(.6f).build()))));
         for(RouteAccessory.Kind kind:RouteAccessory.Kind.values())GOODS.put(kind.id,ITEMS.register(kind.id,()->kind==RouteAccessory.Kind.MECH?new RouteMechItem():new RouteAccessory(kind)));
+        GOODS.put("mana_mech_creative",ITEMS.register("mana_mech_creative",()->new RouteMechItem(true)));
         GOODS.put("mana_meter",ITEMS.register("mana_meter",RouteMeterItem::new));
         for(String id:new String[]{"season_handbook","magic_garden_book","beast_ranch_book","mana_workshop_book"})GOODS.put(id,ITEMS.register(id,()->new RouteBookItem(id)));
     }

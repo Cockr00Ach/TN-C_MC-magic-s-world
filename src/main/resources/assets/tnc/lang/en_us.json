@@ -572,6 +572,8 @@
   "item.tnc.wind_relic_sword": "Gale Sovereign Wingblade",
   "item.tnc.wind_relic_spear": "Skybreaker Windlance",
   "item.tnc.mana_mech": "Skyward Arcane Armor",
+  "item.tnc.mana_mech_creative": "Skyward Mana Armor · Creative",
+  "tooltip.tnc.mana_mech_creative": "Mana %s/%s · Stays full while in use",
   "item.tnc.mech_spellgun": "Sixfold Crystal Gatling",
   "key.categories.tnc_mech": "Skyward Armor",
   "key.tnc.mech_dash": "Thruster dash / Sneak: nova",

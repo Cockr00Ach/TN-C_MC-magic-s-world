@@ -687,6 +687,8 @@
   "item.tnc.mana_building_ruler": "魔导营造尺",
   "item.tnc.rune_crossbow": "符文弩",
   "item.tnc.mana_mech": "天穹式魔导铠",
+  "item.tnc.mana_mech_creative": "天穹式魔导铠 · 创造版",
+  "tooltip.tnc.mana_mech_creative": "储魔 %s/%s · 使用时保持满能量",
   "item.tnc.mech_spellgun": "六联晶铳",
   "block.tnc.magic_soil": "魔法土",
   "block.tnc.magic_soil_source": "魔法土源",
