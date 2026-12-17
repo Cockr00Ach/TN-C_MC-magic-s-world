@@ -30,6 +30,7 @@ final class SkyYear extends SavedData {
         tag.putLongArray("Snow",data);
         return tag;
     }
+    int solarOffset(){return Math.floorMod(offset,SkyPhase.ALL.length*SkyPhase.DAYS);}
     SkyPhase phase(ServerLevel l){return SkyPhase.at(l.getDayTime()/24000+offset);}
     void select(ServerLevel l,SkyPhase phase){
         offset=(long)phase.ordinal()*SkyPhase.DAYS-l.getDayTime()/24000;

@@ -42,7 +42,8 @@ public final class SkyWeather {
         SkyYear year=SkyYear.of(level);
         if(next!=null){
             year.select(level,next);
-            for(var p:level.players()) SeasonLink.send(p,next);
+            SolarClock.bindServer(level.dimensionType(),year.solarOffset());
+            for(var p:level.players()) SeasonLink.send(p,next,year.solarOffset());
         }
         var current=year.phase(level);
         source.sendSuccess(()->Component.literal("天空岛 · "+current.label+" ("+current.id()+")"),false);
@@ -86,8 +87,9 @@ public final class SkyWeather {
         Storm s = states.computeIfAbsent(l, key -> new Storm());
         SkyYear year=SkyYear.of(l);
         SkyPhase phase=year.phase(l);
+        SolarClock.bindServer(l.dimensionType(),year.solarOffset());
         if(s.phase!=phase || l.getGameTime()%40==0){
-            for(var player:l.players())SeasonLink.send(player,phase);
+            for(var player:l.players())SeasonLink.send(player,phase,year.solarOffset());
             s.phase=phase;
         }
         if(!phase.winter() && l.getGameTime()%4==0 && !l.players().isEmpty())year.thaw(l);
@@ -161,7 +163,7 @@ public final class SkyWeather {
         BlockPos pos=p.blockPosition().offset(rng.nextInt(-9,10),rng.nextInt(3,11),rng.nextInt(-9,10));
         if (l.hasChunkAt(pos) && l.isEmptyBlock(pos) && l.canSeeSky(pos))
             l.sendParticles(p,ParticleTypes.SNOWFLAKE,false,pos.getX()+rng.nextDouble(),pos.getY(),pos.getZ()+rng.nextDouble(),
-                0,.11,-.29,.025,1);
+                0,.22,-.52,.05,1);
     }
 
     private static void accumulate(ServerLevel l,ServerPlayer p,int cap) {
