@@ -859,6 +859,110 @@
           "title": "完成真实行为"
         }
       ]
+    },
+    {
+      "id": "544E455200000001",
+      "title": "海沟的礼物",
+      "icon": "alexscaves:gazing_pearl",
+      "x": -9,
+      "y": 24,
+      "size": 1.2,
+      "shape": "hexagon",
+      "description": [
+        "&b&l海沟的礼物",
+        "",
+        "&f在深黯海沟寻找深潜者，带珍珠或海洋之心交换。可以交换到凝视珍珠。酒馆另有易物和友善委托，FTB 只检测持有。"
+      ],
+      "dependencies": [],
+      "rewards": [],
+      "tasks": [
+        {
+          "id": "544E455300000001",
+          "type": "item",
+          "item": "alexscaves:gazing_pearl",
+          "count": 1,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "544E455200000002",
+      "title": "潮声号角",
+      "icon": "alexscaves:magic_conch",
+      "x": -5,
+      "y": 24,
+      "size": 1.2,
+      "shape": "hexagon",
+      "description": [
+        "&b&l潮声号角",
+        "",
+        "&f通过深潜者骑士的交易获取魔法海螺。交易按原生好感和物品池运行；玩家仍可从其他正常途径获取。"
+      ],
+      "dependencies": [
+        "544E455200000001"
+      ],
+      "rewards": [],
+      "tasks": [
+        {
+          "id": "544E455300000002",
+          "type": "item",
+          "item": "alexscaves:magic_conch",
+          "count": 1,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "544E455200000003",
+      "title": "塔顶的王冠",
+      "icon": "twilightforest:lich_trophy",
+      "x": 3,
+      "y": 24,
+      "size": 1.2,
+      "shape": "hexagon",
+      "description": [
+        "&b&l塔顶的王冠",
+        "",
+        "&f完成巫妖塔首领战后收藏战利品。酒馆追踪实际参战，FTB 归档背包里的作品。"
+      ],
+      "dependencies": [],
+      "rewards": [],
+      "tasks": [
+        {
+          "id": "544E455300000003",
+          "type": "item",
+          "item": "twilightforest:lich_trophy",
+          "count": 1,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "544E455200000004",
+      "title": "冰雪女王的印记",
+      "icon": "twilightforest:snow_queen_trophy",
+      "x": 8,
+      "y": 24,
+      "size": 1.2,
+      "shape": "hexagon",
+      "description": [
+        "&b&l冰雪女王的印记",
+        "",
+        "&f按暮色森林的区域进度，从雪怪洞窟走到极光宫殿。持有女王战利品可归档远征成果。"
+      ],
+      "dependencies": [
+        "544E455200000003"
+      ],
+      "rewards": [],
+      "tasks": [
+        {
+          "id": "544E455300000004",
+          "type": "item",
+          "item": "twilightforest:snow_queen_trophy",
+          "count": 1,
+          "consume_items": false
+        }
+      ]
     }
   ]
 }
