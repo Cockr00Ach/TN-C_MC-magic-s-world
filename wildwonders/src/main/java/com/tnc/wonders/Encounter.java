@@ -92,6 +92,6 @@ final class Encounter {
     static void oasis(ServerLevel l,BlockPos p,int r){for(int x=-r;x<=r;x++)for(int z=-r;z<=r;z++){double d=Math.sqrt(x*x+z*z);if(d>r||d<=r-1||d>5.6+.75*Math.sin(x+z*.5))continue;
         BlockPos q=p.offset(x,0,z);if(!l.hasChunkAt(q)||!l.hasChunkAt(q.offset(1,0,1))||!l.hasChunkAt(q.offset(-1,0,-1)))continue;if(l.isEmptyBlock(q))q=q.below();if(l.isEmptyBlock(q))q=q.below();
         if(Math.abs(q.getY()-p.getY()+1)>1||!safe(l,q)||Habitat.Placed.get(l).sand.contains(q.asLong())||!l.getBlockState(q).is(BlockTags.SAND)||!l.isEmptyBlock(q.above()))continue;
-        boolean basin=d<2.4&&l.getBlockState(q.below()).isFaceSturdy(l,q.below(),Direction.UP);for(Direction face:Direction.Plane.HORIZONTAL)if(!l.getBlockState(q.relative(face)).is(Blocks.WATER)&&!l.getBlockState(q.relative(face)).isFaceSturdy(l,q.relative(face),face.getOpposite()))basin=false;
+        boolean basin=d<2.4&&l.getBlockState(q.below()).isFaceSturdy(l,q.below(),Direction.UP);for(Direction face:Direction.Plane.HORIZONTAL)if(!WildLife.openWater(l,q.relative(face))&&!l.getBlockState(q.relative(face)).isFaceSturdy(l,q.relative(face),face.getOpposite()))basin=false;
         l.setBlock(q,basin?Blocks.WATER.defaultBlockState():Blocks.GRASS_BLOCK.defaultBlockState(),3);if(!basin&&(x*x+z*7)%3==0)l.setBlock(q.above(),((x+z)%4==0?Blocks.BLUE_ORCHID:Blocks.GRASS).defaultBlockState(),3);motes(l,ParticleTypes.HAPPY_VILLAGER,c(q.above()),2,.2);}}
 }

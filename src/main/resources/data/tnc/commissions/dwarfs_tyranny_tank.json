@@ -1,0 +1,12 @@
+{
+  "title": "把风存进罐里",
+  "kind": "advancement",
+  "target": "dwarfs_tyranny:progression/under_pressure",
+  "level": 21,
+  "story": "找块平地把空气提取器、气动管道和秘银储罐排在同一条线上。先检查输入和输出朝向，再让提取器工作，看储罐的气量有没有真的上涨。罐子放在旁边没接通不会触发。确认已经蓄气后再回酒馆。",
+  "count": 1,
+  "coins": 740,
+  "xp": 960,
+  "cooldown_seconds": 86400,
+  "goal": "在秘银储罐中存气"
+}

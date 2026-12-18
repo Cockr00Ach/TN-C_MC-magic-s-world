@@ -1,0 +1,12 @@
+{
+  "title": "石砧之外的盟镇",
+  "kind": "structure",
+  "target": "dwarfs_tyranny:village",
+  "level": 11,
+  "story": "下到主世界外地矮人的地下盟镇，定位指向的是洞厅附近，到了附近用楼梯或洞道找实际入口。进村先认出口和商人，再记下愿意交易的居民。现场登记完成后，可以继续做交易、首领宝石订单与供气线路。",
+  "count": 1,
+  "coins": 360,
+  "xp": 455,
+  "cooldown_seconds": 86400,
+  "goal": "踏入矮人盟镇"
+}

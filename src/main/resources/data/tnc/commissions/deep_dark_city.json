@@ -1,0 +1,12 @@
+{
+  "title": "古城的静默档案",
+  "story": "沿深暗之域寻找远古城市。进入遗迹记下回路，留意羊毛铺路和尖啸体，先把安全撤离路线走一遍。",
+  "kind": "structure",
+  "target": "minecraft:ancient_city",
+  "count": 1,
+  "level": 12,
+  "coins": 420,
+  "xp": 530,
+  "cooldown_seconds": 86400,
+  "goal": "踏入远古城市"
+}

@@ -1,0 +1,11 @@
+{
+  "title": "破阵前的盾",
+  "story": "完成原模组与爱国者有关的遭遇线，整队进原生战场并留传送回路。",
+  "kind": "boss",
+  "target": "torchesbecomesunlight:patriot",
+  "count": 1,
+  "level": 43,
+  "coins": 1075,
+  "xp": 1849,
+  "cooldown_seconds": 86400
+}

@@ -1,0 +1,12 @@
+{
+  "title": "不带武器赴约",
+  "story": "潜入海渊时先收起武器，把珍珠或海洋之心带在手上。找一名愿意亲近你的深潜者，按它的原生方式易物，等对方交付完毕。想走这条线就别惊动旁边的同族。可以先接同地区的友善记录。",
+  "kind": "advancement",
+  "target": "alexscaves:alexscaves/trade_with_deep_one",
+  "count": 1,
+  "level": 16,
+  "coins": 580,
+  "xp": 700,
+  "cooldown_seconds": 86400,
+  "goal": "完成深潜者易物"
+}

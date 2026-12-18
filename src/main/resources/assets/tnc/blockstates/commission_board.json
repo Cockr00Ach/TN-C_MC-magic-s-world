@@ -1,19 +1,259 @@
 {
   "variants": {
-    "facing=south": {
+    "facing=south,panel=0": {
       "model": "tnc:block/commission_board",
       "y": 0
     },
-    "facing=west": {
+    "facing=south,panel=1": {
+      "model": "tnc:block/commission_wall/panel_1",
+      "y": 0
+    },
+    "facing=south,panel=2": {
+      "model": "tnc:block/commission_wall/panel_2",
+      "y": 0
+    },
+    "facing=south,panel=3": {
+      "model": "tnc:block/commission_wall/panel_3",
+      "y": 0
+    },
+    "facing=south,panel=4": {
+      "model": "tnc:block/commission_wall/panel_4",
+      "y": 0
+    },
+    "facing=south,panel=5": {
+      "model": "tnc:block/commission_wall/panel_5",
+      "y": 0
+    },
+    "facing=south,panel=6": {
+      "model": "tnc:block/commission_wall/panel_6",
+      "y": 0
+    },
+    "facing=south,panel=7": {
+      "model": "tnc:block/commission_wall/panel_7",
+      "y": 0
+    },
+    "facing=south,panel=8": {
+      "model": "tnc:block/commission_wall/panel_8",
+      "y": 0
+    },
+    "facing=south,panel=9": {
+      "model": "tnc:block/commission_wall/panel_9",
+      "y": 0
+    },
+    "facing=south,panel=10": {
+      "model": "tnc:block/commission_wall/panel_10",
+      "y": 0
+    },
+    "facing=south,panel=11": {
+      "model": "tnc:block/commission_wall/panel_11",
+      "y": 0
+    },
+    "facing=south,panel=12": {
+      "model": "tnc:block/commission_wall/panel_12",
+      "y": 0
+    },
+    "facing=south,panel=13": {
+      "model": "tnc:block/commission_wall/panel_13",
+      "y": 0
+    },
+    "facing=south,panel=14": {
+      "model": "tnc:block/commission_wall/panel_14",
+      "y": 0
+    },
+    "facing=south,panel=15": {
+      "model": "tnc:block/commission_wall/panel_15",
+      "y": 0
+    },
+    "facing=west,panel=0": {
       "model": "tnc:block/commission_board",
       "y": 90
     },
-    "facing=north": {
+    "facing=west,panel=1": {
+      "model": "tnc:block/commission_wall/panel_1",
+      "y": 90
+    },
+    "facing=west,panel=2": {
+      "model": "tnc:block/commission_wall/panel_2",
+      "y": 90
+    },
+    "facing=west,panel=3": {
+      "model": "tnc:block/commission_wall/panel_3",
+      "y": 90
+    },
+    "facing=west,panel=4": {
+      "model": "tnc:block/commission_wall/panel_4",
+      "y": 90
+    },
+    "facing=west,panel=5": {
+      "model": "tnc:block/commission_wall/panel_5",
+      "y": 90
+    },
+    "facing=west,panel=6": {
+      "model": "tnc:block/commission_wall/panel_6",
+      "y": 90
+    },
+    "facing=west,panel=7": {
+      "model": "tnc:block/commission_wall/panel_7",
+      "y": 90
+    },
+    "facing=west,panel=8": {
+      "model": "tnc:block/commission_wall/panel_8",
+      "y": 90
+    },
+    "facing=west,panel=9": {
+      "model": "tnc:block/commission_wall/panel_9",
+      "y": 90
+    },
+    "facing=west,panel=10": {
+      "model": "tnc:block/commission_wall/panel_10",
+      "y": 90
+    },
+    "facing=west,panel=11": {
+      "model": "tnc:block/commission_wall/panel_11",
+      "y": 90
+    },
+    "facing=west,panel=12": {
+      "model": "tnc:block/commission_wall/panel_12",
+      "y": 90
+    },
+    "facing=west,panel=13": {
+      "model": "tnc:block/commission_wall/panel_13",
+      "y": 90
+    },
+    "facing=west,panel=14": {
+      "model": "tnc:block/commission_wall/panel_14",
+      "y": 90
+    },
+    "facing=west,panel=15": {
+      "model": "tnc:block/commission_wall/panel_15",
+      "y": 90
+    },
+    "facing=north,panel=0": {
       "model": "tnc:block/commission_board",
       "y": 180
     },
-    "facing=east": {
+    "facing=north,panel=1": {
+      "model": "tnc:block/commission_wall/panel_1",
+      "y": 180
+    },
+    "facing=north,panel=2": {
+      "model": "tnc:block/commission_wall/panel_2",
+      "y": 180
+    },
+    "facing=north,panel=3": {
+      "model": "tnc:block/commission_wall/panel_3",
+      "y": 180
+    },
+    "facing=north,panel=4": {
+      "model": "tnc:block/commission_wall/panel_4",
+      "y": 180
+    },
+    "facing=north,panel=5": {
+      "model": "tnc:block/commission_wall/panel_5",
+      "y": 180
+    },
+    "facing=north,panel=6": {
+      "model": "tnc:block/commission_wall/panel_6",
+      "y": 180
+    },
+    "facing=north,panel=7": {
+      "model": "tnc:block/commission_wall/panel_7",
+      "y": 180
+    },
+    "facing=north,panel=8": {
+      "model": "tnc:block/commission_wall/panel_8",
+      "y": 180
+    },
+    "facing=north,panel=9": {
+      "model": "tnc:block/commission_wall/panel_9",
+      "y": 180
+    },
+    "facing=north,panel=10": {
+      "model": "tnc:block/commission_wall/panel_10",
+      "y": 180
+    },
+    "facing=north,panel=11": {
+      "model": "tnc:block/commission_wall/panel_11",
+      "y": 180
+    },
+    "facing=north,panel=12": {
+      "model": "tnc:block/commission_wall/panel_12",
+      "y": 180
+    },
+    "facing=north,panel=13": {
+      "model": "tnc:block/commission_wall/panel_13",
+      "y": 180
+    },
+    "facing=north,panel=14": {
+      "model": "tnc:block/commission_wall/panel_14",
+      "y": 180
+    },
+    "facing=north,panel=15": {
+      "model": "tnc:block/commission_wall/panel_15",
+      "y": 180
+    },
+    "facing=east,panel=0": {
       "model": "tnc:block/commission_board",
+      "y": 270
+    },
+    "facing=east,panel=1": {
+      "model": "tnc:block/commission_wall/panel_1",
+      "y": 270
+    },
+    "facing=east,panel=2": {
+      "model": "tnc:block/commission_wall/panel_2",
+      "y": 270
+    },
+    "facing=east,panel=3": {
+      "model": "tnc:block/commission_wall/panel_3",
+      "y": 270
+    },
+    "facing=east,panel=4": {
+      "model": "tnc:block/commission_wall/panel_4",
+      "y": 270
+    },
+    "facing=east,panel=5": {
+      "model": "tnc:block/commission_wall/panel_5",
+      "y": 270
+    },
+    "facing=east,panel=6": {
+      "model": "tnc:block/commission_wall/panel_6",
+      "y": 270
+    },
+    "facing=east,panel=7": {
+      "model": "tnc:block/commission_wall/panel_7",
+      "y": 270
+    },
+    "facing=east,panel=8": {
+      "model": "tnc:block/commission_wall/panel_8",
+      "y": 270
+    },
+    "facing=east,panel=9": {
+      "model": "tnc:block/commission_wall/panel_9",
+      "y": 270
+    },
+    "facing=east,panel=10": {
+      "model": "tnc:block/commission_wall/panel_10",
+      "y": 270
+    },
+    "facing=east,panel=11": {
+      "model": "tnc:block/commission_wall/panel_11",
+      "y": 270
+    },
+    "facing=east,panel=12": {
+      "model": "tnc:block/commission_wall/panel_12",
+      "y": 270
+    },
+    "facing=east,panel=13": {
+      "model": "tnc:block/commission_wall/panel_13",
+      "y": 270
+    },
+    "facing=east,panel=14": {
+      "model": "tnc:block/commission_wall/panel_14",
+      "y": 270
+    },
+    "facing=east,panel=15": {
+      "model": "tnc:block/commission_wall/panel_15",
       "y": 270
     }
   }

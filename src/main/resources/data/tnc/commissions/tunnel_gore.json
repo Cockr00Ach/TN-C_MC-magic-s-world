@@ -1,0 +1,12 @@
+{
+  "title": "矿道里的啃咬声",
+  "story": "在手册标记主世界的骸骨巢道，先记下返程岔口两边的地形，再往主巢走。听到啃咬声时回到能横向躲避的宽处，别把退路留给狭窄的矿缝。击败大型巢道首领后回酒馆结案；如果这趟只打算找入口，可以先接巢道勘察。",
+  "kind": "boss",
+  "target": "skarrier_mobs:tunnel_gore",
+  "count": 1,
+  "level": 30,
+  "coins": 750,
+  "xp": 1290,
+  "cooldown_seconds": 86400,
+  "goal": "进入骸骨巢道，讨伐 Tunnel Gore"
+}

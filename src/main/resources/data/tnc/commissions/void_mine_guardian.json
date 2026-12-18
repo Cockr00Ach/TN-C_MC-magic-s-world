@@ -1,0 +1,12 @@
+{
+  "title": "旧炉的无名守卫",
+  "story": "在核心熔炉遗迹里先看清房间出入口。守卫抬手时脱离正前方，等攻击结束再追。",
+  "kind": "boss",
+  "target": "eeeabsmobs:nameless_guardian",
+  "count": 1,
+  "level": 23,
+  "coins": 575,
+  "xp": 989,
+  "cooldown_seconds": 86400,
+  "retired": true
+}

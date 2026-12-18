@@ -44,6 +44,21 @@ public final class QuestMarkerTarget {
 
     private record TutorialWaypoint(ResourceLocation dimension, Vec3 position, String label) {}
     private static TutorialWaypoint tutorialWaypoint;
+    private static TutorialWaypoint commissionWaypoint;
+    private static String commissionTrailLabel="";
+    private static boolean commissionPending;
+    public static void commissionWaypoint(ResourceLocation dimension, Vec3 position, String label){
+        commissionTrailLabel=label;
+        commissionPending=dimension!=null&&position==null;
+        commissionWaypoint=dimension==null||position==null?null:new TutorialWaypoint(dimension,position,label);
+    }
+    public static String commissionTrailLabel(){return commissionTrailLabel;}
+    public static boolean commissionTrailPending(){return commissionPending;}
+    public static Optional<Marker> commissionMarker(Minecraft mc){
+        var waypoint=commissionWaypoint;
+        if(waypoint==null||mc.player==null||mc.level==null||!mc.level.dimension().location().equals(waypoint.dimension()))return Optional.empty();
+        return Optional.of(new Marker(waypoint.position(),waypoint.label(),mc.player.distanceToSqr(waypoint.position())<1?0:mc.player.position().distanceTo(waypoint.position()),true));
+    }
 
     /** The server supplies the mentor's world-dependent arena position after login. */
     public static void tutorialWaypoint(ResourceLocation dimension, Vec3 position, String label) {
@@ -60,6 +75,7 @@ public final class QuestMarkerTarget {
     @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void logout(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
         clearTutorialWaypoint();
+        commissionWaypoint(null,null,"");
     }
 
     private QuestMarkerTarget() {

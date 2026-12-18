@@ -1,0 +1,12 @@
+{
+  "title": "学院封存的那页",
+  "story": "有人读到禁处就把书合上了，你这趟要读完那一页。先用诡厄巫法研究页查禁忌卷轴的出处，寻找相应藏书点，备好退路再取书。把卷轴拿在手里使用，待禁忌研究真正记入图鉴后回酒馆。未读的卷轴还没完成这份委托。",
+  "kind": "advancement",
+  "target": "goety:goety/read_forbidden_scroll",
+  "count": 1,
+  "level": 18,
+  "coins": 560,
+  "xp": 710,
+  "cooldown_seconds": 86400,
+  "goal": "研读禁忌卷轴"
+}

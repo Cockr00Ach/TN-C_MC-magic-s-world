@@ -1,0 +1,12 @@
+{
+  "title": "给隔壁送一点魂火",
+  "kind": "advancement",
+  "target": "goety:goety/craft_soul_candlestick",
+  "story": "灵魂烛台把笼里的魂能送给药锅。照《黑暗之书》做一座烛台，放到装有魂能的诅咒之笼上，再在近旁给女巫锅留位置。第一次练药先读锅里配料顺序，最后用药勺启动。此单核烛台制作，药锅成品可以留给以后实验。",
+  "level": 14,
+  "count": 1,
+  "coins": 450,
+  "xp": 580,
+  "cooldown_seconds": 86400,
+  "goal": "取得灵魂烛台"
+}

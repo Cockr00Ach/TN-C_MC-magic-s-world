@@ -1,0 +1,12 @@
+{
+  "title": "外岛蛛腹的阴影",
+  "story": "先到外末地，沿岛群的内侧走，搭桥前留好回程珍珠。织梦者现身时在远离悬崖的地方把它留在视野里，等手册记下一次目击。暂时错过也别追到岛边。",
+  "kind": "observe",
+  "target": "creaturefeature:dreamweaver",
+  "count": 1,
+  "level": 22,
+  "coins": 550,
+  "xp": 946,
+  "cooldown_seconds": 86400,
+  "goal": "在外末地观察织梦者"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "补齐破烂的祷页",
+  "kind": "delivery",
+  "target": "netherman:faith_part",
+  "count": 3,
+  "level": 18,
+  "coins": 660,
+  "xp": 730,
+  "cooldown_seconds": 86400,
+  "story": "教团迷宫的补给箱藏着一些信仰碎片。由定位入口找到迷宫，沿岔道搜三片带回冒险委托栏。交差时会收走三片，准备合成信仰精华的九片另留一份。",
+  "goal": "提交 3 枚信仰碎片"
+}

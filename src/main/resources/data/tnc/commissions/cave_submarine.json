@@ -1,0 +1,12 @@
+{
+  "title": "深灯之下",
+  "story": "从渊海陷窟带回的材料能开启潜水艇配方。第一次下水前完整造出潜水艇，选不容易撞到岸石的地方放下并坐进去。先试短途上浮，协会想要的是实乘记录。",
+  "goal": "实际乘坐潜水艇",
+  "kind": "advancement",
+  "target": "alexscaves:alexscaves/ride_submarine",
+  "count": 1,
+  "level": 15,
+  "coins": 485,
+  "xp": 575,
+  "cooldown_seconds": 86400
+}

@@ -1,0 +1,12 @@
+{
+  "title": "深谷来水",
+  "story": "在新区块沿坡谷走，听见浅沟流水后先找下游的平缓段。踏进自然溪流的浅水中站一会。平时家门口放的一桶水是个对照，没法代替自然流体。也可以顺水看看岸边哪些魔法植物真正长在溪畔。",
+  "kind": "stream",
+  "target": "streamsreflowing:stream",
+  "count": 1,
+  "level": 4,
+  "coins": 170,
+  "xp": 220,
+  "cooldown_seconds": 86400,
+  "goal": "踏入溪流"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "灵魂黑石的旧阵",
+  "story": "下界荒地与灵魂沙峡谷之间藏着幽焰竞技场。进入下界后用手册标记；到坐标附近后检查高度，竞技场通常埋在 Y32–48 的岩层。带镐、耐火药水，燕返时用插在来路一侧的方块认方向。踏入竞技场登记到访后即可回报。",
+  "kind": "structure",
+  "target": "hadean_breathe:hadean_arena",
+  "count": 1,
+  "level": 29,
+  "coins": 725,
+  "xp": 1247,
+  "cooldown_seconds": 86400,
+  "goal": "踏入幽焰竞技场"
+}

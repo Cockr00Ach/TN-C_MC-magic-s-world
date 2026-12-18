@@ -1,0 +1,12 @@
+{
+  "title": "终末永狱的门牌",
+  "story": "在末地外岛寻找终末永狱，进入遗迹后记录回程坐标。提前准备越过虚空的方式。",
+  "kind": "structure",
+  "target": "goety:final_terminal",
+  "count": 1,
+  "level": 30,
+  "coins": 1050,
+  "xp": 1350,
+  "cooldown_seconds": 86400,
+  "goal": "进入终末永狱"
+}

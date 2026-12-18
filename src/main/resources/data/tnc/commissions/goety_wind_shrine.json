@@ -1,0 +1,12 @@
+{
+  "title": "向烈风借一条路",
+  "story": "在主世界寻找烈风神龛。进遗迹先勘察宝箱和石台，再沿诡厄巫法的研究卷轴追查天系仪式。做共振晶体前在 JEI 查看原生仪式与催化剂。仅勘察这一单时，走进遗迹即可带回自己的见闻。",
+  "kind": "structure",
+  "target": "goety:wind_shrine",
+  "count": 1,
+  "level": 15,
+  "coins": 480,
+  "xp": 580,
+  "cooldown_seconds": 86400,
+  "goal": "进入烈风神龛"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "要塞熄不掉的那簇火",
+  "kind": "advancement",
+  "target": "goety:goety/kill_a_wither_necromancer",
+  "story": "循下界要塞的堡垒走廊寻找凋灵死灵法师，发现它之前先清出一个不会被杂兵包住的退路。把弓与抗火放在快捷栏，避开召来的一群仆从再追本体。必须拿到死灵法师的原生击败记录，普通凋灵骷髅不算。",
+  "level": 24,
+  "count": 1,
+  "coins": 790,
+  "xp": 1080,
+  "cooldown_seconds": 86400,
+  "goal": "击败凋灵死灵法师"
+}

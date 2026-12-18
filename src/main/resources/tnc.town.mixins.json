@@ -3,13 +3,18 @@
   "minVersion": "0.8.5",
   "package": "com.tnc.tnc.mixin",
   "compatibilityLevel": "JAVA_17",
+  "plugin": "com.tnc.tnc.journey.ExpeditionMixinPlugin",
   "mixins": [
     "TownFurnitureCraftMixin",
     "RouteCropStateMixin",
     "RouteCraftSlotMixin",
     "RouteCraftPickupMixin",
     "RouteCraftQuickMoveMixin",
-    "DungeonTerrainMixin"
+    "DungeonTerrainMixin",
+    "MebahelQuestEventsMixin",
+    "MebahelQuestRerollMixin",
+    "MebahelQuestResourcesMixin",
+    "DwarfQuestResourcesMixin"
   ],
   "injectors": {
     "defaultRequire": 1

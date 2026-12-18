@@ -1,0 +1,12 @@
+{
+  "title": "轻羽盟契",
+  "story": "带几份生兔肉去恶地或疏林，先藏好它可能叼走的小物件。等翼兽下降到能平稳搭话的高度，用生兔肉按原生方式驯养。看到认主记录再带它回营，这一单不需要伤害这个物种。",
+  "kind": "advancement",
+  "target": "tnc:expedition/tame_kriftognathus",
+  "count": 1,
+  "level": 14,
+  "coins": 445,
+  "xp": 560,
+  "cooldown_seconds": 86400,
+  "goal": "驯服一只克里夫翼兽"
+}

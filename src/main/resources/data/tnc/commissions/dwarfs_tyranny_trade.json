@@ -1,0 +1,12 @@
+{
+  "title": "我们先做一笔小买卖",
+  "kind": "advancement",
+  "target": "dwarfs_tyranny:progression/a_fair_trade",
+  "level": 12,
+  "story": "沿手册路标到主世界的外地矮人盟镇。听见店里有声响，就去找设摊的矮人，打开他的原生交易界面，换一件当前能买到的东西。带声望门槛的货物可等熟悉盟镇后再谈。完成一次正规成交后，协会会凭原生成交记录结算。",
+  "count": 1,
+  "coins": 390,
+  "xp": 490,
+  "cooldown_seconds": 86400,
+  "goal": "完成一次矮人交易"
+}

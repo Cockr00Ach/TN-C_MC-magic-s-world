@@ -1,0 +1,12 @@
+{
+  "title": "菌斧的回声",
+  "story": "在暮色沼泽找迷宫的入口。带一叠容易认的标记，往下一层前在岔路标出回楼梯的方向。到深层找到米诺菇，把战场清在能躲开直线冲撞的位置。胜利后保留炖肉以备后续暮色路线。",
+  "kind": "boss",
+  "target": "twilightforest:minoshroom",
+  "count": 1,
+  "level": 22,
+  "coins": 550,
+  "xp": 946,
+  "cooldown_seconds": 86400,
+  "goal": "深入迷宫并击败米诺菇"
+}

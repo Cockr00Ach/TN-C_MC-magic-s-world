@@ -1,0 +1,12 @@
+{
+  "title": "让洞门认得你的名字",
+  "kind": "advancement",
+  "target": "dwarfs_tyranny:progression/friend_of_the_dwarves",
+  "level": 16,
+  "story": "和矮人首领交谈，观察订单上要求的矿石或宝石，再去凑货。避免一进村就碰封存的箱柜。按原生订单交付几次，等本地声望达到「朋友」时，这一单会自动记下。以后有好货才容易有人愿意交易。",
+  "count": 1,
+  "coins": 560,
+  "xp": 745,
+  "cooldown_seconds": 86400,
+  "goal": "获得 5 点外地矮人声望"
+}

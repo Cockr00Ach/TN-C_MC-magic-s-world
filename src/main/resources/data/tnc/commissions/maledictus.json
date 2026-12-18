@@ -1,0 +1,11 @@
+{
+  "title": "古坟里的蓝火",
+  "story": "寻找诅咒大墓。见弓与战斧起手时拉开，再从侧面回击。",
+  "kind": "boss",
+  "target": "cataclysm:maledictus",
+  "count": 1,
+  "level": 37,
+  "coins": 925,
+  "xp": 1591,
+  "cooldown_seconds": 86400
+}

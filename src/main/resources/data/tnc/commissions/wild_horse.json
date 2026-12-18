@@ -1,0 +1,12 @@
+{
+  "title": "马厩新添了一个位置",
+  "story": "驯养两匹成年马，再各喂金胡萝卜或金苹果，等待小马出生。",
+  "kind": "breed",
+  "target": "minecraft:horse",
+  "count": 1,
+  "level": 6,
+  "coins": 260,
+  "xp": 320,
+  "cooldown_seconds": 86400,
+  "goal": "繁育一匹小马"
+}

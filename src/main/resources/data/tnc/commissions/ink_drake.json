@@ -1,0 +1,11 @@
+{
+  "title": "笔墨蓝黑的深处",
+  "kind": "boss",
+  "target": "tnc:ink_abyss_drake",
+  "level": 34,
+  "story": "在墨境的原场地寻找墨渊螭。进到危险水域前先确认回岸位置。",
+  "count": 1,
+  "coins": 850,
+  "xp": 1462,
+  "cooldown_seconds": 86400
+}

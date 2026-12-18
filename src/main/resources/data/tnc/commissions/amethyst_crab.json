@@ -1,0 +1,12 @@
+{
+  "title": "紫晶守窟",
+  "story": "到主世界的紫水晶巢穴，洞内先留一条能避开钳击的侧路。守巢巨蟹挥完钳时接近，见它重新转向就拉开。战果只核紫水晶巨蟹，大卫城的巨钳守卫属于另一单。",
+  "kind": "boss",
+  "target": "cataclysm:amethyst_crab",
+  "count": 1,
+  "level": 24,
+  "coins": 600,
+  "xp": 1032,
+  "cooldown_seconds": 86400,
+  "goal": "到紫水晶巢穴击败紫水晶巨蟹"
+}

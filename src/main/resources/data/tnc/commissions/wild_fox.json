@@ -1,0 +1,12 @@
+{
+  "title": "两只狐狸都吃饱了",
+  "story": "寻找两只成年狐狸。用甜浆果或发光浆果繁育，并照顾生下来的幼狐。",
+  "kind": "breed",
+  "target": "minecraft:fox",
+  "count": 1,
+  "level": 6,
+  "coins": 270,
+  "xp": 330,
+  "cooldown_seconds": 86400,
+  "goal": "繁育一只小狐狸"
+}

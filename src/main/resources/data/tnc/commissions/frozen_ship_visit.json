@@ -1,0 +1,12 @@
+{
+  "title": "先查一条冰航道",
+  "story": "到冰海找冻结的船骸。走进船体核实楼梯和撤离点，暂不吹响号角。",
+  "kind": "structure",
+  "target": "aquamirae:ship",
+  "count": 1,
+  "level": 12,
+  "coins": 300,
+  "xp": 516,
+  "cooldown_seconds": 86400,
+  "goal": "勘测冻住的海盗船"
+}

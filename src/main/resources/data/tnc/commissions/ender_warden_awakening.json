@@ -1,0 +1,12 @@
+{
+  "title": "裂隙千音",
+  "story": "备好末影珍珠，在远离洞口和队友退路的位置，对监守者使用珍珠将其唤醒。留意两次裂隙音波和结束后的反击窗口。",
+  "kind": "advancement",
+  "target": "tnc:expedition/ender_warden",
+  "count": 1,
+  "level": 26,
+  "coins": 1030,
+  "xp": 1390,
+  "cooldown_seconds": 86400,
+  "goal": "击败末影监守者"
+}

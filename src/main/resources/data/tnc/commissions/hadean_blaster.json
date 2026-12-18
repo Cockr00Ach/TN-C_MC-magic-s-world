@@ -1,0 +1,12 @@
+{
+  "title": "灰烬里的枪声",
+  "story": "先划好能躲过远射的掩体，按幽焰之息原流程挑战骇影铳将。",
+  "kind": "boss",
+  "target": "hadean_breathe:hadean_blaster",
+  "count": 1,
+  "level": 29,
+  "coins": 725,
+  "xp": 1247,
+  "cooldown_seconds": 86400,
+  "retired": true
+}

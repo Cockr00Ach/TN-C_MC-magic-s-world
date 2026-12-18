@@ -1,0 +1,11 @@
+{
+  "title": "被雪埋住的呼吸",
+  "story": "在雪地找沉睡的霜喉，认清它抬臂和吸气再近身。",
+  "kind": "boss",
+  "target": "mowziesmobs:frostmaw",
+  "count": 1,
+  "level": 18,
+  "coins": 450,
+  "xp": 774,
+  "cooldown_seconds": 86400
+}

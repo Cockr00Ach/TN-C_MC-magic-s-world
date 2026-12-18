@@ -1,0 +1,11 @@
+{
+  "title": "响铃之后的魂声",
+  "story": "从原生袭击中迎战唤灵者，先辨认浮游召唤物再选输出时机。",
+  "kind": "boss",
+  "target": "illageandspillage:spiritcaller",
+  "count": 1,
+  "level": 24,
+  "coins": 600,
+  "xp": 1032,
+  "cooldown_seconds": 86400
+}

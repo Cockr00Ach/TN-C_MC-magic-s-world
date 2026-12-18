@@ -1,0 +1,12 @@
+{
+  "title": "今晚在家留一盏灯",
+  "kind": "advancement",
+  "target": "tnc:expedition/share_bed",
+  "story": "先确认伴侣关系与现有住处已登记，在自己的家里放好可用的双人床。入夜等伴侣实际躺进床，再睡同一张床。只放床、只睡邻床、搬到别人的屋子都不记。这份委托是自己的家庭札记。",
+  "level": 7,
+  "count": 1,
+  "coins": 215,
+  "xp": 245,
+  "cooldown_seconds": 86400,
+  "goal": "与伴侣在同一张床上休息"
+}

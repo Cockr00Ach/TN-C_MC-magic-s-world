@@ -1,11 +1,12 @@
 {
   "title": "路灯下的脚步",
-  "story": "清理路边6只僵尸，让晚归的人安心。",
+  "story": "巡路员只借你一晚。沿主世界的旧路找天黑后出现的普通僵尸，先把活人和牲畜带离附近。自己参与击倒六只，等计数到六再回冒险委托栏。这一单只核战斗记录，不收腐肉。",
   "kind": "kill",
   "target": "minecraft:zombie",
   "count": 6,
   "level": 1,
   "coins": 75,
   "xp": 80,
-  "cooldown_seconds": 1800
+  "cooldown_seconds": 1800,
+  "goal": "击败 6 只僵尸"
 }

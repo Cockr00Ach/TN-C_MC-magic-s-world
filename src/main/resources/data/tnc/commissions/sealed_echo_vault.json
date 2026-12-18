@@ -1,0 +1,12 @@
+{
+  "title": "石印下另一座古城",
+  "kind": "structure",
+  "target": "tnc:sealed_echo_vault",
+  "story": "古城外还有一座被封死的石室。使用「定位入口」寻找封印密窟，导航点只带到建筑附近。入内认清强化深板岩和撤退路线。这一单只要求实地进入，可先不动里面的封石。",
+  "level": 23,
+  "count": 1,
+  "coins": 710,
+  "xp": 910,
+  "cooldown_seconds": 86400,
+  "goal": "进入封印密窟"
+}

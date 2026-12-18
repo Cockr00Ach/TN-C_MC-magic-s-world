@@ -3,11 +3,12 @@ package com.tnc.tnc.adventure.client;
 import com.tnc.tnc.adventure.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import java.util.*;
+import net.minecraft.world.item.ItemStack;
+import com.tnc.tnc.journey.CommissionRanks;
 
 /** Each worker opens only their own counter. The handbook is a separate personal view. */
 public final class AdventureScreen extends Screen {
@@ -17,6 +18,7 @@ public final class AdventureScreen extends Screen {
     private int page,left,top,panelWidth,panelHeight,ticks,element,armChoice,gearCategory,tier=1,gearTier=1;
     private String notice="";
     private int bodyScroll,scrollLimit,bodyLastY;
+    private String orderConfirmation="";
     private List<ContractCatalog.Contract> visible=List.of();
     public AdventureScreen(CompoundTag tag){super(Component.literal(ServicePanel.fromRole(tag.getString("ServiceRole")).title()));data=tag;panel=ServicePanel.fromRole(tag.getString("ServiceRole"));tab=panel.tab();}
     private ElementWands.Design design(){return ElementWands.ALL.get(element*5+tier-1);}
@@ -40,19 +42,15 @@ public final class AdventureScreen extends Screen {
     }
     private AdventureProfile profile(){return AdventureSavedData.readProfile(data);}
     private void button(String title,int x,int y,int width,Runnable action,boolean active){
-        var b=Button.builder(Component.literal(title),ignored->action.run()).bounds(x,y,width,20).build();b.active=active;addRenderableWidget(b);
+        addRenderableWidget(CounterStyle.button(font,title,x,y,width,action,active));
     }
     private void send(AdventurePackets.Action action,String id){AdventurePackets.send(action,id);}
     @Override protected void init() {
         panelWidth=Math.min(500,width-20);panelHeight=Math.min(330,height-20);left=(width-panelWidth)/2;top=(height-panelHeight)/2;
+        if (letterCounter()) { initLetter(); return; }
         boolean local=data.getBoolean("AtService");var p=profile();
         if(panel==ServicePanel.PROFILE) {
             button("委托旧单记录",left+20,top+panelHeight-66,110,()->{var copy=data.copy();copy.putString("ServiceRole",ServicePanel.ARCHIVE.role());Minecraft.getInstance().setScreen(new AdventureScreen(copy));},true);
-        } else if(panel==ServicePanel.GUILD) {
-            int actionWidth=(panelWidth-52)/3;
-            button(p.registered()?"已登记":"冒险者登记",left+20,top+panelHeight-66,actionWidth,()->send(AdventurePackets.Action.REGISTER,""),local&&!p.registered());
-            button("精锐晋升",left+26+actionWidth,top+panelHeight-66,actionWidth,()->send(AdventurePackets.Action.PROMOTE,""),local&&p.registered());
-            button("归航札记",left+32+actionWidth*2,top+panelHeight-66,actionWidth,()->Minecraft.getInstance().setScreen(new TownStoryScreen(data)),local&&p.registered());
         } else if(tab==1) {
             var active=active();
             local=data.getBoolean("AtBoard");
@@ -66,12 +64,6 @@ public final class AdventureScreen extends Screen {
             }
             button("上一页",left+18,top+panelHeight-51,65,()->{page--;rebuildWidgets();},page>0);
             button("下一页",left+90,top+panelHeight-51,65,()->{page++;rebuildWidgets();},(page+1)*rows<visible.size());
-        } else if(tab==2) {
-            int ew=(panelWidth-40)/7;for(int i=0;i<7;i++){final int e=i;button(List.of("水","火","雷","风","土","光","暗").get(i),left+20+i*ew,top+78,ew-3,()->{element=e;rebuildWidgets();},element!=i);}
-            int tw=(panelWidth-40)/5;for(int i=1;i<=5;i++){final int t=i;button(i+"阶",left+20+(i-1)*tw,top+102,tw-3,()->{tier=t;rebuildWidgets();},tier!=i);}
-            local=data.getBoolean("AtSmith");
-            button("交材料下单",left+20,top+panelHeight-66,110,()->send(AdventurePackets.Action.ORDER,design().id()),local&&data.getLong("SmithReady")<0);
-            button("领取完成订单",left+138,top+panelHeight-66,110,()->send(AdventurePackets.Action.CLAIM,""),local&&data.getLong("SmithReady")>=0);
         } else if(tab==3) {
             var house=data.getCompound("Housing");
             boolean bank=data.getBoolean("AtBroker");int by=top+panelHeight-92;
@@ -80,28 +72,204 @@ public final class AdventureScreen extends Screen {
             button("取银",left+170,by,48,()->send(AdventurePackets.Action.BANK_WITHDRAW,"silver"),bank);
             button("取金",left+224,by,48,()->send(AdventurePackets.Action.BANK_WITHDRAW,"gold"),bank);
             button("确认购买 · 30银",left+20,top+panelHeight-66,140,()->send(AdventurePackets.Action.BUY_HOME,""),data.getBoolean("AtBroker")&&!house.hasUUID("Owner")&&p.coins()+p.bank.savings>=3000);
-        } else {
-            if(compactGear()){
-                int w=(panelWidth-40)/3;
-                button(List.of("全身身甲","魔法帽","遗物修复").get(gearCategory),left+20,top+44,w-3,()->{gearCategory=(gearCategory+1)%3;armChoice=0;bodyScroll=0;rebuildWidgets();},true);
-                var choices=gearCategory==2?List.of("神袍遗物","星冠遗物"):gearCategory==1?List.of("守望宽檐","观星尖帽","回响法冠","行旅兜帽"):List.of("壁垒战甲","星织长袍","秘纹锁甲","远行外衣");
-                button(choices.get(armChoice),left+20+w,top+44,w-3,()->{armChoice=(armChoice+1)%choices.size();bodyScroll=0;rebuildWidgets();},true);
-                button(com.tnc.tnc.equipment.MageGear.RANKS[gearCategory==2?5:gearTier],left+20+w*2,top+44,w-3,()->{gearTier=gearTier%4+1;bodyScroll=0;rebuildWidgets();},gearCategory!=2);
-            }else{
-            int cw=(panelWidth-40)/3;for(int i=0;i<3;i++){final int c=i;button(List.of("全身身甲","魔法帽","遗物修复").get(i),left+20+i*cw,top+75,cw-3,()->{gearCategory=c;armChoice=0;bodyScroll=0;rebuildWidgets();},gearCategory!=i);}
-            var choices=gearCategory==2?List.of("神袍遗物","星冠遗物"):gearCategory==1?List.of("守望宽檐","观星尖帽","回响法冠","行旅兜帽"):List.of("壁垒战甲","星织长袍","秘纹锁甲","远行外衣");
-            int w=(panelWidth-40)/choices.size();for(int i=0;i<choices.size();i++){final int c=i;button(choices.get(i),left+20+i*w,top+99,w-3,()->{armChoice=c;bodyScroll=0;rebuildWidgets();},armChoice!=i);}
-            if(gearCategory!=2){int rw=(panelWidth-40)/4;for(int i=1;i<=4;i++){final int t=i;button(com.tnc.tnc.equipment.MageGear.RANKS[i],left+20+(i-1)*rw,top+123,rw-3,()->{gearTier=t;bodyScroll=0;rebuildWidgets();},gearTier!=i);}}
-            }
-            int actionY=top+panelHeight-(compactGear()?44:66),actionW=(panelWidth-44)/2;
-            button(gearCategory==2?"提交遗物修复":"交材料制作",left+20,actionY,actionW,()->send(AdventurePackets.Action.ORDER,gear().id()),data.getBoolean("AtArmorer")&&data.getLong("SmithReady")<0);
-            button("领取装备",left+24+actionW,actionY,actionW,()->send(AdventurePackets.Action.CLAIM,""),data.getBoolean("AtArmorer")&&data.getLong("SmithReady")>=0);
         }
         button("关闭",left+panelWidth-64,top+12,48,this::onClose,true);
     }
-    private boolean richPreview(){return panelWidth>=400&&panelHeight>=300;}
-    private void preview(GuiGraphics g,net.minecraft.world.item.ItemStack item,int y){int x=left+panelWidth-78;com.tnc.tnc.client.ui.ArcaneGui.sigil(g,x,y,45,minecraft.level.getGameTime(),.3f);g.pose().pushPose();g.pose().translate(x-28,y-28,0);g.pose().scale(3.5f,3.5f,1);g.renderItem(item,0,0);g.pose().popPose();}
-    private boolean compactGear(){return tab==4&&panelHeight<260;}
+    private boolean letterCounter() {
+        return panel==ServicePanel.GUILD||panel==ServicePanel.WANDS||panel==ServicePanel.ARMOR;
+    }
+
+    private boolean wandCounter(){return panel==ServicePanel.WANDS;}
+    private String orderedId(){return data.getString("SmithDesign");}
+    private boolean hasOrder(){return data.getLong("SmithReady")>=0;}
+    private boolean orderHere(){return wandCounter()==(EquipmentOrders.find(orderedId())==null);}
+    private long remainingSeconds(){
+        return Math.max(0,(data.getLong("SmithReady")-data.getLong("ActiveTicks")+19)/20);
+    }
+    private static final int[] WAND_LEVELS={0,1,10,25,50,85};
+    private static final List<String> ELEMENTS=List.of("水","火","雷","风","土","光","暗");
+    private static final List<String> GEAR_CATEGORIES=List.of("全身身甲","魔法帽","遗物修复");
+
+    private List<String> gearChoices(){
+        return switch(gearCategory){
+            case 1 -> List.of("守望宽檐","观星尖帽","回响法冠","行旅兜帽");
+            case 2 -> List.of("神袍遗物","星冠遗物");
+            default -> List.of("壁垒战甲","星织长袍","秘纹锁甲","远行外衣");
+        };
+    }
+
+    private record Work(String id,String name,ItemStack icon,int level,long fee,int seconds,List<ContractCatalog.Material> materials) {}
+
+    private Work selectedWork(){
+        if(wandCounter()){
+            var wand=design();
+            return new Work(wand.id(),wand.name(),ElementWands.stack(wand),WAND_LEVELS[tier],
+                    !data.getBoolean("Crafted")&&tier==1?0:wand.fee(),wand.seconds(),wand.materials());
+        }
+        var gear=gear();var recipe=EquipmentOrders.find(gear.id());
+        return new Work(recipe.id(),gear.name(),new ItemStack(recipe.item()),recipe.level(),
+                !data.getBoolean("ArmorCrafted")&&recipe.level()==1?0:recipe.fee(),recipe.seconds(),recipe.materials());
+    }
+
+    private String orderedName(){
+        var equipment=EquipmentOrders.find(orderedId());
+        if(equipment!=null)return new ItemStack(equipment.item()).getHoverName().getString();
+        var wand=ElementWands.find(orderedId());
+        return wand==null?"基础法杖":wand.name();
+    }
+
+    private void control(String text,int x,int y,int size,Runnable action){
+        addRenderableWidget(CounterStyle.link(font,text,x,y,size,action,true));
+    }
+
+    private void stepper(String name,int x,int y,int w,Runnable previous,Runnable next){
+        control("‹",x,y,17,previous);
+        addRenderableWidget(CounterStyle.link(font,name,x+17,y,w-34,()->{},false));
+        control("›",x+w-17,y,17,next);
+    }
+
+    private void select(Runnable operation){
+        orderConfirmation="";operation.run();bodyScroll=0;rebuildWidgets();
+    }
+
+    private int letterFooter(){return top+panelHeight-42;}
+    private int lettersTop(){return top+(panel==ServicePanel.GUILD||hasOrder()||!orderConfirmation.isEmpty()?74:99);}
+
+    private void initLetter(){
+        int y=letterFooter();
+        var p=profile();
+        int sealWidth=Math.min(98,panelWidth/3-6);
+        if(panel==ServicePanel.GUILD){
+            int rank=p.rank()+1;
+            boolean eligible=rank<=CommissionRanks.maxRank()&&p.level()>=CommissionRanks.requiredLevel(rank)
+                    &&p.reputation()>=CommissionRanks.requiredReputation(rank);
+            if(!p.registered()||rank<=CommissionRanks.maxRank()){
+                var action=p.registered()?AdventurePackets.Action.PROMOTE:AdventurePackets.Action.REGISTER;
+                addRenderableWidget(CounterStyle.seal(font,p.registered()?"申请晋升":"签署登记",left+17,y,
+                        sealWidth,()->send(action,""),data.getBoolean("AtService")&&(!p.registered()||eligible)));
+            }
+            control("归航札记",left+20+sealWidth,y+1,52,()->Minecraft.getInstance().setScreen(new TownStoryScreen(data)));
+            control("冒险委托",left+74+sealWidth,y+1,53,com.tnc.tnc.journey.client.WhisperCommissionTab::open);
+        }else{
+            var work=selectedWork();
+            boolean near=data.getBoolean(wandCounter()?"AtSmith":"AtArmorer");
+            if(hasOrder()){
+                orderConfirmation="";
+                if(orderHere())addRenderableWidget(CounterStyle.seal(font,remainingSeconds()>0?"制作中":"领取成品",
+                        left+17,y,sealWidth,()->send(AdventurePackets.Action.CLAIM,""),near&&remainingSeconds()==0));
+            }else if(!orderConfirmation.isEmpty()){
+                addRenderableWidget(CounterStyle.seal(font,"确认下单",left+17,y,sealWidth,()->{
+                    send(AdventurePackets.Action.ORDER,work.id());
+                    orderConfirmation="";
+                    rebuildWidgets();
+                },near&&p.registered()&&p.level()>=work.level()&&p.coins()>=work.fee()));
+                control("返回选型",left+22+sealWidth,y+1,57,()->select(()->{}));
+            }else{
+                int topControl=top+72;
+                int step=(panelWidth-36)/(wandCounter()?2:3);
+                int x=left+18;
+                if(wandCounter()){
+                    stepper(ELEMENTS.get(element)+"系",x,topControl,step,
+                            ()->select(()->element=Math.floorMod(element-1,7)),()->select(()->element=(element+1)%7));
+                    stepper(tier+"阶",x+step,topControl,step,
+                            ()->select(()->tier=Math.floorMod(tier-2,5)+1),()->select(()->tier=tier%5+1));
+                }else{
+                    stepper(GEAR_CATEGORIES.get(gearCategory),x,topControl,step,
+                            ()->select(()->{gearCategory=Math.floorMod(gearCategory-1,3);armChoice=0;}),
+                            ()->select(()->{gearCategory=(gearCategory+1)%3;armChoice=0;}));
+                    var choices=gearChoices();
+                    stepper(choices.get(armChoice),x+step,topControl,step,
+                            ()->select(()->armChoice=Math.floorMod(armChoice-1,choices.size())),
+                            ()->select(()->armChoice=(armChoice+1)%choices.size()));
+                    if(gearCategory!=2)stepper(com.tnc.tnc.equipment.MageGear.RANKS[gearTier],x+step*2,topControl,step,
+                            ()->select(()->gearTier=Math.floorMod(gearTier-2,4)+1),
+                            ()->select(()->gearTier=gearTier%4+1));
+                }
+                addRenderableWidget(CounterStyle.seal(font,gearCategory==2&&!wandCounter()?"查看修复单":"核对订单",
+                        left+17,y,sealWidth,()->select(()->orderConfirmation=work.id()),true));
+            }
+        }
+        control("离开",left+panelWidth-54,y+1,36,this::onClose);
+    }
+
+    private void renderLetter(GuiGraphics g,int mx,int my,float partial){
+        var profile=profile();
+        boolean guild=panel==ServicePanel.GUILD;
+        var work=guild?null:selectedWork();
+        var emblem=guild?new ItemStack(com.tnc.tnc.TNMod.HANDBOOK.get()):work.icon();
+        CounterStyle.letter(g,font,left,top,panelWidth,panelHeight,
+                guild?"冒险者协会":wandCounter()?"潮生制杖屋":"炉石铁匠铺",
+                guild?"艾琳":wandCounter()?"莉娅":"铎恩",guild?CounterStyle.Crest.GUILD:wandCounter()?CounterStyle.Crest.WAND:CounterStyle.Crest.FORGE);
+        int x=left+19,y=lettersTop(),end=letterFooter()-5,w=panelWidth-39;
+        List<Component> tooltip=List.of();
+        scrollLimit=0;
+        if(guild&&profile.registered()){
+            CounterIllustrations.ranks(g,font,profile,x,y,w,end-y);
+        }else if(guild){
+            int badge=Math.min(68,end-y-6);
+            CounterIllustrations.showcase(g,emblem,false,x,y,badge*5/4,badge);
+            int rx=x+badge*5/4+16;
+            CounterIllustrations.emphasis(g,font,"冒险者登记",rx,y+8,x+w-rx,1.65f,CounterStyle.INK);
+            int ny=CounterStyle.paragraph(g,font,"请艾琳签发名册，登记后即可接取协会委托。",rx,y+30,x+w-rx,CounterStyle.SOFT_INK);
+            g.drawString(font,"办理免费",rx,ny+5,CounterStyle.SEAL_INK,false);
+        }else if(hasOrder()){
+            int badge=Math.min(90,end-y-6);
+            var equipment=EquipmentOrders.find(orderedId());
+            var wand=ElementWands.find(orderedId());
+            var output=equipment!=null?new ItemStack(equipment.item()):wand==null?emblem:ElementWands.stack(wand);
+            CounterIllustrations.showcase(g,output,false,x,y,badge*5/4,badge);
+            int rx=x+badge*5/4+16;
+            CounterIllustrations.emphasis(g,font,orderedName(),rx,y+10,x+w-rx,1.54f,CounterStyle.INK);
+            if(!orderHere()){
+                CounterStyle.paragraph(g,font,wandCounter()?"到炉石铁匠铺领取":"到潮生制杖屋领取",
+                        rx,y+35,x+w-rx,CounterStyle.SEAL_INK);
+            }else{
+                int seconds=Math.max(1,equipment!=null?equipment.seconds():wand!=null?wand.seconds():20);
+                int remaining=(int)remainingSeconds();
+                CounterIllustrations.progress(g,font,rx,y+35,x+w-rx,
+                        remaining==0?"可领取":"制作进度 · "+remaining+"秒",Math.max(0,seconds-remaining),
+                        seconds,0xffbbdcc1,0xff527361);
+            }
+        }else{
+            tooltip=drawOrder(g,profile,work,x,y,w,end,mx,my);
+        }
+        if(!notice.isEmpty()){
+            g.drawString(font,font.plainSubstrByWidth(notice,w),x,top+panelHeight-15,CounterStyle.SEAL_INK,false);
+            if(mx>=x&&mx<x+w&&my>=top+panelHeight-17)
+                tooltip=List.of(Component.literal(font.plainSubstrByWidth(notice,Math.min(280,width-24))));
+        }
+        super.render(g,mx,my,partial);
+        if(!tooltip.isEmpty())g.renderComponentTooltip(font,tooltip,mx,my);
+    }
+
+    private List<Component> drawOrder(GuiGraphics g,AdventureProfile profile,Work work,int x,int y,int w,int end,int mx,int my){
+        int size=Math.min(Math.min(w*48/100,158),end-y-5);
+        int rx=x+size+15, rw=x+w-rx;
+        var tooltip=CounterIllustrations.recipe(g,font,work.icon(),work.materials(),x,y+1,size,mx,my);
+        boolean confirmation=!orderConfirmation.isEmpty();
+        g.drawString(font,confirmation?"订单核对":(wandCounter()?"制杖图式":"铸器图式"),
+                rx,y+2,CounterStyle.SEAL_INK,false);
+        CounterIllustrations.emphasis(g,font,work.name(),rx,y+17,rw,1.56f,CounterStyle.INK);
+        g.fill(rx,y+36,x+w,y+37,0xffb19362);
+        var coin=new ItemStack(com.tnc.tnc.TNMod.COPPER_COIN.get());
+        CounterIllustrations.item(g,coin,rx+9,y+51,18);
+        g.drawString(font,work.fee()==0?"免人工费":work.fee()+" 铜",rx+24,y+46,CounterStyle.SEAL_INK,false);
+        String time=work.seconds()+" 秒";
+        g.drawString(font,time,x+w-font.width(time),y+46,CounterStyle.SOFT_INK,false);
+        if(end-y>69){
+            String requirement="冒险 Lv."+work.level();
+            if(!profile.registered())requirement="先向艾琳登记";
+            else if(profile.level()<work.level())requirement+=" · 尚未达到";
+            else if(profile.coins()<work.fee())requirement="钱袋余额不足";
+            int ink=profile.registered()&&profile.level()>=work.level()&&profile.coins()>=work.fee()?CounterStyle.SOFT_INK:0xff974a32;
+            g.drawString(font,requirement,rx,y+63,ink,false);
+        }
+        if(wandCounter()&&end-y>=96){
+            g.drawString(font,"承载 "+(tier==1?"一":"1～"+tier)+" 阶已学法术",rx,y+81,CounterStyle.SOFT_INK,false);
+        }
+        return tooltip;
+    }
+
     private Set<String> active(){var ids=new HashSet<String>();for(var c:data.getList("Contracts",10))ids.add(((CompoundTag)c).getString("ID"));return ids;}
     private int rows(){return Math.max(1,(panelHeight-192)/36);}
     private String materialName(ContractCatalog.Material material){
@@ -114,32 +282,30 @@ public final class AdventureScreen extends Screen {
         return entity==null?"目标敌人":entity.getDescription().getString();
     }
     private void text(GuiGraphics g,String text,int x,int y,int color){g.drawString(font,text,x,y,color,false);}
-    private int paragraph(GuiGraphics g,String s,int y,int color){for(var line:font.split(Component.literal(s),(tab==2||tab==4)&&richPreview()?panelWidth-170:panelWidth-40)){g.drawString(font,line,left+20,y,color,false);y+=12;}bodyLastY=Math.max(bodyLastY,y);return y;}
+    private int paragraph(GuiGraphics g,String s,int y,int color){for(var line:font.split(Component.literal(s),panelWidth-40)){g.drawString(font,line,left+20,y,color,false);y+=12;}bodyLastY=Math.max(bodyLastY,y);return y;}
     @Override public void render(GuiGraphics g,int mx,int my,float partial) {
-        renderBackground(g);com.tnc.tnc.client.ui.ArcaneGui.frame(g,left,top,panelWidth,panelHeight);
+        renderBackground(g);
+        if(letterCounter()){renderLetter(g,mx,my,partial);return;}
+        CounterStyle.frame(g,left,top,panelWidth,panelHeight);
         text(g,panel.title(),left+16,top+14,0xF7E8CF);
-        if(!compactGear())text(g,panel.subtitle(),left+20,top+49,0x8cc8c8);
-        var p=profile();boolean local=data.getBoolean("AtService");
+        text(g,panel.subtitle(),left+20,top+49,0x8cc8c8);
+        var p=profile();
         String hoveredDetail=null;
-        int bodyStart=top+(tab==2?135:tab==4?(compactGear()?70:153):tab==1?101:78),bodyEnd=top+panelHeight-(tab==3?99:tab==1?60:compactGear()?48:76);
+        int bodyStart=top+(tab==1?101:78),bodyEnd=top+panelHeight-(tab==3?99:tab==1?60:76);
         bodyLastY=bodyStart;bodyScroll=Math.min(bodyScroll,scrollLimit);
         g.enableScissor(left+12,bodyStart,left+panelWidth-12,Math.max(bodyStart+1,bodyEnd));g.pose().pushPose();g.pose().translate(0,-bodyScroll,0);
         if(tab==0) {
             int y=top+82;int lv=p.level();long next=lv>=100?0:AdventureRules.levelCost(lv),earned=p.xp()-AdventureRules.xpAtLevel(lv);
-            text(g,"Lv."+lv+"   "+(data.getInt("Rank")==0?"初级":"精锐")+"冒险者",left+20,y,0xe5d6ba);y+=20;
+            text(g,"Lv."+lv+"   "+com.tnc.tnc.journey.CommissionRanks.title(p.rank())+"冒险者",left+20,y,0xe5d6ba);y+=20;
             text(g,lv>=100?"冒险成长已满级":"本级经验 "+earned+" / "+next+"   ·   声望 "+p.reputation(),left+20,y,0xc8bba6);y+=18;
             int bar=panelWidth-40;g.fill(left+20,y,left+20+bar,y+5,0xff151b22);g.fill(left+20,y,left+20+(int)(bar*(lv>=100?1:earned/(double)next)),y+5,0xFF408B92);y+=17;
             text(g,"余额  "+AdventureRules.money(p.coins()),left+20,y,0xc8bba6);y+=20;
-            if(panel==ServicePanel.GUILD) {
-                y=paragraph(g,"艾琳为你办理协会登记与晋升。精锐晋升需要Lv10与100声望；接取和交付委托请右键旁边的酒馆委托栏。",y,0xb5aa98);
-            } else {
-                y=paragraph(g,"这是你的个人冒险档案。存取与购房请找银行，制作与提货请找相应匠人。",y,0xb5aa98);
-                y=paragraph(g,data.getString("Directions"),y+8,0x8cc8c8);
-                y+=10;for(var entry:data.getList("Ledger",8)){text(g,entry.getAsString(),left+20,y,0xb5aa98);y+=12;}
-            }
+            y=paragraph(g,"这是你的个人冒险档案。存取与购房请找银行，制作与提货请找相应匠人。",y,0xb5aa98);
+            y=paragraph(g,data.getString("Directions"),y+8,0x8cc8c8);
+            y+=10;for(var entry:data.getList("Ledger",8)){text(g,entry.getAsString(),left+20,y,0xb5aa98);y+=12;}
             bodyLastY=Math.max(bodyLastY,y);
         } else if(tab==1) {
-            paragraph(g,"原生栏接取纸张，手持完成的委托右键酒馆栏交付。数量与期限见纸张；下方为教学/旧单归档。",top+103,0xb5aa98);
+            paragraph(g,"下方保留已接的旧单与教学委托。新委托请在冒险手册查看。",top+103,0xb5aa98);
             int rows=rows();var active=active();
             for(int i=page*rows;i<Math.min(visible.size(),(page+1)*rows);i++) {
                 var c=visible.get(i);int y=top+136+(i-page*rows)*36;
@@ -153,33 +319,16 @@ public final class AdventureScreen extends Screen {
                     hoveredDetail=detail;
                 }
             }
-        } else if(tab==2) {
-            var d=design();if(richPreview()){preview(g,ElementWands.stack(d),top+190);}else {g.pose().pushPose();g.pose().translate(left+20,top+137,0);g.pose().scale(2,2,1);g.renderItem(ElementWands.stack(d),0,0);g.pose().popPose();}
-            text(g,d.name(),left+(richPreview()?20:63),top+138,0xe5d6ba);text(g,"Lv"+new int[]{0,1,10,25,50,85}[tier]+" · "+d.seconds()+"秒 · "+d.fee()+"铜",left+(richPreview()?20:63),top+155,0x8cc8c8);
-            String mats=d.materials().stream().map(m->materialName(m)+"×"+m.count()).reduce((a,b)->a+" / "+b).orElse("");
-            int y=paragraph(g,mats,top+177,0xb5aa98);
-            y=paragraph(g,"首次一阶免人工费。承载本系已学1～"+tier+"阶和通用术；低阶法器不抹除知识。光系普通战斗链待开放。",y+7,0xb5aa98);
-            var ordered=ElementWands.find(data.getString("SmithDesign"));long ready=data.getLong("SmithReady");String state=ready<0?"去潮生制杖屋找莉娅下单。":"订单："+(ordered==null?"铁匠/旧法杖订单":ordered.name())+" · "+(ready<=data.getLong("ActiveTicks")?"完成可领取":"剩余 "+(ready-data.getLong("ActiveTicks")+19)/20+" 秒");
-            paragraph(g,state,y+8,0x8cc8c8);
         } else if(tab==3) {
             var house=data.getCompound("Housing");int y=paragraph(g,"南街三层空屋 · 30银（3000铜）",top+82,0xe5d6ba);
             y=paragraph(g,house.getBoolean("Preparing")?house.getString("Status"):house.getBoolean("Mine")?"你的住宅：装修与物品长期保留。":house.hasUUID("Owner")?"本存档房源已售出，其他玩家无需付款。":"先看房，找归航银行米洛确认全款购买。分期与借贷尚未开放。",y+8,0xb5aa98);
             y=paragraph(g,"入口："+house.getString("Entry"),y+8,0x8cc8c8);
             y=paragraph(g,"装修边界："+house.getString("Boundary"),y+8,0xb5aa98);
             paragraph(g,"账户余额："+AdventureRules.money(p.coins())+"。银行存取与钱袋共用余额；实体币不重复记账。",y+8,0xb5aa98);
-        } else {
-            var d=gear();var r=EquipmentOrders.find(d.id());int gearY=top+(compactGear()?72:155);if(richPreview())preview(g,com.tnc.tnc.equipment.MageGear.stack(d),gearY+34);else g.renderItem(com.tnc.tnc.equipment.MageGear.stack(d),left+20,gearY);
-            text(g,d.name(),left+(richPreview()?20:48),gearY,0xe5d6ba);text(g,"Lv"+r.level()+" · "+r.seconds()+"秒 · "+r.fee()+"铜",left+(richPreview()?20:48),gearY+18,0x8cc8c8);
-            int y=paragraph(g,d.detail(),gearY+39,0xb5aa98);
-            y=paragraph(g,r.materials().stream().map(m->materialName(m)+"×"+m.count()).reduce((a,b)->a+" / "+b).orElse(""),y+5,0xb5aa98);
-            y=paragraph(g,d.divine()?"修复需要破损遗物；遗物获取地点尚未开放。":"首次冒险者装备免人工费。帽子与身甲可自由混搭，身甲已包含裤鞋。",y+5,0xb5aa98);
-            var equipment=EquipmentOrders.find(data.getString("SmithDesign"));var wand=ElementWands.find(data.getString("SmithDesign"));
-            String pending=equipment!=null?new net.minecraft.world.item.ItemStack(equipment.item()).getHoverName().getString():wand!=null?wand.name():"旧基础杖";
-            paragraph(g,data.getLong("SmithReady")<0?"当前没有订单。":"已有订单："+pending+"；请回原商家领取。",y+10,0x8cc8c8);
         }
         g.pose().popPose();g.disableScissor();scrollLimit=Math.max(0,bodyLastY-bodyEnd+4);
         if(tab==1)text(g,"原生栏已完成 "+data.getInt("NativeBounties")+" 次",left+170,top+panelHeight-46,0xb5aa98);
-        if(scrollLimit>0&&!compactGear())text(g,"滚轮查看更多",left+panelWidth-90,bodyEnd+2,0xb5aa98);
+        if(scrollLimit>0)text(g,"滚轮查看更多",left+panelWidth-90,bodyEnd+2,0xb5aa98);
         if(!notice.isEmpty()){
             String shortNotice=font.plainSubstrByWidth(notice,panelWidth-40);text(g,shortNotice,left+20,top+panelHeight-20,0xd8a27b);
             if(mx>=left+20&&mx<=left+panelWidth-20&&my>=top+panelHeight-24&&my<top+panelHeight)g.renderTooltip(font,font.split(Component.literal(notice),Math.min(320,width-40)),mx,my);
@@ -187,7 +336,7 @@ public final class AdventureScreen extends Screen {
         super.render(g,mx,my,partial);
         if(hoveredDetail!=null)g.renderTooltip(font,font.split(Component.literal(hoveredDetail),Math.min(260,width-20)),mx,my);
     }
-    @Override public boolean mouseScrolled(double x,double y,double delta){if(x>=left&&x<=left+panelWidth&&y>=top+72&&y<top+panelHeight-(compactGear()?48:76)&&scrollLimit>0){bodyScroll=Math.max(0,Math.min(scrollLimit,bodyScroll-(int)(delta*18)));return true;}return super.mouseScrolled(x,y,delta);}
+    @Override public boolean mouseScrolled(double x,double y,double delta){if(x>=left&&x<=left+panelWidth&&y>=top+72&&y<(letterCounter()?letterFooter():top+panelHeight-76)&&scrollLimit>0){bodyScroll=Math.max(0,Math.min(scrollLimit,bodyScroll-(int)(delta*18)));return true;}return super.mouseScrolled(x,y,delta);}
     @Override public void tick(){if(++ticks%20==0)send(AdventurePackets.Action.REQUEST,"");}
     @Override public boolean isPauseScreen(){return false;}
 }

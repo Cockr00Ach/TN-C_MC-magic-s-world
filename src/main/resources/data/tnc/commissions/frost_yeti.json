@@ -1,0 +1,12 @@
+{
+  "title": "雪地里多了一处洞口",
+  "story": "去主世界雪原找雪怪藏身处，沿洞口下行前先在上坡侧做一个回程记号。留一段可以横向躲闪的空间，别站在窄道里硬吃正面重击。目标只核 Block Factory 的雪怪，暮色森林的雪怪首领另有委托。",
+  "kind": "boss",
+  "target": "block_factorys_bosses:yeti",
+  "count": 1,
+  "level": 21,
+  "coins": 525,
+  "xp": 903,
+  "cooldown_seconds": 86400,
+  "goal": "在雪怪藏身处击败雪怪"
+}

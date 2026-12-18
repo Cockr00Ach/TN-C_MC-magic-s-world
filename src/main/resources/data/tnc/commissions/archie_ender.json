@@ -1,0 +1,12 @@
+{
+  "title": "歌声落在紫颂林",
+  "story": "打过末影龙再走折跃门去末地外岛。带紫颂果，手里拿着它潜行接近羽蛇，等其中一只落地再喂。若它尖啸，先撤回留好的封闭避难点，别在岛边和一群羽蛇缠斗。成功认主后可上鞍。",
+  "kind": "advancement",
+  "target": "ec_ad:tame_chorusoatl",
+  "count": 1,
+  "level": 26,
+  "coins": 990,
+  "xp": 1220,
+  "cooldown_seconds": 86400,
+  "goal": "驯服紫颂羽蛇"
+}

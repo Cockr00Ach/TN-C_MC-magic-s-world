@@ -13,6 +13,26 @@ import java.util.*;
 @GameTestHolder("tncjourney") @PrefixGameTestTemplate(false)
 public final class JourneyGameTests {
     @GameTest(template="building_test_empty",timeoutTicks=30)
+    public static void commissionBookmarkSurvivesReloadAndOnlyItsOwnerCanReplaceIt(GameTestHelper h) {
+        var a=AdventureGameTests.player(h);
+        var b=AdventureGameTests.player(h);
+        var dim=ResourceLocation.parse("minecraft:the_nether");
+        var destination=new BlockPos(108,41,-205);
+        CommissionTrail.remember(a,"tnc:hadean_guardian",dim,destination.toShortString(),null);
+        h.assertTrue(!CommissionTrail.current(a).contains("Pos")&&CommissionTrail.current(b).isEmpty(),"Only A has a pending Nether destination");
+        CommissionTrail.remember(a,"tnc:hadean_guardian",dim,"幽焰竞技场",destination);
+        CommissionTrail.remember(a,"tnc:hadean_guardian",dim,"幽焰竞技场",null);
+        CommissionTrail.clear(a,"tnc:ogre_favor");
+        var saved=JourneyData.get(a.server).save(new CompoundTag());
+        var loaded=JourneyData.load(saved).player(a.getUUID()).getCompound("CommissionTrail");
+        h.assertTrue(loaded.getLong("Pos")==destination.asLong()&&loaded.equals(CommissionTrail.current(a)),
+                "Saved position survives reload, changing dimensions, and an unrelated claim");
+        CommissionTrail.clear(a,"tnc:hadean_guardian");
+        h.assertTrue(CommissionTrail.current(a).isEmpty()&&CommissionTrail.current(b).isEmpty(),"Only a matching completion clears the route");
+        h.succeed();
+    }
+
+    @GameTest(template="building_test_empty",timeoutTicks=30)
     public static void delayedWelcomeDisplayRenewsOnlyItsOwnNamingSession(GameTestHelper h)throws Exception{
         var p=AdventureGameTests.player(h);
         var act=JourneyNetwork.class.getDeclaredMethod("act",net.minecraft.server.level.ServerPlayer.class,JourneyNetwork.Action.class);
@@ -42,7 +62,97 @@ public final class JourneyGameTests {
         h.assertTrue((Long)tokenMethod.invoke(sessions.get(p.getUUID()))==token,"success acknowledges original form instead of reopening another profile");
         h.succeed();
     }
-    @GameTest(template="building_test_empty",timeoutTicks=50) public static void allActualPotionIngredientsAndCommissionTargetsExist(GameTestHelper h){for(var e:Elixir.values())for(String id:e.ingredients)h.assertTrue(net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(ResourceLocation.parse(id))!=null&&net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(ResourceLocation.parse(id))!=Items.AIR,"Ingredient exists "+id);h.assertTrue(CommissionCatalog.all().size()==10,"Ten actual reloadable offers");for(var o:CommissionCatalog.all())if(o.kind().equals("kill"))h.assertTrue(net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.containsKey(ResourceLocation.parse(o.target())),"Target exists "+o.target());h.succeed();}
+    @GameTest(template="building_test_empty",timeoutTicks=50) public static void allActualPotionIngredientsAndCommissionTargetsExist(GameTestHelper h){for(var e:Elixir.values())for(String id:e.ingredients)h.assertTrue(net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(ResourceLocation.parse(id))!=null&&net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(ResourceLocation.parse(id))!=Items.AIR,"Ingredient exists "+id);h.assertTrue(CommissionCatalog.all().size()>=62,"Existing offers and expedition additions loaded");for(var o:CommissionCatalog.all())if(o.kind().equals("kill"))h.assertTrue(net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.containsKey(ResourceLocation.parse(o.target())),"Target exists "+o.target());h.succeed();}
+    @GameTest(template="building_test_empty",timeoutTicks=40)
+    public static void expeditionArchivesPayOnceAndHideMissingMods(GameTestHelper helper) {
+        var player = AdventureGameTests.player(helper);
+        var pos = helper.absolutePos(new BlockPos(3, 2, 3));
+        var level = helper.getLevel();
+        player.setPos(pos.getX() + .5, pos.getY(), pos.getZ() + .5);
+        AdventureService.register(player);
+        level.setBlock(pos, AlchemyContent.BOARD.defaultBlockState(), 3);
+        CommissionService.openAt(player, pos);
+        var ledger = CommissionService.ledger(player);
+        var record = new CompoundTag();
+        record.putBoolean("Active", true);
+        record.putString("Kind", "boss");
+        record.putString("Target", "minecraft:wither");
+        record.putInt("Goal", 1);
+        ledger.put("tnc:wither", record);
+        CommissionService.progress(player, "kill", "minecraft:wither");
+        helper.assertTrue(record.getInt("Progress") == 0, "ordinary hunt proof cannot close boss archive");
+        CommissionService.progress(player, "boss", "minecraft:wither");
+        CommissionService.act(player, "claim", "tnc:wither");
+        long paid = AdventureService.profile(player).coins();
+        CommissionService.act(player, "claim", "tnc:wither");
+        CommissionService.act(player, "accept", "tnc:wither");
+        helper.assertTrue(!record.getBoolean("Active") && paid > 0
+                && AdventureService.profile(player).coins() == paid, "first-clear payout cannot be repeated");
+        var cards = CommissionService.snapshot(player).getList("Cards", 10);
+        helper.assertTrue(cards.stream().map(t -> (CompoundTag)t).noneMatch(t -> t.getString("Id").equals("tnc:stream"))
+                || net.minecraftforge.registries.ForgeRegistries.FLUIDS.containsKey(ResourceLocation.parse("streamsreflowing:stream")),
+                "requires registry evidence for optional stream objective");
+        helper.succeed();
+    }
+
+    @GameTest(template="building_test_empty",timeoutTicks=40)
+    public static void deliveryUsesLiveBagAndSettlesOnce(GameTestHelper helper){
+        var player=AdventureGameTests.player(helper);
+        var level=helper.getLevel();
+        var pos=helper.absolutePos(new BlockPos(3,2,3));
+        player.setPos(pos.getX()+.5,pos.getY(),pos.getZ()+.5);
+        AdventureService.register(player);
+        level.setBlock(pos,AlchemyContent.BOARD.defaultBlockState(),3);
+        CommissionService.openAt(player,pos);
+        // This saved order predates a datapack change to the current offer's objective.
+        var id="tnc:road_watch";
+        var record=new CompoundTag();
+        record.putBoolean("Active",true);
+        record.putString("Kind","delivery");
+        record.putString("Target","minecraft:iron_ingot");
+        record.putInt("Goal",3);
+        record.putInt("Progress",3);
+        CommissionService.ledger(player).put(id,record);
+        var bag=player.getInventory();
+        bag.setItem(0,new ItemStack(Items.IRON_INGOT,2));
+        var card=CommissionService.card(player,id,CommissionCatalog.find(id),record,0);
+        helper.assertTrue(card.getInt("Progress")==2&&card.getInt("Count")==3,"card shows the actual bag and the accepted amount");
+        CommissionService.act(player,"claim",id);
+        helper.assertTrue(record.getBoolean("Active")&&bag.getItem(0).getCount()==2
+                &&AdventureService.profile(player).commissions()==0,"short delivery consumes nothing");
+        bag.setItem(0,new ItemStack(Items.IRON_INGOT,5));
+        player.setPos(pos.getX()+20,pos.getY(),pos.getZ());
+        CommissionService.act(player,"claim",id);
+        helper.assertTrue(bag.getItem(0).getCount()==5,"physical board is required");
+        player.setPos(pos.getX()+.5,pos.getY(),pos.getZ()+.5);
+        CommissionService.act(player,"claim",id);
+        CommissionService.act(player,"claim",id);
+        helper.assertTrue(!record.getBoolean("Active")&&bag.getItem(0).getCount()==2
+                &&AdventureService.profile(player).commissions()==1,"three accepted items consumed and reward paid once");
+        helper.succeed();
+    }
+
+    @GameTest(template="building_test_empty",timeoutTicks=30)
+    public static void dailyRotationKeepsIntroAndActivityVariety(GameTestHelper helper){
+        var offers=new ArrayList<CommissionCatalog.Offer>();
+        String[] types={"kill","structure","observe","delivery"};
+        for(int i=0;i<60;i++){
+            String kind=types[i%types.length];
+            offers.add(new CommissionCatalog.Offer("tnc:rotation_"+i,"fixture","fixture",kind,"minecraft:zombie",
+                    1,i<8?1:i<44?5:i<54?10:16,1,1,60,""));
+        }
+        var today=CommissionRotation.draw(offers,0,17);
+        var tomorrow=CommissionRotation.draw(offers,0,18);
+        var result=offers.stream().filter(offer->today.contains(offer.id())).toList();
+        helper.assertTrue(result.size()==16&&!today.equals(tomorrow),"14 regular places and two stretch offers rotate daily");
+        helper.assertTrue(result.stream().filter(offer->offer.level()==1).count()==2
+                &&result.stream().filter(offer->offer.level()==10).count()==2
+                &&result.stream().noneMatch(offer->offer.level()==16),"starter allowance and difficulty bound");
+        helper.assertTrue(result.stream().map(CommissionCatalog.Offer::kind).distinct().count()==4,
+                "ordinary offers cover different activities");
+        helper.succeed();
+    }
+
     private static AlchemyEntity cauldron(GameTestHelper h){var pos=h.absolutePos(new BlockPos(2,2,2));h.getLevel().setBlock(pos,Blocks.AIR.defaultBlockState(),3);h.getLevel().setBlock(pos,AlchemyContent.CAULDRON.defaultBlockState(),3);return (AlchemyEntity)h.getLevel().getBlockEntity(pos);}
     private static void finishCook(GameTestHelper h,AlchemyEntity be){for(int i=0;i<AlchemyEntity.COOK_TICKS;i++){be.temperature=450;AlchemyEntity.tick(h.getLevel(),be.getBlockPos(),be.getBlockState(),be);}}
     private static void fill(AlchemyEntity be,Elixir recipe){for(int i=0;i<3;i++)be.inventory.setItem(i,new ItemStack(net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(ResourceLocation.parse(recipe.ingredients.get(i))),2));be.inventory.setItem(5,new ItemStack(Items.GLASS_BOTTLE,2));be.fire=2;be.hasIgnited=true;be.temperature=400;be.water=3;be.burn=1600;}

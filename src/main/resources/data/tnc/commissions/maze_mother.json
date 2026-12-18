@@ -1,0 +1,11 @@
+{
+  "title": "冰迷宫下的触须",
+  "story": "冰封海面下寻找水道。先在安全岸上换好水下装备，再下潜寻找迷宫之母。",
+  "kind": "boss",
+  "target": "aquamirae:maze_mother",
+  "count": 1,
+  "level": 18,
+  "coins": 450,
+  "xp": 774,
+  "cooldown_seconds": 86400
+}

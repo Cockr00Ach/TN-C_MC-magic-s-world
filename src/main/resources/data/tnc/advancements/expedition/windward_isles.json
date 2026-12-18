@@ -1,0 +1,16 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "bigglobe"
+    }
+  ],
+  "criteria": {
+    "crossing": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "tnc:windward_isles"
+      }
+    }
+  }
+}

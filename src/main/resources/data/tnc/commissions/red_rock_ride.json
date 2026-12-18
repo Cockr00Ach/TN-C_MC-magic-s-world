@@ -1,0 +1,12 @@
+{
+  "title": "红岩谷的马蹄",
+  "story": "先把驯好的马、驴或骡带到主世界红岩谷入口，隔崖时从谷口绕下去。上坐骑后骑入谷底红岩生境，等协会的行程记录出现。自己步行到谷内也可以，再在谷中上鞍完成这一次骑行。",
+  "kind": "ride",
+  "target": "biomeswevegone:red_rock_valley",
+  "count": 1,
+  "level": 6,
+  "coins": 230,
+  "xp": 250,
+  "cooldown_seconds": 86400,
+  "goal": "骑马、驴或骡进入红岩谷"
+}

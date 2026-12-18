@@ -1,0 +1,12 @@
+{
+  "title": "在水里也有朋友",
+  "story": "继续赠礼、交换直到深潜者原生关系达到友善。",
+  "kind": "advancement",
+  "target": "alexscaves:alexscaves/deep_ones_become_helpful",
+  "count": 1,
+  "level": 20,
+  "coins": 760,
+  "xp": 900,
+  "cooldown_seconds": 86400,
+  "goal": "成为深潜者友人"
+}

@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "tnc:stonecrest_fortress",
+      "required": false
+    },
+    {
+      "id": "tnc:dwarf_village",
+      "required": false
+    },
+    {
+      "id": "netherman:maze",
+      "required": false
+    }
+  ]
+}

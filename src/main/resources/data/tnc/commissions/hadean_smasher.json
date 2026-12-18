@@ -1,0 +1,12 @@
+{
+  "title": "熔坊里的重锤",
+  "story": "准备远近两种打法，以余焰场地为据点，注意炽魂悍将重击的落点。",
+  "kind": "boss",
+  "target": "hadean_breathe:hadean_smasher",
+  "count": 1,
+  "level": 30,
+  "coins": 750,
+  "xp": 1290,
+  "cooldown_seconds": 86400,
+  "retired": true
+}

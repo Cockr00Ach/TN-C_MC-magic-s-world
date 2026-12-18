@@ -1,0 +1,12 @@
+{
+  "title": "滩边巡卵",
+  "story": "去有鳄鱼活动的河岸找卵。先阅读图鉴里的取卵办法，再尝试完整取得鳄鱼蛋，避开护巢亲兽。",
+  "kind": "advancement",
+  "target": "animalia:careful_crocodile_egg",
+  "count": 1,
+  "level": 11,
+  "coins": 360,
+  "xp": 470,
+  "cooldown_seconds": 86400,
+  "goal": "安全取到一枚鳄鱼蛋"
+}

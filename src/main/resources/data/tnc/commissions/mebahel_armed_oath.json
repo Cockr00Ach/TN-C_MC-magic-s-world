@@ -1,0 +1,12 @@
+{
+  "title": "守门人的旧誓",
+  "story": "在野外村庄寻找讲废弃传送门守卫的村民，接下阿拉里克的原生故事。靠近守卫前先收起武器，进入对话后选择留下他，再沿他的任务走完旧誓。酒馆只核完整分支记录。击杀守卫无法达成这一份委托。",
+  "kind": "advancement",
+  "target": "mebahelrpgrquest:quests/armed_zombie_chain",
+  "count": 1,
+  "level": 15,
+  "coins": 470,
+  "xp": 580,
+  "cooldown_seconds": 86400,
+  "goal": "完成武装僵尸的故事"
+}

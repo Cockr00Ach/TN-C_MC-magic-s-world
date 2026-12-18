@@ -1,0 +1,12 @@
+{
+  "title": "它会回敬一根羽毛",
+  "story": "沿山脊和林缘听会模仿的叫声，在能靠岩壁停留的位置辨认拟声鸟。等它进入清晰视野并停留到委托计数出现，便可离开。留它活着，回去还能听别的旅人学那一声。",
+  "kind": "observe",
+  "target": "creaturefeature:mockingbird",
+  "count": 1,
+  "level": 12,
+  "coins": 370,
+  "xp": 450,
+  "cooldown_seconds": 86400,
+  "goal": "在山区观察拟声鸟"
+}

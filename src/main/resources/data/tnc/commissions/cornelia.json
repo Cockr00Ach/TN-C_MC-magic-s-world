@@ -1,0 +1,11 @@
+{
+  "title": "冰船的最后一声号令",
+  "story": "从冰封海盗船的船队取得贝壳号角，在冰海迷宫的水域附近按原流程召唤科妮莉亚。",
+  "kind": "boss",
+  "target": "aquamirae:captain_cornelia",
+  "count": 1,
+  "level": 27,
+  "coins": 675,
+  "xp": 1161,
+  "cooldown_seconds": 86400
+}

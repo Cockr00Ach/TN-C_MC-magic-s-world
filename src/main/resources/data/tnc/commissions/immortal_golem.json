@@ -1,0 +1,12 @@
+{
+  "title": "熔炉深处的重响",
+  "story": "沿原生遗迹探索路线找到不朽傀儡，注意抬手重击前的间隔。",
+  "kind": "boss",
+  "target": "eeeabsmobs:immortal_golem",
+  "count": 1,
+  "level": 31,
+  "coins": 775,
+  "xp": 1333,
+  "cooldown_seconds": 86400,
+  "retired": true
+}

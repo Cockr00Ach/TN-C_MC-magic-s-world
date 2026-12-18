@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "tnc:end_pvp_island",
+      "required": false
+    }
+  ]
+}

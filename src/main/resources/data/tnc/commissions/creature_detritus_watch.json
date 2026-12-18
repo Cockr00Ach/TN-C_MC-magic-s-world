@@ -1,0 +1,12 @@
+{
+  "title": "洞底的残响",
+  "story": "矿工说，洞里活动的影子有时候比矿脉更值得记下来。沿天然洞窟布灯，从有侧向出口的岩台观察活着的 Detritus。看清并收到委托计数后就能撤，留住来路上的灯比继续深入重要。",
+  "kind": "observe",
+  "target": "creaturefeature:detritus",
+  "count": 1,
+  "level": 12,
+  "coins": 300,
+  "xp": 516,
+  "cooldown_seconds": 86400,
+  "goal": "观察一只 Detritus"
+}

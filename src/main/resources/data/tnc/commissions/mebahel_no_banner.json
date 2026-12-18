@@ -1,0 +1,12 @@
+{
+  "title": "无旗者的归途",
+  "story": "到自然生成的普通村庄向能提供委托的村民打听鲁里克。任务会写进村民本人的任务簿，跟着原生对话找无旗者。遇到生死选择时留他性命，继续完成后续谈话和任务，再用酒馆这份单登记结局。",
+  "kind": "advancement",
+  "target": "mebahelrpgrquest:quests/no_banner_chain",
+  "count": 1,
+  "level": 17,
+  "coins": 520,
+  "xp": 660,
+  "cooldown_seconds": 86400,
+  "goal": "完成无旗者鲁里克的故事"
+}

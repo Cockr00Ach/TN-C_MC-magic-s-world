@@ -1,0 +1,45 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "bigglobe"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shaped",
+        "category": "equipment",
+        "pattern": [
+          " A ",
+          "FCE",
+          " A "
+        ],
+        "key": {
+          "A": {
+            "item": "minecraft:amethyst_shard"
+          },
+          "F": {
+            "item": "minecraft:feather"
+          },
+          "C": {
+            "item": "minecraft:compass"
+          },
+          "E": {
+            "item": "minecraft:ender_eye"
+          }
+        },
+        "result": {
+          "item": "minecraft:compass",
+          "nbt": {
+            "TncWindwardCompass": true,
+            "display": {
+              "Name": "{\"text\":\"归岚罗盘\",\"italic\":false,\"color\":\"aqua\"}"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

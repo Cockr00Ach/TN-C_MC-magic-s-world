@@ -1,0 +1,12 @@
+{
+  "title": "住着姜饼人的谷底",
+  "story": "从糖果洞穴的原地图往里走，进入姜饼镇观察道路和居民。",
+  "kind": "structure",
+  "target": "alexscaves:gingerbread_town",
+  "count": 1,
+  "level": 13,
+  "coins": 325,
+  "xp": 559,
+  "cooldown_seconds": 86400,
+  "goal": "到达姜饼镇"
+}

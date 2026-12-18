@@ -1,0 +1,11 @@
+{
+  "title": "末岛会移动的黑柱",
+  "story": "在外末地找黑曜祭坛和整块场地，带末影之眼。保持离岛缘的距离，观察地面冲击。",
+  "kind": "boss",
+  "target": "bosses_of_mass_destruction:obsidilith",
+  "count": 1,
+  "level": 36,
+  "coins": 900,
+  "xp": 1548,
+  "cooldown_seconds": 86400
+}

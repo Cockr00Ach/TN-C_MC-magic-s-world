@@ -1,0 +1,12 @@
+{
+  "title": "云岛上的羽毛",
+  "story": "在天境草地寻找恐鸟，在不惊扰它的位置停下观察。",
+  "kind": "observe",
+  "target": "aether:moa",
+  "count": 1,
+  "level": 8,
+  "coins": 260,
+  "xp": 330,
+  "cooldown_seconds": 86400,
+  "goal": "观察恐鸟"
+}

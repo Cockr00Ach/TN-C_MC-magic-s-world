@@ -1,0 +1,12 @@
+{
+  "title": "循雾到老林",
+  "story": "到主世界定位泣巫森林，沿垂枝间能看见天空的缺口进去。树冠下视野窄，边走边认出入口，实际踏进该生境便会记录。夜间出发记得在林外留一段明亮退路。",
+  "kind": "biome",
+  "target": "biomeswevegone:weeping_witch_forest",
+  "count": 1,
+  "level": 10,
+  "coins": 250,
+  "xp": 430,
+  "cooldown_seconds": 86400,
+  "goal": "踏入泣巫森林"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "沙拉等驯服者",
+  "story": "找到原始洞穴的撼地龙。按原生方式把它击晕，趁还醒不过来时用幽静沙拉驯服。带齐材料、留足侧面退路。击杀或只喂给其他恐龙都不能结案。",
+  "goal": "驯服一只撼地龙",
+  "kind": "advancement",
+  "target": "alexscaves:alexscaves/tame_tremorsaurus",
+  "count": 1,
+  "level": 22,
+  "coins": 660,
+  "xp": 771,
+  "cooldown_seconds": 86400
+}

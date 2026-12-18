@@ -1,0 +1,11 @@
+{
+  "title": "风暴后的第二把长枪",
+  "kind": "boss",
+  "target": "tnc:canglan_warlord",
+  "level": 41,
+  "story": "进入风系战将的原生场。战将转成持枪幻影后继续迎战，必须拿下最终一相。",
+  "count": 1,
+  "coins": 1025,
+  "xp": 1763,
+  "cooldown_seconds": 86400
+}

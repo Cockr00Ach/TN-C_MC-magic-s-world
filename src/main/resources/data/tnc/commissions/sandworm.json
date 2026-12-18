@@ -1,0 +1,12 @@
+{
+  "title": "沙丘底下的动静",
+  "story": "定位主世界沙漠里的沙虫巢穴。站在巢穴边先找硬地，和队友分开预留至少两条回撤线。沙面抬起时不要追着阴影跑，等沙虫露出后再靠近。回酒馆凭讨伐记录交单。",
+  "kind": "boss",
+  "target": "block_factorys_bosses:sandworm",
+  "count": 1,
+  "level": 23,
+  "coins": 575,
+  "xp": 989,
+  "cooldown_seconds": 86400,
+  "goal": "找到沙虫巢穴并击败沙虫"
+}

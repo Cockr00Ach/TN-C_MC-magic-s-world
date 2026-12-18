@@ -1,0 +1,12 @@
+{
+  "title": "海崖上的城门",
+  "story": "沿海岸走进滨海旧堡的门廊。从悬崖下面看见建筑后，沿岸找到能步行进入的门。",
+  "kind": "structure",
+  "target": "tnc:elden_coastal_castle",
+  "count": 1,
+  "level": 11,
+  "coins": 275,
+  "xp": 473,
+  "cooldown_seconds": 86400,
+  "goal": "踏入滨海旧堡"
+}

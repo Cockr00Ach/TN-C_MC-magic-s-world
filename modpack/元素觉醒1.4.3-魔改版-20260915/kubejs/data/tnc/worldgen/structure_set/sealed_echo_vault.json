@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "tnc:sealed_echo_vault",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1071724241,
+    "spacing": 36,
+    "separation": 16,
+    "exclusion_zone": {
+      "other_set": "minecraft:ancient_cities",
+      "chunk_count": 9
+    }
+  }
+}

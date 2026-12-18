@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tnc:water_wand_1",
+              "tnc:fire_wand_1",
+              "tnc:lightning_wand_1",
+              "tnc:wind_wand_1",
+              "tnc:earth_wand_1",
+              "tnc:light_wand_1",
+              "tnc:dark_wand_1"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

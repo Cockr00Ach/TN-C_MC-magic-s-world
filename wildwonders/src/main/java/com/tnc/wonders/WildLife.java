@@ -27,6 +27,16 @@ public final class WildLife {
  static BlockPos find(ServerLevel w,BlockPos p,int r,Predicate<BlockState> match){
   for(BlockPos q:BlockPos.betweenClosed(p.offset(-r,-3,-r),p.offset(r,3,r)))if(w.hasChunkAt(q)&&match.test(w.getBlockState(q)))return q.immutable();return null;
  }
+ static boolean openWater(ServerLevel level, BlockPos pos) {
+  var state = level.getBlockState(pos);
+  return state.getFluidState().is(FluidTags.WATER) && state.getCollisionShape(level, pos).isEmpty();
+ }
+ static BlockPos findWater(ServerLevel level, BlockPos origin, int radius) {
+  for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-radius,-3,-radius), origin.offset(radius,3,radius))) {
+   if (level.hasChunkAt(pos) && openWater(level, pos)) return pos.immutable();
+  }
+  return null;
+ }
  static void awaken(ServerLevel w,BlockPos q){if(w.getBlockState(q).getBlock() instanceof WonderPlant plant&&plant.k!=Wonders.Kind.OASIS)plant.begin(w,q,null,null);}
  static BlockPos caveFloor(ServerLevel w,BlockPos origin){
   for(int i=0;i<=12;i++){
@@ -71,7 +81,7 @@ public final class WildLife {
     if(cave){p=caveFloor(w,p);if(p==null)continue;}
     else p=w.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,p);
     var k=choose(w,p,cave,rare);if(near.stream().anyMatch(m->m.kind==k))continue;
-    if(k.swimming()){p=p.below(k==ISLAND_WHALE?16:1);if(!w.getBlockState(p).is(Blocks.WATER))continue;}
+    if(k.swimming()){p=p.below(k==ISLAND_WHALE?16:1);if(!openWater(w,p))continue;}
     else if(k==STORM_RAY||k==CLOUD_SERPENT)p=p.above(65);
     else if(k==STALACTITE_BAT){while(w.isEmptyBlock(p.above())&&p.getY()<a.getY()+11)p=p.above();if(w.isEmptyBlock(p.above()))continue;}
     else if(!cave&&!w.getBlockState(p.below()).is(BlockTags.DIRT)&&!w.getBlockState(p.below()).is(BlockTags.SAND)&&!w.getBlockState(p.below()).is(Blocks.SNOW_BLOCK))continue;
@@ -107,9 +117,9 @@ public final class WildLife {
   if(flower==Wonders.Kind.WISH&&w.isNight()){var lamp=find(w,p,5,b->b.getLightEmission()>8&&b.getBlock() instanceof WonderPlant);if(lamp!=null){double angle=m.getId()+m.tickCount*.06;m.getNavigation().moveTo(lamp.getX()+Math.sin(angle),lamp.getY()+1, lamp.getZ()+Math.cos(angle),1);}}
   var q=find(w,p,6,b->b.is(Wonders.PLANTS.get(flower).get()));
   if(flower==Wonders.Kind.MAW&&q!=null){Vec3 away=m.position().subtract(c(q)).normalize().scale(5).add(m.position());m.getNavigation().moveTo(away.x,away.y,away.z,1.3);return;}
-  if(flower==Wonders.Kind.FOOTSTEP&&w.isNight()){motes(w,ParticleTypes.GLOW,m.position().add(0,1.6,0),5,.21);if(d<20&&a.isSprinting()){var flee=m.position().subtract(a.position()).normalize().scale(7).add(m.position());m.getNavigation().moveTo(flee.x,flee.y,flee.z,1.45);}else if(a.isCrouching()&&d<90){var water=find(w,p,10,b->b.is(Blocks.WATER));if(water!=null)m.getNavigation().moveTo(water.getX(),water.getY(),water.getZ(),.8);m.getLookControl().setLookAt(a);}}
+  if(flower==Wonders.Kind.FOOTSTEP&&w.isNight()){motes(w,ParticleTypes.GLOW,m.position().add(0,1.6,0),5,.21);if(d<20&&a.isSprinting()){var flee=m.position().subtract(a.position()).normalize().scale(7).add(m.position());m.getNavigation().moveTo(flee.x,flee.y,flee.z,1.45);}else if(a.isCrouching()&&d<90){var water=findWater(w,p,10);if(water!=null)m.getNavigation().moveTo(water.getX(),water.getY(),water.getZ(),.8);m.getLookControl().setLookAt(a);}}
   if(q==null)return;
-  if(flower==Wonders.Kind.OASIS){var pond=find(w,p,7,b->b.is(Blocks.WATER));if(pond!=null)q=pond;}
+  if(flower==Wonders.Kind.OASIS){var pond=findWater(w,p,7);if(pond!=null)q=pond;}
   if(flower==Wonders.Kind.BOAT){var ferries=w.getEntitiesOfClass(LeafFerry.class,new AABB(q).inflate(4));if(!ferries.isEmpty()&&!ferries.get(0).isVehicle())m.startRiding(ferries.get(0));return;}
   if(flower==Wonders.Kind.GRAIN&&d<49){for(var other:w.getEntitiesOfClass(PastureAnimal.class,new AABB(p).inflate(12),o->o.owner()==null&&o.getType()==m.getType())){var dest=other.position().subtract(a.position()).normalize().scale(9).add(other.position());other.getNavigation().moveTo(dest.x,dest.y,dest.z,1.4);motes(w,ParticleTypes.END_ROD,other.position().add(0,1,0),4,.3);}}
   if(flower==Wonders.Kind.WISH||flower==Wonders.Kind.OASIS)m.getNavigation().moveTo(q.getX()+.5,q.getY(),q.getZ()+.5,.82);

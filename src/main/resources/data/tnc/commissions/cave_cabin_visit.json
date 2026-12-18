@@ -1,0 +1,12 @@
+{
+  "title": "没有灯的勘探屋",
+  "story": "废弃矿井的矿车箱偶尔留有地底小屋地图，制图师也会出售；它指向一座可进入的小屋。进屋找勘探台和放洞穴石板的桶。地底小屋地图标的是营地位置，洞穴生物群系地图标的是特定奇洞。回来之前给自己留一条撤退路线。",
+  "kind": "structure",
+  "target": "alexscaves:underground_cabin",
+  "count": 1,
+  "level": 8,
+  "coins": 200,
+  "xp": 344,
+  "cooldown_seconds": 86400,
+  "goal": "进入地底小屋"
+}

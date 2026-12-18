@@ -1,0 +1,11 @@
+{
+  "title": "沼地里的三个头",
+  "story": "去沼泽找有九头蛇的巢塘。准备火焰伤害阻止再生，别一头钻进深水。",
+  "kind": "boss",
+  "target": "iceandfire:hydra",
+  "count": 1,
+  "level": 19,
+  "coins": 475,
+  "xp": 817,
+  "cooldown_seconds": 86400
+}

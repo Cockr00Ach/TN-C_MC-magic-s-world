@@ -1,0 +1,12 @@
+{
+  "title": "炼狱塔上的影子",
+  "story": "先在主世界定位炼狱飞龙塔。带抗火与防坠补给，清出爬塔和回头的通路。沿塔体进入上层遭遇区，留意近身前的吐息方向。在塔外打其他野生龙无效，击倒这座塔里的炼狱飞龙才算。",
+  "kind": "boss",
+  "target": "block_factorys_bosses:infernal_dragon",
+  "count": 1,
+  "level": 39,
+  "coins": 975,
+  "xp": 1677,
+  "cooldown_seconds": 86400,
+  "goal": "登上飞龙塔并击败炼狱飞龙"
+}

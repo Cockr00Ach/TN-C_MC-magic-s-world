@@ -1,0 +1,12 @@
+{
+  "title": "持地图来觐见",
+  "story": "沿平原哨站的商路找到行商，带一份王堡地图走到食人魔王堡。你若从哨站来，记得走外院正门，守卫会认偷贡箱的人。先在部族贡品交互里取得足够信任，再通过王堡的原生对话觐见国王。仅仅找到城门还没有见到本人。",
+  "kind": "advancement",
+  "target": "kingsandmonsters:tribute/audience",
+  "count": 1,
+  "level": 22,
+  "coins": 700,
+  "xp": 900,
+  "cooldown_seconds": 86400,
+  "goal": "取得部族信任并觐见食人魔王"
+}

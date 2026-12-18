@@ -1,0 +1,11 @@
+{
+  "title": "废矿里的第三颗头",
+  "story": "在远离住宅的试场摆灵魂沙与三颗头颅。留好退路，再挑战重生后的凋灵。",
+  "kind": "boss",
+  "target": "minecraft:wither",
+  "count": 1,
+  "level": 23,
+  "coins": 575,
+  "xp": 989,
+  "cooldown_seconds": 86400
+}

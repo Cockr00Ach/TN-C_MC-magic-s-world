@@ -16,11 +16,48 @@ public final class JourneyNetwork {
         CHANNEL.messageBuilder(View.class,0,NetworkDirection.PLAY_TO_CLIENT).encoder((m,b)->b.writeNbt(m.data)).decoder(b->new View(b.readNbt())).consumerMainThread((m,c)->{Client.open(m.data);c.get().setPacketHandled(true);}).add();
         CHANNEL.messageBuilder(Action.class,1,NetworkDirection.PLAY_TO_SERVER).encoder((m,b)->{b.writeLong(m.token);b.writeUtf(m.action,24);b.writeUtf(m.value,128);}).decoder(b->new Action(b.readLong(),b.readUtf(24),b.readUtf(128))).consumerMainThread((m,c)->{var p=c.get().getSender();if(p!=null)act(p,m);c.get().setPacketHandled(true);}).add();
     });}
-    private static final class Client{static void open(CompoundTag t){com.tnc.tnc.journey.client.JourneyScreen.open(t);}}
+    private static final Map<ServerPlayer,Long> journalRefresh=new WeakHashMap<>();
+    public static void updateBoard(ServerPlayer player){
+        var session=sessions.get(player.getUUID());
+        if(session==null||!session.page.equals("board"))return;
+        long now=player.server.overworld().getGameTime();
+        if(session.until<now)return;
+        var data=CommissionService.snapshot(player);
+        data.putLong("Token",session.token);
+        view(player,"board_refresh",data);
+    }
+    static void reportBoard(ServerPlayer player,String message){
+        var session=sessions.get(player.getUUID());
+        if(session==null||!session.page.equals("board")||session.until<player.server.overworld().getGameTime())return;
+        var data=new CompoundTag();
+        data.putLong("Token",session.token);
+        data.putString("Message",message);
+        view(player,"board_message",data);
+    }
+    private static final class Client{
+        static void open(CompoundTag t){
+            if(t.getString("Page").startsWith("journal_")){
+                com.tnc.tnc.journey.client.AdventureJournalScreen.receive(t);
+            }else com.tnc.tnc.journey.client.JourneyScreen.open(t);
+        }
+    }
+    public static void view(ServerPlayer p,String page,CompoundTag data){
+        data.putString("Page",page);
+        CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new View(data));
+    }
     public static void open(ServerPlayer p,String page,CompoundTag data){long token=++sequence;if(!page.equals("greeting"))sessions.put(p.getUUID(),new Session(page,token,p.server.overworld().getGameTime()+2400));data.putString("Page",page);data.putLong("Token",token);CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new View(data));}
     public static void send(long token,String action,String value){CHANNEL.sendToServer(new Action(token,action,value));}
     private static void namingResult(ServerPlayer p,long token,boolean success,String message){var t=new CompoundTag();t.putString("Page","name_result");t.putLong("Token",token);t.putBoolean("Success",success);t.putString("Message",message);CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new View(t));}
     private static void act(ServerPlayer p,Action m){
+        if(m.token==0&&m.action.equals("journal_book")&&m.value.isEmpty()){
+            long now=p.server.overworld().getGameTime();
+            if(journalRefresh.getOrDefault(p,-1L)<=now){
+                journalRefresh.put(p,now+16);
+                view(p,"journal_refresh",AdventureJournal.snapshot(p));
+            }
+            return;
+        }
+        if(m.token==0&&m.value.isEmpty()&&m.action.equals("journal_board")){CommissionService.open(p);return;}
         if(com.tnc.tnc.world.yan.YanPrologue.awaiting(p))return;
 
         if(m.action.equals("create")){
@@ -65,12 +102,24 @@ public final class JourneyNetwork {
             }
             return;
         }
+        if(m.token==0&&m.action.equals("journal_locate")){
+            AdventureJournal.locate(p,m.value);
+            return;
+        }
         if(m.action.equals("sip")){Preparation.sip(p);return;}
         if(m.action.equals("profile")){FamilyLife.openProfile(p);return;}
         var s=sessions.get(p.getUUID());if(s==null||s.token!=m.token||s.until<p.server.overworld().getGameTime())return;
-        if(s.page.equals("board"))CommissionService.act(p,m.action,m.value);
+        if(s.page.equals("board")){
+            if(m.action.equals("board_refresh")&&m.value.isEmpty()){
+                long now=p.server.overworld().getGameTime();
+                if(journalRefresh.getOrDefault(p,-1L)>now)return;
+                journalRefresh.put(p,now+16);
+                sessions.put(p.getUUID(),new Session(s.page,s.token,now+2400));
+                updateBoard(p);
+            }else CommissionService.act(p,m.action,m.value);
+        }
         else if(s.page.equals("family")&&m.action.equals("dinner"))FamilyLife.dinner(p);
         else if(s.page.equals("family")&&m.action.equals("home")){CommissionService.message(p,com.tnc.tnc.home.McaResidents.moveFamily(p));FamilyLife.family(p);}
     }
-    public static void clear(){sessions.clear();}
+    public static void clear(){sessions.clear();journalRefresh.clear();}
 }

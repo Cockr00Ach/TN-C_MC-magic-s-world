@@ -1,0 +1,12 @@
+{
+  "title": "给暴躁邻居的西瓜",
+  "story": "准备西瓜，沿稀树草原水岸找河马。先从干燥高处确认水线和撤退路。等它有攻击意图时按原生方式用西瓜安抚，看到相应进度才算成功。平静个体单纯吃东西不会代替这份观察。",
+  "kind": "advancement",
+  "target": "animalia:pacify_hippo",
+  "count": 1,
+  "level": 9,
+  "coins": 270,
+  "xp": 335,
+  "cooldown_seconds": 86400,
+  "goal": "用西瓜安抚河马"
+}

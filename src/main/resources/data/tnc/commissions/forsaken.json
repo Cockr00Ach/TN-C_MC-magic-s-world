@@ -1,0 +1,11 @@
+{
+  "title": "阴影里有第二道脚步",
+  "story": "用洞穴地图寻找荒寂洞窟。把坐标记下再深入，远离黑暗里的声波。",
+  "kind": "boss",
+  "target": "alexscaves:forsaken",
+  "count": 1,
+  "level": 28,
+  "coins": 700,
+  "xp": 1204,
+  "cooldown_seconds": 86400
+}

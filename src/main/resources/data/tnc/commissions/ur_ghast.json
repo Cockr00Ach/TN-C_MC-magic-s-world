@@ -1,0 +1,12 @@
+{
+  "title": "黑塔的上空",
+  "story": "进暮色黑暗高塔前先按原生进度打开对应区域。上到塔顶找恶魂陷阱，先观察附近小恶魂与陷阱的关系。等陷阱能把暮初恶魂拖下来时再集中攻击，别站在塔边和它硬换。",
+  "kind": "boss",
+  "target": "twilightforest:ur_ghast",
+  "count": 1,
+  "level": 28,
+  "coins": 700,
+  "xp": 1204,
+  "cooldown_seconds": 86400,
+  "goal": "利用塔顶陷阱击败暮初恶魂"
+}

@@ -1,11 +1,12 @@
 {
   "title": "潮声探路",
-  "story": "在沉潮回廊通过3层，替商队记下安全的路线。",
+  "story": "潮声已经漫过回廊的石阶。找沉潮回廊入口，备下能安全换气与回程的补给，进门后按楼层完成目标。每一层结算一次，带三次通关记录回委托栏。",
   "kind": "floor",
   "target": "tide",
   "count": 3,
   "level": 1,
   "coins": 120,
   "xp": 130,
-  "cooldown_seconds": 1800
+  "cooldown_seconds": 1800,
+  "goal": "通关沉潮回廊 3 层"
 }

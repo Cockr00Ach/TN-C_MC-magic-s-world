@@ -1,0 +1,12 @@
+{
+  "title": "河岸没有正面",
+  "story": "从林缘沿水岸找看得见远处的缺口，在掩体旁观察 Vertigo。留意吐击前的预兆，躲开之后再露头，以能清楚看见活体并触发观察记录为准。",
+  "kind": "observe",
+  "target": "creaturefeature:vertigo",
+  "count": 1,
+  "level": 13,
+  "coins": 325,
+  "xp": 559,
+  "cooldown_seconds": 86400,
+  "goal": "从有掩体的地方观察 Vertigo"
+}

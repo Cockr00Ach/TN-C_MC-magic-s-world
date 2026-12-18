@@ -1,0 +1,11 @@
+{
+  "title": "最高的圆顶",
+  "story": "完成暮色的地区进度后前往最终城堡最高处，寻找领土统治者。",
+  "kind": "boss",
+  "target": "twilight_endgame:ruler_of_the_land",
+  "count": 1,
+  "level": 40,
+  "coins": 1000,
+  "xp": 1720,
+  "cooldown_seconds": 86400
+}

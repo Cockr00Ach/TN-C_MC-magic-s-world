@@ -1,0 +1,11 @@
+{
+  "title": "海沟尽头的眼睛",
+  "story": "用洞穴地图去深黯海沟，备下水肺或潜艇，挑能回撤的一侧迎战。",
+  "kind": "boss",
+  "target": "alexscaves:hullbreaker",
+  "count": 1,
+  "level": 29,
+  "coins": 725,
+  "xp": 1247,
+  "cooldown_seconds": 86400
+}

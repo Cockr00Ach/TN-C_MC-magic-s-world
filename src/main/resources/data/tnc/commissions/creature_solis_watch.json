@@ -1,0 +1,12 @@
+{
+  "title": "绕岛而行的星",
+  "story": "外末地的旅行者见过圣索利斯与循迹的星弹。进到外岛后先挑一块有掩体的平地，等一轮星弹过去，从开口观察活体。记录出现即可回程，留一颗珍珠给岛间撤离。",
+  "kind": "observe",
+  "target": "creaturefeature:saint_solis",
+  "count": 1,
+  "level": 27,
+  "coins": 675,
+  "xp": 1161,
+  "cooldown_seconds": 86400,
+  "goal": "在外末地观察圣索利斯"
+}

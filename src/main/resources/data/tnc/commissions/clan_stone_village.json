@@ -1,0 +1,12 @@
+{
+  "title": "选矿工的住处",
+  "story": "在主世界探索地下矮人村，走进原生成形的聚居建筑，找人问问筛矿、制柄和代工。",
+  "kind": "structure",
+  "target": "tnc:dwarf_village",
+  "count": 1,
+  "level": 8,
+  "coins": 200,
+  "xp": 344,
+  "cooldown_seconds": 86400,
+  "goal": "查访矮人聚居点"
+}

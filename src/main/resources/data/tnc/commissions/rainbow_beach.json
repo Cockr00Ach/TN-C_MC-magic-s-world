@@ -1,0 +1,12 @@
+{
+  "title": "捡一眼海边颜色",
+  "story": "沿主世界的普通海岸找一段色彩最杂的沙线，也可用委托定位寻找最近的彩虹海滩。入境时走到彩沙边缘，等手册记录地貌。返程可以沿海岸回找，不必冒险游过深海。",
+  "kind": "biome",
+  "target": "biomeswevegone:rainbow_beach",
+  "count": 1,
+  "level": 4,
+  "coins": 160,
+  "xp": 170,
+  "cooldown_seconds": 86400,
+  "goal": "实际踏入彩虹海滩"
+}

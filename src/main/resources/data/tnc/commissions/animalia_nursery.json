@@ -1,0 +1,12 @@
+{
+  "title": "幼仔的第一天",
+  "story": "从动物图鉴确认繁育习性，给适合圈养的成对动物布置栖地并投喂正确食物。亲自繁育一次并取得原模组记录。",
+  "kind": "advancement",
+  "target": "animalia:small_sweet_babies",
+  "count": 1,
+  "level": 8,
+  "coins": 240,
+  "xp": 285,
+  "cooldown_seconds": 86400,
+  "goal": "繁育一只 Animalia 动物"
+}

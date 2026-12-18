@@ -1,0 +1,11 @@
+{
+  "title": "风暴把巢烧亮",
+  "story": "调查野生雷龙的巢地，远离边崖和高处无遮蔽的坡顶。接战前标记回撤线路。",
+  "kind": "boss",
+  "target": "iceandfire:lightning_dragon",
+  "count": 1,
+  "level": 33,
+  "coins": 825,
+  "xp": 1419,
+  "cooldown_seconds": 86400
+}

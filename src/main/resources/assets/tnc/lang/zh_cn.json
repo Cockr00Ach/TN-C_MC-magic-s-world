@@ -907,7 +907,7 @@
   "item.tnc.elixir_edge": "锐锋琥珀",
   "key.tnc.elixir_sip": "饮用携行魔药",
   "item.tnc.elixir_echo": "回声显影剂",
-  "block.tnc.commission_board": "旧铜纸签委托栏",
+  "block.tnc.commission_board": "冒险委托栏",
   "entity.tnc.ink_celestial_dragon": "玄墨天龙",
   "entity.tnc.ink_winged_tiger": "玄墨翼虎",
   "entity.tnc.ink_abyss_drake": "墨渊螭",
@@ -1393,5 +1393,6 @@
   "spell.tnc.black_mist.description": "放出黑雾，暗手将敌人拖向雾心。",
   "spell.tnc.night_grace.description": "黑雾中浮现游魂，持续牵引并迟滞敌人。",
   "spell.tnc.dark_city.description": "鬼影与魔爪从浓雾中探出，压制侵入者。",
-  "spell.tnc.where_light_cannot_reach.description": "黑夜笼罩当前维度，怪物的攻击受阻，雾中怪物失去目标。"
+  "spell.tnc.where_light_cannot_reach.description": "黑夜笼罩当前维度，怪物的攻击受阻，雾中怪物失去目标。",
+  "entity.tnc.mireheart": "泥沼沉响"
 }

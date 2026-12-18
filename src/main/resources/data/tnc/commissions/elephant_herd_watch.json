@@ -1,0 +1,12 @@
+{
+  "title": "草原在震动",
+  "story": "从稀树草原的高坡看水岸与树线，等象群在开阔地活动。沿坡绕开幼兽，从侧面观察一只活体至记录出现。只用带回你亲眼看到的活动地点，协会不收掉落物。",
+  "kind": "observe",
+  "target": "animalia:elephant",
+  "count": 1,
+  "level": 7,
+  "coins": 175,
+  "xp": 301,
+  "cooldown_seconds": 86400,
+  "goal": "安全观察大象"
+}

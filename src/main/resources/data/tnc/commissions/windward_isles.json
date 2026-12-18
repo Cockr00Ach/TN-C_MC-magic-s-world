@@ -1,0 +1,12 @@
+{
+  "title": "去风升起来的地方",
+  "kind": "advancement",
+  "target": "tnc:expedition/windward_isles",
+  "story": "用指南针、紫水晶碎片、羽毛和末影之眼制作归岚罗盘。手持罗盘使用，前往迎风群岛。到达后再次使用可回到出发地。",
+  "level": 22,
+  "count": 1,
+  "coins": 690,
+  "xp": 860,
+  "cooldown_seconds": 86400,
+  "goal": "抵达迎风群岛"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "老矿图上没有这条道",
+  "story": "沿地下自然洞道找到骸骨巢道入口，先在来路上留下照明与回头记号。巢道岔路较多，抵达结构内便会记入勘察。只接了踏查委托可以在发现首领场地时折返，等拿到对应的讨伐单再进去。",
+  "kind": "structure",
+  "target": "skarrier_mobs:tunnel_gore_lair_x",
+  "count": 1,
+  "level": 22,
+  "coins": 550,
+  "xp": 946,
+  "cooldown_seconds": 86400,
+  "goal": "进入骸骨巢道并记录入口"
+}

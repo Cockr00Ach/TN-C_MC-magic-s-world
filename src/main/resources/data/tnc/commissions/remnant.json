@@ -1,0 +1,11 @@
+{
+  "title": "沙中有一具旧骨",
+  "story": "到沙漠失落古城，查考古物和祭坛，按原流程唤醒远古遗骸。",
+  "kind": "boss",
+  "target": "cataclysm:ancient_remnant",
+  "count": 1,
+  "level": 32,
+  "coins": 800,
+  "xp": 1376,
+  "cooldown_seconds": 86400
+}

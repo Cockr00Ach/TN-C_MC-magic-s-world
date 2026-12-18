@@ -1,0 +1,12 @@
+{
+  "title": "洞灯已经熄了",
+  "kind": "structure",
+  "target": "dwarfs_tyranny:abandoned_village",
+  "level": 15,
+  "story": "去主世界的废弃洞村，定位点在地下遗迹范围，请从上方找能折返的洞道。沿主通道看刻印和空工作位，踏入遗迹范围即可交勘察记录。要做交易或供气的那趟，应另找仍有居民的矮人盟镇。",
+  "count": 1,
+  "coins": 450,
+  "xp": 590,
+  "cooldown_seconds": 86400,
+  "goal": "走入外地矮人的废弃洞村"
+}

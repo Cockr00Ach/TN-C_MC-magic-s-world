@@ -31,11 +31,27 @@ public final class TownServices {
         new Post("broker","归航银行 · 米洛",new BlockPos(228,94,234),VillagerProfession.CARTOGRAPHER,new Room(227,94,233,231,235),0),
         new Post("shop","朝夕商行 · 织夏",new BlockPos(247,89,297),VillagerProfession.FARMER,new Room(245,89,294,248,298),180));
     private static BlockPos origin(ServerLevel l){return SkyIslandAnchors.resolve(l,SkyIslandAnchors.Anchor.ORIGIN);}
-    public static BlockPos board(ServerLevel l){var o=origin(l);return o==null?null:o.offset(com.tnc.tnc.tavern.TavernUpgrade.BOARD);}
+    public static BlockPos board(ServerLevel level) {
+        var base = origin(level);
+        if (base == null) return null;
+        return base.offset(serviceRecords(level).getBoolean(TavernCommissionWall.INSTALLED)
+                ? TavernCommissionWall.LOCAL_CENTER : com.tnc.tnc.tavern.TavernUpgrade.BOARD);
+    }
+
+    private static CompoundTag serviceRecords(ServerLevel level) {
+        return AdventureSavedData.get(level.getServer()).housing.getCompound("TownServices");
+    }
+    public static BlockPos servicePosition(ServerLevel level,String role){
+        var records=AdventureSavedData.get(level.getServer()).housing.getCompound("TownServices").getCompound(role);
+        if(records.contains("Pos",4))return BlockPos.of(records.getLong("Pos"));
+        var base=origin(level);
+        if(base==null)return null;
+        return POSTS.stream().filter(post->post.role.equals(role)).findFirst().map(post->base.offset(post.local)).orElse(null);
+    }
     public static void prepareDecoratedTavern(net.minecraft.server.MinecraftServer server,boolean migratedExistingBoard){
         var store=AdventureSavedData.get(server);var records=store.housing.getCompound("TownServices");var guild=records.getCompound("guild");guild.putInt("LayoutVersion",0);records.put("guild",guild);records.putBoolean("BoardPlaced",true);if(!migratedExistingBoard)records.putBoolean("BoardInstalled",false);store.housing.put("TownServices",records);store.setDirty();
     }
-    public static String directions(ServerLevel l){var o=origin(l);if(o==null)return "天空岛尚未落成。";return "29潮生制杖屋 "+o.offset(POSTS.get(1).local).toShortString()+"；28炉石铁匠铺 "+o.offset(POSTS.get(2).local).toShortString()+"；19归航银行 "+o.offset(POSTS.get(3).local).toShortString()+"。店员在屋内，酒馆入门上楼北侧为委托栏。";}
+    public static String directions(ServerLevel l){var o=origin(l);if(o==null)return "天空岛尚未落成。";return "29潮生制杖屋 "+o.offset(POSTS.get(1).local).toShortString()+"；28炉石铁匠铺 "+o.offset(POSTS.get(2).local).toShortString()+"；19归航银行 "+o.offset(POSTS.get(3).local).toShortString()+"。店员在屋内，酒馆楼上，艾琳柜台对面立着冒险委托栏。";}
     public static boolean near(ServerPlayer p,String role){
         if(p.serverLevel()!=com.tnc.tnc.world.SkyIslandWorlds.island(p.server)||!p.isAlive()||p.isSpectator()||com.tnc.tnc.combat.DownedCombat.isDowned(p))return false;
         return !p.serverLevel().getEntitiesOfClass(TownServiceNpc.class,new AABB(p.blockPosition()).inflate(8),n->n.isAlive()&&n.role().equals(role)&&n.distanceToSqr(p)<=64).isEmpty();
@@ -45,7 +61,7 @@ public final class TownServices {
     public static void open(ServerPlayer p,TownServiceNpc npc){
         if(npc.role().startsWith("academy_")){com.tnc.tnc.skyacademy.AcademyLessons.open(p,npc.role().substring(8));return;}
         if(!near(p,npc.role()))return;AdventureService.milestone(p,"met_"+npc.role());AdventureService.sync(p,true,"",npc.role());
-        if(npc.role().equals("guild"))p.sendSystemMessage(Component.literal("登记在这里办理；接单与交付请右键旁边的旧铜纸签委托栏。"));
+        if(npc.role().equals("guild"))p.sendSystemMessage(Component.literal("登记在这里办理；按 J 后选「委托」查阅和接单；回这里右键冒险委托栏交付。"));
     }
     public static com.tnc.tnc.dialogue.DialogueScript introduce(ServerPlayer p,com.tnc.tnc.dialogue.DialogueScript original){
         var profile=AdventureService.profile(p);boolean first=!profile.hasMilestone("met_self");
@@ -56,7 +72,7 @@ public final class TownServices {
         }
         AdventureService.milestone(p,"met_self");if(!first)return original;
         var lines=new java.util.ArrayList<com.tnc.tnc.dialogue.DialogueScript.Line>();
-        lines.add(new com.tnc.tnc.dialogue.DialogueScript.Line("Self","先认认城里的路。酒馆的艾琳负责协会登记，委托接取和交付去她旁边的委托栏。",null));
+        lines.add(new com.tnc.tnc.dialogue.DialogueScript.Line("Self","先认认城里的路。酒馆的艾琳负责协会登记，委托接取和交付去柜台对面的冒险委托栏。",null));
         lines.add(new com.tnc.tnc.dialogue.DialogueScript.Line("Self","法杖去29号潮生制杖屋找莉娅；铠甲去28号炉石铁匠铺找铎恩。买房找19号归航银行的米洛。",null));
         lines.add(new com.tnc.tnc.dialogue.DialogueScript.Line("Self","这里叫RouchNao小镇。32号朝夕商行的织夏卖家具，也收购你种的菜和牧场的产物。选房先找米洛拿门牌指引，实地看过再决定。34号茶灯会馆先留作休闲的去处。至于你一直惦记的那件事……",null));
         lines.addAll(original.lines());return new com.tnc.tnc.dialogue.DialogueScript(original.id(),original.next(),original.theme(),original.quests(),original.activate(),original.requires(),original.excludes(),java.util.List.copyOf(lines));
@@ -111,35 +127,86 @@ public final class TownServices {
         var store=AdventureSavedData.get(s);if(!store.housing.contains("TownServices",10))store.housing.put("TownServices",new CompoundTag());var records=store.housing.getCompound("TownServices");
         for(var post:POSTS){if(!postReady(post,com.tnc.tnc.world.SkyLandscapeUpgrade.complete(s))||(post.role.equals("guild")&&!com.tnc.tnc.tavern.TavernUpgrade.complete(s)))continue;var record=records.getCompound(post.role);if(ensurePost(l,o,post,record)){records.put(post.role,record);store.setDirty();}}
         if(!com.tnc.tnc.world.SkyLandscapeUpgrade.complete(s)||!com.tnc.tnc.tavern.TavernUpgrade.complete(s))return;
-        var b=board(l);if(b==null||!l.hasChunkAt(b))return;
-        var current=l.getBlockState(b);var id=ForgeRegistries.BLOCKS.getKey(current.getBlock());
-        if(current.is(com.tnc.tnc.alchemy.AlchemyContent.BOARD))return;
-        if(current.isAir()||id!=null&&id.toString().equals("bountiful:bountyboard")){
-            var old=l.getBlockEntity(b);if(old!=null){
-                for(var player:l.players())if(player.containerMenu.getClass().getName().contains("BoardScreenHandler")&&player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(b))<1024)player.closeContainer();
-                var saved=old.saveWithFullMetadata();records.put("LegacyPaperBoard",saved);store.setDirty();
-                BlockPos side=null;for(var candidate:java.util.List.of(b.above(2),b.east(2),b.west(2)))if(l.getBlockState(candidate).isAir()){side=candidate;break;}
-                if(side==null)return; // Keep original legacy inventories when there is no safe side position.
-                l.setBlock(side,current,3);var moved=l.getBlockEntity(side);if(moved==null)return;
-                var copy=saved.copy();copy.putInt("x",side.getX());copy.putInt("y",side.getY());copy.putInt("z",side.getZ());moved.load(copy);moved.setChanged();l.sendBlockUpdated(side,current,current,3);
-                records.putLong("LegacyPaperPos",side.asLong());store.setDirty();
-                // Clear source inventories before old block onRemove to avoid duplicate inventory drops.
-                l.removeBlockEntity(b);
-            }
-            l.setBlock(b,com.tnc.tnc.alchemy.AlchemyContent.BOARD.defaultBlockState(),3);
-            records.putBoolean("BoardInstalled",true);records.putBoolean("BoardPlaced",true);store.setDirty();return;
+        if (records.getBoolean(TavernCommissionWall.INSTALLED)) return;
+        var former = o.offset(com.tnc.tnc.tavern.TavernUpgrade.BOARD);
+        if (!l.hasChunkAt(former)) return;
+        prepareCommissionWall(l,o,former,records,store);
+        if (records.getBoolean("CommissionWallV2")) migrateCommissionWall(l,o,former,records,store);
+    }
+
+    private static void prepareCommissionWall(ServerLevel level,BlockPos origin,BlockPos board,
+                                               CompoundTag records,AdventureSavedData store){
+        var boardBlock=com.tnc.tnc.alchemy.AlchemyContent.BOARD;
+        if(level.getBlockState(board).isAir()||isLegacyBoard(level,board)){
+            archiveBoard(level,board,records);
+            level.setBlock(board,boardBlock.defaultBlockState(),3);
+            records.putBoolean("BoardInstalled",true);
+            store.setDirty();
         }
-        if(records.getBoolean("BoardInstalled"))return;
-        var block=ForgeRegistries.BLOCKS.getValue(ResourceLocation.parse("bountiful:bountyboard"));
-        if(block==null||block==net.minecraft.world.level.block.Blocks.AIR)return;
-        // Never replace source furniture or player work. A safe empty spot is found before placement.
-        if(l.getBlockState(b).isAir()){
-            if(!l.getBlockState(b.below()).isCollisionShapeFullBlock(l,b.below()))return;
-            var state=block.defaultBlockState();var facing=state.getBlock().getStateDefinition().getProperty("facing");if(facing!=null)state=direction(state,facing,"south");
-            if(!l.setBlock(b,state,3))return;records.putBoolean("BoardPlaced",true);store.setDirty();
-        }else if(l.getBlockState(b).getBlock()!=block||!records.getBoolean("BoardPlaced"))return;
-        var be=l.getBlockEntity(b);if(be==null)return;
-        if(seedDecrees(be)){records.putBoolean("BoardInstalled",true);store.setDirty();}
+        if(!level.getBlockState(board).is(boardBlock))return;
+        var selfBoard=origin.offset(463,92,300);
+        if(!level.hasChunkAt(selfBoard)||!level.hasChunkAt(board.east(2))||!level.hasChunkAt(board.west(2)))return;
+        if(!records.getBoolean("CommissionWallPlank")){
+            var oldBoard=level.getBlockState(selfBoard);
+            if(oldBoard.isAir()||isLegacyBoard(level,selfBoard)){
+                archiveBoard(level,selfBoard,records);
+                level.setBlock(selfBoard,net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState(),3);
+            }
+            records.putBoolean("CommissionWallPlank",true);
+            store.setDirty();
+        }
+        if(records.getBoolean("CommissionWallV2"))return;
+        var oldBoards=new java.util.LinkedHashSet<>(java.util.List.of(board.above(),board.above(2),selfBoard));
+        if(records.contains("LegacyPaperPos",4))oldBoards.add(BlockPos.of(records.getLong("LegacyPaperPos")));
+        for(var old:oldBoards){
+            if(old.equals(board)||!isLegacyBoard(level,old))continue;
+            archiveBoard(level,old,records);
+            level.setBlock(old,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),3);
+        }
+        for(int y=91;y<=93;y++)for(int z=299;z<=301;z++){
+            var sign=origin.offset(462,y,z);
+            if(level.getBlockState(sign).getBlock() instanceof net.minecraft.world.level.block.SignBlock)
+                level.setBlock(sign,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),3);
+        }
+        records.putBoolean("CommissionWallV2",true);
+        store.setDirty();
+    }
+    static boolean migrateCommissionWall(ServerLevel level, BlockPos origin, BlockPos former,
+                                         CompoundTag records, AdventureSavedData store) {
+        var retired = java.util.List.of(former, former.east(2), former.above(), former.above(2),
+                origin.offset(463,92,300));
+        if (retired.stream().anyMatch(pos -> !level.hasChunkAt(pos))
+                || !TavernCommissionWall.place(level, origin.offset(TavernCommissionWall.LOCAL_CENTER))) return false;
+        for (var pos : retired) {
+            var state = level.getBlockState(pos);
+            if (isLegacyBoard(level,pos)) {
+                archiveBoard(level,pos,records);
+            } else if (!state.is(com.tnc.tnc.alchemy.AlchemyContent.BOARD)
+                    || state.getValue(com.tnc.tnc.journey.CommissionBoardBlock.PANEL) != 0) {
+                continue;
+            }
+            var replacement = pos.equals(origin.offset(463,92,300))
+                    ? net.minecraft.world.level.block.Blocks.OAK_PLANKS
+                    : net.minecraft.world.level.block.Blocks.AIR;
+            level.setBlock(pos,replacement.defaultBlockState(),3);
+        }
+        records.putBoolean(TavernCommissionWall.INSTALLED,true);
+        store.setDirty();
+        return true;
+    }
+
+    private static boolean isLegacyBoard(ServerLevel level,BlockPos pos){
+        return "bountiful:bountyboard".equals(String.valueOf(ForgeRegistries.BLOCKS.getKey(level.getBlockState(pos).getBlock())));
+    }
+    private static void archiveBoard(ServerLevel level,BlockPos pos,CompoundTag record){
+        var entity=level.getBlockEntity(pos);
+        if(entity==null||!isLegacyBoard(level,pos))return;
+        for(var p:level.players())if(p.containerMenu.getClass().getName().contains("BoardScreenHandler")
+                &&p.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos))<1024)p.closeContainer();
+        var archived=record.getCompound("RetiredBoards");
+        archived.put(Long.toString(pos.asLong()),entity.saveWithFullMetadata());
+        record.put("RetiredBoards",archived);
+        level.removeBlockEntity(pos);
     }
     static boolean postReady(Post post,boolean landscapeReady){return !post.role.equals("guild")||landscapeReady;}
     static boolean seedDecrees(net.minecraft.world.level.block.entity.BlockEntity be){
@@ -164,13 +231,18 @@ public final class TownServices {
     private static <T extends Comparable<T>> net.minecraft.world.level.block.state.BlockState direction(net.minecraft.world.level.block.state.BlockState s,net.minecraft.world.level.block.state.properties.Property<T> p,String value){return p.getValue(value).map(v->s.setValue(p,v)).orElse(s);}
     public static boolean isTownBoard(ServerLevel l,BlockPos clicked){
         var b=board(l);if(b==null||!b.closerThan(clicked,12))return false;
-        var block=l.getBlockState(clicked).getBlock();var id=ForgeRegistries.BLOCKS.getKey(block);
-        return block==com.tnc.tnc.alchemy.AlchemyContent.BOARD||id!=null&&id.toString().equals("bountiful:bountyboard");
+        if (serviceRecords(l).getBoolean(TavernCommissionWall.INSTALLED)) {
+            var state = l.getBlockState(clicked);
+            return TavernCommissionWall.panels(b).stream()
+                    .anyMatch(panel -> panel.pos().equals(clicked) && panel.state() == state);
+        }
+        return l.getBlockState(clicked).is(com.tnc.tnc.alchemy.AlchemyContent.BOARD)
+                || isLegacyBoard(l,clicked);
     }
     @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.HIGHEST) public static void use(PlayerInteractEvent.RightClickBlock e){
         if(!(e.getEntity() instanceof ServerPlayer p))return;
         if(NativeBountiful.isTownPaper(e.getItemStack())&&(!atBoard(p)||!isTownBoard(p.serverLevel(),e.getPos())||!AdventureService.profile(p).registered())){
-            e.setCanceled(true);e.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);p.sendSystemMessage(Component.literal("旧城镇委托纸请回酒馆旧纸交付栏结算；先向艾琳登记。"));return;
+            e.setCanceled(true);e.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);p.sendSystemMessage(Component.literal("这张旧城镇委托纸已停用。请在冒险委托栏查看现行委托。"));return;
         }
         if(!atBoard(p)||!isTownBoard(p.serverLevel(),e.getPos()))return;
         var id=ForgeRegistries.BLOCKS.getKey(p.serverLevel().getBlockState(e.getPos()).getBlock());

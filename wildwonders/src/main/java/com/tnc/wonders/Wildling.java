@@ -82,7 +82,7 @@ public final class Wildling extends PathfinderMob {
   if(kind==MOON_SNAIL&&t%40==0){temp(w,p.above(),Wonders.LIGHT.get());motes(w,ParticleTypes.GLOW,v,8,1);}
   if(t%100==0)target=switch(kind){
    case LIGHT_LIZARD -> WildLife.find(w,p,7,b->b.is(Blocks.TORCH)||b.is(Wonders.PLANTS.get(Wonders.Kind.ROCKLAMP).get()));
-   case SPRING_CAMEL -> WildLife.find(w,p,14,b->b.is(Blocks.WATER));
+   case SPRING_CAMEL -> WildLife.findWater(w,p,14);
    case MOON_SNAIL -> WildLife.find(w,p,8,b->b.is(Wonders.PLANTS.get(Wonders.Kind.MOONLAMP).get()));
    case SNOW_SPRITE -> WildLife.find(w,p,6,b->b.is(Wonders.PLANTS.get(Wonders.Kind.HEARTH).get()));
    default -> target;};

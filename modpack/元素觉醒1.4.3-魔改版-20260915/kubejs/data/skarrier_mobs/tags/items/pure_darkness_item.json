@@ -1,0 +1,9 @@
+{
+  "replace": true,
+  "values": [
+    {
+      "id": "alexscaves:pure_darkness",
+      "required": false
+    }
+  ]
+}

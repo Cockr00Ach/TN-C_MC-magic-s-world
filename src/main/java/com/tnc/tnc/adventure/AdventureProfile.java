@@ -21,6 +21,7 @@ public final class AdventureProfile {
     public int level() { return AdventureRules.level(xp); }
     public long xp() { return xp; }
     public long coins() { return coins; }
+    public int rank() { return rank; }
     public int reputation() { return reputation; }
     public int commissions(){return nativeBounties;}
     public void recordCommission(){reputation=Math.min(1_000_000,reputation+5);electronicBounties=Math.min(1_000_000,electronicBounties+1);nativeBounties=Math.min(1_000_000,paperBounties+electronicBounties);}

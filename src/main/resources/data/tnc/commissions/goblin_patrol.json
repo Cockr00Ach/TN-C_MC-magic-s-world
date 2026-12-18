@@ -1,11 +1,12 @@
 {
   "title": "绿影巡查",
-  "story": "地下城的哥布林斥候越来越多，清理6名战士。",
+  "story": "地下城的斥候擅长把人引到下一道转角。带上盾和照明，在狭道里保留向后退的一段空位。亲手击倒或参与讨伐六名哥布林战士，手册计数齐了再回去领报酬。",
   "kind": "kill",
   "target": "tnc:goblin_warrior",
   "count": 6,
   "level": 1,
   "coins": 110,
   "xp": 120,
-  "cooldown_seconds": 1800
+  "cooldown_seconds": 1800,
+  "goal": "参与击败 6 名哥布林战士"
 }

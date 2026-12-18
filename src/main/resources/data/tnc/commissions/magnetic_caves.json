@@ -1,0 +1,12 @@
+{
+  "title": "磁针失踪以后",
+  "story": "用洞穴地图寻找磁力洞穴，进入磁性矿层后记下回程。",
+  "kind": "biome",
+  "target": "alexscaves:magnetic_caves",
+  "count": 1,
+  "level": 10,
+  "coins": 360,
+  "xp": 400,
+  "cooldown_seconds": 86400,
+  "goal": "抵达磁力洞穴"
+}

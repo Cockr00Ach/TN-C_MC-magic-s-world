@@ -1,0 +1,12 @@
+{
+  "title": "桶里还有海",
+  "story": "从已探索的渊海陷窟寻找可被装入桶的渊海生物。带空桶接近目标，原生捕获成功后，把装着生物的桶留在背包。返程后可以放到自己的水池，协会不收走动物。",
+  "goal": "桶捕获一种渊海生物",
+  "kind": "advancement",
+  "target": "alexscaves:alexscaves/abyssal_bucket",
+  "count": 1,
+  "level": 13,
+  "coins": 435,
+  "xp": 519,
+  "cooldown_seconds": 86400
+}

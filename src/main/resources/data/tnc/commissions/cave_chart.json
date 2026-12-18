@@ -1,0 +1,12 @@
+{
+  "title": "把第一张洞图摊开",
+  "kind": "advancement",
+  "target": "alexscaves:alexscaves/cave_map",
+  "count": 1,
+  "level": 9,
+  "coins": 285,
+  "xp": 355,
+  "cooldown_seconds": 86400,
+  "story": "洞穴手稿可以主手使用，为《洞穴概论》补上资料；制图时把同一种手稿摆在工作台中央，四周围八张纸。右键成品，等地图绘出目标洞穴，再沿地图指示远行。附近找不到的话，带地图换到更远的区域。合成就能登记这单，后续踏勘另记。",
+  "goal": "合成洞穴生物群系地图"
+}

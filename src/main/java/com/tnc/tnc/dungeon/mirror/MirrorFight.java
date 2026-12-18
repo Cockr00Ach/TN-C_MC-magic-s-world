@@ -375,7 +375,13 @@ public final class MirrorFight {
         signal(l,c,SoundEvents.GLASS_BREAK,1.7f);
         l.sendParticles(ParticleTypes.END_ROD,c.getX()+.5,c.getY()+2,c.getZ()+.5,70,1,.65,1,.1);
         for(String participant:s.getCompound("People").getAllKeys()){
-            var profile=DungeonData.get(l.getServer()).profile(UUID.fromString(participant));
+            UUID member = UUID.fromString(participant);
+            var adventurer = l.getServer().getPlayerList().getPlayer(member);
+            if (adventurer != null && adventurer.serverLevel() == l
+                    && !adventurer.isCreative() && !adventurer.isSpectator()) {
+                com.tnc.tnc.journey.CommissionService.progress(adventurer, "boss", "tnc:echo_core");
+            }
+            var profile=DungeonData.get(l.getServer()).profile(member);
             if(profile.getBoolean("EchoShardEarned"))continue;
             var shard=new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ECHO_SHARD);
             shard.setHoverName(Component.literal("无相镜片").withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));

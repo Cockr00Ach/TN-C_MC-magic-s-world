@@ -1,0 +1,11 @@
+{
+  "title": "礁外的潮汐",
+  "story": "查找深海沉城，沿原祭坛开启挑战。准备水下呼吸，先标出回到水面的路线。",
+  "kind": "boss",
+  "target": "cataclysm:the_leviathan",
+  "count": 1,
+  "level": 42,
+  "coins": 1050,
+  "xp": 1806,
+  "cooldown_seconds": 86400
+}

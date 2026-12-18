@@ -1,0 +1,12 @@
+{
+  "title": "白塔晴空",
+  "story": "从雪怪区域继续走暮色原生进度，找冰原上的极光宫殿。沿楼层攀到最高寒厅，把跌落时能立足的位置提前看好。等女王结束一轮飞行再接近，击败后沿标好的路下楼。",
+  "kind": "boss",
+  "target": "twilightforest:snow_queen",
+  "count": 1,
+  "level": 29,
+  "coins": 725,
+  "xp": 1247,
+  "cooldown_seconds": 86400,
+  "goal": "到极光宫殿最高寒厅击败冰雪女王"
+}

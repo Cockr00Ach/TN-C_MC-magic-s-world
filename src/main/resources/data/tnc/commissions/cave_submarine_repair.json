@@ -1,0 +1,12 @@
+{
+  "title": "铜补过的船壳",
+  "story": "携带铜锭去检查受损的潜水艇，按原生修复方式补上外壳。完好的船壳不会消耗铜锭。成功修好后把这次保养写进日志，潜水艇自行留下。",
+  "goal": "用铜锭修复潜水艇",
+  "kind": "advancement",
+  "target": "alexscaves:alexscaves/repair_submarine",
+  "count": 1,
+  "level": 17,
+  "coins": 535,
+  "xp": 631,
+  "cooldown_seconds": 86400
+}

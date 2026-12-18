@@ -1,11 +1,12 @@
 {
   "title": "黄沙勘路",
-  "story": "记录黄沙遗庭3次真实下层经历。",
+  "story": "黄沙遗庭的门藏在主世界。到入口先确认回程，再组队进入对应地下城。每次真正打通一层才会落一笔记录，走过楼梯或在同层刷怪都不另计。把三笔完层记录带回酒馆。",
   "kind": "floor",
   "target": "desert",
   "count": 3,
   "level": 1,
   "coins": 120,
   "xp": 130,
-  "cooldown_seconds": 1800
+  "cooldown_seconds": 1800,
+  "goal": "通关黄沙遗庭 3 层"
 }

@@ -1,0 +1,12 @@
+{
+  "title": "石头底下的森林",
+  "story": "识别原始洞穴的巨树和藤蔓，设一处可以照见退路的探险营位。",
+  "kind": "biome",
+  "target": "alexscaves:primordial_caves",
+  "count": 1,
+  "level": 12,
+  "coins": 450,
+  "xp": 490,
+  "cooldown_seconds": 86400,
+  "goal": "抵达原始洞穴"
+}

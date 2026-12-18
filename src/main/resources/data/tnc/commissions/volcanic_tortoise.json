@@ -1,0 +1,11 @@
+{
+  "title": "熔壳里的余烬",
+  "kind": "boss",
+  "target": "tnc:volcanic_tortoise",
+  "level": 40,
+  "story": "进入火系巨龟战场，先点齐抗火补给和换位通路，再挑战火山巨龟。",
+  "count": 1,
+  "coins": 1000,
+  "xp": 1720,
+  "cooldown_seconds": 86400
+}

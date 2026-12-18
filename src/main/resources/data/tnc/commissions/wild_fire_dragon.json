@@ -1,0 +1,11 @@
+{
+  "title": "山腹里的炭火",
+  "story": "从野外火龙的烧焦巢地向内调查，公共讨伐针对野生火龙。用耐火补给准备好撤退。",
+  "kind": "boss",
+  "target": "iceandfire:fire_dragon",
+  "count": 1,
+  "level": 32,
+  "coins": 800,
+  "xp": 1376,
+  "cooldown_seconds": 86400
+}

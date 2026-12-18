@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 362774234,
+    "separation": 11,
+    "spacing": 27
+  },
+  "structures": [
+    {
+      "structure": "ec_ad:amber_fossil",
+      "weight": 1
+    }
+  ]
+}

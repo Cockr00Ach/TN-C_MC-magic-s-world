@@ -1,0 +1,12 @@
+{
+  "title": "石板上的陌生笔迹",
+  "kind": "advancement",
+  "target": "alexscaves:alexscaves/cave_tablet",
+  "count": 1,
+  "level": 5,
+  "coins": 160,
+  "xp": 230,
+  "cooldown_seconds": 86400,
+  "story": "卷轴上写着，地底小屋曾是勘探者的换班点。进屋探查箱子，取一块带有奇洞记号的洞穴石板。它是勘探台的研究原料，留在背包别丢掉。",
+  "goal": "取得洞穴石板"
+}

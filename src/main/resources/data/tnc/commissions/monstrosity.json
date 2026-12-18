@@ -1,0 +1,12 @@
+{
+  "title": "铸造厂最后一个造物",
+  "story": "前往下界的魂黑熔炉，带抗火和能标出安全陆地的方块。进炉厅先找离开岩浆池的通道，等下界合金巨兽重击落地再绕向它侧面。打完检查脚下和口袋，别为了掉落把活路走丢。",
+  "kind": "boss",
+  "target": "cataclysm:netherite_monstrosity",
+  "count": 1,
+  "level": 32,
+  "coins": 800,
+  "xp": 1376,
+  "cooldown_seconds": 86400,
+  "goal": "在魂黑熔炉击败下界合金巨兽"
+}

@@ -1,0 +1,11 @@
+{
+  "title": "村口最后一阵魔力",
+  "story": "在准备好疏散路线的村庄参与原生袭击，找出魔法师。战斗优先引离房屋。",
+  "kind": "boss",
+  "target": "illageandspillage:magispeller",
+  "count": 1,
+  "level": 23,
+  "coins": 575,
+  "xp": 989,
+  "cooldown_seconds": 86400
+}

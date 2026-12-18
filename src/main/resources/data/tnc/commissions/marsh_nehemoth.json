@@ -1,0 +1,11 @@
+{
+  "title": "苔岩后的重影",
+  "story": "在主世界洞穴探索时查找 Nehemoth。先退到有侧向空间的位置再接战。",
+  "kind": "boss",
+  "target": "fromtheshadows:nehemoth",
+  "count": 1,
+  "level": 21,
+  "coins": 525,
+  "xp": 903,
+  "cooldown_seconds": 86400
+}

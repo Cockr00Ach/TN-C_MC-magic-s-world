@@ -1,0 +1,12 @@
+{
+  "title": "带着符文去采矿",
+  "kind": "advancement",
+  "target": "dwarfs_tyranny:progression/runic_companion",
+  "level": 24,
+  "story": "先在矮人盟镇解锁符文工艺，照原生配方组装鼹鼠魔像。空白符文按对应宝石刻印，打开鼹鼠的专用槽装上成品。先让它在空地短程执行，确认符文装成功，再把原生完成记录交给酒馆。",
+  "count": 1,
+  "coins": 860,
+  "xp": 1140,
+  "cooldown_seconds": 86400,
+  "goal": "给魔像鼹鼠装备符文"
+}

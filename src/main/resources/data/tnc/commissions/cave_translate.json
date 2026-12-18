@@ -1,0 +1,12 @@
+{
+  "title": "给沉默的石头译名",
+  "kind": "advancement",
+  "target": "alexscaves:alexscaves/cave_codex",
+  "count": 1,
+  "level": 7,
+  "coins": 235,
+  "xp": 305,
+  "cooldown_seconds": 86400,
+  "story": "带一张纸和一块洞穴石板到小屋的勘探台。放入石板和纸，用放大镜辨认符文，拿提示词与候选词逐个比对。每轮五次机会，过三轮才得到洞穴手稿。中途关掉台面或失败会损失石板；建议先把四周清干净。",
+  "goal": "在洞穴勘探台成功翻译石板"
+}

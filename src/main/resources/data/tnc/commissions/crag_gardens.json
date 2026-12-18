@@ -1,0 +1,12 @@
+{
+  "title": "去石笋花园走一趟",
+  "story": "离开天空岛，到主世界找花丛之间抬起的巨石峰。到了定位地点，沿低处土台踏入奇峰花园范围，采不采植物都能交这趟勘察记录。石柱上的孤立平台留给以后备好攀登工具再看。",
+  "kind": "biome",
+  "target": "biomeswevegone:crag_gardens",
+  "count": 1,
+  "level": 3,
+  "coins": 130,
+  "xp": 140,
+  "cooldown_seconds": 86400,
+  "goal": "踏入主世界奇峰花园"
+}

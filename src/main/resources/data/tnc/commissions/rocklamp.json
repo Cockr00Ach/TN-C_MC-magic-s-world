@@ -1,0 +1,12 @@
+{
+  "title": "脚下有一道光",
+  "kind": "advancement",
+  "target": "tnc:expedition/rocklamp",
+  "story": "在主世界矿洞找照岩花，走到花边等它伸展开，亲眼看见灯光照上洞壁。",
+  "level": 5,
+  "count": 1,
+  "coins": 170,
+  "xp": 210,
+  "cooldown_seconds": 86400,
+  "goal": "在附近遇见盛开的照岩花"
+}

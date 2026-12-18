@@ -1,0 +1,12 @@
+{
+  "title": "村口的另一份战报",
+  "story": "在普通野外村庄按原任务帮助居民守村。让村民自己的任务先结案，再回酒馆归档。",
+  "kind": "advancement",
+  "target": "mebahelrpgrquest:quests/village_defender",
+  "count": 1,
+  "level": 12,
+  "coins": 390,
+  "xp": 460,
+  "cooldown_seconds": 86400,
+  "goal": "完成村民守卫故事"
+}

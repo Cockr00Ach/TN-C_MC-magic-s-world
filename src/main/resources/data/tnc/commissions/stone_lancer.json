@@ -1,0 +1,11 @@
+{
+  "title": "岩枪指向山口",
+  "kind": "boss",
+  "target": "tnc:stone_lancer",
+  "level": 24,
+  "story": "沿本包地系场地进入磐岳战阵。留出足够横移空间，看清岩枪蓄势再挪步。",
+  "count": 1,
+  "coins": 600,
+  "xp": 1032,
+  "cooldown_seconds": 86400
+}

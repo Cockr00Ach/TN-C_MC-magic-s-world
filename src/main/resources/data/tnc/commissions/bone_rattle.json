@@ -1,11 +1,12 @@
 {
   "title": "骨哨声",
-  "story": "巡路人说，夜里有弓弦在树后响。讨伐5只骷髅。",
+  "story": "夜里有弓弦声从山径传下来。去主世界的暗处找普通骷髅，挑能借墙遮箭的地方一只只引开。参与击倒五只便可回来签收，无需带骨头；流浪者和凋灵骷髅另作别单。",
   "kind": "kill",
   "target": "minecraft:skeleton",
   "count": 5,
   "level": 1,
   "coins": 90,
   "xp": 100,
-  "cooldown_seconds": 1800
+  "cooldown_seconds": 1800,
+  "goal": "击败 5 只普通骷髅"
 }

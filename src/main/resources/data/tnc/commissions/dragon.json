@@ -1,0 +1,11 @@
+{
+  "title": "他在岛心盘旋",
+  "story": "前往末地中心岛，先摧毁治疗水晶，再趁龙落在祭坛时攻击。",
+  "kind": "boss",
+  "target": "minecraft:ender_dragon",
+  "count": 1,
+  "level": 28,
+  "coins": 700,
+  "xp": 1204,
+  "cooldown_seconds": 86400
+}

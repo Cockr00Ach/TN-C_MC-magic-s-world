@@ -1,0 +1,11 @@
+{
+  "title": "日祭场的席位",
+  "story": "在稀树草原找日祭场。观望守卫和太阳祭司的动作后再进入。",
+  "kind": "boss",
+  "target": "mowziesmobs:umvuthi",
+  "count": 1,
+  "level": 22,
+  "coins": 550,
+  "xp": 946,
+  "cooldown_seconds": 86400
+}

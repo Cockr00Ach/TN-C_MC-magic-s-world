@@ -1,0 +1,12 @@
+{
+  "title": "在大叶背后看一眼",
+  "story": "在原始洞穴沿大树根部辨认古老迅猛龙。站在可脱身的一侧观察。",
+  "kind": "observe",
+  "target": "alexscaves:vallumraptor",
+  "count": 1,
+  "level": 11,
+  "coins": 275,
+  "xp": 473,
+  "cooldown_seconds": 86400,
+  "goal": "观察古洞迅猛龙"
+}

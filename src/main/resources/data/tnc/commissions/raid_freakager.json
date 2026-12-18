@@ -1,0 +1,11 @@
+{
+  "title": "面具队伍的末班",
+  "story": "参与原生袭击。先远离怪人留在地面的威胁，把遭遇带到开阔处。",
+  "kind": "boss",
+  "target": "illageandspillage:freakager",
+  "count": 1,
+  "level": 21,
+  "coins": 525,
+  "xp": 903,
+  "cooldown_seconds": 86400
+}

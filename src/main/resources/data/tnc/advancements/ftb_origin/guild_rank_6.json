@@ -1,0 +1,7 @@
+{
+  "criteria": {
+    "confirmed_rank": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

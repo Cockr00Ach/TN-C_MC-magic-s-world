@@ -1,0 +1,12 @@
+{
+  "title": "让整座洞亮一阵",
+  "kind": "advancement",
+  "target": "tnc:expedition/moonlamp",
+  "story": "继续走进较大的洞厅，寻找稀有的月髓照岩花。走近触发它，等第二圈微光向洞厅扩散后，再回酒馆。",
+  "level": 10,
+  "count": 1,
+  "coins": 335,
+  "xp": 405,
+  "cooldown_seconds": 86400,
+  "goal": "遇见亮起的月髓照岩花"
+}

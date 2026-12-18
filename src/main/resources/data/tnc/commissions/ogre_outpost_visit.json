@@ -1,0 +1,12 @@
+{
+  "title": "平原上的贡箱",
+  "story": "在找正式贡品之前，到哨站打探守卫和出口。进入外院后结案；打开贡箱会按原规则触发偷盗。",
+  "kind": "structure",
+  "target": "kingsandmonsters:ogre_outpost_plains",
+  "count": 1,
+  "level": 10,
+  "coins": 250,
+  "xp": 430,
+  "cooldown_seconds": 86400,
+  "goal": "探查食人魔哨站"
+}

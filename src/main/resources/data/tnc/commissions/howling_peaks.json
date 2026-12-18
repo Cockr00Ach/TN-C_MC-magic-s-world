@@ -1,0 +1,12 @@
+{
+  "title": "风吹过白脊",
+  "story": "找主世界的风啸山峰，定位只给这一带的地貌点，要从山脚自己选能步行的山脊。备方块和防摔手段，沿背风侧越过雪线。在峰地内让行程记一笔，从来路下山。",
+  "kind": "biome",
+  "target": "biomeswevegone:howling_peaks",
+  "count": 1,
+  "level": 8,
+  "coins": 270,
+  "xp": 350,
+  "cooldown_seconds": 86400,
+  "goal": "实际抵达风啸山峰"
+}

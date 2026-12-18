@@ -1,0 +1,11 @@
+{
+  "title": "雪原上的障壁",
+  "story": "沿原模组雪原剧情与场地完成挑战，在冷区携带足够的复原补给。",
+  "kind": "boss",
+  "target": "torchesbecomesunlight:frost_nova",
+  "count": 1,
+  "level": 37,
+  "coins": 925,
+  "xp": 1591,
+  "cooldown_seconds": 86400
+}

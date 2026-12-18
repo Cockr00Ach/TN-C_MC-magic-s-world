@@ -61,7 +61,8 @@ public final class QuestMarkerHud {
                 || com.tnc.tnc.warrior.client.WarriorTutorialScene.cinematic()) return;
         var academy = com.tnc.tnc.skyacademy.client.AcademyClient.waypoint(mc);
         Optional<QuestMarkerTarget.Marker> found = QuestMarkerTarget.resolve(mc);
-        if (found.isEmpty() && academy == null) return;
+        var commission=QuestMarkerTarget.commissionMarker(mc);
+        if (found.isEmpty() && academy == null && commission.isEmpty()) return;
 
         GuiGraphics graphics = event.getGuiGraphics();
         int width = mc.getWindow().getGuiScaledWidth();
@@ -71,6 +72,7 @@ public final class QuestMarkerHud {
         pose.translate(0.0F, 0.0F, HUD_Z);
 
         found.ifPresent(marker -> drawMarker(graphics,mc,marker,width,height));
+        commission.ifPresent(marker -> drawMarker(graphics,mc,marker,width,height));
         if (academy != null) drawMarker(graphics,mc,academy,width,height);
         pose.popPose();
     }

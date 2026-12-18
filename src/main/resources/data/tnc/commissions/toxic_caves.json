@@ -1,0 +1,12 @@
+{
+  "title": "绿灯不是路标",
+  "story": "准备辐射防护，按洞穴地图找到毒性洞穴并进入边缘。",
+  "kind": "biome",
+  "target": "alexscaves:toxic_caves",
+  "count": 1,
+  "level": 15,
+  "coins": 520,
+  "xp": 630,
+  "cooldown_seconds": 86400,
+  "goal": "抵达毒性洞穴"
+}

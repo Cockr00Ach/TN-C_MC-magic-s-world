@@ -19,7 +19,7 @@ public final class BankScreen extends Screen {
         if(!next.getString("Message").isEmpty()){notice=next.getString("Message");confirmation="";}
         if(before.bank.loan.active()!=after.bank.loan.active()||before.bank.mortgage.active()!=after.bank.mortgage.active()||!next.getString("Message").isEmpty())rebuildWidgets();
     }
-    private void button(String name,int x,int y,int width,Runnable action,boolean active){var b=Button.builder(Component.literal(name),v->action.run()).bounds(x,y,width,20).build();b.active=active;addRenderableWidget(b);}
+    private void button(String name,int x,int y,int width,Runnable action,boolean active){addRenderableWidget(CounterStyle.link(font,name,x,y,width,action,active));}
     private void send(AdventurePackets.Action a,String id){AdventurePackets.send(a,id);}
     private void prepare(AdventurePackets.Action a,String id,String text){confirmation=text;confirmScroll=0;confirmAction=a;confirmId=id;rebuildWidgets();}
     @Override protected void init(){
@@ -27,10 +27,10 @@ public final class BankScreen extends Screen {
         w=Math.min(440,width-16);h=Math.min(310,height-16);left=(width-w)/2;top=(height-h)/2;
         boolean bank=data.getBoolean("AtBroker");var p=profile();
         int tw=(w-32)/4;for(int i=0;i<4;i++){final int n=i;button(List.of("存钱","取钱","借钱","购买住宅").get(i),left+16+i*tw,top+70,tw-3,()->{if(n==3){net.minecraft.client.Minecraft.getInstance().setScreen(new PropertyScreen(data));return;}page=n;confirmation="";rebuildWidgets();},page!=i);}
-        button("关闭",left+w-49,top+8,40,this::onClose,true);
+        button("离开",left+w-56,top+h-39,40,this::onClose,true);
         if(!confirmation.isEmpty()){
-            button("确认办理",left+16,top+h-48,(w-36)/2,()->send(confirmAction,confirmId),bank);
-            button("返回",left+20+(w-36)/2,top+h-48,(w-36)/2,()->{confirmation="";rebuildWidgets();},true);return;
+            addRenderableWidget(CounterStyle.seal(font,"确认办理",left+16,top+h-48,88,()->send(confirmAction,confirmId),bank));
+            button("返回",left+108,top+h-47,58,()->{confirmation="";rebuildWidgets();},true);return;
         }
         if(page<2){
             var action=page==0?AdventurePackets.Action.BANK_SAVE:AdventurePackets.Action.BANK_TAKE;
@@ -40,7 +40,7 @@ public final class BankScreen extends Screen {
             button("全部",left+16+bw*2,top+97,bw-3,()->send(action,"all"),bank);
             button(page==0?"实体币":"取银币",left+16+bw*3,top+97,bw-3,()->send(page==0?AdventurePackets.Action.BANK_DEPOSIT:AdventurePackets.Action.BANK_WITHDRAW,page==0?"":"silver"),bank);
             amount=new EditBox(font,left+16,top+123,w-110,20,Component.literal("铜币金额"));amount.setMaxLength(10);amount.setFilter(v->v.matches("[0-9]*"));amount.setValue(typed);addRenderableWidget(amount);
-            button(page==0?"存入（铜）":"取出（铜）",left+w-88,top+123,72,()->send(action,amount.getValue()),bank);
+            addRenderableWidget(CounterStyle.seal(font,page==0?"存入（铜）":"取出（铜）",left+w-88,top+123,72,()->send(action,amount.getValue()),bank));
         }else if(page==2){
             if(p.bank.loan.active())button("提前还清 "+p.bank.loan.clearAmount(p.bank.onlineTicks)+"铜",left+16,top+97,w-32,()->prepare(AdventurePackets.Action.BANK_CLEAR,"loan","结清普通借款需"+profile().bank.loan.clearAmount(profile().bank.onlineTicks)+"铜，未来费用免除。"),bank);
             else {int bw=(w-32)/3;for(int n=0;n<3;n++){int value=new int[]{200,500,1000}[n];int parts=value==200?4:value==500?5:10;
@@ -54,26 +54,30 @@ public final class BankScreen extends Screen {
             }else if(house.getBoolean("Mine")&&p.bank.mortgage.active())button("结清房贷 "+p.bank.mortgage.clearAmount(p.bank.onlineTicks)+"铜",left+16,top+97,w-32,()->prepare(AdventurePackets.Action.BANK_CLEAR,"home","结清房贷需"+profile().bank.mortgage.clearAmount(profile().bank.onlineTicks)+"铜，未来费用免除。"),bank);
         }
     }
-    private int lines(GuiGraphics g,String s,int y,int color){for(var line:font.split(Component.literal(s),w-32)){if(y>=top+h-(confirmation.isEmpty()?24:58))break;g.drawString(font,line,left+16,y,color,false);y+=11;}return y;}
+    private int lines(GuiGraphics g,String s,int y,int color){for(var line:font.split(Component.literal(s),w-32)){if(y>=top+h-(confirmation.isEmpty()?43:58))break;g.drawString(font,line,left+16,y,color,false);y+=11;}return y;}
     private String debt(BankAccount.Debt d,BankAccount a){return !d.active()?"暂无欠款":"剩余"+d.remaining()+"铜 · 每次"+d.nextAmount()+"铜 · "+(d.overdue(a.onlineTicks)?"本期未付":"约"+(d.ticksUntilNext(a.onlineTicks)+1199)/1200+"分钟后还款");}
     @Override public void render(GuiGraphics g,int mx,int my,float partial){
-        renderBackground(g);com.tnc.tnc.client.ui.ArcaneGui.frame(g,left,top,w,h);g.drawString(font,title,left+14,top+12,0xFFF5E6CB,false);
+        renderBackground(g);CounterStyle.letter(g,font,left,top,w,h,"归航银行","米洛",CounterStyle.Crest.BANK);
         var p=profile();var b=p.bank;
-        g.drawString(font,"钱袋 "+p.coins()+"铜   存款 "+b.savings+"铜",left+16,top+39,0xffe5d6ba,false);
-        g.drawString(font,"日息约"+b.interestPrincipal()*data.getInt("BankInterestPercent")/100+"铜 · 日薪"+(p.registered()?data.getInt("BankWage"):0)+"铜",left+16,top+52,0xff8cc8c8,false);
+        int end=left+w-76;
+        String pocket="钱袋 "+p.coins()+"铜", vault="存款 "+b.savings+"铜";
+        g.drawString(font,pocket,end-font.width(pocket),top+14,0xffffd379,false);
+        g.drawString(font,vault,end-font.width(vault),top+27,0xffe5d6ba,false);
+        String income="日息约"+b.interestPrincipal()*data.getInt("BankInterestPercent")/100+"铜 · 日薪"+(p.registered()?data.getInt("BankWage"):0)+"铜";
+        g.drawString(font,income,end-font.width(income),top+40,0xffe5d6ba,false);
         if(!confirmation.isEmpty()){
             var text=font.split(Component.literal(confirmation),w-32);int view=Math.max(11,h-161);
             confirmLimit=Math.max(0,text.size()*11-view);confirmScroll=Math.min(confirmScroll,confirmLimit);
             g.enableScissor(left+16,top+99,left+w-16,top+99+view);
-            for(int i=0;i<text.size();i++)g.drawString(font,text.get(i),left+16,top+99+i*11-confirmScroll,0xffc8bba6,false);
-            g.disableScissor();if(confirmLimit>0)g.drawString(font,"滚轮查看完整条款",left+16,top+h-60,0xff8cc8c8,false);
+            for(int i=0;i<text.size();i++)g.drawString(font,text.get(i),left+16,top+99+i*11-confirmScroll,CounterStyle.SOFT_INK,false);
+            g.disableScissor();if(confirmLimit>0)g.drawString(font,"滚轮查看完整条款",left+16,top+h-60,CounterStyle.SOFT_INK,false);
         }
         else if(page<2){
-            int y=lines(g,page==0?"随时存取，每现实天"+data.getInt("BankInterestPercent")+"%利息，离线也算。":"取回钱袋无需手续费。取银币用钱袋兑换1枚实体银币。",top+149,0xffc8bba6);
-            if(h>=240){y=lines(g,"最多1万铜计息；借来的本金不赚利息。",y+7,0xffb5aa98);lines(g,p.registered()?"协会工资每日自动入钱袋，离线期间登录后补结。":"到酒馆找艾琳登记，开始领取每日工资。",y+7,0xff8cc8c8);}
-        }else if(page==2){int y=lines(g,debt(b.loan,b),top+125,0xff8cc8c8);lines(g,"借款只加一次10%费用。离线不催款，钱不够只暂停新借款。",y+8,0xffb5aa98);}
-        else {var house=data.getCompound("Housing");int y=lines(g,house.hasUUID("Owner")?(house.getBoolean("Mine")?"你的南街住宅 · "+(house.getBoolean("Mortgage")?"分期还款中":"产权已结清"):"南街住宅已售出"):"40号南街住宅：全款3000，分期首付900。",top+125,0xff8cc8c8);y=lines(g,debt(b.mortgage,b),y+7,0xffb5aa98);if(h>=250)lines(g,"房屋位置："+house.getString("Entry"),y+8,0xffb5aa98);}
-        if(!notice.isEmpty()){String shortText=font.plainSubstrByWidth(notice,w-32);g.drawString(font,shortText,left+16,top+h-17,0xffd8a27b,false);if(my>=top+h-22&&mx>=left&&mx<left+w)g.renderTooltip(font,font.split(Component.literal(notice),Math.min(300,width-24)),mx,my);}
+            int y=lines(g,page==0?"随时存取，每现实天"+data.getInt("BankInterestPercent")+"%利息，离线也算。":"取回钱袋无需手续费。取银币用钱袋兑换1枚实体银币。",top+149,CounterStyle.SOFT_INK);
+            if(h>=240){y=lines(g,"最多1万铜计息；借来的本金不赚利息。",y+7,CounterStyle.SOFT_INK);lines(g,p.registered()?"协会工资每日自动入钱袋，离线期间登录后补结。":"到酒馆找艾琳登记，开始领取每日工资。",y+7,CounterStyle.SOFT_INK);}
+        }else if(page==2){int y=lines(g,debt(b.loan,b),top+125,CounterStyle.SOFT_INK);lines(g,"借款只加一次10%费用。离线不催款，钱不够只暂停新借款。",y+8,CounterStyle.SOFT_INK);}
+        else {var house=data.getCompound("Housing");int y=lines(g,house.hasUUID("Owner")?(house.getBoolean("Mine")?"你的南街住宅 · "+(house.getBoolean("Mortgage")?"分期还款中":"产权已结清"):"南街住宅已售出"):"40号南街住宅：全款3000，分期首付900。",top+125,CounterStyle.SOFT_INK);y=lines(g,debt(b.mortgage,b),y+7,CounterStyle.SOFT_INK);if(h>=250)lines(g,"房屋位置："+house.getString("Entry"),y+8,CounterStyle.SOFT_INK);}
+        if(!notice.isEmpty()){String shortText=font.plainSubstrByWidth(notice,w-32);g.drawString(font,shortText,left+16,top+h-17,CounterStyle.SEAL_INK,false);if(my>=top+h-22&&mx>=left&&mx<left+w)g.renderTooltip(font,font.split(Component.literal(notice),Math.min(300,width-24)),mx,my);}
         super.render(g,mx,my,partial);
     }
     @Override public void tick(){if(amount!=null)amount.tick();if(++ticks%20==0)send(AdventurePackets.Action.REQUEST,"");}

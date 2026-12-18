@@ -1,0 +1,31 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "smop"
+    }
+  ],
+  "criteria": {
+    "verified": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "vehicle": {
+                "type": "smop:hell_hippo"
+              },
+              "location": {
+                "fluid": {
+                  "tag": "minecraft:water"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

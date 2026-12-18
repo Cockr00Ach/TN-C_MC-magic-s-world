@@ -1,0 +1,12 @@
+{
+  "title": "同行者的名字",
+  "story": "和能提供原生任务的野外村民攀谈，接一条最终允许同行的支线。完成谈话和选择，直到目标实际加入你的同伴名单。回城前用同伴界面试跟随与留守，把同伴安置在认识的地方。光接任务不算招募。",
+  "kind": "advancement",
+  "target": "mebahelrpgrquest:quests/companion_recruited",
+  "count": 1,
+  "level": 13,
+  "coins": 330,
+  "xp": 420,
+  "cooldown_seconds": 86400,
+  "goal": "招募第一位同行者"
+}

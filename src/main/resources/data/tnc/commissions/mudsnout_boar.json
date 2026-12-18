@@ -1,0 +1,12 @@
+{
+  "title": "野猪听见口哨",
+  "story": "在平原寻找泥鼻野猪，读原生手册并按其食物提示驯养。",
+  "kind": "advancement",
+  "target": "kingsandmonsters:boars/swine_friend",
+  "count": 1,
+  "level": 10,
+  "coins": 320,
+  "xp": 360,
+  "cooldown_seconds": 86400,
+  "goal": "驯养泥鼻野猪"
+}

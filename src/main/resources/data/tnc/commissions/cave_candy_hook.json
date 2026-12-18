@@ -1,0 +1,12 @@
+{
+  "title": "糖洞断桥的另一边",
+  "story": "拿糖果龋洞的地图寻一趟糖洞，留意原料并用 JEI 查拐杖糖钩索。真正做好之后可以找断层试挂，记得先试低处。委托记录制成钩索，钩索留下继续远行。",
+  "goal": "制作拐杖糖钩索",
+  "kind": "advancement",
+  "target": "alexscaves:alexscaves/candy_cane_hook",
+  "count": 1,
+  "level": 11,
+  "coins": 385,
+  "xp": 463,
+  "cooldown_seconds": 86400
+}

@@ -1,0 +1,11 @@
+{
+  "title": "积雪下的冰巢",
+  "story": "从寒地冰龙巢外确认空域与冰面，面对野生冰龙时在岩石后换气与补给。",
+  "kind": "boss",
+  "target": "iceandfire:ice_dragon",
+  "count": 1,
+  "level": 31,
+  "coins": 775,
+  "xp": 1333,
+  "cooldown_seconds": 86400
+}

@@ -1,0 +1,12 @@
+{
+  "title": "见到石冠堡垒",
+  "story": "从山坡摸到石冠堡垒的门廊，标出通往主厅和安全退路的两条方向。",
+  "kind": "structure",
+  "target": "tnc:stonecrest_fortress",
+  "count": 1,
+  "level": 12,
+  "coins": 300,
+  "xp": 516,
+  "cooldown_seconds": 86400,
+  "goal": "踏入石冠堡垒"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "暖洋考察的毕业簿",
+  "story": "珊瑚龙的档案里还有没盖的印。先在暖海发现、再驯养，接着对照 Archie 的原生成就页补上该物种欠缺的讨伐与装备记录。用于装备的珊瑚肋骨也能从已解锁相应交易的 Archie 手里买。等整份大师记录亮起再回来，别只带一件护甲交差。",
+  "kind": "advancement",
+  "target": "ec_ad:master_coralosaur",
+  "count": 1,
+  "level": 28,
+  "coins": 1120,
+  "xp": 1460,
+  "cooldown_seconds": 86400,
+  "goal": "完成珊瑚龙的全套原生进度"
+}

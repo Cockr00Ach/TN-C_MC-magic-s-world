@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 254884681,
+    "separation": 7,
+    "spacing": 14
+  },
+  "structures": [
+    {
+      "structure": "ec_ad:coralosaur_nest",
+      "weight": 1
+    }
+  ]
+}

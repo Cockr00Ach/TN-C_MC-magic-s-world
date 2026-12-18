@@ -1,0 +1,7 @@
+{
+  "criteria": {
+    "stood_watch": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

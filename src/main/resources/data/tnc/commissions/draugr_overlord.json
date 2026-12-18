@@ -1,0 +1,12 @@
+{
+  "title": "墓门还认得守墓人",
+  "story": "到尸鬼墓穴认来路，在墓穴或尸鬼堡垒的箱中搜齐五片黄金龙爪碎片。照 JEI 拼成完整龙爪，持它对墓穴里的尸鬼祭坛使用，再退到能躲过冲锋的位置。打倒唤醒的尸鬼领主就是完结，普通守墓尸鬼另算。",
+  "kind": "boss",
+  "target": "mebahelcreaturesdraugr:draugr_overlord",
+  "count": 1,
+  "level": 26,
+  "coins": 650,
+  "xp": 1118,
+  "cooldown_seconds": 86400,
+  "goal": "合成黄金龙爪，唤醒并击败尸鬼领主"
+}

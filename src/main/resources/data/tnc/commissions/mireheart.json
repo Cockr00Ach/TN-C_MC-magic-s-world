@@ -1,0 +1,12 @@
+{
+  "title": "泥沼之下有回声",
+  "story": "沿主世界沼泽或红树林的地表寻找体型异常的泥沼沉响。脚下出现黄绿圆环时先离开圆内，来不及撤时可跳过贴地冲击。打掉分裂出来的小史莱姆不会结案。",
+  "kind": "advancement",
+  "target": "tnc:expedition/mireheart",
+  "count": 1,
+  "level": 9,
+  "coins": 335,
+  "xp": 430,
+  "cooldown_seconds": 86400,
+  "goal": "击败一只泥沼沉响"
+}

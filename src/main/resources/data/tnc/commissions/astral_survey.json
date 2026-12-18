@@ -1,11 +1,12 @@
 {
   "title": "星光的岔路",
-  "story": "在星眠幻庭通过3层，观测门后的回声。",
+  "story": "从主世界进入星眠幻庭。进门前在准备区整理恢复品，给找不着路的同伴留个集合点。三次有效楼层记录足够交卷。只是走到下一道门，还要等这一层结算完成。",
   "kind": "floor",
   "target": "astral",
   "count": 3,
   "level": 1,
   "coins": 120,
   "xp": 130,
-  "cooldown_seconds": 1800
+  "cooldown_seconds": 1800,
+  "goal": "通关星眠幻庭 3 层"
 }

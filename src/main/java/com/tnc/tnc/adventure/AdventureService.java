@@ -38,6 +38,15 @@ public final class AdventureService {
         var p=profile(player);var magic=MagicStone.getOrNull(player);
         if(magic!=null) {magic.setAdventurePoints(p.learningPoints());MagicStone.refreshMaxMana(player,magic);MagicStoneNetwork.syncTo(player);}
     }
+    static void syncRankAdvancements(ServerPlayer player) {
+        var profile=profile(player);
+        if(!profile.registered)return;
+        for(int rank=0;rank<=profile.rank&&rank<=com.tnc.tnc.journey.CommissionRanks.maxRank();rank++){
+            var advancement=player.server.getAdvancements().getAdvancement(
+                    ResourceLocation.fromNamespaceAndPath("tnc","ftb_origin/guild_rank_"+rank));
+            if(advancement!=null)player.getAdvancements().award(advancement,"confirmed_rank");
+        }
+    }
     public static void milestone(ServerPlayer player,String id) {
         var p=profile(player);
         if(p.milestones.add(id))AdventureSavedData.get(player.server).setDirty();
@@ -53,7 +62,7 @@ public final class AdventureService {
     }
     public static String register(ServerPlayer player) {
         var p=profile(player);if(p.registered)return "你已经登记过，无需再次登记。";
-        p.registered=true;BankService.settle(player);milestone(player,"registered");return "登记成功：初级冒险者。右键酒馆Bountiful委托栏接单；法器找莉娅，基础装备找铎恩。";
+        p.registered=true;BankService.settle(player);milestone(player,"registered");syncRankAdvancements(player);return "登记成功：初级冒险者。按 J 后选「委托」接单，或右键酒馆的冒险委托栏；法器找莉娅，基础装备找铎恩。";
     }
     public static String deliver(ServerPlayer player,String id) {
         var p=profile(player);var progress=p.contracts.get(id);var c=ContractCatalog.find(id);
@@ -109,9 +118,14 @@ public final class AdventureService {
     }
     public static String promote(ServerPlayer player) {
         var p=profile(player);if(!p.registered)return "请先登记。";
-        if(p.rank>=1)return "精锐以上晋升和试炼尚未开放。";
-        if(p.level()<10||p.reputation<100)return "精锐晋升需要Lv10与100声望。";
-        p.rank=1;milestone(player,"promoted");return "晋升精锐成功。酒馆原生栏提供补给、食材与巡猎；更高职称试炼后续建设。";
+        int next=p.rank+1;
+        if(next>com.tnc.tnc.journey.CommissionRanks.maxRank()
+                ||p.level()<com.tnc.tnc.journey.CommissionRanks.requiredLevel(next)
+                ||p.reputation<com.tnc.tnc.journey.CommissionRanks.requiredReputation(next)){
+            return com.tnc.tnc.journey.CommissionRanks.next(p.rank);
+        }
+        p.rank=next;milestone(player,"promoted");syncRankAdvancements(player);AdventureSavedData.get(player.server).setDirty();
+        return "晋升为"+com.tnc.tnc.journey.CommissionRanks.title(next)+"冒险者。冒险委托栏已更新。";
     }
     public static void action(ServerPlayer player,AdventurePackets.Action action,String id) {
         if(action==AdventurePackets.Action.REQUEST){sync(player,false,"");return;}

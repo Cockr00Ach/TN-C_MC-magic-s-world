@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 59585624,
+    "separation": 21,
+    "spacing": 46,
+    "exclusion_zone": {
+      "other_set": "tnc:stonecrest_fortress",
+      "chunk_count": 10
+    }
+  },
+  "structures": [
+    {
+      "structure": "ec_ad:crater",
+      "weight": 1
+    }
+  ]
+}

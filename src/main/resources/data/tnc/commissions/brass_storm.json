@@ -1,0 +1,12 @@
+{
+  "title": "浮空黄铜里的风眼",
+  "story": "到天境的黄铜地牢，顺结构入口抵达风暴场地。开打前把返程和防坠补给放在手边，多人约定两侧换位。等风暴战的原生首领结算后再撤，找到黄铜结构只算抵达。",
+  "kind": "boss",
+  "target": "deep_aether:eots_controller",
+  "count": 1,
+  "level": 35,
+  "coins": 875,
+  "xp": 1505,
+  "cooldown_seconds": 86400,
+  "goal": "在黄铜地牢完成风暴首领战"
+}

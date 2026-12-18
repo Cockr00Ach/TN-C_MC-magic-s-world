@@ -1,0 +1,12 @@
+{
+  "title": "玻璃桶装甜鱼",
+  "story": "在糖果龋洞的水边先观察鱼的轮廓。找到软糖鱼后用空桶接近并舀起它。保留捕获的桶是本次生态见证，别把它和钓起来的鱼混在一起。",
+  "goal": "桶捕获一条软糖鱼",
+  "kind": "advancement",
+  "target": "alexscaves:alexscaves/sweetish_fish_bucket",
+  "count": 1,
+  "level": 12,
+  "coins": 410,
+  "xp": 491,
+  "cooldown_seconds": 86400
+}

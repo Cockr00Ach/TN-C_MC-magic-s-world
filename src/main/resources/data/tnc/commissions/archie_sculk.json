@@ -1,0 +1,12 @@
+{
+  "title": "深暗里有另一双眼睛",
+  "story": "幽匿迅猛龙靠声音成群追猎。进深暗之域先铺好回程，潜行找有一群迅猛龙守着的巢。带回巢里的一枚蛋，在黑暗处放下并等它孵化，幼兽会认下放蛋的人。向野生成兽喂食不会完成这单。",
+  "kind": "advancement",
+  "target": "ec_ad:tame_sculkraptor",
+  "count": 1,
+  "level": 19,
+  "coins": 670,
+  "xp": 830,
+  "cooldown_seconds": 86400,
+  "goal": "驯服幽匿迅猛龙"
+}

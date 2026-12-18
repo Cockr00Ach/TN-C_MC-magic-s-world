@@ -1,0 +1,12 @@
+{
+  "title": "踏进红树林的水",
+  "story": "有旅人见过红树林的泥水里亮着一对眼睛。先去该生境找到狱河马并按原生图鉴驯养可乘骑的成体，为它上鞍。你自己骑着从陆地进一次水充分验证渡河，站岸边看别人涉水不够。",
+  "kind": "advancement",
+  "target": "tnc:expedition/ride_hell_hippo",
+  "count": 1,
+  "level": 17,
+  "coins": 545,
+  "xp": 680,
+  "cooldown_seconds": 86400,
+  "goal": "乘骑狱河马入水"
+}

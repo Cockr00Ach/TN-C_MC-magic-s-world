@@ -1,0 +1,12 @@
+{
+  "title": "三头的火湖",
+  "story": "按暮色森林的原生解锁推进到火焰沼泽。挑一个能挡火球同时看清三头的地方，等有头张嘴再打弱点。混战时先避开火息与爆炸，留一瓶抗火给回程。",
+  "kind": "boss",
+  "target": "twilightforest:hydra",
+  "count": 1,
+  "level": 25,
+  "coins": 625,
+  "xp": 1075,
+  "cooldown_seconds": 86400,
+  "goal": "在火焰沼泽击败九头蛇"
+}

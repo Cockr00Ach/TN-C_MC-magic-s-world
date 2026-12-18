@@ -55,7 +55,7 @@ public final class Habitat {
                 for(int y=start;y>w.getMinBuildHeight()+3;y--){var q=new BlockPos(x,y,z);if(w.getBlockState(q.below()).is(BlockTags.BASE_STONE_OVERWORLD)&&w.isEmptyBlock(q)&&w.isEmptyBlock(q.above())&&!w.canSeeSky(q)){floor=q;break;}}if(floor==null)continue;p=floor;
                 k=pick(r,ROCKLAMP,ROCKLAMP,ROCKLAMP,UPDEW,OREMOSS,BELL,BRIDGE);if(r.nextInt(24)==0&&largeCave(w,p))k=MOONLAMP;
             }else if(w.getFluidState(p.below()).is(FluidTags.WATER)){k=pick(r,BOAT,REED,MOONLOTUS,AIR,TIDE);
-                if(k==AIR){while(p.getY()>w.getMinBuildHeight()+2&&w.getFluidState(p.below()).is(FluidTags.WATER))p=p.below();if(!w.getBlockState(p).is(Blocks.WATER)||!w.getFluidState(p.above()).is(FluidTags.WATER)||w.canSeeSky(p)&&p.getY()>=w.getSeaLevel()-2)continue;}}
+                if(k==AIR){while(p.getY()>w.getMinBuildHeight()+2&&w.getFluidState(p.below()).is(FluidTags.WATER))p=p.below();if(!WildLife.openWater(w,p)||!w.getFluidState(p.above()).is(FluidTags.WATER)||w.canSeeSky(p)&&p.getY()>=w.getSeaLevel()-2)continue;}}
             else if(bio.is(net.minecraft.world.level.biome.Biomes.DESERT)||bio.is(BiomeTags.IS_BADLANDS)){k=pick(r,DEWLOTUS,SANDROOT,SHADE,DEWLOTUS);if(r.nextInt(8)==0)k=OASIS;}
             else if(bio.value().coldEnoughToSnow(p)||bio.is(BiomeTags.IS_MOUNTAIN)){k=pick(r,HEARTH,SNOWBOW,GLIDER,LADDER);}
             else if(bio.is(BiomeTags.IS_FOREST)||bio.is(BiomeTags.IS_JUNGLE)||bio.is(BiomeTags.IS_TAIGA)){k=pick(r,SNARE,ECHO,WISH,FOOTSTEP,SHELTER);if(r.nextInt(12)==0)k=MAW;}

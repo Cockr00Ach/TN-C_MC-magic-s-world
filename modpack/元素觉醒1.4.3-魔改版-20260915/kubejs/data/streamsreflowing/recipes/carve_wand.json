@@ -1,0 +1,27 @@
+{
+  "forge:conditions": [
+    {
+      "type": "streamsreflowing:wands"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "H": {
+      "item": "minecraft:heart_of_the_sea"
+    }
+  },
+  "pattern": [
+    "S",
+    "S",
+    "H"
+  ],
+  "result": {
+    "item": "minecraft:brush",
+    "count": 1,
+    "nbt": "{streamsreflowing_carve_wand:1b,Enchantments:[{}]}"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "title": "让矿井开始呼吸",
+  "kind": "advancement",
+  "target": "dwarfs_tyranny:progression/gas_gas_gas",
+  "level": 19,
+  "story": "在外地盟镇查原生气动工艺。顺着矮人暴政的进度和 JEI 找供气容器，按原生步骤让设备接到供气。气体和我们的魔力视野是两套系统。等供气进度亮起再回协会，单纯做出零件不能交差。",
+  "count": 1,
+  "coins": 680,
+  "xp": 850,
+  "cooldown_seconds": 86400,
+  "goal": "产出气体"
+}

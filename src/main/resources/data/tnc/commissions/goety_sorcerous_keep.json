@@ -1,0 +1,12 @@
+{
+  "title": "巫师堡垒勘察",
+  "story": "在主世界找巫师堡垒。从有退路的一侧进入，留意守卫和狭窄通道。",
+  "kind": "structure",
+  "target": "goety:sorcerous_keep",
+  "count": 1,
+  "level": 21,
+  "coins": 660,
+  "xp": 850,
+  "cooldown_seconds": 86400,
+  "goal": "进入巫师堡垒"
+}

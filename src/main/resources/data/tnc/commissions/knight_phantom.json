@@ -1,0 +1,11 @@
+{
+  "title": "地下的黑骑士",
+  "story": "通过战利品底座进入黑森林要塞，感应相位切换后再接近骑士。",
+  "kind": "boss",
+  "target": "twilightforest:knight_phantom",
+  "count": 1,
+  "level": 25,
+  "coins": 625,
+  "xp": 1075,
+  "cooldown_seconds": 86400
+}

@@ -1,0 +1,12 @@
+{
+  "title": "给潮声一颗珍珠",
+  "story": "渊海陷窟底下藏着旧祭坛。用对应的洞穴生物群系地图找到渊海，备好水下呼吸，再在有退路时把珍珠献给祭台。等游戏记下献祭之后就撤，祭坛边的东西还可以留给下一趟调查。",
+  "goal": "在渊海祭坛献出珍珠",
+  "kind": "advancement",
+  "target": "alexscaves:alexscaves/pearl_on_abyssal_altar",
+  "count": 1,
+  "level": 18,
+  "coins": 560,
+  "xp": 659,
+  "cooldown_seconds": 86400
+}

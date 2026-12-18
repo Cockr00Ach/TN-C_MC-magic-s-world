@@ -1,0 +1,12 @@
+{
+  "title": "庭院之后的塔",
+  "story": "先清暮色森林的纳迦路线，再到巫妖塔。爬楼前留出有掩体的退路。护盾在时看准可反弹的弹体，挡住或躲开其余攻击；盾碎之后再追打真正的巫妖。",
+  "kind": "boss",
+  "target": "twilightforest:lich",
+  "count": 1,
+  "level": 21,
+  "coins": 525,
+  "xp": 903,
+  "cooldown_seconds": 86400,
+  "goal": "在巫妖塔破盾并击败巫妖"
+}

@@ -1,0 +1,17 @@
+{
+  "replace": true,
+  "values": [
+    {
+      "id": "composite_material:amethyst_shield",
+      "required": false
+    },
+    {
+      "id": "composite_material:etherite_shield",
+      "required": false
+    },
+    {
+      "id": "composite_material:dungeon_shield",
+      "required": false
+    }
+  ]
+}

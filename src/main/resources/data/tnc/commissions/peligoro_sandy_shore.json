@@ -1,0 +1,12 @@
+{
+  "title": "退潮时的来客",
+  "story": "沿温暖海岸找浅水与连着陆地的沙滩。尼拉斯龙露面时站在沙洲内侧，别向深水追。在留有退路的位置观察一只活体，记一回岸上的位置便能交单。",
+  "kind": "observe",
+  "target": "smop:nirasmosaurus",
+  "count": 1,
+  "level": 10,
+  "coins": 300,
+  "xp": 360,
+  "cooldown_seconds": 86400,
+  "goal": "观察一只尼拉斯龙"
+}

@@ -1,0 +1,11 @@
+{
+  "title": "越往下越有花香",
+  "story": "在主世界用虚空百合寻找低处花窟，从侧面靠近。处理醒来的荆棘，别让退路被封。",
+  "kind": "boss",
+  "target": "bosses_of_mass_destruction:void_blossom",
+  "count": 1,
+  "level": 25,
+  "coins": 625,
+  "xp": 1075,
+  "cooldown_seconds": 86400
+}

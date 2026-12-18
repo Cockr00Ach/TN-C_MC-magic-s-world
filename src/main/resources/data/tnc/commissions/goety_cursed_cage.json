@@ -1,0 +1,12 @@
+{
+  "title": "先把魂火关进笼",
+  "kind": "advancement",
+  "target": "goety:goety/craft_cursed_cage",
+  "story": "协会需要看见一座能接魂能的笼子。照《黑暗之书》和 JEI 做出诅咒之笼，再把有魂能的灵魂图腾装入，靠近黑暗祭坛试布置。空笼做得出来，但祭坛运行需要笼里的魂能。完成这份制作后，下一份委托可去做烛台。",
+  "level": 9,
+  "count": 1,
+  "coins": 280,
+  "xp": 355,
+  "cooldown_seconds": 86400,
+  "goal": "取得诅咒之笼"
+}

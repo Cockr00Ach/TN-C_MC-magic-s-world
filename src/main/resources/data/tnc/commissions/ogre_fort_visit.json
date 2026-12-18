@@ -1,0 +1,12 @@
+{
+  "title": "第一次看见王堡",
+  "story": "先到平原哨站找行商或从许可的战利品取得王堡地图。图上会指向国王的堡垒；也可以请协会定位附近王堡。进城前确认外院出口，经过城门进入结构范围就能交勘察报告。献贡、觐见和挑战在各自的委托里另记。",
+  "kind": "structure",
+  "target": "kingsandmonsters:ogre_kings_fort",
+  "count": 1,
+  "level": 21,
+  "coins": 525,
+  "xp": 903,
+  "cooldown_seconds": 86400,
+  "goal": "抵达食人魔王堡的外院"
+}

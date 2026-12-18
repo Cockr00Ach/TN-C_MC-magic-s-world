@@ -1,0 +1,11 @@
+{
+  "title": "糖壳下的蠕动",
+  "story": "循洞穴地图到糖果洞窟。观察地面动静，留一条不会被蠕虫挡住的退路。",
+  "kind": "boss",
+  "target": "alexscaves:gum_worm",
+  "count": 1,
+  "level": 25,
+  "coins": 625,
+  "xp": 1075,
+  "cooldown_seconds": 86400
+}

@@ -1,0 +1,27 @@
+{
+  "forge:conditions": [
+    {
+      "type": "streamsreflowing:wands"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "N": {
+      "item": "minecraft:nautilus_shell"
+    }
+  },
+  "pattern": [
+    "S",
+    "S",
+    "N"
+  ],
+  "result": {
+    "item": "minecraft:brush",
+    "count": 1,
+    "nbt": "{streamsreflowing_flow_wand:1b,Enchantments:[{}]}"
+  }
+}

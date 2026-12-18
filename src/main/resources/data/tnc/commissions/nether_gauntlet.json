@@ -1,0 +1,11 @@
+{
+  "title": "燃烧石席上的铁掌",
+  "story": "在下界寻找铁掌竞技场，从黑石祭坛开启遭遇。拳头蓄力时横移，预留能挡视线的柱子。",
+  "kind": "boss",
+  "target": "bosses_of_mass_destruction:gauntlet",
+  "count": 1,
+  "level": 26,
+  "coins": 650,
+  "xp": 1118,
+  "cooldown_seconds": 86400
+}

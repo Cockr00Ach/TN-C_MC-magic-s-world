@@ -1,0 +1,12 @@
+{
+  "title": "给炉火带一份地下的钢",
+  "kind": "delivery",
+  "target": "skarrier_mobs:deep_alloy_ingot",
+  "count": 1,
+  "level": 25,
+  "coins": 950,
+  "xp": 1020,
+  "cooldown_seconds": 86400,
+  "story": "深层合金把四种洞穴材料锁在同一炉里。按原生配方准备抗性钢、监守者脉络、回响碎片和酸性胆汁。每炉出两锭。协会收一锭作为检验样本，另一锭可以自留锻造。",
+  "goal": "提交 1 枚深层合金锭"
+}

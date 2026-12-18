@@ -1,0 +1,12 @@
+{
+  "title": "被允许开采的铁",
+  "story": "王堡工匠说，沼铁先要有开采许可。按王廷的试炼或者交涉进度解开采矿，沿定位去王室采石场查矿。回来按原生冶炼配方制出沼铁锭，等冶炼进度生效再交单。若已经有锭，可以另外接沼铁样品单交实物。",
+  "kind": "advancement",
+  "target": "kingsandmonsters:bog_iron_forged",
+  "count": 1,
+  "level": 31,
+  "coins": 780,
+  "xp": 980,
+  "cooldown_seconds": 86400,
+  "goal": "解开采矿权限并首次冶炼沼铁"
+}

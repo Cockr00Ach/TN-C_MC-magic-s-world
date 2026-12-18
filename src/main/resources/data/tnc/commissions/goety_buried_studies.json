@@ -1,0 +1,12 @@
+{
+  "title": "两页埋藏的历史",
+  "story": "一张卷轴记墓下的旧物，另一张讲被掩埋的时代。先从墓穴的藏书查埋藏卷轴，再翻《黑暗之书》的研究栏追索往昔卷轴。把两张卷轴分别拿在手里使用，确认原生研究记录已亮。只是把卷轴塞进箱子不会解锁后续仪式。",
+  "kind": "advancement",
+  "target": "goety:goety/read_buried_and_bygone_scroll",
+  "count": 1,
+  "level": 13,
+  "coins": 460,
+  "xp": 580,
+  "cooldown_seconds": 86400,
+  "goal": "研读埋藏与往昔卷轴"
+}

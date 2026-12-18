@@ -1,0 +1,22 @@
+{
+  "structures": [
+    {
+      "structure": "dwarfs_tyranny:village",
+      "weight": 2
+    },
+    {
+      "structure": "dwarfs_tyranny:abandoned_village",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 36,
+    "separation": 15,
+    "salt": 1891645366,
+    "exclusion_zone": {
+      "other_set": "tnc:dwarf_village",
+      "chunk_count": 12
+    }
+  }
+}

@@ -2,6 +2,10 @@ package com.tnc.tnc.journey;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 @net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid="tnc")
 public final class JourneyEvents {
+    @SubscribeEvent public static void login(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player
+                && !CommissionTrail.current(player).isEmpty()) CommissionTrail.sync(player);
+    }
     @SubscribeEvent public static void logout(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p)Preparation.clearReady(p);}
     @SubscribeEvent public static void dimension(net.minecraftforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent e){if(e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p)Preparation.clearReady(p);}
     @SubscribeEvent public static void commands(net.minecraftforge.event.RegisterCommandsEvent e){e.getDispatcher().register(net.minecraft.commands.Commands.literal("character").executes(c->{FamilyLife.openProfile(c.getSource().getPlayerOrException());return 1;}));e.getDispatcher().register(net.minecraft.commands.Commands.literal("family").executes(c->{FamilyLife.family(c.getSource().getPlayerOrException());return 1;}));e.getDispatcher().register(net.minecraft.commands.Commands.literal("prepare").executes(c->{var p=c.getSource().getPlayerOrException();Preparation.open(p,Preparation.selectedFloor(p));return 1;}));}

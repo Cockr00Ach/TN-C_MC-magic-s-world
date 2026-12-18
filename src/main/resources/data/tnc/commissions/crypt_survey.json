@@ -1,11 +1,12 @@
 {
   "title": "旧钟下的路",
-  "story": "穿过锁钟地牢的3层，回来说说你听见的钟声。",
+  "story": "跟着委托的标记寻找锁钟地牢。下去前把灯和补给分开装，别让最后一盏灯随最后一场战斗耗掉。要有三笔楼层结算，响过钟或走过岔路都只是经过。",
   "kind": "floor",
   "target": "crypt",
   "count": 3,
   "level": 1,
   "coins": 120,
   "xp": 130,
-  "cooldown_seconds": 1800
+  "cooldown_seconds": 1800,
+  "goal": "通关锁钟地牢 3 层"
 }

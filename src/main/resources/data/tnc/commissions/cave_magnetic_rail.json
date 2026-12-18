@@ -1,0 +1,12 @@
+{
+  "title": "不用车轮的铁道",
+  "story": "沿磁场洞穴的地图找到两极矿脉，再查看磁悬浮铁轨的原生配方。备齐矿料后做一份样品，铺设可以等回工坊再试。任务查制作记录，不收样品。",
+  "goal": "合成磁悬浮铁轨",
+  "kind": "advancement",
+  "target": "alexscaves:alexscaves/magnetic_levitation_rail",
+  "count": 1,
+  "level": 16,
+  "coins": 510,
+  "xp": 603,
+  "cooldown_seconds": 86400
+}

@@ -1,11 +1,12 @@
 {
   "title": "屋檐蛛影",
-  "story": "替送货人清理4只蜘蛛，保留小镇外的道路。",
+  "story": "黄昏后去桥外与村道拐弯处找普通蜘蛛。拉开一段能回身的路，用灯辨认它是否是普通大蜘蛛。参与击倒四只后，协会才会关闭路障记录。洞穴蜘蛛属于另一类。",
   "kind": "kill",
   "target": "minecraft:spider",
   "count": 4,
   "level": 1,
   "coins": 70,
   "xp": 75,
-  "cooldown_seconds": 1800
+  "cooldown_seconds": 1800,
+  "goal": "击败 4 只普通蜘蛛"
 }

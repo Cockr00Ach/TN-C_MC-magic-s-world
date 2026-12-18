@@ -737,7 +737,7 @@
   "entity.tnc.volcanic_tortoise": "Volcanic Tortoise",
   "item.tnc.wind_general_spawn_egg": "Wind General Model Preview Spawn Egg",
   "item.tnc.elixir_flow": "续魔灵酊",
-  "block.tnc.commission_board": "旧铜纸签委托栏",
+  "block.tnc.commission_board": "Adventure Notice Board",
   "entity.tnc.ink_celestial_dragon": "Ink Celestial Dragon",
   "entity.tnc.ink_winged_tiger": "Ink Winged Tiger",
   "entity.tnc.ink_abyss_drake": "Ink Abyss Drake",
@@ -1086,5 +1086,6 @@
   "entity.tnc.porter": "Stoneanvil Porter",
   "entity.tnc.rivet_smith": "Stoneanvil Rivet Smith",
   "block.tnc.dwarf_workbench": "Dwarven Workshop Bench",
-  "effect.tnc.earth_aegis": "Earthbound Aegis"
+  "effect.tnc.earth_aegis": "Earthbound Aegis",
+  "entity.tnc.mireheart": "Mireheart"
 }

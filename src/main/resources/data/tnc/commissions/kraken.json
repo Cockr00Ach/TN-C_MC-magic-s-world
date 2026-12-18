@@ -1,0 +1,12 @@
+{
+  "title": "一艘船压在触须上",
+  "story": "从主世界深海寻找巨怪船，先在有坡道的一侧登上甲板并记下船头方向。甲板上布置了火炮与炮弹，沿炮位查看可用的交互，保留登船的绳梯或小船。战斗结束后留着一份能浮回海面的补给。",
+  "kind": "boss",
+  "target": "block_factorys_bosses:kraken",
+  "count": 1,
+  "level": 33,
+  "coins": 825,
+  "xp": 1419,
+  "cooldown_seconds": 86400,
+  "goal": "登上巨怪船并击败海怪"
+}

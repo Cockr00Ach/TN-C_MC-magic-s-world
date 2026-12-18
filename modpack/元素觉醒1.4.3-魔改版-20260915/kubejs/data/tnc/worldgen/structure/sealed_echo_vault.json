@@ -1,0 +1,47 @@
+{
+  "type": "minecraft:jigsaw",
+  "biomes": "#tnc:has_structure/sealed_echo_vault",
+  "max_distance_from_center": 110,
+  "size": 1,
+  "spawn_overrides": {
+    "ambient": {
+      "bounding_box": "full",
+      "spawns": []
+    },
+    "axolotls": {
+      "bounding_box": "full",
+      "spawns": []
+    },
+    "creature": {
+      "bounding_box": "full",
+      "spawns": []
+    },
+    "misc": {
+      "bounding_box": "full",
+      "spawns": []
+    },
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    },
+    "underground_water_creature": {
+      "bounding_box": "full",
+      "spawns": []
+    },
+    "water_ambient": {
+      "bounding_box": "full",
+      "spawns": []
+    },
+    "water_creature": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  },
+  "start_height": {
+    "absolute": -42
+  },
+  "start_pool": "tnc:sealed_echo_vault/start",
+  "step": "underground_decoration",
+  "terrain_adaptation": "beard_box",
+  "use_expansion_hack": false
+}

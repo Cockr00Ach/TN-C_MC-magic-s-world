@@ -1,0 +1,11 @@
+{
+  "title": "雪地深处的洞口",
+  "story": "寻找雪怪洞窟。荒雪中留出空间，首领拍地后看准落冰与转身。",
+  "kind": "boss",
+  "target": "twilightforest:alpha_yeti",
+  "count": 1,
+  "level": 27,
+  "coins": 675,
+  "xp": 1161,
+  "cooldown_seconds": 86400
+}

@@ -1,0 +1,12 @@
+{
+  "title": "冰川上的裂线",
+  "story": "从陆地沿冷区海岸找斜面蓝冰和彼此裂开的冰壁。定位的是冰川地貌；请从上风侧找平缓入口，进入实际冰川范围后再留观赏照。裂隙边不用追着标记硬跳。",
+  "kind": "biome",
+  "target": "biomeswevegone:shattered_glacier",
+  "count": 1,
+  "level": 10,
+  "coins": 300,
+  "xp": 420,
+  "cooldown_seconds": 86400,
+  "goal": "踏入碎裂冰川"
+}

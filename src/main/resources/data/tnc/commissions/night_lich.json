@@ -1,0 +1,11 @@
+{
+  "title": "积雪下的灵魂星",
+  "story": "在寒地用灵魂星找巫妖塔，备齐原生祭坛材料。塔外先标记撤退路线，再和暗夜巫妖交锋。",
+  "kind": "boss",
+  "target": "bosses_of_mass_destruction:lich",
+  "count": 1,
+  "level": 22,
+  "coins": 550,
+  "xp": 946,
+  "cooldown_seconds": 86400
+}

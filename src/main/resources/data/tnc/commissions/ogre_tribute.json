@@ -1,0 +1,12 @@
+{
+  "title": "把贡品放下再谈",
+  "story": "先按手册的标记去平原食人魔哨站。到营地外围时把武器收好，去找行商或队长。带着原生探索得来的食人魔金币，在对话里选择献贡。守卫看守的贡箱请留在原处。完成原生「首次贡品」记录之后，回酒馆领取协会的报酬。",
+  "kind": "advancement",
+  "target": "kingsandmonsters:tribute/first_tribute",
+  "count": 1,
+  "level": 9,
+  "coins": 310,
+  "xp": 390,
+  "cooldown_seconds": 86400,
+  "goal": "向食人魔部族交第一份贡品"
+}

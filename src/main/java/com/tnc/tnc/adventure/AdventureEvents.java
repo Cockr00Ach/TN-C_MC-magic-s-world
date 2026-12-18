@@ -21,19 +21,23 @@ public final class AdventureEvents {
     private record Hit(java.util.UUID player,long tick){}
     private static final java.util.Map<java.util.UUID,java.util.Map<java.util.UUID,Long>> CONTRIBUTIONS=new java.util.HashMap<>();
     @SubscribeEvent public static void hurt(net.minecraftforge.event.entity.living.LivingHurtEvent e){
-        if(e.getAmount()<=0||!(e.getSource().getEntity() instanceof ServerPlayer p)||p.isCreative()||p.isSpectator())return;
+        if(e.getAmount()<=0||!(e.getSource().getEntity() instanceof ServerPlayer p)||p.isSpectator()||p.isCreative()&&!p.hasPermissions(2))return;
         CONTRIBUTIONS.computeIfAbsent(e.getEntity().getUUID(),id->new java.util.HashMap<>()).put(p.getUUID(),p.server.overworld().getGameTime());
     }
     public static class HandbookItem extends Item {
         public HandbookItem(){super(new Properties().stacksTo(1));}
         @Override public InteractionResultHolder<ItemStack> use(net.minecraft.world.level.Level level,net.minecraft.world.entity.player.Player p,InteractionHand hand) {
-            if(p instanceof ServerPlayer player)AdventureService.sync(player,true,"");
+            if(p instanceof ServerPlayer player){
+                if(player.isShiftKeyDown())AdventureService.sync(player,true,"");
+                else if(hand==InteractionHand.MAIN_HAND)com.tnc.tnc.journey.JourneyNetwork.view(player,"journal_open",
+                        com.tnc.tnc.journey.AdventureJournal.snapshot(player));
+            }
             return InteractionResultHolder.sidedSuccess(p.getItemInHand(hand),level.isClientSide());
         }
     }
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent e) {
         if(!(e.getEntity() instanceof ServerPlayer p))return;
-        AdventureService.profile(p);AdventureService.refreshGrowth(p);
+        AdventureService.profile(p);AdventureService.refreshGrowth(p);AdventureService.syncRankAdvancements(p);
         var inv=p.getInventory();boolean found=false;for(int i=0;i<inv.getContainerSize();i++)if(inv.getItem(i).is(TNMod.HANDBOOK.get()))found=true;
         if(!found){var tx=new InventoryTransaction(inv);if(tx.add(new ItemStack(TNMod.HANDBOOK.get())))tx.commit();}
         for(String id:java.util.List.copyOf(AdventureService.profile(p).milestones))AdventureService.milestone(p,id);
@@ -48,17 +52,26 @@ public final class AdventureEvents {
         if(!(e.getEntity().level() instanceof net.minecraft.server.level.ServerLevel level))return;
         var hits=CONTRIBUTIONS.remove(e.getEntity().getUUID());if(hits==null)hits=new java.util.HashMap<>();
         String mob=ForgeRegistries.ENTITY_TYPES.getKey(e.getEntity().getType()).toString();
-        boolean boss=com.tnc.tnc.life.BossCuisine.BOSSES.contains(mob)||BossCommissions.isTarget(mob);if(!(e.getEntity() instanceof Enemy)&&!boss)return;
+        boolean nativeBoss = com.tnc.tnc.life.BossCuisine.BOSSES.contains(mob) || BossCommissions.isTarget(mob);
+        boolean boss = nativeBoss || com.tnc.tnc.journey.CommissionCatalog.isBoss(mob);
+        if (!(e.getEntity() instanceof Enemy) && !boss) return;
+        if (e.getEntity() instanceof net.minecraft.world.entity.TamableAnimal animal && animal.isTame()) return;
         long now=level.getServer().overworld().getGameTime();if(e.getSource().getEntity() instanceof ServerPlayer p)hits.put(p.getUUID(),now);
         for(var hit:hits.entrySet()) {
-            var p=level.getServer().getPlayerList().getPlayer(hit.getKey());if(p==null||p.serverLevel()!=level||!p.isAlive()||p.isCreative()||p.isSpectator()||now-hit.getValue()>1200||p.distanceToSqr(e.getEntity())>4096)continue;
-            var profile=AdventureService.profile(p);profile.addXp(boss?500:6);
+            var p=level.getServer().getPlayerList().getPlayer(hit.getKey());if(p==null||p.serverLevel()!=level||!p.isAlive()||p.isSpectator()||now-hit.getValue()>1200||p.distanceToSqr(e.getEntity())>4096)continue;
+            if(p.isCreative()){
+                if(p.hasPermissions(2)&&e.getSource().getEntity()==p)
+                    com.tnc.tnc.journey.CommissionService.progress(p,"kill",mob);
+                continue;
+            }
+            var profile=AdventureService.profile(p);profile.addXp(nativeBoss ? 500 : 6);
             profile.adventureKills=Math.min(1_000_000,profile.adventureKills+1);if(boss)profile.bossKills=Math.min(1_000_000,profile.bossKills+1);
             for(int n:new int[]{25,100})if(profile.adventureKills>=n)AdventureService.milestone(p,"kills_"+n);
             for(int n:new int[]{1,8})if(profile.bossKills>=n)AdventureService.milestone(p,"bosses_"+n);
             for(var progress:profile.contracts.values()){var c=ContractCatalog.find(progress.id);if(c.enemy().equals(mob))progress.kills=Math.min(c.kills(),progress.kills+1);}
             BossCommissions.recordParticipant(p,mob);
             com.tnc.tnc.journey.CommissionService.progress(p,"kill",mob);
+            if (boss) com.tnc.tnc.journey.CommissionService.progress(p,"boss",mob);
             AdventureSavedData.get(p.server).setDirty();AdventureService.refreshGrowth(p);
         }
     }

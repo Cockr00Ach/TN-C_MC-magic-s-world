@@ -1,0 +1,12 @@
+{
+  "title": "旗还在雾里",
+  "story": "沼水会吞掉普通脚印，白色信号旗却能把巡逻人引来。先接单，到主世界沼泽或红树林选干燥开阔的岸边立白旗。主手持山羊角，潜行右键旗帜。三波敌人会向这里合拢，别离旗太远；倒地或离队会中止。撑完三波，把消息带回酒馆。",
+  "kind": "advancement",
+  "target": "tnc:expedition/marsh_flag_watch",
+  "count": 1,
+  "level": 14,
+  "coins": 580,
+  "xp": 710,
+  "cooldown_seconds": 86400,
+  "goal": "守住湿地岗哨的三批袭击"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "黑暗集会的来客",
+  "kind": "advancement",
+  "target": "goety:goety/find_black_assembly",
+  "story": "到下界找教徒的黑暗集会之前，先带抗火补给和几块搭桥石。接近建筑先认出口，不要一下跑入有教徒的内间。进入后探索原生进度「黑暗集会」即可交差，遇到研究卷轴可一并带出。",
+  "level": 20,
+  "count": 1,
+  "coins": 640,
+  "xp": 830,
+  "cooldown_seconds": 86400,
+  "goal": "取得黑暗集会的到访记录"
+}

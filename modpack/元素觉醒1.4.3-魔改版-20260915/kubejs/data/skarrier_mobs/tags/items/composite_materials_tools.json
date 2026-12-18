@@ -1,0 +1,41 @@
+{
+  "replace": true,
+  "values": [
+    {
+      "id": "#composite_material:obsidian_tools",
+      "required": false
+    },
+    {
+      "id": "#composite_material:allay_steel_tools",
+      "required": false
+    },
+    {
+      "id": "#composite_material:amethyst_tools",
+      "required": false
+    },
+    {
+      "id": "#composite_material:primitive_tools",
+      "required": false
+    },
+    {
+      "id": "#composite_material:echoium_tools",
+      "required": false
+    },
+    {
+      "id": "#composite_material:etherite_tools",
+      "required": false
+    },
+    {
+      "id": "#composite_material:copper_tools",
+      "required": false
+    },
+    {
+      "id": "#composite_material:rusted_copper_tools",
+      "required": false
+    },
+    {
+      "id": "#composite_material:flint_tools",
+      "required": false
+    }
+  ]
+}

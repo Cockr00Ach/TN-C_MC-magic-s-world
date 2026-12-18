@@ -1,0 +1,12 @@
+{
+  "title": "尘土里的犀角",
+  "story": "去开阔草原的水源旁寻找犀牛，在高岸或树旁留出左右两条退路。等犀牛稍停，把一只活体留在清晰视野里，直到出现现场记录。它开始冲刺就离开冲线，不用靠身体去拦。",
+  "kind": "observe",
+  "target": "animalia:rhinoceros",
+  "count": 1,
+  "level": 9,
+  "coins": 225,
+  "xp": 387,
+  "cooldown_seconds": 86400,
+  "goal": "在水源旁观察一只犀牛"
+}

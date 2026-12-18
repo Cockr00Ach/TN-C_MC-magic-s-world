@@ -1,0 +1,12 @@
+{
+  "title": "狱火之后",
+  "story": "按《黑暗之书》的使徒章节准备召唤。去远离村庄的空地迎战，留意半血后的第二阶段。",
+  "kind": "boss",
+  "target": "goety:apostle",
+  "count": 1,
+  "level": 29,
+  "coins": 1150,
+  "xp": 1500,
+  "cooldown_seconds": 86400,
+  "goal": "击败下界使徒"
+}

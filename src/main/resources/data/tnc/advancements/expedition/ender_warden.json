@@ -1,0 +1,25 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "wardenplus"
+    }
+  ],
+  "criteria": {
+    "verified": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:warden",
+              "nbt": "{ForgeData:{wardenplus_variant:\"ender\"}}"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

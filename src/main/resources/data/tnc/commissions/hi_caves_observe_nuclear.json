@@ -1,0 +1,12 @@
+{
+  "title": "有脚的反应堆",
+  "story": "在毒性洞穴看清正在充能的核爆苦力怕。利用墙体退开，避免为了观察走进爆炸范围。",
+  "kind": "observe",
+  "target": "alexscaves:nucleeper",
+  "count": 1,
+  "level": 17,
+  "coins": 425,
+  "xp": 731,
+  "cooldown_seconds": 86400,
+  "goal": "观察核爆苦力怕"
+}

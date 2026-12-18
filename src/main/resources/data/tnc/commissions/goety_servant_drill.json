@@ -1,0 +1,12 @@
+{
+  "title": "第一次并肩作战",
+  "kind": "advancement",
+  "target": "goety:goety/servant_kill_mob",
+  "story": "找一处离村庄与牲畜够远的空地，身边只留一名听令的仆从。打开《黑暗之书》的仆从条目查指令，带它找到一只普通敌怪。让仆从打出最后一击并取得战斗记录，你亲手补刀会错过这次机会。",
+  "level": 17,
+  "count": 1,
+  "coins": 560,
+  "xp": 715,
+  "cooldown_seconds": 86400,
+  "goal": "让仆从取得一次有效战斗记录"
+}

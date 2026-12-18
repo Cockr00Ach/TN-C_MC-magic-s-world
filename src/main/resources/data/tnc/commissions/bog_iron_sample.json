@@ -1,0 +1,12 @@
+{
+  "title": "第一炉沼铁",
+  "kind": "delivery",
+  "target": "kingsandmonsters:bog_iron",
+  "count": 2,
+  "level": 13,
+  "coins": 410,
+  "xp": 480,
+  "cooldown_seconds": 86400,
+  "story": "先做食人魔交涉并确认当地已经开放沼铁开采，再把新采的矿料冶炼成锭。用两枚样品给协会辨认矿质。若矿仍无法处理，回王堡查贡品和好感，别急着换炉。",
+  "goal": "提交 2 枚沼铁"
+}

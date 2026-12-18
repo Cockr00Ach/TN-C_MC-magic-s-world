@@ -1,0 +1,11 @@
+{
+  "title": "宣纸尽头的羽翼",
+  "kind": "boss",
+  "target": "tnc:ink_crane_boss",
+  "level": 35,
+  "story": "从墨境入口进原场地，查到玄翎墨鹤后迎战。以最后一段战斗收场记一次。",
+  "count": 1,
+  "coins": 875,
+  "xp": 1505,
+  "cooldown_seconds": 86400
+}

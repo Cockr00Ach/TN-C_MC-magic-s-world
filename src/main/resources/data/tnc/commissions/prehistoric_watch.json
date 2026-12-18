@@ -1,0 +1,12 @@
+{
+  "title": "远古巨兽的脚印",
+  "story": "在原始洞穴从大树或岩壁附近观察震龙。看到后顺原路撤回。",
+  "kind": "observe",
+  "target": "alexscaves:tremorsaurus",
+  "count": 1,
+  "level": 15,
+  "coins": 500,
+  "xp": 620,
+  "cooldown_seconds": 86400,
+  "goal": "观察震龙"
+}

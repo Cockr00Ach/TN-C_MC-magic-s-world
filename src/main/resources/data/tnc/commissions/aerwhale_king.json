@@ -1,0 +1,12 @@
+{
+  "title": "帝王云鲸的领空",
+  "story": "去天境白金地牢，从有墙的一侧查进场道路。给同行者留防坠装备和退路，进入首领场后把队伍分开，别被同一轮冲击逼向边缘。真正击败白金地牢的海鲸王便可向协会交付。",
+  "kind": "boss",
+  "target": "lost_aether_content:aerwhale_king",
+  "count": 1,
+  "level": 36,
+  "coins": 900,
+  "xp": 1548,
+  "cooldown_seconds": 86400,
+  "goal": "闯入白金地牢并击败海鲸王"
+}

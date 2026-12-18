@@ -1,0 +1,12 @@
+{
+  "title": "从通缉到座上客",
+  "story": "要拿到部族的信任，先去平原食人魔哨站找原有的收贡者，在他们的对话里看接受的贡品。多走几趟，把贡品亲手交出去；守卫会记下主动挑衅和失窃的物品。等赢得原生的部族朋友记录，再到酒馆来汇报。",
+  "kind": "advancement",
+  "target": "kingsandmonsters:tribute/friend_of_the_tribe",
+  "count": 1,
+  "level": 15,
+  "coins": 580,
+  "xp": 630,
+  "cooldown_seconds": 86400,
+  "goal": "赢得食人魔部族好感"
+}

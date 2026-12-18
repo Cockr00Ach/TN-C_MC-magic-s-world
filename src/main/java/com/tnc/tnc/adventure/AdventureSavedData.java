@@ -28,7 +28,7 @@ public final class AdventureSavedData extends SavedData {
         var p = new AdventureProfile();
         p.xp = Math.max(0,Math.min(AdventureRules.xpAtLevel(100),t.getLong("XP")));
         p.coins = Math.max(0,Math.min(AdventureRules.MAX_COINS,t.getLong("Coins")));
-        p.reputation = Math.max(0,t.getInt("Reputation")); p.rank = Math.max(0,Math.min(1,t.getInt("Rank")));
+        p.reputation = Math.max(0,t.getInt("Reputation")); p.rank = Math.max(0,Math.min(com.tnc.tnc.journey.CommissionRanks.maxRank(),t.getInt("Rank")));
         p.learningBase = Math.max(4,t.getInt("LearningBase"));
         p.registered=t.getBoolean("Registered"); p.crafted=t.getBoolean("Crafted");
         p.armorCrafted=t.getBoolean("ArmorCrafted");

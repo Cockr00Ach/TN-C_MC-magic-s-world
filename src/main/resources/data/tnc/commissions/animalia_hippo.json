@@ -1,0 +1,12 @@
+{
+  "title": "别挡河马下水",
+  "story": "沿稀树草原的水岸看宽阔的水道，河马会在水边换气和上岸。不要堵它回水的方向，找有退路的岸边，把一只活体留在视野里短暂停留。协会记下观察后即可撤，想安抚它请带上后续委托要求的西瓜。",
+  "kind": "observe",
+  "target": "animalia:hippopotamus",
+  "count": 1,
+  "level": 7,
+  "coins": 230,
+  "xp": 270,
+  "cooldown_seconds": 86400,
+  "goal": "观察河马"
+}

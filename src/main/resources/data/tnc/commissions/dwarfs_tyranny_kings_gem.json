@@ -1,0 +1,12 @@
+{
+  "title": "给首领留一块好石头",
+  "kind": "advancement",
+  "target": "dwarfs_tyranny:progression/a_kings_ransom",
+  "level": 22,
+  "story": "在主世界找到有居民的外地矮人盟镇，去首领那儿读他的宝石委托。先做他能接收的订单，把往来做熟；真正的王室订单写的是「史诗」宝石，按首领界面列的品类和数量去凑，亲手交给他。当当地的原生成就点亮，再回酒馆领取赏金。",
+  "count": 1,
+  "coins": 870,
+  "xp": 1090,
+  "cooldown_seconds": 86400,
+  "goal": "完成史诗宝石委托"
+}
