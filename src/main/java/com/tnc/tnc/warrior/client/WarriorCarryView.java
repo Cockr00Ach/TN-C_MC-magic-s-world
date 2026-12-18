@@ -37,6 +37,18 @@ final class WarriorCarryView {
         float stride=Mth.sin(phase)*speed,breath=Mth.sin((entity.tickCount+partial)*.082f);
         float sign=left?-1:1;
         var g=blade.grip();
+        if(entity instanceof net.minecraft.world.entity.player.Player player && stack.is(player.getMainHandItem().getItem())){
+            var state=WarriorHandling.get(player);
+            if(state!=null){
+                var f=state.frame(partial);
+                pose.translate(g.x-sign*f.inward(),g.y+f.lift()+.021f*crouch,g.z-f.reach());
+                pose.mulPose(Axis.YP.rotationDegrees(sign*f.yaw()));
+                pose.mulPose(Axis.XP.rotationDegrees(f.pitch()+4*crouch));
+                pose.mulPose(Axis.ZP.rotationDegrees(sign*(f.roll()+state.spin(partial))));
+                pose.translate(-g.x,-g.y,-g.z);
+                return;
+            }
+        }
         pose.translate(g.x+sign*(.009f*stride-.025f*sprint)*influence,
                 g.y+(.003f*breath-.032f*sprint+.021f*crouch)*influence,g.z+(.038f*sprint-.022f*crouch)*influence);
         pose.mulPose(Axis.XP.rotationDegrees(influence*((heavy?-7:-9)*sprint+4*crouch+.8f*stride)));

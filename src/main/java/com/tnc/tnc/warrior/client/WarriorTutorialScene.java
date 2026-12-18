@@ -326,7 +326,7 @@ public final class WarriorTutorialScene {
         var mc = Minecraft.getInstance();
         return text.replace("{Q}", WarriorComboKeys.LEFT.getTranslatedKeyMessage().getString())
                 .replace("{E}", WarriorComboKeys.RIGHT.getTranslatedKeyMessage().getString())
-                .replace("{Z}", WarriorComboKeys.BOW_HORIZONTAL.getTranslatedKeyMessage().getString())
+                .replace("{Z}", net.minecraft.client.Minecraft.getInstance().options.keyAttack.getTranslatedKeyMessage().getString())
                 .replace("{K}", WarriorPracticeKeys.OPEN.getTranslatedKeyMessage().getString())
                 .replace("{USE}", mc.options.keyUse.getTranslatedKeyMessage().getString())
                 .replace("{PLAYER}", playerName);
@@ -335,10 +335,10 @@ public final class WarriorTutorialScene {
     private static String objective() {
         String q = WarriorComboKeys.LEFT.getTranslatedKeyMessage().getString();
         String e = WarriorComboKeys.RIGHT.getTranslatedKeyMessage().getString();
-        String z = WarriorComboKeys.BOW_HORIZONTAL.getTranslatedKeyMessage().getString();
+        String z = net.minecraft.client.Minecraft.getInstance().options.keyAttack.getTranslatedKeyMessage().getString();
         return switch (stage) {
             case 2 -> "走到演武终端旁，用 " + Minecraft.getInstance().options.keyUse.getTranslatedKeyMessage().getString() + " 打开它";
-            case 3 -> "主攻  " + z + " → " + z + " → " + z + "   ·   连按三次，也可连续左键";
+            case 3 -> "主攻  " + z + " → " + z + " → " + z + "   ·   连续按三次攻击键";
             case 4 -> "振刀  按住 " + Minecraft.getInstance().options.keyUse.getTranslatedKeyMessage().getString() + " · 面向教官架住攻击";
             case 5 -> "破振刀  " + e + " → " + q + " → " + z + "   ·   破开架势，接回进攻";
             default -> "教官正在演示，请观察动作与刀光";

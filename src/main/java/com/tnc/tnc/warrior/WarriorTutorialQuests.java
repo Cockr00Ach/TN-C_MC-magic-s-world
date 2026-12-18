@@ -106,6 +106,7 @@ public final class WarriorTutorialQuests {
                         return false;
                     });
             facade.getMethod("registerObjectiveHandler", String.class, handlerType).invoke(null, OBJECTIVE_TYPE, handler);
+            facade.getMethod("registerObjectiveHandler", String.class, handlerType).invoke(null, "tnc:island_errand", handler);
             api = new Api(
                     manager.getMethod("startQuest", ServerPlayer.class, ResourceLocation.class),
                     manager.getMethod("setObjectiveProgress", ServerPlayer.class, ResourceLocation.class, String.class, int.class),

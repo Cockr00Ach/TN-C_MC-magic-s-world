@@ -25,7 +25,7 @@ public final class ForgeCatalogGameTests {
             expected.add(ResourceLocation.fromNamespaceAndPath("tnc", rank.id()));
         }
         add(expected, "tnc", "bronze_halberd", "bronze_dao", "bronze_dagger");
-        h.assertTrue(expected.size() == 46, "Expected the full TN-C warrior roster");
+        h.assertTrue(expected.size() == 51, "Expected the full TN-C warrior roster");
         add(expected, "tnc", "wind_relic_spear", "wind_relic_sword", "living_fish_sword", "rune_crossbow");
         for (var material : List.of("wooden", "stone", "iron", "golden", "diamond", "netherite")) {
             add(expected, "minecraft", material + "_sword", material + "_axe");

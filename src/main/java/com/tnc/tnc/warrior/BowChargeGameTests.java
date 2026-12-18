@@ -20,7 +20,7 @@ public final class BowChargeGameTests {
         p.setPos(net.minecraft.world.phys.Vec3.atCenterOf(h.absolutePos(new net.minecraft.core.BlockPos(5,4,5))));
         p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(TNMod.BOW.get()));
         p.getInventory().add(new ItemStack(Items.ARROW,8));
-        WarriorMove[] moves={WarriorMove.HORIZONTAL,WarriorMove.HORIZONTAL,WarriorMove.HORIZONTAL};
+        WarriorMove[] moves={WarriorMove.LEFT,WarriorMove.RIGHT,WarriorMove.HORIZONTAL};
         for(int i=0;i<3;i++){
             final int n=i;int start=1+i*30;
             h.runAfterDelay(start,()->WarriorComboService.input(p,moves[n],WarriorComboInputPacket.HOLD));
@@ -32,7 +32,8 @@ public final class BowChargeGameTests {
                 var arrows=p.serverLevel().getEntitiesOfClass(Arrow.class,p.getBoundingBox().inflate(100),a->a.getOwner()==p);
                 h.assertTrue(arrows.size()-before==BowChargeRules.arrows(moves[n]),"charged arrow mode did not fire its projectile count");
                 h.assertTrue(WarriorComboService.ammo(p).getCount()==ammo-1,"each release consumes exactly one inventory arrow");
-                h.assertTrue(arrows.stream().anyMatch(a->a.getPersistentData().getBoolean("TncImpactArrow")),"Right charge carries the impact behavior");
+                if(moves[n]==WarriorMove.HORIZONTAL)h.assertTrue(arrows.stream().anyMatch(a->a.getPersistentData().getBoolean("TncImpactArrow")),"Impact shot");
+                if(moves[n]==WarriorMove.LEFT)h.assertTrue(arrows.stream().anyMatch(a->a.getPierceLevel()>0),"Piercing shot");
             });
         }
         h.runAfterDelay(90,h::succeed);

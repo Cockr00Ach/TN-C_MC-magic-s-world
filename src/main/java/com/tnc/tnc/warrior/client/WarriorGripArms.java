@@ -68,7 +68,14 @@ public final class WarriorGripArms {
         if(meleeGrip) {
             shaft.normalize();
             face.normalize();
-            drawGrip(player,skinRenderer,narrow,left,palm,shaft,face,buffers,light);
+            var action=WarriorHandling.get(player);
+            float pass=action==null || support==null || !player.getOffhandItem().isEmpty()
+                    ?0:action.flower(mc.getFrameTime()).pass();
+            if(pass>0){
+                var yielding=new Vector3f(palm).lerp(new Vector3f(left?-.23f:.23f,-.39f,-.48f),Math.max(0,pass*2-1));
+                support.lerp(palm,Math.min(1,2*pass));
+                drawArm(player,skinRenderer,narrow,left,yielding,buffers,light,false);
+            }else drawGrip(player,skinRenderer,narrow,left,palm,shaft,face,buffers,light);
         } else drawArm(player,skinRenderer,narrow,left,palm,buffers,light,bowHands);
         if (!main || twin || !player.getOffhandItem().isEmpty()) return;
         var cue=active==null?null:com.tnc.tnc.warrior.WarriorActionCue.of(active.slot());
@@ -78,7 +85,7 @@ public final class WarriorGripArms {
                 cue==com.tnc.tnc.warrior.WarriorActionCue.GUARD_BROKEN);
         boolean bowBlock = family == WarriorWeaponFamily.BOW && active != null && (guard || active.slot() == 2);
         if (family==WarriorWeaponFamily.BOW && !bowBlock) {
-            boolean drawing=player.isUsingItem() && player.getUsedItemHand()==net.minecraft.world.InteractionHand.MAIN_HAND
+            boolean drawing=WarriorBowView.chargedDraw(active) || player.isUsingItem() && player.getUsedItemHand()==net.minecraft.world.InteractionHand.MAIN_HAND
                     && player.getUseItem().getItem()==stack.getItem() && (active==null||
                     com.tnc.tnc.warrior.WarriorActionCue.of(active.slot())==null);
             var clip=active==null?null:WarriorMartialClips.clip(active,stack);
@@ -96,6 +103,14 @@ public final class WarriorGripArms {
                 drawArm(player,skinRenderer,narrow,!left,bowSupport,buffers,light,false);
             }
         } else if (support!=null) {
+            var handling=WarriorHandling.get(player);
+            float release=handling==null?0:handling.release(mc.getFrameTime());
+            if(release>0){
+                float pass=handling.flower(mc.getFrameTime()).pass();
+                support.lerp(new Vector3f(left?.32f:-.32f,-.44f,-.48f),release*Math.max(0,1-2*pass));
+                drawArm(player,skinRenderer,narrow,!left,support,buffers,light,false);
+                return;
+            }
             drawGrip(player,skinRenderer,narrow,!left,support,shaft,face,buffers,light);
         } else if (WarriorMartialClips.twoHanded(stack) || guard && family==WarriorWeaponFamily.LONGSWORD) {
             // Short bindings have room for one fist. Brace the main wrist clear of the guard.

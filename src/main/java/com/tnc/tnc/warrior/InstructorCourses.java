@@ -123,7 +123,7 @@ public final class InstructorCourses {
                 "右斩、左斩，最后一下按住右斩半秒（E Q E·长按），架出振刀两次。",
                 2, Kind.STANCE, ""),
             new Course("guard_breaker", "guard", "第三课 · 铁壁",
-                "换重剑，按 E Q Z 放出一次铁壁：它专破振刀。",
+                "换重剑，按 E Q 左键 放出一次铁壁：它专破振刀。",
                 1, Kind.COMBO, "greatsword_combo_3")));
 
         // 莉娅：长剑。蓄满 → 三课连招，按段数从短到长，正好是玩家自己会摸到的顺序。
@@ -132,13 +132,13 @@ public final class InstructorCourses {
                 "等攻击指示器蓄满，再持剑命中我五次。急着挥不算。",
                 5, Kind.CHARGED_HIT, ""),
             new Course("blade_break", "blade", "第二课 · 破锋式",
-                "按 Q Z E，放出两次破锋式。三段，别多按。",
+                "按 Q 左键 E，放出两次破锋式。三段，别多按。",
                 2, Kind.COMBO, "sword_combo_1"),
             new Course("blade_spin", "blade", "第三课 · 旋转斩击",
-                "按 Q E Q Z Z Z，放出两次旋转斩击。它会先突进再扫一圈。",
+                "按 Q E Q 左键 左键 左键，放出两次旋转斩击。它会先突进再扫一圈。",
                 2, Kind.COMBO, "sword_combo_2"),
             new Course("blade_reverse", "blade", "第四课 · 逆鳞斩",
-                "按 Z Z Q Q E E，放出一次逆鳞斩。六段，最难的一条。",
+                "按 左键 左键 Q Q E E，放出一次逆鳞斩。六段，最难的一条。",
                 1, Kind.COMBO, "sword_combo_3")));
 
         // 岚：风。风刃 → 长弓两课（同是"远程元素打击"，弓是最接近风刃的武器）。
@@ -147,10 +147,10 @@ public final class InstructorCourses {
                 "退到至少三格外，面向我，持风灌注武器潜行对空右键：三次风刃命中。",
                 3, Kind.WIND_RANGED, ""),
             new Course("wind_pierce", "wind", "第二课 · 穿云箭",
-                "换长弓，按 Q Z 放出两次穿云箭。它不耗背包里的箭。",
+                "换长弓，按 Q 左键 放出两次穿云箭。它不耗背包里的箭。",
                 2, Kind.COMBO, "bow_combo_1"),
             new Course("wind_leap", "wind", "第三课 · 后跃射",
-                "持长弓按 Z E 放一次后跃射：先吃半秒无敌，再往后弹开。",
+                "持长弓按 左键 E 放一次后跃射：先吃半秒无敌，再往后弹开。",
                 1, Kind.COMBO, "bow_combo_3")));
 
         // 陪练：只有一件事——当连招靶。它不纠正你，只负责挨打和计数。

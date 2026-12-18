@@ -129,6 +129,7 @@ public final class WarriorAnimationClient {
             return;
         }
         ticks++;
+        WarriorHandling.tick();
         if (!loggedClips) {
             // 一次性把"到底读到几条关键帧"写进日志：这样"动画没生效"到底是
             // 文件没打进包、还是注入点没生效，一眼能分开（见 docs/warrior/连招动画制作说明）。

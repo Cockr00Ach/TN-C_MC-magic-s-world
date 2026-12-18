@@ -201,6 +201,7 @@ final class HeldWeaponLight {
 
     // Crossed diamond fans keep the glow visible when looking along the blade.
     private void glow(double x,double y,double z,double r,double h,int c,double alpha) {
+        if(alpha*power<1.0/255 || r<=0 || h<=0)return;
         for(int i=0;i<4;i++) {
             double dx=i==0?r:i==1?-r:0, dy=i==2?r:i==3?-r:0;
             point(x,y,z,c,alpha); point(x,y,z+h,c,0);

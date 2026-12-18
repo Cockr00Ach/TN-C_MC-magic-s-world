@@ -61,6 +61,10 @@ public final class WarriorForgeContent {
             h.register(id("dwarf_ale_barrel"), new BlockItem(ALE_BARREL, new Item.Properties()));
             h.register(id("clan_banner"), new BlockItem(CLAN_BANNER, new Item.Properties()));
             h.register(id("warrior_forge_hammer"), HAMMER = new ForgeHammerItem());
+            for (var spirit : ForgeSpirit.values()) {
+                h.register(id("spirit_shard_"+spirit.id), spirit.shard=new Item(new Item.Properties()));
+                h.register(id("spirit_pearl_"+spirit.id), spirit.pearl=new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));
+            }
             h.register(id("warrior_forge_billet"), BILLET = new Item(new Item.Properties().stacksTo(1)));
             h.register(id("warrior_sword_grip"), SWORD_GRIP = new Item(new Item.Properties()));
             h.register(id("warrior_long_grip"), LONG_GRIP = new Item(new Item.Properties()));
@@ -102,6 +106,7 @@ public final class WarriorForgeContent {
     @SubscribeEvent public static void creative(net.minecraftforge.event.BuildCreativeModeTabContentsEvent e) {
         if (e.getTabKey().equals(com.tnc.tnc.TNMod.TNC_TAB.getKey())) {
             e.accept(DWARF_WORKBENCH); e.accept(HEARTH); e.accept(ANVIL); e.accept(BATH); e.accept(HAMMER); e.accept(FINE_HAMMER); e.accept(BELLOWS); e.accept(PRESS);
+            for (var spirit : ForgeSpirit.values()) { e.accept(spirit.shard); e.accept(spirit.pearl); }
             e.accept(SWORD_GRIP); e.accept(LONG_GRIP); e.accept(MACE_GRIP);
             e.accept(ORE_HEAP); e.accept(COAL_HEAP); e.accept(ALE_BARREL); e.accept(CLAN_BANNER);
         }

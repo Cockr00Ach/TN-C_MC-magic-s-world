@@ -35,7 +35,7 @@ final class WarriorModelBlade {
             case "living_fish_sword" -> axis(8,-3.3,8,8,28.1,8);
             case "metal_fish_sword" -> axis(8,-3.3,8,8,29.1192388,8);
             case "wind_relic_sword" -> axis(8,8,-.8,8,8,25.11);
-            case "wind_relic_spear" -> axis(8,8,-6,8,8,25.11);
+            case "wind_relic_spear" -> axis(8,8,-3.45,8,8,25.11);
             default -> null;
         };
         return Optional.ofNullable(axis);

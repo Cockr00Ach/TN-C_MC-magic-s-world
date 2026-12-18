@@ -102,6 +102,13 @@ public final class ForgeGameTests {
     }
     @GameTest(template="building_test_empty",timeoutTicks=30)
     public static void independentStationsAndRecipesLoad(GameTestHelper h){
+        for (var kind:ForgeSpirit.values()) {
+            var recipe=h.getLevel().getRecipeManager().byKey(WarriorForgeContent.id("spirit_pearl_"+kind.id)).orElseThrow();
+            var pearl=recipe.getResultItem(h.getLevel().registryAccess());
+            h.assertTrue(pearl.is(kind.pearl) && pearl.getCount()==1,"One matching pearl "+kind.id);
+            h.assertTrue(recipe.getIngredients().size()==9 && recipe.getIngredients().stream().allMatch(
+                    ing->ing.getItems().length==1 && ing.test(new ItemStack(kind.shard))),"Nine matching shards "+kind.id);
+        }
         for(String id:new String[]{"warrior_hearth","warrior_anvil","warrior_quench_bath","warrior_forge_hammer","warrior_sword_grip","warrior_long_grip","warrior_mace_grip"})
             h.assertTrue(h.getLevel().getRecipeManager().byKey(WarriorForgeContent.id(id)).isPresent(),"Survival recipe "+id);
         var be=place(h,new BlockPos(2,2,2),WarriorForgeContent.ANVIL);
@@ -143,6 +150,13 @@ public final class ForgeGameTests {
         h.assertTrue(hearth.session.heat>300 && hearth.session.heat<650
                         && Math.abs(hearth.session.fireCursor()-ForgeSession.FIRE_TARGET)<=ForgeSession.FIRE_PRECISE_HALF,
                 "One compression can carry the moving cursor into the bright core well before 650 degrees");
+        aim(p,hearth,1);
+        p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(ForgeSpirit.PHOENIX.pearl,2));
+        hearth.interact(p,hit(hearth));
+        hearth.interact(p,hit(hearth));
+        h.assertTrue(p.getMainHandItem().getCount()==1 && hearth.session.spirit==ForgeSpirit.PHOENIX,
+                "Repeated insertion consumes exactly one pearl");
+        p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
         aim(p,hearth,1);hearth.interact(p,hit(hearth));
         h.assertTrue(p.getMainHandItem().is(WarriorForgeContent.BILLET)&&hearth.work.isEmpty(),"Only one transferable billet");
         aim(p,anvil,1);h.assertTrue(anvil.accept(p,p.getMainHandItem()),"Hot billet placed on anvil");
@@ -169,6 +183,13 @@ public final class ForgeGameTests {
         h.assertTrue(stand.work.is(WarriorForgeContent.SWORD_GRIP),"Grip held in jaws");
         p.setItemInHand(InteractionHand.MAIN_HAND,billet);stand.interact(p,hit(stand));
         var result=p.getMainHandItem();var record=result.getTag().getCompound(ForgeWeaponData.KEY);
+        h.assertTrue(ForgeSpirit.weapon(result)==ForgeSpirit.PHOENIX,"Forged sword inherits its infused spirit");
+        for (var step : ForgeQuest.values()) {
+            var id=WarriorForgeContent.id("smithy/"+step.name().toLowerCase(java.util.Locale.ROOT));
+            var advancement=p.server.getAdvancements().getAdvancement(id);
+            h.assertTrue(advancement!=null && p.getAdvancements().getOrStartProgress(advancement).isDone()
+                    == (step!=ForgeQuest.SUMMON),"Smithy milestone after assembly: "+id);
+        }
         h.assertTrue(stand.work.isEmpty() && record.getDouble("S")==100,"Entire worked length carried to finished sword");
         var clientStand = new WarriorForgeEntity(stand.getBlockPos(), stand.getBlockState());
         clientStand.load(stand.getUpdateTag());

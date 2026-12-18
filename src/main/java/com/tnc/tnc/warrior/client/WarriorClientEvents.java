@@ -29,6 +29,7 @@ public final class WarriorClientEvents {
 
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(WarriorEntities.COMBO_SPIRIT.get(),net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(WarriorEntities.ORNATE_ARROW.get(),WarriorArrowRenderer::new);
         event.registerEntityRenderer(WarriorEntities.TEST_DUMMY.get(),TestDummyRenderer::new);
         event.registerEntityRenderer(WarriorEntities.INSTRUCTOR.get(), InstructorRenderer::new);

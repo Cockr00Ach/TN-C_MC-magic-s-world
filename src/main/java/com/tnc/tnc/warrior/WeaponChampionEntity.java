@@ -37,6 +37,13 @@ public final class WeaponChampionEntity extends Monster {
         WeaponChampionEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<CompoundTag> IMPACT = SynchedEntityData.defineId(
         WeaponChampionEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<Integer> DUELIST = SynchedEntityData.defineId(
+        WeaponChampionEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> KNEE_AT = SynchedEntityData.defineId(
+        WeaponChampionEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> TAUNT_AT = SynchedEntityData.defineId(
+        WeaponChampionEntity.class, EntityDataSerializers.LONG);
+    private long nextTaunt;
     private enum Phase { APPROACH, WINDUP, RECOVER, OPEN }
 
     private final WeaponChampion style;
@@ -83,6 +90,9 @@ public final class WeaponChampionEntity extends Monster {
         entityData.define(POSE, (byte) 0);
         entityData.define(WARNING, new CompoundTag());
         entityData.define(IMPACT, new CompoundTag());
+        entityData.define(DUELIST,-1);
+        entityData.define(KNEE_AT,-100L);
+        entityData.define(TAUNT_AT,-100L);
     }
 
     @Override
@@ -111,6 +121,7 @@ public final class WeaponChampionEntity extends Monster {
 
     void begin(ServerPlayer player, Vec3 pad, ItemStack weapon) {
         owner = player;
+        entityData.set(DUELIST,player.getId());
         home = pad;
         startedAt = level().getGameTime();
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(style.health);
@@ -359,6 +370,9 @@ public final class WeaponChampionEntity extends Monster {
         }
         warning = new WeaponChampionCue(strike, origin, origin, forward, level().getGameTime(), phaseTicks, waves, scale, arc, animation);
         entityData.set(WARNING, warning.save());
+        // A compact cross-flash marks the exact release line without drawing a hitbox.
+        ((ServerLevel) level()).sendParticles(ParticleTypes.END_ROD, origin.x, origin.y + .85, origin.z,
+                style.branch() == WarriorWeaponRanks.Branch.BOW ? 3 : 5, .18, .35, .18, .02);
         playSound(SoundEvents.NOTE_BLOCK_BELL.value(), .85f, waves > 1 ? .8f : 1.25f);
         String attack = attackTitle();
         status(attack);
@@ -463,6 +477,13 @@ public final class WeaponChampionEntity extends Monster {
         }
         phase = Phase.RECOVER;
         phaseTicks = style.recoveryTicks();
+        long now=level.getGameTime();
+        boolean taunt=landedThisCombo && owner.isAlive() && now>=nextTaunt;
+        if(taunt){
+            entityData.set(TAUNT_AT,now);
+            nextTaunt=now+ChampionTiming.TAUNT_GAP;
+            phaseTicks=Math.max(phaseTicks,ChampionTiming.TAUNT);
+        }
         if (style == WeaponChampion.SPEAR_ELITE) {
             entityData.set(POSE, (byte) 4);
             status("振翅回空");
@@ -471,7 +492,7 @@ public final class WeaponChampionEntity extends Monster {
             status("伏身拔刀 · 长破绽");
         } else {
             entityData.set(POSE, (byte) 0);
-            status("收招 · 反击时机");
+            status(taunt?"挑衅 · 反击时机":"收招 · 反击时机");
         }
     }
 
@@ -480,7 +501,19 @@ public final class WeaponChampionEntity extends Monster {
         entityData.set(WARNING, new CompoundTag());
     }
 
+    public float kneeWeight(int playerId,double now){
+        return entityData.get(DUELIST)==playerId?ChampionTiming.kneel(now-entityData.get(KNEE_AT)):0;
+    }
+
+    public double tauntAge(double now){return now-entityData.get(TAUNT_AT);}
+
     private void onLandedStrike(ServerLevel level) {
+        long now=level.getGameTime();
+        if(owner.isAlive() && !owner.isPassenger() && !owner.isFallFlying() && !owner.isSwimming()
+                && now-entityData.get(KNEE_AT)>=ChampionTiming.BRACE_GAP){
+            entityData.set(KNEE_AT,now);
+            owner.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,7,2,false,false));
+        }
         Vec3 away = owner.position().subtract(position()).multiply(1, 0, 1).normalize();
         switch (strike) {
             case COMBO_FINISH -> {
@@ -548,7 +581,10 @@ public final class WeaponChampionEntity extends Monster {
             if (waves == 1 && style.branch() != WarriorWeaponRanks.Branch.BOW) open("振碎绝式", 90);
             return;
         }
-        if (!style.parryOpens(strike, waves)) return;
+        if (!style.parryOpens(strike, waves)) {
+            open("振刀破招 · 快追击", secondHalf() ? 22 : 30);
+            return;
+        }
         if (style == WeaponChampion.SPEAR_ELITE) {
             // The counter catches the crane as it tries to lift off at the end of its thrust.
             move(MoverType.SELF, new Vec3(0, .95, 0));
@@ -638,6 +674,7 @@ public final class WeaponChampionEntity extends Monster {
     private void open(String reason, int ticks) {
         clearWarning();
         openings++;
+        entityData.set(TAUNT_AT,-100L);
         phase = Phase.OPEN;
         entityData.set(POSE, (byte) 3);
         phaseTicks = ticks;

@@ -16,6 +16,11 @@ public final class WarriorFirstPersonPose {
         WarriorBladeJoint.apply(entity,stack,context,left,pose);
         if(!context.firstPerson() || entity!=Minecraft.getInstance().player
                 || left!=(entity.getMainArm()==HumanoidArm.LEFT)&&!com.tnc.tnc.bronze.BronzeTwinWeapon.active(entity))return;
+        float knee=WarriorPose.kneeWeight(Minecraft.getInstance().player);
+        if(knee>0){
+            pose.translate(0,-.14*knee,.035*knee);
+            pose.mulPose(Axis.ZP.rotationDegrees((left?-1:1)*13*knee));
+        }
         var family=WarriorWeapons.family(stack);
         var transition=WarriorViewTransition.hand(left);
         if(family==null){transition.clear();return;}
@@ -25,6 +30,7 @@ public final class WarriorFirstPersonPose {
         boolean explicitBow=bow && active!=null && (guardOrBreak || com.tnc.tnc.warrior.WarriorActionCue.of(active.slot())!=null);
         boolean drawing=bow && entity.isUsingItem() && entity.getUsedItemHand()==net.minecraft.world.InteractionHand.MAIN_HAND
                 && entity.getUseItem().getItem()==stack.getItem();
+        drawing |= bow && WarriorBowView.chargedDraw(active);
         if(drawing && !explicitBow){
             transition.clear();
             WarriorBowView.draw(entity,stack,context,left,pose);

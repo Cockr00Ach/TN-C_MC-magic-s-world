@@ -121,6 +121,17 @@ public final class WarriorComboService {
         long counterReady = Long.MIN_VALUE;
         long parryReady = 0L;
         ItemStack guardWeapon;
+        ItemStack releasedGuard;
+        long releasedUntil = Long.MIN_VALUE;
+
+        boolean canCatchChampion(long now, ItemStack hand) {
+            return releasedGuard != null && releasedGuard == hand && inReleaseWindow(now);
+        }
+
+        boolean inReleaseWindow(long now) {
+            return now < releasedUntil
+                    && now >= interruptedUntil;
+        }
         /** 正在“按着不放”的架势招（振刀）；松手时据此收势。 */
         WarriorSkill heldSkill;
         /** 上一次收到“还按着”包的 tick：久不续就自动收架。 */
@@ -184,7 +195,15 @@ public final class WarriorComboService {
      */
     public static void input(ServerPlayer player, WarriorMove move, int mode) {
         if (player != null && move == WarriorMove.RIGHT && mode == WarriorComboInputPacket.PARRY_RELEASE) {
+            State guard = STATES.get(player.getUUID());
+            long now = gameTime(player);
+            ItemStack weapon = guard != null && now < guard.stanceUntil ? guard.guardWeapon : null;
             cancelParry(player);
+            // Brief follow-through only for a champion hit. Do not extend resistance or PvP guard.
+            if (weapon != null && weapon == player.getMainHandItem()) {
+                guard.releasedGuard = weapon;
+                guard.releasedUntil = now + 6;
+            }
             return;
         }
         if (player == null || move == null || !eligible(player)) {
@@ -232,7 +251,10 @@ public final class WarriorComboService {
 
     static void cancelParry(ServerPlayer player) {
         State state = STATES.get(player.getUUID());
-        if (state != null) finishParry(player, state, false);
+        if (state != null) {
+            state.releasedGuard = null;
+            finishParry(player, state, false);
+        }
     }
 
     private static void finishParry(ServerPlayer player, State state, boolean success) {
@@ -287,12 +309,8 @@ public final class WarriorComboService {
         if (!held && WarriorUltimateService.input(player,move,now)) { state.tracker.clear(); sync(player,state,-1); return; }
 
         if (!held) {
-            // Z（左键）的原版伤害已经由游戏结算，这里只记输入，避免一次点击打两下。
-            // 弓不是近战武器：Z 只记输入，不画近战横斩轨迹。
-            // 终结技还在演（performing）时不给基础动作：否则刚放出的招会被自己下一刀顶掉。
-            // Q/E/Z 即使不组连招，也各有一次独立的基础攻击（左斩 / 右斩 / 横斩）。
-            // 以前只有 Z 无条件播横斩、Q/E 还要等 10 tick 冷却，按快一点时手里那把剑纹丝不动，
-            // 看起来像"没有普攻"（用户 2026-11-02 反馈）。
+            // Q and E use server cuts. Attack keeps native hit events and adds the horizontal clip.
+            // Bow taps feed only the combo tracker.
             if (family.melee() && now >= state.finisherUntil) {
                 basicAttack(player, state, move, now);
             }
@@ -384,7 +402,7 @@ public final class WarriorComboService {
         LOGGER.debug("[tnc] basic animation={} at={}", animation, now);
         WarriorAnimationPacket.broadcast(player, animation, animation.durationTicks());
         if (move == WarriorMove.HORIZONTAL) {
-            // Z（左键）的伤害由原版结算，这里只补动作，避免一次点击打两下
+            // 鼠标左键的伤害由原版结算，这里只补动作，避免一次点击打两下
             state.lastSlash = now;
             // Vanilla misses are silent. Match Q/E's swish for the bronze dao without re-running damage.
             if (player.getMainHandItem().getItem() instanceof com.tnc.tnc.bronze.BronzeWeaponItem bronze
@@ -475,6 +493,7 @@ public final class WarriorComboService {
             hint(player, "§7弓弦空了 · 没有箭，补一捆再放「" + skill.name() + "」");
             return false;
         }
+        state.releasedGuard = null;
         if (skill.slot() != 1) finishParry(player, state, false);
         // 按着不放的架势招（振刀）：动作演到最后一帧就停住，直到松手
         // （客户端看到 HOLD 就不再过期，收到收势包才软落地）
@@ -675,6 +694,7 @@ public final class WarriorComboService {
                 afterHit(player, state, other, role, now);
             }
         }
+        if (!charged) WarriorSpiritEntity.summon(player, skill, base * skill.damageMultiplier());
         if (landed && role != WarriorComboRole.NEUTRAL) {
             // 记下"我这一招什么时候真的打到了人"：对拼规则靠它判断谁先造成伤害
             state.comboAt = now;
@@ -801,7 +821,7 @@ public final class WarriorComboService {
                 arrowStack.shrink(1);
             }
         }
-        net.minecraft.world.entity.projectile.Arrow arrow =
+        WarriorArrowEntity arrow =
                 WarriorArrowEntity.create(player.level(),player,ammunition,bow);
         arrow.setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
         arrow.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F,
@@ -811,13 +831,15 @@ public final class WarriorComboService {
         // 连招的箭是"特殊箭"：更重（穿一支）、必定暴击、带发光轮廓。
         // 原来还有一条"元素光尾"（每 tick 撒两颗粒子），2026-11-03 起不再广播：
         // 发光轮廓 + 暴击星已经是可读的反馈，再糊一条粒子尾巴纯属挡视线。
+        var spirit = WarriorSpiritEntity.select(player, skill);
+        arrow.bindSpirit(spirit, skill);
         arrow.setCritArrow(true);
         arrow.setPierceLevel((byte) 1);
         arrow.setGlowingTag(true);
         arrow.pickup = infinite
                 ? net.minecraft.world.entity.projectile.AbstractArrow.Pickup.CREATIVE_ONLY
                 : net.minecraft.world.entity.projectile.AbstractArrow.Pickup.ALLOWED;
-        player.level().addFreshEntity(arrow);
+        if (player.level().addFreshEntity(arrow) && spirit != null) WarriorSpiritEntity.started(player);
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.ARROW_SHOOT,
                 SoundSource.PLAYERS, 1.0f, 1.0f);
     }
@@ -1043,6 +1065,8 @@ public final class WarriorComboService {
             return;
         }
         long now = gameTime(player);
+        if (state.releasedGuard != null && !state.canCatchChampion(now, player.getMainHandItem()))
+            state.releasedGuard = null;
         if (state.heldSkill != null && (!eligible(player) || state.guardWeapon != player.getMainHandItem()
                 || now >= state.stanceUntil || now - state.holdKeepAliveAt > 40)) {
             finishParry(player, state, false);
@@ -1116,10 +1140,17 @@ public final class WarriorComboService {
         if (!(event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.Mob mob)
                 || event.getSource().getEntity()!=mob || !smallCounterTarget(p,mob)) return;
         var state=STATES.get(p.getUUID());long now=gameTime(p);
-        if(state==null || now>=state.stanceUntil)return;
+        if(state==null)return;
+        boolean grace = now >= state.stanceUntil;
+        if(grace && (!(mob instanceof WeaponChampionEntity champion) || !champion.belongsTo(p)
+                || !state.canCatchChampion(now,p.getMainHandItem())))return;
         event.setCanceled(true);
         state.pendingCut = null;
-        finishParry(p, state, true);
+        state.releasedGuard = null;
+        if(grace) {
+            state.parryReady = 0;
+            sync(p,state,-1);
+        } else finishParry(p, state, true);
         state.counterReady=now+18;state.counterAt=now+2;
         if (mob instanceof WeaponChampionEntity champion) champion.onParried(p);
         WarriorActionCue.PARRY_CONTACT.play(p,5);
@@ -1128,8 +1159,8 @@ public final class WarriorComboService {
     }
     static boolean smallCounterTarget(ServerPlayer p,LivingEntity target){
         boolean inReach = target instanceof WeaponChampionEntity champion
-            ? champion.horizontalReachSquared(p) <= 16
-            : target.getBbHeight() < 4 && p.distanceToSqr(target) <= 16;
+            ? champion.belongsTo(p) || champion.horizontalReachSquared(p) <= 25
+            : target.getBbHeight() < 5 && p.distanceToSqr(target) <= 25;
         return target instanceof net.minecraft.world.entity.Mob && inReach && p.hasLineOfSight(target)
                 && (validTarget(p,target)||WarriorTutorial.parryTarget(p,target));
     }
@@ -1256,17 +1287,17 @@ public final class WarriorComboService {
                 if (i > 0) {
                     out.append(' ');
                 }
-                out.append(inputs.get(i).label());
+                out.append(inputs.get(i).label().replace("Z","左键"));
             }
         }
         ComboTracker.Progress next = state.tracker.progress(WarriorCombos.inputsForFamily(family, rank));
         if (next != null && next.next() != null) {
-            out.append(" · 下一步 ").append(next.next().label()).append("（").append(next.skill().name()).append("）");
+            out.append(" · 下一步 ").append(next.next().label().replace("Z","左键")).append("（").append(next.skill().name()).append("）");
         }
         for (WarriorSkill skill : catalog) {
             skill=WarriorPerformance.forWeapon(skill,player.getMainHandItem());
             out.append("\n").append(skill.chain().cn()).append(" · ").append(skill.name())
-                    .append(" ").append(skill.sequenceLabel())
+                    .append(" ").append(skill.sequenceLabel().replace("Z","左键"))
                     .append(" · 槽 ").append(skill.slot() + 1)
                     .append(" · ").append(WarriorCombos.unlocked(skill, progress, rank)
                             ? "已解锁" : "需 " + WarriorCombos.requiredRank(skill) + " 级武器");

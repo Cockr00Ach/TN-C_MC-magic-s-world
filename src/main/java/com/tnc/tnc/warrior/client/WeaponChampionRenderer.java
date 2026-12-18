@@ -56,6 +56,7 @@ public final class WeaponChampionRenderer extends HumanoidMobRenderer<WeaponCham
         private final ModelPart weaponJoint;
         private final WeaponChampionHead headSurface;
         private int expression;
+        private float flourish;
         // Model instances are shared by all champions of a style. Interrupted windups
         // need an entity-local pose even when two bosses render in alternating order.
         private final java.util.Map<WeaponChampionEntity, OpeningBlend> openings = new java.util.WeakHashMap<>();
@@ -97,6 +98,7 @@ public final class WeaponChampionRenderer extends HumanoidMobRenderer<WeaponCham
         public void translateToHand(HumanoidArm arm, PoseStack pose) {
             if (beast == null) {
                 super.translateToHand(arm, pose);
+                twirl(arm,pose);
                 return;
             }
             weaponJoint.translateAndRotate(pose);
@@ -105,12 +107,21 @@ public final class WeaponChampionRenderer extends HumanoidMobRenderer<WeaponCham
             pose.mulPose(Axis.ZP.rotationDegrees(rot[2]));
             pose.mulPose(Axis.YP.rotationDegrees(rot[1]));
             pose.mulPose(Axis.XP.rotationDegrees(rot[0]));
+            if(arm==HumanoidArm.RIGHT && flourish!=0)pose.mulPose(Axis.ZP.rotationDegrees(flourish));
             // ItemInHandLayer adds (-1, 10, -2) model units for the right wrist after this call.
             pose.translate((arm == HumanoidArm.RIGHT ? 1 : -1) / 16f, -10 / 16f, 2 / 16f);
         }
 
+        private void twirl(HumanoidArm arm,PoseStack pose){
+            if(arm!=HumanoidArm.RIGHT || flourish==0)return;
+            pose.translate(-1/16f,10/16f,-2/16f);
+            pose.mulPose(Axis.ZP.rotationDegrees(flourish));
+            pose.translate(1/16f,-10/16f,2/16f);
+        }
+
         @Override
         public void setupAnim(WeaponChampionEntity entity, float walk, float power, float age, float yaw, float pitch) {
+            flourish=0;
             head.resetPose();
             body.resetPose();
             rightArm.resetPose();
@@ -135,6 +146,7 @@ public final class WeaponChampionRenderer extends HumanoidMobRenderer<WeaponCham
                 attackTime = vanillaAttack;
                 guardedFootwork(entity, step, power);
                 humanCombat(entity, warning, impact, now, open > 0, breath, step);
+                showmanship(entity,warning,now);
                 hat.copyFrom(head);
                 return;
             } else {
@@ -210,8 +222,66 @@ public final class WeaponChampionRenderer extends HumanoidMobRenderer<WeaponCham
             }
             if (open == 0 && entity.weaponPose() != 4 && entity.weaponPose() != 5)
                 weightShift(warning, impact, now);
+            showmanship(entity,warning,now);
             for (var joint : joints) joint.pose(breath, step, wind, hit, open);
             hat.copyFrom(head);
+        }
+
+        private void showmanship(WeaponChampionEntity entity,WeaponChampionCue cue,double now){
+            if(entity.weaponPose()==3)return;
+            boolean bird=beast!=null && beast.form()==WeaponChampionOutfit.Form.BIRD;
+            if(cue!=null){
+                double t=cue.progress(now);
+                flourish=com.tnc.tnc.warrior.ChampionTiming.flourish(style.branch(),cue.wavesLeft(),t);
+                float arc=(float)Math.sin(Math.PI*Math.min(1,t/.72));
+                float circle=(float)Math.sin(2*Math.PI*Math.min(1,t/.72));
+                float side=(cue.wavesLeft()&1)==0?-1:1;
+                body.yRot+=side*.34f*circle;
+                head.yRot-=side*.18f*circle;
+                if(bird){
+                    rightLeg.xRot-=.47f*arc;
+                    rightArm.zRot+=.54f*arc;
+                    leftArm.zRot-=.54f*arc;
+                }else{
+                    boolean heavy=style.branch()==Branch.HAMMER || style.branch()==Branch.GREATSWORD;
+                    rightArm.yRot+=side*.59f*circle;
+                    rightArm.xRot-=(heavy?.85f:.36f)*arc;
+                    leftArm.zRot-=.39f*arc;
+                    rightLeg.xRot-=.29f*arc;
+                    leftLeg.xRot+=.23f*arc;
+                    body.xRot+=heavy?.22f*arc:-.12f*arc;
+                }
+                return;
+            }
+            double age=entity.tauntAge(now);
+            float w=com.tnc.tnc.warrior.ChampionTiming.taunt(age);
+            if(w<=0)return;
+            float beat=(float)Math.sin((age-4)*Math.PI/4)*w;
+            head.xRot-=.31f*w;
+            head.zRot+=.15f*w;
+            if(bird){
+                rightArm.zRot+=w+.28f*beat;
+                leftArm.zRot-=w+.28f*beat;
+                head.xRot+=.31f*beat;
+                rightLeg.xRot-=.4f*w;
+            }else if(beast!=null && (beast.form()==WeaponChampionOutfit.Form.APE || beast.form()==WeaponChampionOutfit.Form.BEAR)){
+                body.xRot-=.19f*w;
+                leftArm.xRot-=1.02f*w+.45f*beat;
+                leftArm.yRot+=.86f*w+.36f*beat;
+                head.xRot-=.15f*beat;
+            }else if(beast!=null && beast.form()==WeaponChampionOutfit.Form.MANTIS){
+                leftArm.zRot-=.74f*w+.38f*beat;
+                rightArm.zRot+=.74f*w-.38f*beat;
+                head.yRot+=.35f*beat;
+            }else{
+                // Cock the head and beckon twice with the free arm.
+                leftArm.xRot+=(-1.58f-leftArm.xRot)*w-.36f*beat;
+                leftArm.yRot+=.42f*w;
+                leftArm.zRot-=.28f*w;
+                rightArm.zRot+=.44f*w;
+                body.yRot-=.31f*w;
+                flourish=com.tnc.tnc.warrior.ChampionTiming.flourish(style.branch(),1,(age-4)/20);
+            }
         }
 
         private void guardedFootwork(WeaponChampionEntity entity, float step, float power) {

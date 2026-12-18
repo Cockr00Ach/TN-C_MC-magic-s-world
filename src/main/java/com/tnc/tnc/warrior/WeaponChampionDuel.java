@@ -145,6 +145,13 @@ public final class WeaponChampionDuel {
 
     static void victory(ServerPlayer player, WeaponChampionEntity entity, WeaponChampion champion) {
         if (!ACTIVE.remove(player.getUUID(), entity)) return;
+        var motif = WarriorLineMotifs.appearance(champion.branch(),champion.weapon);
+        for (var spirit : com.tnc.tnc.warrior.forge.ForgeSpirit.values()) {
+            if (spirit.motif != motif) continue;
+            var fragment = new net.minecraft.world.item.ItemStack(spirit.shard);
+            if (!player.getInventory().add(fragment)) player.drop(fragment,false);
+            break;
+        }
         var fastest = TrainingGroundData.get(player.server).recordBossVictory(player.getUUID(), champion, entity.elapsedTicks());
         result(player, entity, "约战胜利 · 击败" + champion.title + " ／ 最快 " + time(fastest));
     }

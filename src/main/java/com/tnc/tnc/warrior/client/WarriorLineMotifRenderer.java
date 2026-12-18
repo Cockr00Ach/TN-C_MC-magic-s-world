@@ -35,13 +35,19 @@ public final class WarriorLineMotifRenderer {
     private record Cue(int entityId, WarriorAnimationClient.Active animation, Motif motif,
                        WarriorWeaponFamily family, String weapon, Vec3 origin, Vec3 forward, Vec3 side) {}
     private record Frame(Motif motif, Vec3 origin, Vec3 forward, Vec3 side,
-                         double progress, double motion, double scale, float alpha) {}
+                         double progress, double motion, double scale, float alpha, double age, boolean arrow) {}
     private static final Map<UUID, Cue> CUES = new LinkedHashMap<>();
     private static final RenderType BODY = RenderType.entityTranslucentEmissive(
             ResourceLocation.fromNamespaceAndPath("tnc", "textures/entity/beam_white.png"));
     private static final MultiBufferSource.BufferSource BUFFER = MultiBufferSource.immediateWithBuffers(
             Map.of(BODY, new BufferBuilder(393216)), new BufferBuilder(16384));
     private static ClientLevel world;
+    // Both world renderers read the same client-tick snapshot. Never keep an old world alive.
+    private static final ArrayList<net.minecraft.world.entity.Entity> flights = new ArrayList<>();
+    private static final ArrayList<WeaponChampionEntity> champions = new ArrayList<>();
+    static java.util.List<WeaponChampionEntity> champions(ClientLevel level) {
+        return level == world ? champions : java.util.List.of();
+    }
     private static final int MAX_CUES = 6;
     private static final int MAX_DRAWN = 4;
 
@@ -51,6 +57,8 @@ public final class WarriorLineMotifRenderer {
         var level = Minecraft.getInstance().level;
         if (world != level) {
             CUES.clear();
+            flights.clear();
+            champions.clear();
             world = level;
         }
     }
@@ -59,6 +67,14 @@ public final class WarriorLineMotifRenderer {
         if (event.phase != TickEvent.Phase.END) return;
         syncWorld();
         if (world == null) return;
+        flights.clear();
+        champions.clear();
+        for (var entity : world.entitiesForRendering()) {
+            if (entity instanceof WeaponChampionEntity boss) champions.add(boss);
+            else if (entity instanceof com.tnc.tnc.warrior.WarriorSpiritEntity
+                    || entity instanceof com.tnc.tnc.warrior.WarriorArrowEntity shot && shot.spirit()!=null)
+                flights.add(entity);
+        }
         CUES.values().removeIf(cue -> !live(cue));
         var mc = Minecraft.getInstance();
         if (mc.player == null) return;
@@ -73,7 +89,8 @@ public final class WarriorLineMotifRenderer {
             if (key == null) continue;
             var family = WarriorWeapons.family(player.getMainHandItem());
             var motif = WarriorLineMotifs.select(key.toString(), family, active.animation(), active.hold());
-            if (motif == null) continue;
+            // Animal apparitions require a server flight. A clip alone must not bypass cooldown.
+            if (motif != Motif.GUAN_YU || com.tnc.tnc.warrior.forge.ForgeSpirit.weapon(player.getMainHandItem())!=null) continue;
             if (selected.size() >= MAX_CUES) break;
             selected.add(player.getUUID());
             var previous = CUES.get(player.getUUID());
@@ -105,10 +122,43 @@ public final class WarriorLineMotifRenderer {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER) return;
         syncWorld();
         if (world == null) return;
+        if (flights.isEmpty() && champions.isEmpty() && CUES.isEmpty()) return;
         Vec3 camera = event.getCamera().getPosition();
         var mc = Minecraft.getInstance();
         VertexConsumer body = new WarriorEffectVertexConsumer(BUFFER.getBuffer(BODY));
         int drawn = 0;
+        for (var entity : flights) {
+            if (drawn >= MAX_DRAWN) break;
+            Motif kind;
+            boolean arrow = entity instanceof com.tnc.tnc.warrior.WarriorArrowEntity;
+            if (entity instanceof com.tnc.tnc.warrior.WarriorArrowEntity shot) kind = shot.spirit();
+            else if (entity instanceof com.tnc.tnc.warrior.WarriorSpiritEntity flight) kind = flight.motif();
+            else continue;
+            if (kind == null || entity.isRemoved()) continue;
+            var pos = entity.getPosition(event.getPartialTick());
+            double distance = pos.distanceTo(camera);
+            if (distance >= 48) continue;
+            Vec3 velocity = arrow ? entity.getDeltaMovement() : entity.position().subtract(entity.xo,entity.yo,entity.zo);
+            if (velocity.lengthSqr() < .00001) continue;
+            Vec3 forward = velocity.normalize();
+            Vec3 side = new Vec3(forward.z,0,-forward.x).normalize();
+            if (side.lengthSqr() < .01) side = new Vec3(1,0,0);
+            double age = entity.tickCount + event.getPartialTick();
+            age = arrow ? age*.73 : com.tnc.tnc.warrior.WarriorSpiritFlight.poseTime(age);
+            double peak = arrow ? ((com.tnc.tnc.warrior.WarriorArrowEntity)entity).spiritSize()
+                    : ((com.tnc.tnc.warrior.WarriorSpiritEntity)entity).spiritSize();
+            double unfold = WarriorLineMotifs.smooth(arrow ? age/4 : (age-11)/5);
+            double gather=WarriorLineMotifs.smooth(age/(arrow?3:7));
+            double scale = (.45+1.2*gather)*(1-unfold)+peak*unfold;
+            double fade = arrow ? 1 : WarriorLineMotifs.smooth((26-age)/4);
+            double proximity = WarriorLineMotifs.smooth(distance/(2.5*scale));
+            // The body breathes before the lunge, making the apparition feel alive.
+            double heartbeat = .92 + .08 * Math.sin(age * .31 + kind.ordinal() * .7);
+            float alpha = (float) ((.16+.42*proximity)*Math.min(1,(48-distance)/12)*fade*(.25+.75*gather)*heartbeat);
+
+            draw(body,new Frame(kind,pos,forward,side,1,0,scale,alpha,age,arrow),camera,distance);
+            drawn++;
+        }
         for (var source : CUES.values().stream().sorted(Comparator.comparingDouble(
                 cue -> mc.player != null && cue.entityId() == mc.player.getId() ? -1 : cue.origin().distanceToSqr(camera))).toList()) {
             if (!live(source)) continue;
@@ -126,18 +176,13 @@ public final class WarriorLineMotifRenderer {
             Vec3 at = cue.origin().add(cue.forward().scale(offset.z)).add(cue.side().scale(offset.x)).add(0, offset.y, 0);
             double scale = cue.motif() == Motif.DRAGON ? .75 + .4 * WarriorLineMotifs.smooth(progress / .6) : 1;
             if (cue.motif() == Motif.CRANE) at = at.add(0, .45 * WarriorLineMotifs.smooth(progress), 0);
-            draw(body, new Frame(cue.motif(), at, cue.forward(), cue.side(), progress, motion, scale, alpha), camera, distance);
-        }
-        var champions = new ArrayList<WeaponChampionEntity>();
-        for (var entity : world.entitiesForRendering()) {
-            if (entity instanceof WeaponChampionEntity boss && boss.isAlive() && boss.distanceToSqr(camera) < 48 * 48) {
-                champions.add(boss);
-            }
+            draw(body, new Frame(cue.motif(), at, cue.forward(), cue.side(), progress, motion, scale, alpha,-1,false), camera, distance);
         }
         champions.sort(Comparator.comparingDouble(boss -> boss.distanceToSqr(camera)));
         double now = world.getGameTime() + event.getPartialTick();
         for (var boss : champions) {
             if (drawn >= MAX_DRAWN) break;
+            if (!boss.isAlive() || boss.distanceToSqr(camera)>=48*48) continue;
             var impact = boss.impactCue();
             boolean hit = WarriorChampionMotifs.visible(impact, now, boss.isAlive(), boss.weaponPose())
                     && WarriorChampionMotifs.select(boss.champion(), impact) != null;
@@ -156,22 +201,34 @@ public final class WarriorLineMotifRenderer {
                     .add(0, motif == Motif.FALCON ? .8 : .25, 0);
             double scale = Math.min(1.2, .75 + boss.getBbHeight() * .12);
             draw(body, new Frame(motif, at, forward, side, hit ? 1 : progress,
-                    WarriorChampionMotifs.motion(progress, hit), scale, alpha), camera, distance);
+                    WarriorChampionMotifs.motion(progress, hit), scale, alpha,-1,false), camera, distance);
             drawn++;
         }
         BUFFER.endBatch(BODY);
     }
 
+    static void bound(VertexConsumer out,Motif kind,Vec3 center,Vec3 front,Vec3 side,double size,float alpha,double age){
+        draw(out,new Frame(kind,center,front,side,1,0,size,alpha,age,true),Vec3.ZERO,33);
+    }
+
     private static void draw(VertexConsumer body, Frame frame, Vec3 camera, double distance) {
-        var model = WarriorLineMotifs.model(frame.motif());
-        int stride = distance > 24 ? 2 : 1;
+        boolean guardian=frame.motif()==Motif.GUAN_YU;
+        boolean spirit=frame.age()>=0 || guardian;
+        boolean compact=spirit && frame.scale()<.44;
+        int tint=com.tnc.tnc.warrior.SpiritMotion.light(frame.motif());
+        var model = spirit ? WarriorLineMotifs.flightModel(frame.motif()) : WarriorLineMotifs.model(frame.motif());
+        int stride = compact?2:distance > 32 ? 3 : distance > 16 ? 2 : 1;
+        Vec3 origin=frame.origin().subtract(camera);
+        Vec3 vertical=frame.forward().cross(frame.side());
+        if (spirit && !guardian && !compact && distance < 22)
+            wisps(body, frame, origin, vertical, tint);
         double reveal = WarriorLineMotifs.reveal(frame.progress());
-        for (var plate : model.plates()) {
+        if(!spirit || guardian)for (var plate : model.plates()) {
             var points = plate.points();
-            Vec3 a = transform(frame, plate.group(), points.get(0), camera);
-            Vec3 b = transform(frame, plate.group(), points.get(1), camera);
-            Vec3 c = transform(frame, plate.group(), points.get(2), camera);
-            Vec3 d = points.size() == 3 ? c : transform(frame, plate.group(), points.get(3), camera);
+            Vec3 a = transform(frame, plate.group(), points.get(0), origin, vertical);
+            Vec3 b = transform(frame, plate.group(), points.get(1), origin, vertical);
+            Vec3 c = transform(frame, plate.group(), points.get(2), origin, vertical);
+            Vec3 d = points.size() == 3 ? c : transform(frame, plate.group(), points.get(3), origin, vertical);
             Vec3 normal = b.subtract(a).cross(c.subtract(a)).normalize();
             float shade = (float) (.78 + .22 * Math.abs(normal.x * .48 + normal.y * .80 - normal.z * .34));
             float alpha = plate.opacity() * frame.alpha() * (float) reveal;
@@ -183,20 +240,53 @@ public final class WarriorLineMotifRenderer {
             double revealed = reveal * (stroke.points().size() - 1);
             // Keep incised lines dark. Only the broad, light-coloured accents get an emissive core.
             int color = stroke.color();
-            boolean lit = stroke.width() >= .020 && ((color >> 16 & 255) + (color >> 8 & 255) + (color & 255)) >= 490;
+            if(guardian)tint=color==0xfff6dd?0xffbe57:color;
+            boolean lit = spirit ? color==0xfff6dd : stroke.width() >= .020 && ((color >> 16 & 255) + (color >> 8 & 255) + (color & 255)) >= 490;
             int coreRed = (color >> 16 & 255) * 4 / 5 + 51;
             int coreGreen = (color >> 8 & 255) * 4 / 5 + 51;
             int coreBlue = (color & 255) * 4 / 5 + 51;
             int coreColor = coreRed << 16 | coreGreen << 8 | coreBlue;
+            if(compact && stroke.width()<.022)continue;
+            Vec3 previous=null,edge=null;
             for (int i = 0; i < stroke.points().size() - 1 && i < revealed; i += stride) {
                 int end = Math.min(i + stride, stroke.points().size() - 1);
                 Vec3 a = stroke.points().get(i), b = stroke.points().get(end);
                 if (end > revealed) b = a.lerp(b, Math.max(0, (revealed - i) / (end - i)));
-                Vec3 near = transform(frame, stroke.group(), a, camera);
-                Vec3 far = transform(frame, stroke.group(), b, camera);
-                tube(body, near, far, stroke.width() * frame.scale(), stroke.color(), frame.alpha() * .82f);
-                // Share the pigment's depth sorting so a rear accent cannot shine through a front panel.
-                if (lit) tube(body, near, far, stroke.width() * frame.scale() * .24, coreColor, frame.alpha() * .65f);
+                Vec3 near = previous!=null ? previous : transform(frame, stroke.group(), a, origin, vertical);
+                Vec3 far = transform(frame, stroke.group(), b, origin, vertical);
+                previous=far;
+                double radius=stroke.width()*frame.scale();
+                if(spirit){
+                    double u=(i+end)*.5/(stroke.points().size()-1);
+                    double taper=Math.sin(Math.PI*u);
+                    double wave=Math.cos((guardian?frame.motion()*9:frame.age()*.52)-a.z*3.2+stroke.group()*.67);
+                    double w=radius*(compact?.86:guardian && !lit?.43:.64)*(.11+.89*taper);
+                    if(!compact && !guardian && a.z<-.65){
+                        double drift=WarriorLineMotifs.smooth((-a.z-.65)/2.3);
+                        double vapor=frame.age()*.32+stroke.group()*.81-a.z*2;
+                        Vec3 driftAxis=vertical.scale(Math.sin(vapor)).add(frame.side().scale(Math.cos(vapor)));
+                        Vec3 plume=driftAxis.scale(drift*frame.scale()*.085);
+                        strip(body,near.add(plume),far.add(plume),w*1.7,tint,
+                                (float)(frame.alpha()*.22*drift*taper));
+                    }
+                    float energy=(float)(frame.alpha()*(.72+.19*wave)*(.22+.78*taper));
+                    // Carry the last cross-section into the next segment so curves stay unbroken.
+                    Vec3 normal=near.cross(far).normalize();
+                    if(edge!=null && edge.dot(normal)<0)normal=normal.scale(-1);
+                    double endTaper=Math.sin(Math.PI*end/(stroke.points().size()-1));
+                    Vec3 next=normal.scale(radius*(compact?1.5:guardian && !lit?1.82:2.65)*endTaper);
+                    if(edge==null)edge=Vec3.ZERO;
+                    mist(body,near,far,edge,next,tint,energy*(compact?.88f:guardian && !lit?.41f:.56f));
+                    edge=next;
+                    if(guardian && !lit)strip(body,near,far,w*.56,color,energy*.71f);
+                    else if(!compact || lit)strip(body,near,far,w*.42,lit?0xfff9e6:coreColor,energy*.98f);
+                    continue;
+                }
+                // Thin lines and emissive cores need only one camera-facing quad.
+                if (distance>12 || radius<.024)
+                    strip(body,near,far,radius,stroke.color(),frame.alpha()*.82f);
+                else tube(body,near,far,radius,stroke.color(),frame.alpha()*.82f);
+                if (lit) strip(body,near,far,radius*.24,coreColor,frame.alpha()*.65f);
             }
         }
     }
@@ -211,17 +301,73 @@ public final class WarriorLineMotifRenderer {
                 entity.getPosition(partial), forward, new Vec3(forward.z, 0, -forward.x));
     }
 
-    private static Vec3 transform(Frame frame, int group, Vec3 point, Vec3 camera) {
-        var local = WarriorLineMotifs.pose(frame.motif(), group, point, frame.motion()).scale(frame.scale());
-        return frame.origin().subtract(camera).add(frame.side().scale(local.x)).add(0, local.y, 0).add(frame.forward().scale(local.z));
+    private static Vec3 transform(Frame frame, int group, Vec3 point, Vec3 origin, Vec3 vertical) {
+        var local = (frame.age()>=0
+                ? WarriorLineMotifs.flightPose(frame.motif(),group,point,frame.age(),frame.arrow())
+                : WarriorLineMotifs.pose(frame.motif(), group, point, frame.motion())).scale(frame.scale());
+        var u=frame.side();
+        var w=frame.forward();
+        return origin.add(u.x*local.x+vertical.x*local.y+w.x*local.z,
+                u.y*local.x+vertical.y*local.y+w.y*local.z,
+                u.z*local.x+vertical.z*local.y+w.z*local.z);
+    }
+
+    private static void mist(VertexConsumer out,Vec3 a,Vec3 b,Vec3 start,Vec3 end,int color,float alpha){
+        // Two halves share a bright spine. Interpolation fades to zero at both margins.
+        vertex(out,a.add(start),color,0,1);
+        vertex(out,b.add(end),color,0,1);
+        vertex(out,b,color,alpha,1);
+        vertex(out,a,color,alpha,1);
+        vertex(out,a,color,alpha,1);
+        vertex(out,b,color,alpha,1);
+        vertex(out,b.subtract(end),color,0,1);
+        vertex(out,a.subtract(start),color,0,1);
+    }
+
+    // Broken streams peel off the shoulders. Only two short strips, no duplicate meshes.
+    private static void wisps(VertexConsumer out, Frame frame, Vec3 origin, Vec3 up, int tint) {
+        double age=frame.age(), size=frame.scale();
+        double flare=frame.arrow()?.48:1-WarriorLineMotifs.smooth(Math.abs(age-13)/5);
+        for(int sign=-1;sign<=1;sign+=2) {
+            Vec3 last=null;
+            for(int i=0;i<=12;i++) {
+                double t=i/12., phase=age*.32-t*4.6+sign*.6;
+                double spread=.24+.32*t+.17*flare;
+                Vec3 next=origin.add(frame.forward().scale(size*(.12-1.95*t)))
+                        .add(frame.side().scale(sign*size*spread*(1+.28*Math.cos(phase))))
+                        .add(up.scale(size*(.14+.32*Math.sin(phase)+.16*t*t)));
+                if(last!=null){
+                    double pulse=.5+.5*Math.cos(phase*2.1);
+                    double taper=Math.sin(Math.PI*(t-1./24));
+                    double width=size*.014*taper*(.6+pulse+flare);
+                    strip(out,last,next,width*2.6,tint,frame.alpha()*.13f);
+                    strip(out,last,next,width,pulse>.85?0xfff4dc:tint,
+                            (float)(frame.alpha()*(.22+.47*pulse)*taper));
+                    if (i > 1 && i < 11 && (i + sign) % 3 == 0) {
+                        Vec3 spark = next.add(up.scale(Math.sin(phase*1.7)*size*.055));
+                        strip(out,next,spark,width*.72,0xfff6d0,(float)(frame.alpha()*.28*pulse));
+                    }
+                }
+                last=next;
+            }
+        }
+    }
+
+    static void strip(VertexConsumer out, Vec3 a, Vec3 b, double radius, int color, float alpha) {
+        Vec3 n=a.cross(b);
+        double length=n.lengthSqr();
+        if (length<1e-14) return;
+        Vec3 offset=n.scale(radius/Math.sqrt(length));
+        quad(out,a.add(offset),b.add(offset),b.subtract(offset),a.subtract(offset),color,alpha,.86f);
     }
 
     private static void tube(VertexConsumer out, Vec3 a, Vec3 b, double radius, int color, float alpha) {
         var direction = b.subtract(a);
         if (direction.lengthSqr() < 1e-10) return;
-        var axis = Math.abs(direction.normalize().y) > .93 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
+        var unit = direction.normalize();
+        var axis = Math.abs(unit.y) > .93 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
         var u = direction.cross(axis).normalize().scale(radius);
-        var v = direction.normalize().cross(u).normalize().scale(radius);
+        var v = unit.cross(u);
         Vec3 a0 = a.add(u), a1 = a.add(v), a2 = a.subtract(u), a3 = a.subtract(v);
         Vec3 b0 = b.add(u), b1 = b.add(v), b2 = b.subtract(u), b3 = b.subtract(v);
         quad(out, a0, b0, b1, a1, color, alpha, 1);

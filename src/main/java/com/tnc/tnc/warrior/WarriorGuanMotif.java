@@ -26,6 +26,92 @@ public final class WarriorGuanMotif {
         return b.build();
     }
 
+    // The apparition keeps the sculpted face in shadow. Only a few ridges catch light.
+    // Garment panels fade into separate airborne brush strokes below the belt.
+    static WarriorLineMotifs.Model apparition(WarriorLineMotifs.Model original) {
+        var pen=new Builder();
+        for(var f:original.plates()){
+            var p=f.points();
+            double x=0,y=0,z=0;
+            for(var v:p){x+=v.x;y+=v.y;z+=v.z;}
+            x/=p.size(); y/=p.size(); z/=p.size();
+            boolean hair=f.color()==HAIR || f.color()==INK || f.color()==0x293534 || f.color()==0x3C4747;
+            boolean beard=hair && y<3.22 && z>.28;
+            boolean face=y>=2.96 && y<3.56 && Math.abs(x)<.32 && f.group()==0;
+            int group=beard?3:f.group();
+            double alpha=face?.88:hair?.79:f.group()==1?.47:y>2.32?.58:.33;
+            if(y<1.72 && group==0)continue;
+            int pigment=hair?0x061a20:f.color();
+            if(!hair && face && z>.25) pigment=x<0?0x8d3930:0xb84e35;
+            double[] coords=new double[p.size()*3];int i=0;
+            for(var v:p){coords[i++]=v.x;coords[i++]=v.y;coords[i++]=v.z;}
+            pen.plate(group,pigment,alpha,coords);
+        }
+        for(var line:original.strokes()){
+            var first=line.points().get(0);
+            if(first.y<1.72 && line.group()==0)continue;
+            if(first.y>3 && Math.abs(first.x)<.31 && first.z>.28 && first.y<3.51)continue;
+            var pts=line.points().stream().map(v->p(v.x,v.y,v.z)).toArray(P[]::new);
+            int pigment=line.group()==1 && line.color()==KEEN?0xfff6dd:
+                    line.color()==GOLD?0xc39552:line.color()==INK?0x152127:0x68cdae;
+            line(pen,line.group(),line.width()*1.14,pigment,pts);
+        }
+        int jade=0x48c6a2, deep=0x177d73, gold=0xfff6dd;
+        for(int s:new int[]{-1,1}){
+            // Raised outer brow, hooded eye, projecting cheek and split moustache.
+            curve(pen,0,.039,0x100f15,p(s*.026,3.351,.49),p(s*.13,3.397,.47),
+                    p(s*.221,3.414,.419),p(s*.31,3.478,.302));
+            curve(pen,0,.016,gold,p(s*.052,3.306,.491),p(s*.123,3.32,.476),
+                    p(s*.193,3.336,.444),p(s*.265,3.372,.381));
+            curve(pen,0,.012,0xeb9360,p(s*.087,3.245,.468),p(s*.209,3.269,.414),p(s*.271,3.308,.36));
+            curve(pen,0,.026,0x08181c,p(s*.004,3.146,.51),p(s*.114,3.142,.48),
+                    p(s*.233,3.069,.42),p(s*.303,3.071,.317));
+            curve(pen,0,.018,0x9cdbbd,p(s*.26,3.54,.23),p(s*.323,3.707,.13),p(-.08,3.867,-.085));
+            curve(pen,0,.024,gold,p(0,3.558,.38),p(s*.058,3.62,.37),p(0,3.706,.34));
+            // Layered floating pauldrons with a swept point and a cloud-hook edge.
+            for(int j=0;j<3;j++){
+                double h=2.9-j*.135,u=.96+.068*j;
+                tri(pen,0,0x153e42,p(s*.4,h,.21),p(s*u,h+.04,.06),p(s*.81,h-.21,.17));
+                curve(pen,0,.026,j==0?0xf2c376:jade,p(s*.32,h-.01,.23),p(s*.61,h+.057,.26),
+                        p(s*.86,h,.18),p(s*u,h+.07,.06));
+                curve(pen,0,.016,0xb38f59,p(s*u,h+.06,.06),p(s*.83,h-.15,.19),p(s*.69,h-.17,.25));
+            }
+            curve(pen,0,.032,deep,p(s*.49,2.76,.21),p(s*.36,2.43,.32),p(-s*.06,1.86,.41));
+        }
+        curve(pen,0,.013,0xffab75,p(-.018,3.352,.487),p(-.052,3.207,.534),p(.019,3.18,.52));
+        // Beard strands comb together at the chin and separate in a crosswind.
+        for(int j=-4;j<=4;j++){
+            double x=j*.048, end=1.75+.145*Math.abs(j);
+            curve(pen,3,j%3==0?.021:.012,j%3==0?0x629c8d:0x296157,
+                    p(x,3.066,.479),p(x*1.14,2.823,.54),p(x-.067,2.49,.56),
+                    p(x*.75-.19,end+.24,.5),p(x*.74-.53,end,.36));
+        }
+        // Asymmetric folds blow off the silhouette, leaving the lower figure open.
+        for(int j=0;j<7;j++){
+            double x=-.49+.163*j, h=.17+.095*j;
+            curve(pen,2,.065+.012*(j%3),j%2==0?deep:jade,p(x,1.795,.27),
+                    p(x*1.18-.08,1.36,.38),p(x*1.39-.42,h+.37,.18),
+                    p(x*1.65-1.17,h,-.31),p(x*1.51-1.78,h+.27,-.65));
+        }
+        for(int i=0;i<4;i++){
+            double h=2.83-i*.16;
+            curve(pen,2,.08-i*.012,i%2==0?jade:deep,p(-.44,h,-.06),p(-1.08,h-.06,-.22),
+                    p(-1.75,h+.21-i*.09,-.49),p(-2.36,h-.09-i*.21,-.83),p(-2.62+i*.21,h-.52-i*.31,-.72));
+        }
+        curve(pen,2,.039,jade,p(-.22,3.62,-.11),p(-.83,3.56,-.25),p(-1.24,3.79,-.51),p(-1.91,3.61,-.83));
+        curve(pen,2,.021,0xe09345,p(-.45,1.89,.14),p(-1.17,1.47,.15),p(-1.89,1.71,-.06),p(-2.57,1.32,-.37));
+        // A broken moon behind the crown, interrupted before the weapon and face.
+        for(int i=0;i<3;i++){
+            P[] arc=new P[20];
+            for(int j=0;j<20;j++){
+                double a=.15+i*.93+j*.041,r=1.011+.032*i;
+                arc[j]=p(Math.cos(a)*r,3.08+r*Math.sin(a),-.56);
+            }
+            line(pen,0,.013,0xe3b265,arc);
+        }
+        return pen.build();
+    }
+
     private static void robe(Builder b) {
         // The diagonal hem is lost into the apparition; there are no outlined empty boots.
         P collar = p(-.06, 2.99, .12), waist = p(.06, 1.78, .29);

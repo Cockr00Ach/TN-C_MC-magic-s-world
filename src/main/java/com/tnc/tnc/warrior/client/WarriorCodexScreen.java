@@ -243,7 +243,7 @@ public final class WarriorCodexScreen extends Screen {
         String prefix = entry.id().equals(selectedId) ? "▶ " : "";
         // 连招条目把顺序直接摆在行上：玩家一眼就能看到"这招要按哪几下"
         WarriorSkill combo = WarriorCombos.byCodexId(entry.id());
-        String label = combo == null ? entryName(entry) : WarriorUnifiedSlots.purpose(combo.slot())+" · "+(combo.slot()==1?"右键":combo.compactLabel());
+        String label = combo == null ? entryName(entry) : WarriorUnifiedSlots.purpose(combo.slot())+" · "+(combo.slot()==1?"右键":combo.compactLabel().replace("Z","左键"));
         return prefix + label + (entry.implemented() ? "" : " · 规划");
     }
 
@@ -359,7 +359,7 @@ public final class WarriorCodexScreen extends Screen {
         if (!progress().enrolled() || !WarriorWeaponRanks.allowsUltimate(rank, progress().points())) {
             return "奥义锁定 · " + u.name();
         }
-        return "已开放奥义 · "+u.name()+" · "+u.keys().toUpperCase(java.util.Locale.ROOT);
+        return "已开放奥义 · "+u.name()+" · "+WarriorComboClient.inputLabel(u.keys());
     }
     private void drawGuide(GuiGraphics g,int left,int top,int panelW){
         var branch = heldBranch();
@@ -372,12 +372,12 @@ public final class WarriorCodexScreen extends Screen {
             held,
             "统一槽位：主攻 → 振刀 → 破振刀",
             "1 级可用前三招，武器每升一级多开一个槽位",
-            "主攻：ZZZ，也可连续三次左键；QZE 仍可用",
+            "连续三次左键触发主攻，也可按 Q → 左键 → E",
             "振刀：按住右键，成功无冷却，失败冷却5秒",
-            "破振刀：E Q Z，命中破开架势并打断",
+            "破振刀按 E → Q → 左键，命中打断架势",
             "连招1起：查看各武器条目中的输入与效果",
-            "短按 Q 左斩、短按 E 右斩、Z／左键横斩",
-            "长按 Q 半秒蓄力，松手攻击；受击中断",
+            "近战轻点 Q 左斩、E 右斩、左键横斩",
+            "近战长按 Q 蓄力。弓长按 Q 贯风、E 散华、左键震荡",
             "近战蓄力逐渐放大，最大八倍，收招后缩回",
             "剑竖起重劈；刀横断；枪突刺；锤震地",
             "Ctrl 闪避免伤0.4秒，冷却2秒；大招结束后7秒免冷却",
@@ -507,7 +507,7 @@ public final class WarriorCodexScreen extends Screen {
             combo=WarriorComboClient.heldVariant(combo);
             lines.add(Component.literal("§7"+combo.finisherText()));
             lines.add(Component.literal("§b槽位 " + (combo.slot() + 1) + " / " + WarriorSkill.LOADOUT_SLOTS
-                    + " · " + WarriorUnifiedSlots.purpose(combo.slot()) + " · 输入 " + combo.sequenceLabel()
+                    + " · " + WarriorUnifiedSlots.purpose(combo.slot()) + " · 输入 " + combo.sequenceLabel().replace("Z","左键")
                     + " · 冷却 " + combo.cooldownSeconds() + " 秒"));
             if (combo.displaces()) {
                 lines.add(Component.literal("§7带位移 " + String.format(java.util.Locale.ROOT, "%.1f", combo.dash())

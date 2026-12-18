@@ -18,13 +18,22 @@ public final class WarriorAnimalMotifs {
     private static final Vec3 UP = p(0, 1, 0), DEPTH = p(0, 0, 1);
 
     /** The dragon face is authored in profile: +X nose, +Y up, +Z cheek. */
-    private record Ink(WarriorLineMotifs.Builder pen, int group, boolean dragonHead) {
+    private record Ink(WarriorLineMotifs.Builder pen, int group, boolean dragonHead, boolean axialHead) {
+        Ink(WarriorLineMotifs.Builder pen, int group, boolean dragonHead) {
+            this(pen, group, dragonHead, false);
+        }
         private double[] coordinates(Vec3... points) {
             double[] xyz = new double[3 * points.length];
             int i = 0;
             for (var v : points) {
                 // Compress the muzzle along its axis while retaining the fan of whiskers.
                 double axial = v.x > .4 ? .29 + (v.x - .4) * .55 : .725 * v.x;
+                if (axialHead) {
+                    xyz[i++] = -.88 * v.z;
+                    xyz[i++] = 1.23 + .87 * v.y;
+                    xyz[i++] = axial;
+                    continue;
+                }
                 xyz[i++] = dragonHead ? .17 + .940 * axial + .342 * .88 * v.z : v.x;
                 xyz[i++] = dragonHead ? 1.23 + .87 * v.y : v.y;
                 xyz[i++] = dragonHead ? 1.36 - .342 * axial + .940 * .88 * v.z : v.z;
@@ -92,13 +101,15 @@ public final class WarriorAnimalMotifs {
         return points;
     }
 
-    public static WarriorLineMotifs.Model dragon() {
+    public static WarriorLineMotifs.Model dragon() { return dragon(false); }
+
+    static WarriorLineMotifs.Model dragon(boolean flying) {
         var b = new WarriorLineMotifs.Builder();
         var body = new Ink(b, 0, false);
-        var head = new Ink(b, 1, true);
+        var head = new Ink(b, 1, true, flying);
         // A pointed tail makes one open reverse bend. The neck leaves the floor
         // before reaching the jaw; its silhouette stays clear of the hind coil.
-        var rings = carve(body, UP, new int[]{0x489C85, 0x235955, INK, 0x387F72}, .77,
+        Section[] spine = {
                 section(-.66,.115,-1.39,.032,.022), section(.15,.13,-1.65,.085,.05),
                 section(.98,.18,-1.61,.13,.09), section(1.65,.24,-1.23,.18,.128),
                 section(1.70,.26,-.58,.22,.145), section(1.13,.295,-.09,.25,.17),
@@ -106,7 +117,12 @@ public final class WarriorAnimalMotifs {
                 section(-1.36,.44,-.03,.25,.19), section(-1.56,.54,.50,.27,.20),
                 section(-1.39,.66,1.05,.29,.23), section(-.94,.78,1.42,.27,.23),
                 section(-.52,.92,1.49,.24,.22), section(-.22,1.14,1.42,.23,.22),
-                section(.22,1.27,1.34,.23,.21));
+                section(.22,1.27,1.34,.23,.21)};
+        if (flying) {
+            for (int i=0;i<spine.length;i++)
+                spine[i]=section(0,1.23,(i-14)*.34,spine[i].width,spine[i].height);
+        }
+        var rings = carve(body, UP, new int[]{0x489C85, 0x235955, INK, 0x387F72}, .77, spine);
         body.brush(.021, CELADON, rail(rings,0));
         body.brush(.014, 0x5BAFA2, rail(rings,3));
         // Back spines alternate with small engraved crescent scales; no wire hoops.
@@ -152,8 +168,15 @@ public final class WarriorAnimalMotifs {
                 }
             }
         }
-        foreleg(body,p(-1.29,.63,.95),p(-1.71,.44,.91),p(-1.68,.22,1.18),-1);
-        foreleg(body,p(-.58,.92,1.48),p(-.52,.62,1.94),p(-.22,.37,2.02),1);
+        if (flying) {
+            for (int side : new int[]{-1,1}) {
+                foreleg(body,p(side*.18,1.19,-.71),p(side*.51,.99,-1.15),p(side*.65,.81,-.83),side);
+                foreleg(body,p(side*.16,1.18,-2.68),p(side*.39,.98,-2.91),p(side*.44,.87,-3.25),side);
+            }
+        } else {
+            foreleg(body,p(-1.29,.63,.95),p(-1.71,.44,.91),p(-1.68,.22,1.18),-1);
+            foreleg(body,p(-.58,.92,1.48),p(-.52,.62,1.94),p(-.22,.37,2.02),1);
+        }
 
         // The upper and lower jaws are separate volumes. The background remains
         // visible between the fangs even when viewed from the side.

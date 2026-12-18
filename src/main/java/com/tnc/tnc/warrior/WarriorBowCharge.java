@@ -34,7 +34,8 @@ public final class WarriorBowCharge {
     private static final Map<UUID,Long> NEXT_SHOT=new HashMap<>();
     public static boolean input(ServerPlayer p,WarriorMove move,int mode){
         var id=p.getUUID();
-        boolean immediate=mode==WarriorComboInputPacket.CHARGE_START && move==WarriorMove.HORIZONTAL;
+        var family=WarriorWeapons.family(p.getMainHandItem());
+        boolean immediate=mode==WarriorComboInputPacket.CHARGE_START && BowChargeRules.accepts(family,move);
         if(immediate){cancel(p);INTERRUPTED.remove(id);}
         if(INTERRUPTED.contains(id)){
             if(mode==WarriorComboInputPacket.TAP){INTERRUPTED.remove(id);return false;}
@@ -43,7 +44,7 @@ public final class WarriorBowCharge {
         }
         var charge=ACTIVE.get(id);
         if(charge!=null){
-            if(move==charge.move && mode==WarriorComboInputPacket.TAP){ACTIVE.remove(id);p.stopUsingItem();WarriorAnimationPacket.cancel(p);return false;}
+            if(move==charge.move && mode==WarriorComboInputPacket.TAP){ACTIVE.remove(id);if(charge.activated){p.stopUsingItem();WarriorAnimationPacket.cancel(p);}return false;}
             if(!valid(p,charge)){cancel(p);if(mode==WarriorComboInputPacket.TAP){INTERRUPTED.remove(id);return false;}return true;}
             if(move!=charge.move){if(mode==WarriorComboInputPacket.TAP){cancel(p);INTERRUPTED.remove(id);return false;}return true;}
             if(mode==WarriorComboInputPacket.HOLD && !charge.activated){activate(p,charge);return true;}
@@ -56,9 +57,7 @@ public final class WarriorBowCharge {
             }
             return true;
         }
-        var family=WarriorWeapons.family(p.getMainHandItem());
-        if((mode!=WarriorComboInputPacket.HOLD && !immediate) || family==null || move!=WarriorMove.HORIZONTAL)return false;
-        if(move==WarriorMove.RIGHT && WarriorComboService.state(p.getUUID()).tracker.moves().equals(WarriorMove.parse("eqe")))return false;
+        if((mode!=WarriorComboInputPacket.HOLD && !immediate) || !BowChargeRules.accepts(family,move))return false;
         long now=p.serverLevel().getGameTime();
         if(!WarriorComboService.eligible(p)||now<NEXT_SHOT.getOrDefault(id,0L)||(family==WarriorWeaponFamily.BOW&&!WarriorComboService.hasAmmo(p))||WarriorComboService.state(id).interruptedUntil>WarriorComboService.gameTime(p))return true;
         var created=new Charge(p,move,immediate);ACTIVE.put(id,created);
@@ -70,6 +69,13 @@ public final class WarriorBowCharge {
         if(e.getEntity() instanceof ServerPlayer p && e.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND
                 && !p.isShiftKeyDown() && WarriorComboService.eligible(p) && WarriorWeapons.family(p.getMainHandItem())!=null){
             e.setCancellationResult(net.minecraft.world.InteractionResult.CONSUME);e.setCanceled(true);
+        }
+    }
+    // A vanilla use-key release can arrive while the draw is owned by Q, E or attack.
+    @SubscribeEvent public static void vanillaLoose(net.minecraftforge.event.entity.player.ArrowLooseEvent event){
+        if(event.getEntity() instanceof ServerPlayer p){
+            var charge=ACTIVE.get(p.getUUID());
+            if(charge!=null && charge.family==WarriorWeaponFamily.BOW && charge.bow==event.getBow())event.setCanceled(true);
         }
     }
     private static void activate(ServerPlayer p,Charge c){
@@ -156,7 +162,7 @@ public final class WarriorBowCharge {
             Vec3 velocity=tip.subtract(from).scale(.16);
             p.serverLevel().sendParticles(dust,from.x,from.y,from.z,0,velocity.x,velocity.y,velocity.z,1);
         }
-        if(c.move==WarriorMove.HORIZONTAL)p.displayClientMessage(Component.literal(String.format(java.util.Locale.ROOT,"蓄力 %.1f 秒 · %.1f× · 松手攻击／受击中断",(now-c.start)/20.0,WeaponChargeRules.multiplier(now-c.start))),true);
+        if(c.move==WarriorMove.HORIZONTAL)p.displayClientMessage(Component.literal(String.format(java.util.Locale.ROOT,"震荡箭 · 蓄力 %.1f 秒 · %.1f× · 松手攻击／受击中断",(now-c.start)/20.0,WeaponChargeRules.multiplier(now-c.start))),true);
         else p.displayClientMessage(Component.literal(BowChargeRules.name(c.move)+" · 蓄力 "+Math.round(power*100)+"% · 松手发射"),true);
     }
     @SubscribeEvent public static void impact(ProjectileImpactEvent event){

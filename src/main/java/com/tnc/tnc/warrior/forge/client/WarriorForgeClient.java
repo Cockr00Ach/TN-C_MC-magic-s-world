@@ -274,7 +274,8 @@ public final class WarriorForgeClient {
                     || s.stage == ForgeSession.Stage.SHAPING && (s.handForged || s.heat >= 650) && s.strokes < s.limit();
             case BATH -> be.water > 0 && (!s.quenched || ForgeClientClock.held(be) > 0);
         };
-        int height = live ? 63 : 44;
+        boolean showPearl = live && be.kind() == WarriorForgeBlock.Kind.HEARTH;
+        int height = showPearl ? 87 : live ? 63 : 44;
         int width = Math.min(sw - 12, live ? 238 : 218);
         if (width < 64) return;
         int x = (sw - width) / 2, y = sh - 80 - height;
@@ -284,6 +285,16 @@ public final class WarriorForgeClient {
         frame(g, x, y, width, height, accent);
         int left = x + 9, right = x + width - 9, top = y + 5;
         int limit = s == null ? ForgeSession.STANDARD_STRIKES : s.handForged && s.strokes == 0 && mc.player.getMainHandItem().is(WarriorForgeContent.FINE_HAMMER) ? ForgeSession.FINE_STRIKES : s.limit();
+        if (showPearl) {
+            int slotY = y + 64;
+            g.fill(left,slotY,left+19,slotY+19,s.canInfuse()?BRASS:STEEL);
+            g.fill(left+1,slotY+1,left+18,slotY+18,0xff151924);
+            if (s.spirit != null) g.renderItem(new net.minecraft.world.item.ItemStack(s.spirit.pearl),left+2,slotY+2);
+            else if (s.canInfuse()) g.drawString(mc.font,"+",left+7,slotY+6,BRASS,false);
+            String status = s.spirit != null ? "已融入 · "+s.spirit.title+"  1/1"
+                    : s.canInfuse() ? "初火低于"+ForgeSession.FULL_RED+"°持珠右键" : "已封槽 · 不可补珠";
+            text(g,"特殊材料  "+status,left+24,right,slotY+5,s.spirit!=null?AQUA:TEXT);
+        }
         String station = switch (be.kind()) { case HEARTH -> "赤膛炉"; case ANVIL -> "百锻砧"; case BATH -> "淬锋槽"; case BELLOWS -> "鼓风箱"; case PRESS -> "最终装配座"; };
         String work = s == null ? station : s.title() + "  /  " + s.material.title;
         String phase = foreign ? "工位使用中" : s == null ? (stored > 0 ? "寄存 " + stored + " 件" : "待开工") : switch (be.kind()) {

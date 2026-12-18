@@ -5,7 +5,6 @@ import com.tnc.tnc.TNMod;
 import com.tnc.tnc.warrior.WarriorWavePacket;
 import com.tnc.tnc.warrior.WarriorAnimation;
 import com.tnc.tnc.warrior.WarriorCombos;
-import com.tnc.tnc.warrior.WarriorMove;
 import com.tnc.tnc.warrior.WarriorWeaponFamily;
 import com.tnc.tnc.warrior.WarriorWeapons;
 import java.util.ArrayList;
@@ -19,19 +18,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
-import org.lwjgl.glfw.GLFW;
 
 /** Solid, tapered crescent ribbons: no dust, smoke, sprites or particle settings dependency. */
 @Mod.EventBusSubscriber(modid = TNMod.MODID, value = Dist.CLIENT)
 public final class WarriorWaveRenderer {
     private record Visible(WarriorWavePacket packet,long receivedAt) {}
     private static final WeakHashMap<Player,WarriorAnimationClient.Active> RELEASED=new WeakHashMap<>();
-    private static long horizontalInput = -1000;
     private static final List<Visible> WAVES = new ArrayList<>();
     private static ClientLevel world;
     private static final net.minecraft.client.renderer.MultiBufferSource.BufferSource BUFFERS =
@@ -46,24 +42,10 @@ public final class WarriorWaveRenderer {
     }
     // Keyboard Z and attack clicks have the same network action. Only the independent Z
     // binding can safely add a particle; native / Better Combat clicks own their sweep.
-    @SubscribeEvent public static void key(InputEvent.Key e) {
-        var mc=Minecraft.getInstance();
-        if(mc.screen!=null || mc.level==null || e.getAction()!=GLFW.GLFW_PRESS)return;
-        if(mc.options.keyAttack.matches(e.getKey(),e.getScanCode()))horizontalInput=-1000;
-        else if(WarriorComboKeys.BOW_HORIZONTAL.matches(e.getKey(),e.getScanCode()))
-            horizontalInput=WarriorAnimationClient.clock();
-    }
-    @SubscribeEvent public static void mouse(InputEvent.MouseButton.Pre e) {
-        var mc=Minecraft.getInstance();
-        if(mc.screen!=null || mc.level==null || e.getAction()!=GLFW.GLFW_PRESS)return;
-        if(e.getButton()==GLFW.GLFW_MOUSE_BUTTON_LEFT || mc.options.keyAttack.matchesMouse(e.getButton()))horizontalInput=-1000;
-        else if(WarriorComboKeys.BOW_HORIZONTAL.matchesMouse(e.getButton()))
-            horizontalInput=WarriorAnimationClient.clock();
-    }
     @SubscribeEvent public static void tick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         var level = Minecraft.getInstance().level;
-        if (world != level) { WAVES.clear(); RELEASED.clear(); horizontalInput=-1000; world = level; }
+        if (world != level) { WAVES.clear(); RELEASED.clear(); world = level; }
         if(level==null || Minecraft.getInstance().isPaused())return;
         WAVES.removeIf(w -> level.getGameTime() - w.receivedAt() > w.packet().range() / w.packet().speed() + 1);
         var eye=Minecraft.getInstance().getCameraEntity();
@@ -89,19 +71,9 @@ public final class WarriorWaveRenderer {
     private static boolean independentCut(Player player,WarriorAnimationClient.Active active,WarriorWeaponFamily family){
         WarriorAnimation action=active.animation();
         if(action==WarriorAnimation.SLASH_LEFT || action==WarriorAnimation.SLASH_RIGHT)return true;
-        long delay=active.startTick()-horizontalInput;
-        boolean standaloneZ=player==Minecraft.getInstance().player && delay>=0 && delay<=10;
-        if(action==WarriorAnimation.SLASH_HORIZONTAL)return standaloneZ;
-        // Several skill IDs share an animation. If any matching sequence ends in a native
-        // attack, defer to it unless this client observed a separate horizontal binding.
-        boolean found=false;
-        for(var skill:WarriorCombos.forFamily(family)){
-            if(skill.animation()!=action)continue;
-            found=true;
-            var steps=skill.sequence();
-            if(steps.get(steps.size()-1)==WarriorMove.HORIZONTAL)return standaloneZ;
-        }
-        return found || standaloneZ;
+        if(action==WarriorAnimation.SLASH_HORIZONTAL)return true;
+        for(var skill:WarriorCombos.forFamily(family))if(skill.animation()==action)return true;
+        return false;
     }
     @SubscribeEvent public static void render(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER || WAVES.isEmpty()) return;

@@ -61,6 +61,7 @@ public final class WarriorPose {
     public static void apply(Player player, HumanoidModel<?> model) {
         if (WarriorGripArms.rendering()) return;
         var active=WarriorAnimationClient.active(player.getId());
+        float knee=kneeWeight(player);
         boolean seated=player.isPassenger();
         boolean customSeat=player.getVehicle() instanceof LandMount;
         boolean pair=com.tnc.tnc.bronze.BronzeTwinWeapon.active(player);
@@ -68,7 +69,11 @@ public final class WarriorPose {
                 && (active==null || active.animation()!=com.tnc.tnc.warrior.WarriorAnimation.ULTIMATE &&
                     com.tnc.tnc.warrior.WarriorActionCue.of(active.slot())==null);
         var carry=carryClip(player);
-        if(active==null && !customSeat && !pair && !reacting && carry==null)return;
+        var handling=active==null && !seated && !reacting?WarriorHandling.get(player):null;
+        if(knee<=0 && active==null && !customSeat && !pair && !reacting && carry==null && handling==null){
+            if(!seated && model instanceof PlayerModel<?> skin)staffCarry(player,skin);
+            return;
+        }
         var before=new BodyFrame(model);
         BASES.put(model,before);
         try {
@@ -76,6 +81,7 @@ public final class WarriorPose {
                 float overlay=active==null?1:1-active.weight(Minecraft.getInstance().getFrameTime());
                 applyCarry(player,model,carry,overlay);
             }
+            if(handling!=null)handleWeapon(player,model,handling);
             applyPose(player,model,active);
             if(reacting){
                 float age=player.hurtDuration-player.hurtTime+Minecraft.getInstance().getFrameTime();
@@ -91,7 +97,7 @@ public final class WarriorPose {
                 BodyFrame.set(model.rightLeg,before.rightLeg());
                 BodyFrame.set(model.leftLeg,before.leftLeg());
             }
-            if(active!=null || reacting || carry!=null) {
+            if(active!=null || reacting || carry!=null || handling!=null) {
                 // The seat fixes both legs in space. Allow the chest to pitch about the hip line.
                 if(seated) {
                     model.body.yRot=before.body().yRot;
@@ -104,6 +110,7 @@ public final class WarriorPose {
                         && (clip==null || !clip.moves("bladeAim"));
                 connectJoints(model,before.body(),seated,sharedShoulders);
             }
+            if(knee>0)kneel(model,knee);
         } finally {
             // Copy both combat and mounted poses to the skin layers after composing them.
             if (model instanceof PlayerModel<?> skin) {
@@ -118,6 +125,45 @@ public final class WarriorPose {
     }
 
     /** Carry the sockets about the hips while keeping the authored limb and blade directions. */
+    static float kneeWeight(Player p){
+        if(p==null || !p.isAlive() || p.isPassenger() || p.isSleeping() || p.isSwimming() || p.isFallFlying()
+                || p.isSpectator() || p.isVisuallyCrawling())return 0;
+        var mc=Minecraft.getInstance();
+        if(mc==null || mc.level==null || mc.level!=p.level())return 0;
+        var active=WarriorAnimationClient.active(p.getId());
+        if(active!=null && (active.animation()==com.tnc.tnc.warrior.WarriorAnimation.ULTIMATE
+                || active.animation()==com.tnc.tnc.warrior.WarriorAnimation.EVADE || active.slot()==1))return 0;
+        double now=mc.level.getGameTime()+mc.getFrameTime();
+        for(var boss:WarriorLineMotifRenderer.champions(mc.level)){
+            float weight=boss.kneeWeight(p.getId(),now);
+            if(weight>0 && boss.isAlive())return weight;
+        }
+        return 0;
+    }
+
+    private static void kneel(HumanoidModel<?> m,float w){
+        // The vanilla leg is a single rigid segment. Lower the hips while folding
+        // one shin back and planting the opposite foot ahead of the pelvis.
+        float bend=1.04f*w;
+        float drop=12*(1-(float)Math.cos(bend));
+        m.rightLeg.xRot+=(1.04f-m.rightLeg.xRot)*w;
+        m.leftLeg.xRot+=(-1.04f-m.leftLeg.xRot)*w;
+        m.rightLeg.y+=drop;
+        m.leftLeg.y+=drop;
+        m.body.xRot+=(.53f-m.body.xRot)*w;
+        m.head.xRot+=(.67f-m.head.xRot)*w;
+        m.body.y+=drop+1.6f*w;
+        m.head.y+=drop+1.6f*w;
+        m.head.z-=6*w;
+        m.body.z-=6*w;
+        for(var arm:new ModelPart[]{m.rightArm,m.leftArm}){
+            arm.y+=drop+1.6f*w;
+            arm.z-=5*w;
+            arm.xRot+=(-.52f-arm.xRot)*w;
+        }
+        m.leftArm.zRot-=.22f*w;
+    }
+
     private static void connectJoints(HumanoidModel<?> m,PartPose original,boolean seated,boolean sharedShoulders) {
         var body=m.body;
         if(body.xRot==original.xRot && body.yRot==original.yRot && body.zRot==original.zRot)return;
@@ -140,6 +186,29 @@ public final class WarriorPose {
             carry(m.leftLeg,hips,turn);
         }
     }
+    private static void staffCarry(Player p,PlayerModel<?> model){
+        boolean main=com.tnc.tnc.magic.RockMaul.wand(p.getMainHandItem());
+        boolean off=com.tnc.tnc.magic.RockMaul.wand(p.getOffhandItem());
+        if((!main && !off) || p.isUsingItem() || p.isFallFlying() || p.isVisuallySwimming()
+                || p.isSleeping() || p.isAutoSpinAttack() || p.isSpectator()
+                || model.rightArmPose.isTwoHanded() || model.leftArmPose.isTwoHanded()
+                || com.tnc.tnc.magic.compat.CombatCasting.current(p)!=null
+                || com.tnc.tnc.tavern.client.TavernOpeningScene.active())return;
+        boolean right=p.getMainArm()==HumanoidArm.RIGHT;
+        BASES.put(model,new BodyFrame(model));
+        if(right?main:off)staffArm(model.rightArm,model.rightSleeve,1,model.attackTime);
+        if(right?off:main)staffArm(model.leftArm,model.leftSleeve,-1,model.attackTime);
+    }
+
+    private static void staffArm(ModelPart arm,ModelPart sleeve,int side,float swing){
+        // The weapon points across the fist. Raise the forearm, retaining a small walking arc.
+        float blend=1-(float)Math.sin(Math.PI*swing);
+        arm.xRot+=blend*(-68*DEG+(arm.xRot+.31416f)*.13f-arm.xRot);
+        arm.yRot+=blend*(side*12*DEG-arm.yRot);
+        arm.zRot+=blend*(-side*2*DEG-arm.zRot*.86f);
+        sleeve.copyFrom(arm);
+    }
+
     private static void carry(ModelPart part,Vector3f pivot,Quaternionf turn) {
         var point=new Vector3f(part.x,part.y,part.z).sub(pivot).rotate(turn).add(pivot);
         part.setPos(point.x,point.y,point.z);
@@ -164,6 +233,42 @@ public final class WarriorPose {
         var id=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
         if(id==null || !id.getNamespace().equals("tnc"))return null;
         return WarriorComboAnimations.all().get(id.getPath()+"_signature_STAGGER");
+    }
+
+    private static void handleWeapon(Player player,HumanoidModel<?> model,WarriorHandling state) {
+        float partial=Minecraft.getInstance().getFrameTime();
+        var f=state.frame(partial);
+        boolean left=player.getMainArm()==HumanoidArm.LEFT;
+        float side=left?-1:1;
+        var main=left?model.leftArm:model.rightArm;
+        var support=left?model.rightArm:model.leftArm;
+        float lift=-f.lift()*2.9f-f.reach()*1.6f+f.pitch()*DEG*.32f;
+        float turn=side*(f.yaw()*DEG*.38f-f.inward()*1.2f);
+        main.xRot+=lift;
+        main.yRot+=turn;
+        main.zRot+=side*f.roll()*DEG*.45f;
+        if(player.getOffhandItem().isEmpty() && WarriorMartialClips.twoHanded(player.getMainHandItem())){
+            float release=state.release(partial);
+            support.xRot+=lift*(1-release)+release*.35f;
+            support.yRot+=turn*(1-release);
+            support.zRot-=side*.27f*release;
+            var flower=state.flower(partial);
+            if(flower!=StaffFlower.REST){
+                float pass=flower.pass();
+                support.xRot+=(-1.42f-support.xRot)*pass;
+                support.yRot+=(side*.22f-support.yRot)*pass;
+                main.xRot+=.28f*pass;
+                model.body.yRot+=side*flower.bank()*DEG*.38f;
+                model.body.zRot+=side*flower.rise()*.55f;
+            }
+        }
+        model.body.yRot+=turn*.46f;
+        model.body.xRot+=f.brace()*.095f;
+        model.body.zRot-=side*f.roll()*DEG*.09f;
+        if(player.onGround() && !player.isCrouching()){
+            model.rightLeg.xRot+=side*.09f*f.brace();
+            model.leftLeg.xRot-=side*.09f*f.brace();
+        }
     }
 
     private static void applyCarry(Player p,HumanoidModel<?> m,WarriorComboAnimations.Clip clip,float overlay) {
@@ -215,7 +320,7 @@ public final class WarriorPose {
         boolean leftHanded = player.getMainArm() == HumanoidArm.LEFT;
         float weight=active.weight(Minecraft.getInstance().getFrameTime());
         if (clip != null) {
-            boolean aiming=active.animation()==com.tnc.tnc.warrior.WarriorAnimation.BOW_CHARGE && player.isUsingItem();
+            boolean aiming=active.animation()==com.tnc.tnc.warrior.WarriorAnimation.BOW_CHARGE && (player.isUsingItem() || active.hold());
             var aimRight=aiming?model.rightArm.storePose():null;
             var aimLeft=aiming?model.leftArm.storePose():null;
             boolean meleeClip = clip.moves("chestTurn") || family != com.tnc.tnc.warrior.WarriorWeaponFamily.BOW && clip.moves("viewStrength");

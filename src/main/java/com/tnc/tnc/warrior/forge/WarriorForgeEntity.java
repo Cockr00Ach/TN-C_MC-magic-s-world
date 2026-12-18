@@ -190,6 +190,24 @@ public final class WarriorForgeEntity extends BlockEntity {
                     : "工件仍由原制作者操作");
             return;
         }
+        if (kind() == WarriorForgeBlock.Kind.HEARTH && !hand.isEmpty()) {
+            var pearl = ForgeSpirit.pearl(hand);
+            if (pearl != null) {
+                if (work.isEmpty() || session == null || !p.getUUID().equals(owner)) {
+                    tell(p,"请先投入自己的铁料，再放幻兽珠"); return;
+                }
+                if (!session.infuse(pearl)) {
+                    tell(p,session.spirit == null ? "初火已封 · 复热不能补珠" : "已融入" + session.spirit.title + " · 每坯限一珠");
+                    return;
+                }
+                hand.shrink(1);
+                changed();
+                sound(SoundEvents.AMETHYST_BLOCK_CHIME,.9f,1.2f);
+                ForgeQuest.INFUSE.award(p);
+                tell(p,pearl.title+"幻兽珠已熔入 · 取坯后继续锻造");
+                return;
+            }
+        }
         if (kind() == WarriorForgeBlock.Kind.BELLOWS) {
             var furnace = adjacentHearth();
             if (furnace == null || furnace.session == null) { tell(p,"先持铁料右键旁边的赤膛炉"); return; }
@@ -236,6 +254,7 @@ public final class WarriorForgeEntity extends BlockEntity {
                     tell(p, "风箱提温 · 热度 " + session.heat + " / 可锻650～850"); return;
                 }
                 if (!session.takeFromFire()) return;
+                if (!session.reheatingForQuench) ForgeQuest.DRAW.award(p);
                 if (session.handForged) {
                     if (session.reheatingForQuench) tell(p,"回炉取坯 · 保留火候 "+Math.round(session.heatScore)+" 分，送水槽重淬或直接装柄");
                     else ForgeResultBurst.heat(p,worldPosition,session.heatScore);
@@ -276,6 +295,7 @@ public final class WarriorForgeEntity extends BlockEntity {
                 session.handForged = true;
                 session.slow = slow;
                 work = billet;
+                ForgeQuest.FIRE.award(p);
                 changed(); sound(SoundEvents.FLINTANDSTEEL_USE, .7f, 1); tell(p, "铁坯已入炉 · 右键风箱压过300°，游标到亮芯时空手取坯");
                 return;
             }
@@ -297,6 +317,7 @@ public final class WarriorForgeEntity extends BlockEntity {
             if (hand.is(WarriorForgeContent.SWORD_GRIP) || hand.is(WarriorForgeContent.LONG_GRIP) || hand.is(WarriorForgeContent.MACE_GRIP)) {
                 assemblyDisplay = ItemStack.EMPTY;
                 work = hand.split(1); owner = p.getUUID(); changed();
+                ForgeQuest.GRIP.award(p);
                 sound(SoundEvents.WOOD_PLACE,.6f,.8f); tell(p,"柄件已夹稳，持淬好的坯子右键插入");
             } else tell(p,"先把工作台做好的柄放进底座");
             return;
@@ -314,6 +335,7 @@ public final class WarriorForgeEntity extends BlockEntity {
         job.assemble(ForgeSession.ASSEMBLY_IDEAL_TICKS,true);
         var result = item.getDefaultInstance().copyWithCount(1);
         ForgeWeaponData.finish(result,hand,job);
+        ForgeQuest.finished(p,job);
         ForgeResultBurst.assemble(p.serverLevel(),worldPosition,job);
         hand.shrink(1);
         session = job; work = result;
@@ -342,6 +364,8 @@ public final class WarriorForgeEntity extends BlockEntity {
             tell(p,"淬火坯已回炉。空手夹出，送回水槽。成功出水后换上新附魔。");
         if (kind() == WarriorForgeBlock.Kind.HEARTH && s.stage == ForgeSession.Stage.SHAPING) s.reheat();
         work = billet.copyWithCount(1); billet.shrink(1); owner = p.getUUID(); session = s;
+        if (kind() == WarriorForgeBlock.Kind.ANVIL && s.stage == ForgeSession.Stage.SHAPING)
+            ForgeQuest.ANVIL.award(p);
         changed(); sound(SoundEvents.ANVIL_PLACE, .6f, .8f); return true;
     }
 
@@ -389,6 +413,8 @@ public final class WarriorForgeEntity extends BlockEntity {
             double score = session.handForged ? session.strikeAt(impactU,heldTicks) : session.strike(zone, heldTicks);
             if (score < 0) { tell(p, !session.handForged && session.heat < 650 ? "金属太冷，取回坯料到赤膛炉复热" : "让锤头回位。锤数用完后空手取坯。"); return; }
             lastImpact = level.getGameTime(); impactZone = zone; impactScore = score;
+            if (session.strokes == 1) ForgeQuest.STRIKE.award(p);
+            if (session.strokes == session.limit()) ForgeQuest.SHAPE.award(p);
             impactHeavy = heldTicks >= session.heavyThresholdTicks();
             p.swing(InteractionHand.MAIN_HAND, true);
             strikeFeedback((ServerLevel) level, zone, score);
@@ -407,6 +433,7 @@ public final class WarriorForgeEntity extends BlockEntity {
             }
             tell(p, (score >= 90 ? "压实！" : "落锤 " + Math.round(score) + "分") + " · " + session.strokes + "/12 · " + (session.strokes == 12 ? "定形完成：可潜行持锤修偏，空手取去淬火" : hint())); changed();
         } else if (kind() == WarriorForgeBlock.Kind.BATH && finishBath(heldTicks)) {
+            ForgeQuest.QUENCH.award(p);
             lastLift = level.getGameTime(); liftTicks = Math.min(72000, Math.max(0, heldTicks));
             if (session.handForged) {
                 ForgeWeaponData.rollFreshQuench(work,session,level.random);
@@ -442,6 +469,7 @@ public final class WarriorForgeEntity extends BlockEntity {
             }
             if (!p.isCreative()) p.getInventory().getItem(slot).shrink(1);
             var result = item.getDefaultInstance().copyWithCount(1); ForgeWeaponData.finish(result, work, session);
+            ForgeQuest.finished(p,session);
             work = result;
             if (session.quality() == ForgeQuality.PRIMORDIAL) divineAt = level.getGameTime();
             changed();

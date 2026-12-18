@@ -30,6 +30,8 @@ public final class ForgeJobData {
         for (int i = 0; i < 3; i++) t.putDouble("Deviation" + i, s.deviation[i]);
         t.putBoolean("Burned", s.burned); t.putBoolean("Cracked", s.cracked);
         t.putBoolean("Quenched", s.quenched); t.putBoolean("Slow", s.slow);
+        if (s.sealed || s.heat >= ForgeSession.FULL_RED) t.putBoolean("SpiritSealed",true);
+        if (s.spirit != null) t.putString("Spirit", s.spirit.id);
         return t;
     }
 
@@ -64,6 +66,9 @@ public final class ForgeJobData {
             for (int i = 0; i < 3; i++) s.deviation[i] = ForgeQuality.clamp(t.getDouble("Deviation" + i));
             s.burned = t.getBoolean("Burned"); s.cracked = t.getBoolean("Cracked");
             s.quenched = t.getBoolean("Quenched"); s.slow = t.getBoolean("Slow");
+            s.spirit = ForgeSpirit.read(t);
+            s.sealed = t.getBoolean("SpiritSealed") || s.heat >= ForgeSession.FULL_RED
+                    || s.stage != ForgeSession.Stage.HEATING || s.reheatingForQuench;
             return s;
         } catch (IllegalArgumentException e) { return null; }
     }

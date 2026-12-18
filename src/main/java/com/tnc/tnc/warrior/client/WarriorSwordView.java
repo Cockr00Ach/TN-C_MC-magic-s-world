@@ -131,7 +131,8 @@ public final class WarriorSwordView {
             case "hammer" -> pixels(7.55,7.55,8);
             case "stone_anvil_maul" -> pixels(7.85,7.85,8);
             case "bronze_spear" -> pixels(8,2.2,8);
-            case "spear", "wind_relic_spear" -> binding.add(0,0,5.7/16);
+            case "spear" -> binding.add(0,0,5.7/16);
+            case "wind_relic_spear" -> binding.add(0,0,6.6/16);
             case "sky_halberd", "fangtian_ji", "red_tassel_spear", "qimei_staff", "militia_spear",
                     "silver_hook_spear", "coiled_dragon_spear", "bronze_ge_halberd",
                     "single_crescent_halberd", "black_iron_halberd" -> binding.add(0,0,4.4/16);

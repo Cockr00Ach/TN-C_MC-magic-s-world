@@ -35,6 +35,19 @@ public final class ForgeSession {
     public final int[] worked = new int[8];
     public float firePhase;
     public int enchantCount;
+    public static final int FULL_RED = 860;
+    public ForgeSpirit spirit;
+    boolean sealed;
+
+    public boolean canInfuse() {
+        return stage == Stage.HEATING && !reheatingForQuench && !sealed && heat < FULL_RED && spirit == null;
+    }
+
+    public boolean infuse(ForgeSpirit pearl) {
+        if (pearl == null || !canInfuse()) return false;
+        spirit = pearl;
+        return true;
+    }
 
     public float fireCursor() { return 1 - Math.abs(firePhase - 1); }
     /** Predict the same next ticks as the hearth between its authoritative network samples. */
@@ -127,11 +140,13 @@ public final class ForgeSession {
     public void tick() {
         activeTicks++;
         if (stage == Stage.HEATING) {
+            sealed |= heat >= FULL_RED;
             if (!reheatingForQuench) heatingTicks++;
             if (handForged) {
                 heat = nextFireHeat(heat);
                 firePhase = (firePhase + fireSpeed(heat)) % 2;
             } else heat = Math.min(1000, heat + (heatingTicks % 2 == 0 ? 3 : 2));
+            sealed |= heat >= FULL_RED;
             if (!reheatingForQuench) {
                 if (heat >= 700 && heat <= 800) goodHeatTicks++;
                 if (heat > 850 && ++overheatTicks >= 100) burned = true;
@@ -144,12 +159,14 @@ public final class ForgeSession {
     public boolean pump() {
         if (stage != Stage.HEATING || (handForged ? activeTicks - lastPump < 9 : pumps >= 2)) return false;
         lastPump = activeTicks; heat = Math.min(1000, heat + (handForged ? 140 : 100));
+        sealed |= heat >= FULL_RED;
         if (!reheatingForQuench) pumps++;
         return true;
     }
 
     public boolean takeFromFire() {
         if (stage != Stage.HEATING || !handForged && heat < 650) return false;
+        sealed = true;
         if (reheatingForQuench) {
             stage = Stage.QUENCHING;
             return true;

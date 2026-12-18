@@ -69,6 +69,15 @@ public final class WarriorBladeJoint {
         var hilt=new Vector3f(anchor).lerp(new Vector3f((left?1f:-1f)/16f,-2f/16f,1f/16f),fromCarry?1:weight);
         if(active!=null)WarriorHandoff.blade(player,left,id,active,hilt,blended);
         pose.translate(hilt.x,hilt.y,hilt.z);
+        if(active==null){
+            var state=WarriorHandling.get(player);
+            if(state!=null){
+                float spin=state.spin(partial);
+                float bank=state.flower(partial).bank();
+                if(bank!=0)pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees((left?-1:1)*bank));
+                if(spin%360!=0)pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees((left?-1:1)*spin));
+            }
+        }
         pose.mulPose(blended);
         pose.translate(-anchor.x,-anchor.y,-anchor.z);
     }

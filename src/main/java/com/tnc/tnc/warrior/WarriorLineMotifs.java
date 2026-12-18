@@ -20,11 +20,68 @@ public final class WarriorLineMotifs {
         static final Model PHOENIX = WarriorForestMotifs.build(Motif.PHOENIX);
         static final Model LUNA = WarriorForestMotifs.build(Motif.LUNA);
         static final Model GUAN = WarriorGuanMotif.build();
+        static final Model APPARITION = WarriorGuanMotif.apparition(GUAN);
         static final Model DRAGON = WarriorAnimalMotifs.dragon();
         static final Model CRANE = WarriorAnimalMotifs.crane();
         static final Model TORTOISE = WarriorForgeMotifs.tortoise();
         static final Model FALCON = WarriorForgeMotifs.falcon();
         static final Model MANTIS = WarriorForgeMotifs.mantis();
+    }
+
+    public static Model flightModel(Motif kind) {
+        return kind==Motif.GUAN_YU ? Models.APPARITION : SpiritInk.of(kind);
+    }
+
+    public static float flightScale(int points) {
+        return (float) WarriorReach.peak(points);
+    }
+
+    // Flight poses keep the centre of mass on the tracked entity. Only joints and
+    // secondary motion move relative to it; the lunge already comes from the server.
+    public static Vec3 flightPose(Motif kind, int group, Vec3 p, double age, boolean shot) {
+        double run = smooth((age-9)/6);
+
+        if (kind == Motif.DRAGON) {
+            double length = Math.min(0,p.z);
+            double bend = shot ? 0 : (1-smooth((age-8)/4)) * .66;
+            double x = p.x, z = p.z;
+            if (bend>.0001 && length<0) {
+                double a=length*bend;
+                x=p.x*Math.cos(a)+(1-Math.cos(a))/bend;
+                z=(1/bend-p.x)*Math.sin(a);
+            }
+            return SpiritMotion.body(kind,new Vec3(x,p.y-1.23,z),age,shot);
+        }
+        double motion=SpiritMotion.beat(kind,age,shot);
+        Vec3 v=pose(kind,group,p,motion);
+        // Remove the old stationary animation's translation before orienting along the path.
+        Vec3 pivot=new Vec3(0,switch (kind) {
+            case TORTOISE -> .64;
+            case STAG, MANTIS, PHOENIX, FALCON, CRANE, LUNA -> 1.33;
+            default -> 1.0;
+        },0);
+        Vec3 local=SpiritMotion.body(kind,v.subtract(pose(kind,0,pivot,motion)),age,shot);
+        if (kind==Motif.FOX && group>=6) {
+            double w=smooth((-p.z-.76)/1.08);
+            return local.add(.22*w*Math.sin(age*.47+group),.16*w*Math.cos(age*.47+group),-.44*w*run);
+        }
+        if ((kind==Motif.TIGER || kind==Motif.STAG) && group>=2 && group<=5) {
+            double stride=Math.sin(age*.63+(group%2)*Math.PI)*smooth(1-p.y/1.3);
+            return local.add(0,.16*Math.abs(stride),.25*stride);
+        }
+        // Give each apparition a readable animal silhouette while it is in flight.
+        if (kind == Motif.CRANE && group >= 2 && group <= 7) {
+            double wing = Math.sin(age * .34 + group * .55) * .22;
+            return local.add(0, wing * (group < 5 ? 1 : -1), -.12 * run);
+        }
+        if (kind == Motif.PHOENIX && group >= 2 && group <= 8) {
+            double flare = .18 * Math.sin(age * .27 + group) * (1 - .45 * run);
+            return local.add(flare * (group % 2 == 0 ? 1 : -1), .08 * flare, -.16 * run);
+        }
+        if (kind == Motif.TORTOISE && group >= 1 && group <= 4) {
+            return local.add(0, -.08 * run, .12 * Math.sin(age * .22 + group));
+        }
+        return local;
     }
 
     public static Model model(Motif motif) {
@@ -113,7 +170,16 @@ public final class WarriorLineMotifs {
         }
         // Both the ink paths and the filled facets use this deformation. Champion
         // warning and impact clocks meet at .58, so keep the strike continuous there.
-        if (motif == Motif.GUAN_YU) return point;
+        if (motif == Motif.GUAN_YU) {
+            if(group==2 || group==3){
+                double weight=group==3?smooth((3.16-point.y)/1.18):
+                        Math.max(smooth((Math.abs(point.x)-.3)/2),smooth((1.74-point.y)/1.65));
+                double wave=progress*7.4+point.y*2.6-point.x;
+                return point.add(weight*(group==3?.095:.23)*Math.sin(wave),
+                        .065*weight*Math.cos(wave),weight*.15*Math.sin(wave+.94));
+            }
+            return point;
+        }
         double t = Math.max(0, Math.min(1, progress));
         double strike = smooth((t - .35) / .23) - smooth((t - .63) / .36);
         double gather = smooth(t / .34) * (1 - smooth((t - .34) / .20));

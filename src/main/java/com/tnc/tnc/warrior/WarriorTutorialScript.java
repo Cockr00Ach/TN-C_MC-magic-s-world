@@ -18,7 +18,7 @@ public final class WarriorTutorialScript {
                 new Line("先别急着学大招。每次只练一件事，主攻、振刀，再到破振刀。",105,Shot.HANDS),
                 new Line("去右键台中央的终端。准备好后，我陪你走完前三招。",95,Shot.PLAYER));
             case ATTACK -> List.of(
-                new Line("主攻要稳。连续三次 {Z}，也可以连续三次左键。",90,Shot.HANDS),
+                new Line("主攻要稳。连续轻点三次 {Z}。",90,Shot.HANDS),
                 new Line("面向木桩，保持距离，把最后一斩完整打出来。",80,Shot.DUMMY));
             case PARRY -> List.of(
                 new Line("接下来是振刀。按住 {USE} 架住攻击。成功立即收架，失败冷却五秒。",110,Shot.MENTOR),

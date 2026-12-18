@@ -505,11 +505,13 @@ public final class WarriorCodex {
         if (id.matches("(sword|greatsword|hammer|bow|spear)_combo_[1-7]")) {
             int slot=WarriorUnifiedSlots.slot(id);
             String originalEffect=effect;
-            effect="槽位 "+(slot+1)+" · "+WarriorUnifiedSlots.purpose(slot)+" · "+(slot==1?"按住右键":WarriorUnifiedSlots.keys(slot).toUpperCase(java.util.Locale.ROOT))+"。";
-            if(slot==0)effect+="三次短按 Z／左键，原地收势主攻；QZE 仍可使用。长按 Q 半秒蓄力，松手攻击，受击会中断。";
+            effect="槽位 "+(slot+1)+" · "+WarriorUnifiedSlots.purpose(slot)+" · "+(slot==1?"按住右键":WarriorUnifiedSlots.keys(slot).toUpperCase(java.util.Locale.ROOT).replace("Z","左键"))+"。";
+            if(slot==0)effect+="连续三次左键触发主攻。"+(id.startsWith("bow_")
+                    ?"短按接连招。按住半秒后松手射箭，Q 贯风、E 散华、左键震荡。"
+                    :"Q 左斩、E 右斩、左键横斩。长按 Q 半秒蓄力，松手攻击。");
             if(slot==1)effect+="成功立即收架，无冷却。失败冷却5秒。有效怪物近战触发横扫击飞。";
             if(slot==2)effect+="向前破开振刀，打断并僵直。";
-            if(slot>=3)effect+=originalEffect.replaceAll("[QZE]{2,6}",WarriorUnifiedSlots.keys(slot).toUpperCase(java.util.Locale.ROOT));
+            if(slot>=3)effect+=originalEffect.replaceAll("[QZE]{2,6}",WarriorUnifiedSlots.keys(slot).toUpperCase(java.util.Locale.ROOT).replace("Z","左键"));
             name=WarriorUnifiedSlots.name(id,name);
             tier=slot+1;
             source = "战士天赋已开启，手持 " + Math.max(1, slot - 1) + " 级及以上武器按顺序出招。";

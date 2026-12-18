@@ -49,10 +49,20 @@ final class WarriorBowView {
     }
 
     /** Camera-relative aim for the authored 3-D bows, with arrows along local -X. */
+    static boolean chargedDraw(WarriorAnimationClient.Active active){
+        return active!=null && active.hold() && active.animation()==com.tnc.tnc.warrior.WarriorAnimation.BOW_CHARGE;
+    }
+
+    private static int drawAge(LivingEntity entity){
+        var active=WarriorAnimationClient.active(entity.getId());
+        return chargedDraw(active)?(int)Math.min(100,Math.max(0,WarriorAnimationClient.clock()-active.startTick()))
+                :entity.getTicksUsingItem();
+    }
+
     static void draw(LivingEntity entity,ItemStack stack,ItemDisplayContext context,boolean left,PoseStack pose) {
         var geometry = anchors(stack);
         if (geometry == null) return;
-        int age=entity.getTicksUsingItem();
+        int age=drawAge(entity);
         float time=age+Minecraft.getInstance().getFrameTime();
         float u=Mth.clamp(time/18f,0,1);
         float pull=u*u*(3-2*u);
@@ -93,13 +103,13 @@ final class WarriorBowView {
     }
 
     static void remember(LivingEntity entity,ItemStack stack,boolean left,PoseStack pose) {
-        if(entity.getUseItem().getItem()!=stack.getItem())return;
+        if(entity.getUseItem().getItem()!=stack.getItem() && !chargedDraw(WarriorAnimationClient.active(entity.getId())))return;
         var context=left?ItemDisplayContext.FIRST_PERSON_LEFT_HAND:ItemDisplayContext.FIRST_PERSON_RIGHT_HAND;
         drawn.set(pose.last().pose()).mul(modelDisplay(entity,stack,context,left));
         shooter=entity.getUUID();
         drawnItem=stack;
         drawnLeft=left;
-        lastDrawAge=entity.getTicksUsingItem();
+        lastDrawAge=drawAge(entity);
         lastDraw=WarriorAnimationClient.clock()+Minecraft.getInstance().getFrameTime();
     }
 
@@ -158,7 +168,7 @@ final class WarriorBowView {
         if (geometry == null) return null;
         float nock = geometry.restingNock();
         float pending=pendingDraw(entity,stack,left,action);
-        if(drawing)nock=geometry.nock(entity.getTicksUsingItem());
+        if(drawing)nock=geometry.nock(drawAge(entity));
         else if(pending>0)nock=Mth.lerp(pending,nock,geometry.nock(lastDrawAge));
         else if(action!=null && action.slot()==WarriorActionCue.BOW_LOOSE.id && entity.getUUID().equals(shooter)
                 && left==drawnLeft && stack.getItem()==drawnItem.getItem() && Math.abs(action.startTick()-lastDraw)<=3) {

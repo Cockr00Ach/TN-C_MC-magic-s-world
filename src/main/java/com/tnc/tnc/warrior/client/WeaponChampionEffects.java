@@ -6,9 +6,6 @@ import com.tnc.tnc.warrior.WeaponChampion.Strike;
 import com.tnc.tnc.warrior.WarriorWeaponRanks.Branch;
 import com.tnc.tnc.warrior.WeaponChampionCue;
 import com.tnc.tnc.warrior.WeaponChampionEntity;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.phys.Vec3;
@@ -17,36 +14,29 @@ import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** World-space warning and weapon light. Both use the locked server strike footprint. */
+/** The tell follows the attacker. Only the server resolves the strike footprint. */
 @Mod.EventBusSubscriber(modid = "tnc", value = Dist.CLIENT)
 public final class WeaponChampionEffects {
-    private static final double CELL = .25;
-    private static final int GRID = (int) (WeaponChampionCue.FOOTPRINT_HALF * 2 / CELL);
     private static final MultiBufferSource.BufferSource BUFFER = MultiBufferSource.immediate(new BufferBuilder(262144));
-    private static final WeakHashMap<WeaponChampionCue, Footprint> FOOTPRINTS = new WeakHashMap<>();
-
     private record View(Vec3 eye, Vec3 origin, double scale) {}
-    private record Edge(Vec3 from, Vec3 to) {}
-    private record Strip(double x, double z, double endX) {}
-    private record Footprint(List<Strip> strips, List<Edge> edges) {}
-
     private WeaponChampionEffects() {}
 
     @SubscribeEvent
     public static void render(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER) return;
         var level = Minecraft.getInstance().level;
-        if (level == null) return;
+        if (level == null || WarriorLineMotifRenderer.champions(level).isEmpty()) return;
         double now = (double) level.getGameTime() + event.getPartialTick();
         Vec3 eye = event.getCamera().getPosition();
         VertexConsumer out = WarriorUltimateRadianceRenderType.buffer(BUFFER);
-        for (var entity : level.entitiesForRendering()) {
-            if (!(entity instanceof WeaponChampionEntity boss) || boss.distanceToSqr(eye) > 4096) continue;
+        for (var boss : WarriorLineMotifRenderer.champions(level)) {
+            if (!boss.isAlive() || boss.distanceToSqr(eye) > 4096) continue;
             WeaponChampionCue warning = boss.warning();
             int color = boss.champion().color();
             if (warning != null && now < warning.start() + warning.ticks() + 3) {
                 View camera = new View(eye, warning.origin(), warning.scale());
-                renderFootprint(out, camera, warning, color, warning.progress(now), false);
+                float signal=com.tnc.tnc.warrior.ChampionTiming.flash(warning.start()+warning.ticks()-now);
+                if(signal>0)glint(out,event,boss,warning,eye,signal);
                 if (boss.champion().branch() == Branch.BOW) {
                     double flight = 1 - (warning.start() + warning.ticks() - now) / 9;
                     if (flight > 0) volley(out, camera, warning, boss, event.getPartialTick(), color, Math.min(1, flight), false);
@@ -56,7 +46,7 @@ public final class WeaponChampionEffects {
             if (impact != null && now < impact.start() + impact.ticks()) {
                 View camera = new View(eye, impact.origin(), impact.scale());
                 double age = impact.progress(now);
-                renderFootprint(out, camera, impact, color, age, true);
+
                 if (boss.distanceToSqr(eye) < 32 * 32)
                     accents(out, camera, impact, boss.champion().branch(), color, age);
                 if (boss.champion().branch() == Branch.BOW) {
@@ -69,60 +59,31 @@ public final class WeaponChampionEffects {
         BUFFER.endBatch(WarriorUltimateRadianceRenderType.TYPE);
     }
 
-    private static Footprint sample(WeaponChampionCue cue) {
-        boolean[][] cells = new boolean[GRID + 2][GRID + 2];
-        double left = cue.home().x - WeaponChampionCue.FOOTPRINT_HALF;
-        double top = cue.home().z - WeaponChampionCue.FOOTPRINT_HALF;
-        double y = cue.home().y + .035;
-        for (int z = 1; z <= GRID; z++) {
-            for (int x = 1; x <= GRID; x++) {
-                cells[z][x] = cue.templateHits(left + (x - .5) * CELL, top + (z - .5) * CELL);
+    private static void glint(VertexConsumer out,RenderLevelStageEvent event,WeaponChampionEntity boss,
+                              WeaponChampionCue cue,Vec3 eye,float power){
+        Vec3 left=new Vec3(event.getCamera().getLeftVector());
+        Vec3 up=new Vec3(event.getCamera().getUpVector());
+        Vec3 at=boss.getPosition(event.getPartialTick()).add(0,boss.getBbHeight()*.78,0);
+        Vec3 toward=eye.subtract(at);
+        if(toward.lengthSqr()<.16)return;
+        at=at.add(toward.normalize().scale(Math.min(toward.length()*.42,boss.getBbWidth()*.64+.18)));
+        View view=new View(eye,at,1);
+        double size=Math.min(1.65,.52+boss.getBbHeight()*.14+toward.length()*.015)
+                *(.48+.52*power)*(cue.strike().isUltimate()?1.22:1);
+        for(int i=0;i<4;i++){
+            double angle=i*Math.PI*.5+.16;
+            Vec3 along=left.scale(Math.cos(angle)).add(up.scale(Math.sin(angle)));
+            Vec3 across=left.scale(-Math.sin(angle)).add(up.scale(Math.cos(angle)));
+            Vec3 tip=at.add(along.scale(size*(i%2==0?1:.7)));
+            for(int layer=0;layer<3;layer++){
+                Vec3 width=across.scale(size*(layer==0?.14:layer==1?.057:.018));
+                int tint=layer==2?0xfff9cf:0xffaf21;
+                float bright=power*(layer==0?.30f:layer==1?.82f:1f);
+                vertex(out,view,at.add(width),tint,bright);
+                vertex(out,view,tip,tint,0);
+                vertex(out,view,tip,tint,0);
+                vertex(out,view,at.subtract(width),tint,bright);
             }
-        }
-        List<Strip> strips = new ArrayList<>();
-        List<Edge> edges = new ArrayList<>();
-        for (int z = 1; z <= GRID; z++) {
-            double tz = top + (z - 1) * CELL;
-            int start = -1;
-            for (int x = 1; x <= GRID + 1; x++) {
-                double lx = left + (x - 1) * CELL;
-                if (!cells[z][x]) {
-                    if (start >= 0) strips.add(new Strip(left + (start - 1) * CELL, tz, lx));
-                    start = -1;
-                    continue;
-                }
-                if (start < 0) start = x;
-                Vec3 a = new Vec3(lx, y, tz);
-                Vec3 b = a.add(CELL, 0, 0);
-                Vec3 c = b.add(0, 0, CELL);
-                Vec3 d = a.add(0, 0, CELL);
-                if (!cells[z - 1][x]) edges.add(new Edge(a, b));
-                if (!cells[z + 1][x]) edges.add(new Edge(d, c));
-                if (!cells[z][x - 1]) edges.add(new Edge(a, d));
-                if (!cells[z][x + 1]) edges.add(new Edge(b, c));
-            }
-        }
-        return new Footprint(strips, edges);
-    }
-
-    private static void renderFootprint(VertexConsumer out, View camera, WeaponChampionCue cue,
-                                        int color, double progress, boolean impact) {
-        Footprint mesh = FOOTPRINTS.computeIfAbsent(cue, WeaponChampionEffects::sample);
-        double y = cue.home().y + (impact ? .06 : .035);
-        float fill = (float) (impact ? .20 * (1 - progress) : .055 + .11 * progress * progress);
-        if (cue.strike().isUltimate()) fill *= 1.55f;
-        float edge = (float) (impact ? .95 * (1 - progress) : .60 + .35 * progress);
-        for (Strip strip : mesh.strips()) {
-            Vec3 a = new Vec3(strip.x(), y, strip.z());
-            Vec3 b = new Vec3(strip.endX(), y, strip.z());
-            quad(out, camera, a, b, b.add(0, 0, CELL), a.add(0, 0, CELL), color, fill);
-        }
-        for (Edge line : mesh.edges()) {
-            Vec3 lift = new Vec3(0, impact ? progress * .24 + .035 : 0, 0);
-            Vec3 a = line.from().add(lift);
-            Vec3 b = line.to().add(lift);
-            Vec3 normal = new Vec3(a.z - b.z, 0, b.x - a.x).normalize();
-            ribbon(out, camera, a, b, normal, impact ? .072 : .040, color, edge);
         }
     }
 
@@ -197,11 +158,13 @@ public final class WeaponChampionEffects {
             case QUAKE, INNER_QUAKE, ROLLING_QUAKE, BELL_STEPS, IRON_GRID, FOX_TRAIL, FURNACE_CUT,
                  MOUNTAIN_FALL, THUNDER_TIDE, SKY_LATTICE, METEOR_VOLLEY,
                  SHELL_RESONANCE, DRAGON_WEAVE, STAR_GATE, MANTIS_HOOK -> {
-                // Rising hot seams trace the actual live ring; later shockwaves use different radii.
-                for (Edge line : FOOTPRINTS.computeIfAbsent(cue, WeaponChampionEffects::sample).edges()) {
-                    Vec3 up = new Vec3(0, Math.sin(age * Math.PI) * (cue.strike().isUltimate() ? 2.8 : 1.35), 0);
-                    quad(out, camera, line.from(), line.to(), line.to().add(up), line.from().add(up),
-                        color, fade * .4f);
+                // Keep a short source burst without outlining the damage boundary.
+                for(int i=0;i<9;i++){
+                    double a=i*2.4;
+                    Vec3 ray=new Vec3(Math.cos(a),0,Math.sin(a));
+                    Vec3 start=at.add(ray.scale(.12)).add(0,.12,0);
+                    Vec3 end=start.add(ray.scale(.34+age*.6)).add(0,(.48+.14*(i%4))*Math.sin(age*Math.PI),0);
+                    ribbon(out,camera,start,end,new Vec3(-ray.z,0,ray.x),.043,color,fade);
                 }
             }
             case VOLLEY, QUICK_VOLLEY, ARROW_CURTAIN, HORN_CAGE, CINDER_PLUMES -> {}

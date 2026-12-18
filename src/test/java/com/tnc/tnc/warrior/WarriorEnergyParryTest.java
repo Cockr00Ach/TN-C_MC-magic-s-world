@@ -4,6 +4,17 @@ import org.junit.jupiter.api.Test;
 import net.minecraft.nbt.CompoundTag;
 
 class WarriorEnergyParryTest {
+    @Test void championFollowThroughRequiresSameHandAndExpires() {
+        var state = new WarriorComboService.State();
+        assertFalse(state.canCatchChampion(105,null));
+
+        state.releasedUntil = 106;
+        assertTrue(state.inReleaseWindow(105));
+        assertFalse(state.inReleaseWindow(106));
+        assertFalse(state.canCatchChampion(105,null));
+        state.interruptedUntil = 107;
+        assertFalse(state.inReleaseWindow(105));
+    }
     @Test void sevenCastsBuyOneUltimate() {
         var tag=new CompoundTag();
         assertFalse(WarriorUltimateService.addEnergy(tag,WarriorCombos.bySlot(1)));

@@ -164,7 +164,7 @@ public final class WarriorComboClient {
             var binding=switch(move) {
                 case LEFT -> WarriorComboKeys.LEFT;
                 case RIGHT -> WarriorComboKeys.RIGHT;
-                case HORIZONTAL -> WarriorComboKeys.BOW_HORIZONTAL;
+                case HORIZONTAL -> net.minecraft.client.Minecraft.getInstance().options.keyAttack;
             };
             labels.add(binding.getTranslatedKeyMessage().getString());
         }

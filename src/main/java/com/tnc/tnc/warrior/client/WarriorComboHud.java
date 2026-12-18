@@ -140,11 +140,12 @@ public final class WarriorComboHud {
         int cooldown = unlocked ? WarriorComboClient.cooldown(skill) : 0;
         // 冷却时格子下半截被黑色遮罩盖住，序号与秒数不能叠在同一行
         if (cooldown <= 0) {
-            String sequence = skill.slot()==1?"右键":skill.compactLabel();
+            String sequence = skill.slot()==1?"右键":skill.compactLabel().replace("Z","左");
             int color = unlocked ? COLOR_TEXT : COLOR_DIM;
             graphics.pose().pushPose();
             graphics.pose().translate(x + SLOT_W / 2.0F, y + 10.0F, 0.0F);
-            graphics.pose().scale(.5F, .5F, 1.0F);
+            float keyScale=Math.min(.5f,(SLOT_W-2f)/Math.max(1,minecraft.font.width(sequence)));
+            graphics.pose().scale(keyScale,keyScale,1);
             graphics.drawString(minecraft.font, sequence, -minecraft.font.width(sequence) / 2, 0, color, false);
             graphics.pose().popPose();
         }
@@ -187,14 +188,14 @@ public final class WarriorComboHud {
         int length = progress.skill().length();
         int seqWidth = 0;
         for (int i = 0; i < length; i++) {
-            seqWidth += minecraft.font.width(progress.skill().sequence().get(i).label()) + 2;
+            seqWidth += minecraft.font.width(progress.skill().sequence().get(i).label().replace("Z","左键")) + 2;
         }
         int total = minecraft.font.width(name) + 10 + seqWidth;
         int tx = centerX - total / 2;
         graphics.drawString(minecraft.font, name, tx, y, COLOR_TEXT, true);
         int sx = tx + minecraft.font.width(name) + 10;
         for (int i = 0; i < length; i++) {
-            String letter = progress.skill().sequence().get(i).label()
+            String letter = progress.skill().sequence().get(i).label().replace("Z","左键")
                     + (progress.skill().holdAt(i) ? "+" : "");
             int color = i < progress.matchedCount() ? COLOR_MET
                     : i == progress.matchedCount() ? COLOR_NEXT : COLOR_DIM;
