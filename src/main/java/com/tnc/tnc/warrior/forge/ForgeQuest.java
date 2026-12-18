@@ -9,10 +9,22 @@ public enum ForgeQuest {
 
     public void award(ServerPlayer player) {
         if (this == STRIKE || this == QUENCH)
-            com.tnc.tnc.npc.IslandErrands.smith(player, this == QUENCH);
+            recordErrand(player, this == QUENCH);
         var id = WarriorForgeContent.id("smithy/" + name().toLowerCase(Locale.ROOT));
         var advancement = player.server.getAdvancements().getAdvancement(id);
         if (advancement != null) player.getAdvancements().award(advancement, "done");
+    }
+
+    // Some distributions include the optional island errand handler.
+    private static void recordErrand(ServerPlayer player, boolean quenched) {
+        try {
+            Class.forName("com.tnc.tnc.npc.IslandErrands")
+                .getMethod("smith", ServerPlayer.class, boolean.class).invoke(null, player, quenched);
+        } catch (ClassNotFoundException absent) {
+            // Vanilla advancement credit still applies.
+        } catch (ReflectiveOperationException failure) {
+            com.mojang.logging.LogUtils.getLogger().warn("Island smith milestone failed", failure);
+        }
     }
 
     static void finished(ServerPlayer player, ForgeSession job) {

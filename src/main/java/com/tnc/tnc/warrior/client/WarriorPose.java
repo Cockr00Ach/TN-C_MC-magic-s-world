@@ -186,9 +186,13 @@ public final class WarriorPose {
             carry(m.leftLeg,hips,turn);
         }
     }
+    private static boolean heldWand(net.minecraft.world.item.ItemStack stack){
+        return stack.getItem() instanceof com.tnc.tnc.adventure.ElementWands.Wand
+                || stack.is(com.tnc.tnc.TNMod.WAND.get());
+    }
     private static void staffCarry(Player p,PlayerModel<?> model){
-        boolean main=com.tnc.tnc.magic.RockMaul.wand(p.getMainHandItem());
-        boolean off=com.tnc.tnc.magic.RockMaul.wand(p.getOffhandItem());
+        boolean main=heldWand(p.getMainHandItem());
+        boolean off=heldWand(p.getOffhandItem());
         if((!main && !off) || p.isUsingItem() || p.isFallFlying() || p.isVisuallySwimming()
                 || p.isSleeping() || p.isAutoSpinAttack() || p.isSpectator()
                 || model.rightArmPose.isTwoHanded() || model.leftArmPose.isTwoHanded()
