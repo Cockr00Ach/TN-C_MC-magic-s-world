@@ -5,8 +5,13 @@ $fancy=Join-Path $game 'config/fancymenu'
 $jar=if($JarPath){$JarPath}else{Join-Path $PSScriptRoot 'build/libs/tnc-menu-1.0.0.jar'}
 $dst=Join-Path $game 'mods/tnc-menu-1.0.0.jar'
 if (!(Test-Path "$game/mods/tnc-*.jar") -or !(Test-Path "$game/mods/drippyloadingscreen*.jar")) { throw 'Expected TN-C and Drippy Loading Screen' }
-foreach($proc in Get-CimInstance Win32_Process -Filter "Name like 'java%.exe'"){
-    if(!$VerifyOnly -and $proc.CommandLine -match 'gameDir|BootstrapLauncher|minecraft.client.main' -and $proc.CommandLine.Replace('/','\').Contains($game,[StringComparison]::OrdinalIgnoreCase)){throw "Exit Minecraft first (PID $($proc.ProcessId))"}
+if (!$VerifyOnly) {
+    foreach ($proc in Get-CimInstance Win32_Process -Filter "Name like 'java%.exe'") {
+        if ($proc.CommandLine -match '(?i)--gameDir(?:\s+|=)(?:"([^"]+)"|([^\s"]+))') {
+            $runningDir = ($Matches[1] + $Matches[2]).Replace('/','\').TrimEnd('\')
+            if ($runningDir -ieq $game) { throw "Exit Minecraft first (PID $($proc.ProcessId))" }
+        }
+    }
 }
 if (!(Test-Path -LiteralPath $jar)){throw 'Build menuclient first'}
 $assets=@('lake.jpg','forest.jpg','title.png','star16.png','star32.png')
