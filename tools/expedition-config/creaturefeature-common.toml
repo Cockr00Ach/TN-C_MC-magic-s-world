@@ -1,0 +1,121 @@
+
+#Natural spawn weights of this mod's creatures.
+#Final weight = creature weight x spawnWeightMultiplier x the multiplier of its dimension, rounded
+#to the nearest whole number; if that is 0 the creature does not spawn naturally there.
+#Higher weights make a creature win more often against the other mobs of the same biome
+#(for example Endermen in the End).
+#Changes apply when the world (or the server) is restarted, not while it is running.
+#A datapack that adds spawns of this mod's creatures adds to these values; it does not replace them.
+#The [creatures] switches in creaturefeature-server.toml still turn single creatures off completely.
+[spawns]
+	#Multiplier for every creature of this mod, in every dimension.
+	#Range: 0.0 ~ 10.0
+	spawnWeightMultiplier = 0.55
+	#Extra multiplier for the Overworld creatures.
+	#Range: 0.0 ~ 10.0
+	overworldMultiplier = 1.0
+	#Extra multiplier for the Nether creatures (fiend, friend, machination).
+	#Range: 0.0 ~ 10.0
+	netherMultiplier = 1.0
+	#Extra multiplier for the End creatures (blitz, dreamweaver, eeper, minedflayer, nothing, saint_solis, fisheye).
+	#Range: 0.0 ~ 10.0
+	endMultiplier = 1.0
+	#Weight of the beauty (0 = no natural spawn). Default 140.
+	#Range: 0 ~ 1000
+	beauty = 140
+	#Weight of the blossom (0 = no natural spawn). Default 30.
+	#Range: 0 ~ 1000
+	blossom = 30
+	#Weight of the canary (0 = no natural spawn). Default 4.
+	#Range: 0 ~ 1000
+	canary = 4
+	#Weight of the cannonball_crab (0 = no natural spawn). Default 25.
+	#Range: 0 ~ 1000
+	cannonball_crab = 25
+	#Weight of the coat_of_arms (0 = no natural spawn). Default 15.
+	#Range: 0 ~ 1000
+	coat_of_arms = 15
+	#Weight of the detritus (0 = no natural spawn). Default 10.
+	#Range: 0 ~ 1000
+	detritus = 10
+	#Weight of the fend in flower forests, sunflower plains, meadows and cherry groves (0 = no natural spawn). Default 6.
+	#Range: 0 ~ 1000
+	fend = 6
+	#Weight of the extra group of 3 fends in sunflower plains (0 = no natural spawn). Default 16.
+	#Range: 0 ~ 1000
+	fend_sunflower = 16
+	#Weight of the minds (0 = no natural spawn). Default 40.
+	#Range: 0 ~ 1000
+	minds = 40
+	#Weight of the mockingbird (0 = no natural spawn). Default 22.
+	#Range: 0 ~ 1000
+	mockingbird = 22
+	#Weight of the sinister (0 = no natural spawn). Default 20.
+	#Range: 0 ~ 1000
+	sinister = 20
+	#Weight of the stained_glass (0 = no natural spawn). Default 14.
+	#Range: 0 ~ 1000
+	stained_glass = 14
+	#Weight of the vertigo in taigas (0 = no natural spawn). Default 5.
+	#Range: 0 ~ 1000
+	vertigo = 5
+	#Weight of the vertigo in dark forests (0 = no natural spawn). Default 18.
+	#Range: 0 ~ 1000
+	vertigo_dark = 18
+	#Weight of the trichael in deserts (0 = no natural spawn). Default 12.
+	#Range: 0 ~ 1000
+	trichael = 12
+	#Weight of the wraith on beaches (0 = no natural spawn). Default 35.
+	#Range: 0 ~ 1000
+	wraith = 35
+	#Weight of the wraith in plains (0 = no natural spawn). Default 12.
+	#Range: 0 ~ 1000
+	wraith_plains = 12
+	#Weight of the fiend (0 = no natural spawn). Default 8.
+	#Range: 0 ~ 1000
+	fiend = 8
+	#Weight of the friend (0 = no natural spawn). Default 3.
+	#Range: 0 ~ 1000
+	friend = 3
+	#Weight of the machination (0 = no natural spawn). Default 4.
+	#Range: 0 ~ 1000
+	machination = 4
+	#Weight of the blitz (0 = no natural spawn). Default 3.
+	#Range: 0 ~ 1000
+	blitz = 3
+	#Weight of the dreamweaver (0 = no natural spawn). Default 4.
+	#Range: 0 ~ 1000
+	dreamweaver = 4
+	#Weight of the eeper (0 = no natural spawn). Default 4.
+	#Range: 0 ~ 1000
+	eeper = 4
+	#Weight of the minedflayer (0 = no natural spawn). Default 1.
+	#Range: 0 ~ 1000
+	minedflayer = 1
+	#Weight of the nothing (0 = no natural spawn). Default 2.
+	#Range: 0 ~ 1000
+	nothing = 2
+	#Weight of the saint_solis (0 = no natural spawn). Default 3.
+	#Range: 0 ~ 1000
+	saint_solis = 3
+	#Weight of the fisheye (groups of 3) on the outer End islands (0 = no natural spawn). Default 3.
+	#Range: 0 ~ 1000
+	fisheye = 3
+	#End spawn cleanup: mods or creatures whose natural spawns are removed from the End.
+	#Use it when other mods add their Overworld monsters to every biome and those spawns crowd the End
+	#(they rarely or never manage to spawn there, but they take most of the spawn attempts).
+	#Entries are mod ids ("born_in_chaos_v1") or entity ids ("skarrier_mobs:eater").
+	#It applies to every biome of #minecraft:is_end (including other mods' End biomes) plus
+	#endSpawnExtraBiomes. This mod's own creatures are never removed. Ids that do not exist are
+	#ignored (a warning in the log). Empty = nothing changes. Applies when the world (or server) restarts.
+	#Recommended example for packs with Born in Chaos and Skarrier Mobs:
+	#  endSpawnRemovals = ["born_in_chaos_v1", "skarrier_mobs"]
+	#  endSpawnKeep = ["skarrier_mobs:roe", "skarrier_mobs:voidrake", "born_in_chaos_v1:phantom_creeper"]
+	#(those three do spawn in the End).
+	endSpawnRemovals = []
+	#End spawn cleanup: entity ids (mod:entity) that are kept even if their mod is in endSpawnRemovals.
+	#Put here the mobs of those mods that belong to the End.
+	endSpawnKeep = []
+	#End spawn cleanup: extra biome ids where it also applies, for biomes that appear in the End
+	#without being in #minecraft:is_end (for example "minecraft:the_void").
+	endSpawnExtraBiomes = []

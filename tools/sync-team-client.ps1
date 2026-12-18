@@ -198,14 +198,14 @@ function Move-RetiredSpellOverrides([string]$dir) {
     }
 }
 
-function Sync-AcademyQuestChapter([string]$dir) {
+function Sync-TeamQuestChapter([string]$dir, [string]$chapter) {
     if (!(Get-ChildItem -LiteralPath (Join-Path $dir 'mods') -Filter 'ftb-quests*.jar' -File)) { return }
-    $source = Join-Path $TncRepoRoot 'questbook/ftbquests/chapters/tnc_sky_academy.snbt'
-    $target = Join-Path $dir 'config/ftbquests/quests/chapters/tnc_sky_academy.snbt'
+    $source = Join-Path $TncRepoRoot "questbook/ftbquests/chapters/$chapter.snbt"
+    $target = Join-Path $dir "config/ftbquests/quests/chapters/$chapter.snbt"
     $wanted = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash
     $previous = if ([IO.File]::Exists($target)) { (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash }
     if ($previous -eq $wanted) { return }
-    if ($VerifyOnly) { throw "Sky Academy quest chapter is out of sync: $target" }
+    if ($VerifyOnly) { throw "Team quest chapter is out of sync: $target" }
     [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target))
     $id = [guid]::NewGuid().ToString('N')
     $stage = "$target.$id.tmp"
@@ -213,7 +213,7 @@ function Sync-AcademyQuestChapter([string]$dir) {
         [IO.File]::Copy($source, $stage)
         if ((Get-FileHash -LiteralPath $stage -Algorithm SHA256).Hash -ne $wanted) { throw "Staging failed: $target" }
         if ($previous) {
-            $backup = Join-Path $dir "backups/tnc-team/$id/tnc_sky_academy.snbt"
+            $backup = Join-Path $dir "backups/tnc-team/$id/$chapter.snbt"
             [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($backup))
             if ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -ne $previous) { throw "Chapter changed during sync: $target" }
             [IO.File]::Replace($stage, $target, $backup)
@@ -240,6 +240,8 @@ if (!$VerifyOnly) {
     & (Join-Path $PSScriptRoot 'preserve-local-pack-assets.ps1') -GameDir $dir
     if (!$?) { throw 'Local pack asset migration failed before replacing the old TN-C jar.' }
 }
+& (Join-Path $PSScriptRoot 'sync-expedition-forge.ps1') -GameDir $dir -VerifyOnly:$VerifyOnly
+if (!$?) { throw 'Expedition Forge install or verification failed.' }
 $installer = Join-Path $PSScriptRoot 'sync-skyhaven-client.ps1'
 & $installer -GameDir $dir -VerifyOnly:$VerifyOnly
 if (!$?) { throw 'Client install or verification failed.' }
@@ -249,11 +251,14 @@ Sync-ModernFix $dir
 Move-OldWarriorOverlays $dir
 Move-OldWarriorModels $dir
 Move-RetiredSpellOverrides $dir
-Sync-AcademyQuestChapter $dir
+Sync-TeamQuestChapter $dir "tnc_sky_academy"
+if ([IO.File]::Exists((Join-Path $dir "config/ftbquests/quests/chapters/tnc_play_04_expedition.snbt"))) {
+    Sync-TeamQuestChapter $dir "tnc_play_04_expedition"
+}
 if ($env:PROCESSOR_ARCHITECTURE -eq 'AMD64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'AMD64') {
     & (Join-Path $PSScriptRoot 'install-free-magic-voice.ps1') -GameDir $dir -VerifyOnly:$VerifyOnly
 } else {
     Write-Warning 'Automatic voice runtime setup requires Windows x64. See tools/free_magic_voice/README.md.'
 }
 & (Join-Path $TncRepoRoot 'menuclient/sync.ps1') -GameDir $dir -VerifyOnly:$VerifyOnly
-Write-Host "Verified team runtime $($lock.sourceCommit) SHA256 $($lock.entry.sha256), dependencies, wands, ModernFix and the Academy chapter if FTB Quests is installed."
+Write-Host "Verified team runtime $($lock.sourceCommit) SHA256 $($lock.entry.sha256), dependencies, wands, ModernFix and managed FTB Quests chapters."

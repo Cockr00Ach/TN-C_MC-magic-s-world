@@ -1,0 +1,257 @@
+[
+  {
+    "source": "tools/expedition-config/creaturefeature-common.toml",
+    "target": "config/creaturefeature-common.toml",
+    "sha256": "5f4f7c0fa9d06bc9aa505f4c0dd29b6a6aacb3c966d000a4482b85636d5bcdf8"
+  },
+  {
+    "source": "tools/expedition-config/streamsreflowing.properties",
+    "target": "config/streamsreflowing.properties",
+    "sha256": "5c24d6f9de2fe392cc43942bc5d43c7a78bbff54319a74f758d9b1bb64c8f9c1"
+  },
+  {
+    "source": "tools/expedition-config/dog-common.toml",
+    "target": "config/dog-common.toml",
+    "sha256": "3f6a860366095207fc8804f3881f5da79a052c1e6a02aaaef8c333673e027564"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/dwarfs_tyranny/worldgen/structure_set/village.json",
+    "target": "kubejs/data/dwarfs_tyranny/worldgen/structure_set/village.json",
+    "sha256": "9fd279f9305d03b3e01c3a231323a9ac821da73c0b0476c156df20cee42bdd67"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/ec_ad/worldgen/structure_set/amber_fossil.json",
+    "target": "kubejs/data/ec_ad/worldgen/structure_set/amber_fossil.json",
+    "sha256": "14ebfe08006b7056fe829fc5b7a197b7f8727ea683986e53409c3af13cb23e1d"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/ec_ad/worldgen/structure_set/big_crater.json",
+    "target": "kubejs/data/ec_ad/worldgen/structure_set/big_crater.json",
+    "sha256": "ba48ac4bf1e8e7788ea417484f15cf9515a83e3a177fd52711f1e8e904be4653"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/ec_ad/worldgen/structure_set/coralosaur_nest.json",
+    "target": "kubejs/data/ec_ad/worldgen/structure_set/coralosaur_nest.json",
+    "sha256": "e69065a8ef6b003cf3985a2bb3bb652b1bc5ebe8c9589c11e2246727b1062c9b"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/ec_ad/worldgen/structure_set/crater.json",
+    "target": "kubejs/data/ec_ad/worldgen/structure_set/crater.json",
+    "sha256": "7f9fe005068b2bd6e436dc0b09940f385c3c43f21eeed085d912a6f1381be16b"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/ec_ad/worldgen/structure_set/lushsaur.json",
+    "target": "kubejs/data/ec_ad/worldgen/structure_set/lushsaur.json",
+    "sha256": "5a587388ab7e63b952675d6ce0a6f27ab3f132b1f922020c1a1d4788025c9dd6"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/ec_ad/worldgen/structure_set/obsidiceratops.json",
+    "target": "kubejs/data/ec_ad/worldgen/structure_set/obsidiceratops.json",
+    "sha256": "9ff0baba74523b8ec3ba166dd234c8b0156eae27e2a6a179c3a1adfad1c00482"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/ec_ad/worldgen/structure_set/therimoss.json",
+    "target": "kubejs/data/ec_ad/worldgen/structure_set/therimoss.json",
+    "sha256": "d60bf76bbbb517495b81576d45d84e237838dfa262c9ae43351fddd6307edf03"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/goety/tags/worldgen/structure_set/crypt_avoid.json",
+    "target": "kubejs/data/goety/tags/worldgen/structure_set/crypt_avoid.json",
+    "sha256": "ff2e1abefbd74b3e5430babadd0981c5a6dc3a37d4e7718c77c16076c07b7454"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/goety/tags/worldgen/structure_set/final_terminal_avoid.json",
+    "target": "kubejs/data/goety/tags/worldgen/structure_set/final_terminal_avoid.json",
+    "sha256": "c6b604ee2d54d5508cd6619bf7de919355b41a278334690171c80a6bed36d8a2"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/kingsandmonsters/worldgen/structure_set/boar_traps.json",
+    "target": "kubejs/data/kingsandmonsters/worldgen/structure_set/boar_traps.json",
+    "sha256": "1eb8c9e4f81ac68f09a73180f384ee0aeeff8d4c817ed72129701cb9a0ba4ac8"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/kingsandmonsters/worldgen/structure_set/mud_wallow.json",
+    "target": "kubejs/data/kingsandmonsters/worldgen/structure_set/mud_wallow.json",
+    "sha256": "38236e349d30a5d19a2d96ec3eb5b97875e8c93941e94bf89ac9ad3d481b68dd"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/kingsandmonsters/worldgen/structure_set/ogre_abandoned_camp.json",
+    "target": "kubejs/data/kingsandmonsters/worldgen/structure_set/ogre_abandoned_camp.json",
+    "sha256": "ba7a6a2216db85ef909152207782b7b2c1fe14ce341162e3f0bf869a93855358"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/kingsandmonsters/worldgen/structure_set/ogre_kings_quarry.json",
+    "target": "kubejs/data/kingsandmonsters/worldgen/structure_set/ogre_kings_quarry.json",
+    "sha256": "e56b876fa25fe20c860e698978ff93febd491a4b20c940694ad1ab4eb8b698cd"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/kingsandmonsters/worldgen/structure_set/ogre_moving_camp.json",
+    "target": "kubejs/data/kingsandmonsters/worldgen/structure_set/ogre_moving_camp.json",
+    "sha256": "62640a80dfb986dec94289c38ad557f354acaad096ff84dd2ba29a54ea43fc1c"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/kingsandmonsters/worldgen/structure_set/ogre_outpost_plains.json",
+    "target": "kubejs/data/kingsandmonsters/worldgen/structure_set/ogre_outpost_plains.json",
+    "sha256": "b818ff43dc57277e540220fb1daa2e29eb90f1af026f49a155049d980f4312fc"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/kingsandmonsters/worldgen/structure_set/ogre_outpost_plains_fort_region.json",
+    "target": "kubejs/data/kingsandmonsters/worldgen/structure_set/ogre_outpost_plains_fort_region.json",
+    "sha256": "cb9c10863cc306cdba0d252d50dac034e2e3ba83375f4c70d784bfcf12cc7ac2"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/kingsandmonsters/worldgen/structure_set/ogre_outpost_swamp.json",
+    "target": "kubejs/data/kingsandmonsters/worldgen/structure_set/ogre_outpost_swamp.json",
+    "sha256": "7c36b4572b4103f9543e4e23dbbcc0998b10f46a5b196b444287ca17e38fa9e0"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/kingsandmonsters/worldgen/structure_set/ogre_outpost_swamp_fort_region.json",
+    "target": "kubejs/data/kingsandmonsters/worldgen/structure_set/ogre_outpost_swamp_fort_region.json",
+    "sha256": "58673e6240368e8469f78504d47ee2fe97e23a210eb156551e00be19b014af48"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/kingsandmonsters/worldgen/structure_set/ogre_supply_camp.json",
+    "target": "kubejs/data/kingsandmonsters/worldgen/structure_set/ogre_supply_camp.json",
+    "sha256": "2dee317785c02093d2c1748e6e25c508515c122fe985d650a53a341685ca3eb1"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/kingsandmonsters/worldgen/structure_set/trapper_hut.json",
+    "target": "kubejs/data/kingsandmonsters/worldgen/structure_set/trapper_hut.json",
+    "sha256": "cbdb6c69ef0092be57aaece4ea3e3b6cc143c47cc7fb0e01be745c6d71c141ac"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/minecraft/worldgen/template_pool/ancient_city/city_center.json",
+    "target": "kubejs/data/minecraft/worldgen/template_pool/ancient_city/city_center.json",
+    "sha256": "061254c2520abb0d697e64958972174d4c57e4255551dbd9e8846cd6be483988"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/netherman/worldgen/structure_set/maze.json",
+    "target": "kubejs/data/netherman/worldgen/structure_set/maze.json",
+    "sha256": "fc33c0ab09ca1fc82856b80100e8e928b2002614bced1c5f871fabfdcbb384ec"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/skarrier_mobs/tags/entity_types/alcaves_forsaken.json",
+    "target": "kubejs/data/skarrier_mobs/tags/entity_types/alcaves_forsaken.json",
+    "sha256": "bdb073f2b3b1720cce4cd5de3e98256fbedb85f5076f39f6b6cec5e168b93f0f"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/skarrier_mobs/tags/entity_types/antarchy_kraken.json",
+    "target": "kubejs/data/skarrier_mobs/tags/entity_types/antarchy_kraken.json",
+    "sha256": "04f51e0e57af7d740e098995fd8bb73416bb05480a96f5d302fce909ee0b3869"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/skarrier_mobs/tags/items/antarchy_ult_boots.json",
+    "target": "kubejs/data/skarrier_mobs/tags/items/antarchy_ult_boots.json",
+    "sha256": "6fba8e926f05b5641c54fe118bcf2a7a3af6d46117c5d121e0f74122ea93f3fb"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/skarrier_mobs/tags/items/antarchy_ult_chestplate.json",
+    "target": "kubejs/data/skarrier_mobs/tags/items/antarchy_ult_chestplate.json",
+    "sha256": "6fd2a74e62bba72a168abd4b541a03fa8409598e2213a39e1d7f41caa0376c2b"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/skarrier_mobs/tags/items/antarchy_ult_helmet.json",
+    "target": "kubejs/data/skarrier_mobs/tags/items/antarchy_ult_helmet.json",
+    "sha256": "6e8bd154bce3739474198f0bf8f77d83e6383e6cea007f6064d2ddae43d15be4"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/skarrier_mobs/tags/items/antarchy_ult_leggings.json",
+    "target": "kubejs/data/skarrier_mobs/tags/items/antarchy_ult_leggings.json",
+    "sha256": "34b57a00858de82ff9fc28aac828fafd04bb7e335948a530fe0a85ea8962f947"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/skarrier_mobs/tags/items/composite_materials_shields.json",
+    "target": "kubejs/data/skarrier_mobs/tags/items/composite_materials_shields.json",
+    "sha256": "cc76b1ca889a645d4e62a7ead7ccc232a477478545cb45dd0d71b1da5400ddb6"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/skarrier_mobs/tags/items/composite_materials_tools.json",
+    "target": "kubejs/data/skarrier_mobs/tags/items/composite_materials_tools.json",
+    "sha256": "1f4687d706003f79f712d8ebd597c6b77b854809682d093c5b80d78bc25967de"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/skarrier_mobs/tags/items/hedgesbestiary_weapons.json",
+    "target": "kubejs/data/skarrier_mobs/tags/items/hedgesbestiary_weapons.json",
+    "sha256": "886272a0f04513ea44b6f279bffcae4ae206891512f60a20f7cfb5809bf8cf9b"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/skarrier_mobs/tags/items/pure_darkness_item.json",
+    "target": "kubejs/data/skarrier_mobs/tags/items/pure_darkness_item.json",
+    "sha256": "e1653b2a57a9a3a2a26f299961f234d94e220648954b6aa518a376e4fa06dd91"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/skarrier_mobs/tags/worldgen/biome/alcaves_abyssalchasm.json",
+    "target": "kubejs/data/skarrier_mobs/tags/worldgen/biome/alcaves_abyssalchasm.json",
+    "sha256": "7f1b3379968df2b9f130d685a2b65e0ce85767bd5ba249a059141b23e0ffd238"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/skarrier_mobs/tags/worldgen/biome/alcaves_candycavity.json",
+    "target": "kubejs/data/skarrier_mobs/tags/worldgen/biome/alcaves_candycavity.json",
+    "sha256": "bb553b6ed983a6860686494e697f274a164796723d04f199496f9bee4b865861"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/skarrier_mobs/tags/worldgen/biome/alcaves_forlornhollows.json",
+    "target": "kubejs/data/skarrier_mobs/tags/worldgen/biome/alcaves_forlornhollows.json",
+    "sha256": "569e92f9b108f930a3111fdbb841d4b23d63612eb7fd006008473681f7f9c345"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/skarrier_mobs/tags/worldgen/biome/alcaves_magneticcaves.json",
+    "target": "kubejs/data/skarrier_mobs/tags/worldgen/biome/alcaves_magneticcaves.json",
+    "sha256": "37e3c3c1af48638248f1618f7848bfa448e7da3ad0af06a939e2a2117b4eaaa2"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/skarrier_mobs/tags/worldgen/biome/alcaves_primordialcaves.json",
+    "target": "kubejs/data/skarrier_mobs/tags/worldgen/biome/alcaves_primordialcaves.json",
+    "sha256": "5fd0ea417528ded1adf9df2aed3c257acd0e7fc25f3e740e894e6863ad24d347"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/skarrier_mobs/tags/worldgen/biome/alcaves_toxiccaves.json",
+    "target": "kubejs/data/skarrier_mobs/tags/worldgen/biome/alcaves_toxiccaves.json",
+    "sha256": "eaa9bfbd064cb1607dbb5694b2f1bcc19e0a714df4adfa1b7c5a633c089548d8"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/skarrier_mobs/tags/worldgen/biome/ouranwood_forest.json",
+    "target": "kubejs/data/skarrier_mobs/tags/worldgen/biome/ouranwood_forest.json",
+    "sha256": "922f3da972f4e93ffb472b915469c1dd56be022d5ddeb7de3f65e10c06c2d2db"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/streamsreflowing/recipes/carve_wand.json",
+    "target": "kubejs/data/streamsreflowing/recipes/carve_wand.json",
+    "sha256": "2c8d4eb55a1246ce825f2228c032183493946ea16beba9f1bcbd78c53c1fe8c4"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/streamsreflowing/recipes/flow_wand.json",
+    "target": "kubejs/data/streamsreflowing/recipes/flow_wand.json",
+    "sha256": "cbea0d0733df964ccb25ffcc7a737933813a2f761a82c9743dfa433783a6247d"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/tnc/dimension/windward_isles.json",
+    "target": "kubejs/data/tnc/dimension/windward_isles.json",
+    "sha256": "b76eb32511c8861cf0bbc4b6b9ce868ac5407d7ab29ab65be00736ef6599fc0c"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/tnc/tags/worldgen/biome/has_structure/sealed_echo_vault.json",
+    "target": "kubejs/data/tnc/tags/worldgen/biome/has_structure/sealed_echo_vault.json",
+    "sha256": "d0ced0293edcd087fb559c16e71296f7700a9d5f90d59eb8e2d9355867f83b6a"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/tnc/worldgen/structure/sealed_echo_vault.json",
+    "target": "kubejs/data/tnc/worldgen/structure/sealed_echo_vault.json",
+    "sha256": "97eb0a339ac4df415ab2a3ab170093b5a208e122da622f9bc878617934f929dd"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/tnc/worldgen/structure_set/sealed_echo_vault.json",
+    "target": "kubejs/data/tnc/worldgen/structure_set/sealed_echo_vault.json",
+    "sha256": "1113ee393b70b26397ee7be587c9306243aacb60d6c5979bbc88182c1276054e"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/tnc/worldgen/template_pool/sealed_echo_vault/start.json",
+    "target": "kubejs/data/tnc/worldgen/template_pool/sealed_echo_vault/start.json",
+    "sha256": "462bee43d6d057c5c7ecfa8d75b10b2338baf01ed6fa421485a72b86436b3f04"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/ydtwo/loot_tables/entities/twisted_warden.json",
+    "target": "kubejs/data/ydtwo/loot_tables/entities/twisted_warden.json",
+    "sha256": "ae119e7b870972dbc905e26a1afcc6ea0514f23a3bbadf312003edfcb4e229a7"
+  }
+]

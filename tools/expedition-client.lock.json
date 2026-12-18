@@ -1,0 +1,182 @@
+{
+  "entries": [
+    {
+      "id": "animalia",
+      "folder": "mods",
+      "name": "animalia-forge-1.20.1-1.0.3.jar",
+      "sha256": "b78b2e4ab98e833e7c9372faa6bb232c5453c89aad19e2d98c414718fe6a3f43",
+      "url": "https://cdn.modrinth.com/data/y4635ED6/versions/gk1zLaZb/animalia-forge-1.20.1-1.0.3.jar",
+      "size": 4261324
+    },
+    {
+      "id": "bigglobe",
+      "folder": "mods",
+      "name": "Big Globe-5.3.2-MC1.20.1.jar",
+      "sha256": "7b7830cd092f4fc9d013aa7d1f1fa525c71704451a681c20fdd88c37c49d8e1e",
+      "url": "https://cdn.modrinth.com/data/xsng1aJf/versions/PHDI0Kvp/Big%20Globe-5.3.2-MC1.20.1.jar",
+      "size": 7121087
+    },
+    {
+      "id": "cinematic",
+      "folder": "mods",
+      "name": "Cinematic Interaction-Forge-1.20.1-0.18.30.jar",
+      "sha256": "450633a9df4f5735ca484beb7168343e3919e182a08fd915fc13e2edb24b0443",
+      "url": "https://edge.forgecdn.net/files/9345/399/Cinematic%20Interaction-Forge-1.20.1-0.18.30.jar",
+      "size": 1314545
+    },
+    {
+      "id": "creaturefeature",
+      "folder": "mods",
+      "name": "creaturefeature-forge-1.20.1-1.3.0.jar",
+      "sha256": "5a462e1a792b741fc95152f4d67b34f03642b3cf4c7f37d62ba50c48c81270a8",
+      "url": "https://edge.forgecdn.net/files/10208/126/creaturefeature-forge-1.20.1-1.3.0.jar",
+      "size": 3504591
+    },
+    {
+      "id": "netherman",
+      "folder": "mods",
+      "name": "cultofazazelforge-1.1.4.12.jar",
+      "sha256": "92b7eb590241b4c6fbd478f53529807127a2a9bdc5c28f062342df62484b8ed7",
+      "url": "https://cdn.modrinth.com/data/tnd2BYam/versions/6AyxDEwf/cultofazazelforge-1.1.4.12.jar",
+      "size": 10909359
+    },
+    {
+      "id": "dog",
+      "folder": "mods",
+      "name": "dog-1.2.0-hotfix1.jar",
+      "sha256": "f6e2be63398063855619572662a53a90e4bdf152f0761254c6a5cbc42d1b343e",
+      "url": "https://cdn.modrinth.com/data/xbaJsoWt/versions/JzbA1srC/dog-1.2.0-hotfix1.jar",
+      "size": 21136718
+    },
+    {
+      "id": "dwarfs_tyranny",
+      "folder": "mods",
+      "name": "dwarfs_tyranny-1.0.9-forge-1.20.1.jar",
+      "sha256": "7cc825a39397b87d62710a1e49df810ba7842272f470b77443f9ae24a20e133f",
+      "url": "https://edge.forgecdn.net/files/9975/531/dwarfs_tyranny-1.0.9-forge-1.20.1.jar",
+      "size": 4892830
+    },
+    {
+      "id": "ec_ad",
+      "folder": "mods",
+      "name": "ec_ad-fabric-1.20.1-1.0.8.jar",
+      "sha256": "43c0688ec2038f29269c6df6f22294b91376b7a384d08f05b9bf9b667bb987d1",
+      "url": "https://cdn.modrinth.com/data/RQU6eQq9/versions/HAvmYmJD/ec_ad-fabric-1.20.1-1.0.8.jar",
+      "size": 8609707
+    },
+    {
+      "id": "goety",
+      "folder": "mods",
+      "name": "goety-2.5.61.1.jar",
+      "sha256": "9702cabd1e7b9a8ab923d838ade4bc46f4efc3c327b45a843061343c7525c1af",
+      "url": "https://cdn.modrinth.com/data/4ZVIxU8x/versions/a2sxG7G0/goety-2.5.61.1.jar",
+      "size": 102064744
+    },
+    {
+      "id": "kingsandmonsters",
+      "folder": "mods",
+      "name": "kingsandmonsters-forge-1.20.1-2.1.0.jar",
+      "sha256": "9f01607489fa357f620007d8180411a4634398e89f8ba85dd18271f6bdea5674",
+      "url": "https://edge.forgecdn.net/files/9857/197/kingsandmonsters-forge-1.20.1-2.1.0.jar",
+      "size": 18972683
+    },
+    {
+      "id": "mebahelrpgrquest",
+      "folder": "mods",
+      "name": "mebahel-rpg-quest-5.0.0-fabric-1.20.1.jar",
+      "sha256": "71941ccf9b510c64e7e7354ac4a719123dae06bc922f258a972422067dc643a1",
+      "url": "https://cdn.modrinth.com/data/jNqtpcJu/versions/II4crv77/mebahel-rpg-quest-5.0.0-fabric-1.20.1.jar",
+      "size": 3497407
+    },
+    {
+      "id": "roomfortwo",
+      "folder": "mods",
+      "name": "roomfortwo-forge-1.20.1-0.3.2.jar",
+      "sha256": "6ddb7a936f7721b2abea2f0702518326f22c85de7483c1edb969ba7ab801528b",
+      "url": "https://edge.forgecdn.net/files/10332/554/roomfortwo-forge-1.20.1-0.3.2.jar",
+      "size": 94246,
+      "upstreamSha256": "e425efcdceeaa22d6081d8440e4a6e7f2648d6fce64623a3f994d9836701c414",
+      "compat": "roomfortwo-0.3.2-compat.json"
+    },
+    {
+      "id": "skarrier_mobs",
+      "folder": "mods",
+      "name": "skarrier_mobs-1.1.3-forge-1.20.1.jar",
+      "sha256": "a969dc8a1c4db6fb3a45ebfa5b1d32237af742baf84079376cd90f622dbbf956",
+      "url": "https://edge.forgecdn.net/files/9543/936/skarrier_mobs-1.1.3-forge-1.20.1.jar",
+      "size": 5542793
+    },
+    {
+      "id": "smop",
+      "folder": "mods",
+      "name": "smop-1.0.2-1.20.1.jar",
+      "sha256": "83e46b96821ba891483be3c251f901454ffd3bf2ab3af9b4520c3192e12e3fbe",
+      "url": "https://edge.forgecdn.net/files/9926/190/smop-1.0.2-1.20.1.jar",
+      "size": 4431489
+    },
+    {
+      "id": "streamsreflowing",
+      "folder": "mods",
+      "name": "StreamsReflowing-1.20.1-forge-2.17.5.jar",
+      "sha256": "7c31fc5f74ed083324ed58f11edfd5925b5bd01a0c04538eef5bbcf7fe7affff",
+      "url": "https://cdn.modrinth.com/data/oLS8HdJ1/versions/u6OCuSKK/StreamsReflowing-1.20.1-forge-2.17.5.jar",
+      "size": 3707831
+    },
+    {
+      "id": "twilight_endgame",
+      "folder": "mods",
+      "name": "TwilightEndgame-1.0.0-1.20.1.jar",
+      "sha256": "f81cbc170cd784f268d338bd5a2858430bfef32c246fa217c839d87ef2b9b099",
+      "url": "https://cdn.modrinth.com/data/CpdnjymJ/versions/Jyd0g9YS/TwilightEndgame-1.0.0-1.20.1.jar",
+      "size": 747216
+    },
+    {
+      "id": "wardenplus",
+      "folder": "mods",
+      "name": "wardenplus-1.20.1-forge-0.4.0.jar",
+      "sha256": "2cf9ac3008880f29332681645935b256423e7be1e325c47681a7c4ee99e68b14",
+      "url": "https://edge.forgecdn.net/files/10180/502/wardenplus-1.20.1-forge-0.4.0.jar",
+      "size": 299560
+    },
+    {
+      "id": "ydtwo",
+      "folder": "mods",
+      "name": "Yazz's Dungeons The Sequel - 1.20.1 - 1.0.1.jar",
+      "sha256": "f9bebcee7251aaab5ca5e9f95a5f835a6908bae804da4632bc788dcc66c02061",
+      "url": "https://edge.forgecdn.net/files/8626/439/Yazz%27s%20Dungeons%20The%20Sequel%20-%201.20.1%20-%201.0.1.jar",
+      "size": 5632114
+    },
+    {
+      "id": "astemirlib_re",
+      "folder": "mods",
+      "name": "astemirlib_re-1.20.1-fabric-1.5.1-SNAPSHOT.jar",
+      "sha256": "ff8bcfcb0fa80957700da16984356a866a19d81983363c4b1eebc219f27702fc",
+      "url": "https://cdn.modrinth.com/data/xMZpvyiF/versions/yAPF8D8w/astemirlib_re-1.20.1-fabric-1.5.1-SNAPSHOT.jar",
+      "size": 2065342
+    },
+    {
+      "id": "deluxelib",
+      "folder": "mods",
+      "name": "deluxelib-1.0.3-1.20.1.jar",
+      "sha256": "bf65a68d313ba83d4243284225c3afd46d42dc95a399ce76220e494d827d6453",
+      "url": "https://edge.forgecdn.net/files/9926/061/deluxelib-1.0.3-1.20.1.jar",
+      "size": 417394
+    },
+    {
+      "id": "hpslib",
+      "folder": "mods",
+      "name": "hpslib-1.20.1-forge-1.6.0.jar",
+      "sha256": "274e5a564375345fe2dbc22cac2fd6f1eab190cb96220c98bba3ffe5df07cc2b",
+      "url": "https://edge.forgecdn.net/files/10106/342/hpslib-1.20.1-forge-1.6.0.jar",
+      "size": 293976
+    },
+    {
+      "id": "mebahels-api",
+      "folder": "mods",
+      "name": "mebahels-api-1.2.6-fabric-1.20.1.jar",
+      "sha256": "9ddfb10bdac1868950c78e8677948ef07ca390f9d0be3d1265cbcbf091be0263",
+      "url": "https://cdn.modrinth.com/data/7PmL8Hql/versions/m8pn15lA/mebahels-api-1.2.6-fabric-1.20.1.jar",
+      "size": 232099
+    }
+  ]
+}

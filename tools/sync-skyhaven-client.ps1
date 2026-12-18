@@ -11,7 +11,8 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $utf8 = New-Object Text.UTF8Encoding($false)
 $profile = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'skyhaven-client.lock.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $release = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'tnc-client-release.lock.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-$entries = @($profile.entries) + @($release.entry)
+$expedition = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'expedition-client.lock.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$entries = @($profile.entries) + @($expedition.entries) + @($release.entry)
 if ($release.addons) { $entries += @($release.addons) }
 $root = (Get-Item -LiteralPath $GameDir).FullName
 if (-not [IO.Directory]::Exists((Join-Path $root 'mods'))) { throw "Expected an existing game directory with mods: $root" }
@@ -19,7 +20,7 @@ $managedNames = @{}
 $modIds = @{}
 foreach ($entry in $entries) {
     if ($entry.folder -notin 'mods','shaderpacks' -or [IO.Path]::GetFileName($entry.name) -cne $entry.name -or
-        $entry.name -notmatch '^[A-Za-z0-9+_.-]+\.(jar|zip)$' -or $entry.sha256 -notmatch '^[a-fA-F0-9]{64}$' -or
+        $entry.name -notmatch "^[A-Za-z0-9+_.' -]+\.(jar|zip)$" -or $entry.sha256 -notmatch '^[a-fA-F0-9]{64}$' -or
         $entry.url -notmatch '^https://' -or -not $entry.id -or $managedNames.ContainsKey($entry.name)) {
         throw "Invalid client lock entry: $($entry.name)"
     }
@@ -202,6 +203,26 @@ function Download-Verified($Entry, $Target) {
             } else {
                 Invoke-WebRequest -UseBasicParsing -Uri $Entry.url -OutFile $Target -TimeoutSec 1800 -UserAgent 'TN-C-client-sync/1.0'
             }
+            if ($Entry.compat) {
+                if ($Entry.compat -cne 'roomfortwo-0.3.2-compat.json' -or (Get-Digest $Target) -ne $Entry.upstreamSha256) {
+                    throw "Upstream SHA256 mismatch for $($Entry.name)"
+                }
+                $deltaPath = Join-Path $PSScriptRoot $Entry.compat
+                $delta = Get-Content -LiteralPath $deltaPath -Raw -Encoding UTF8 | ConvertFrom-Json
+                $original = [IO.File]::ReadAllBytes($Target)
+                $patched = New-Object IO.MemoryStream
+                try {
+                    foreach ($operation in $delta.operations) {
+                        if ($operation.bytes) {
+                            $bytes = [Convert]::FromBase64String($operation.bytes)
+                            $patched.Write($bytes, 0, $bytes.Length)
+                        } else {
+                            $patched.Write($original, [int]$operation.from, [int]$operation.count)
+                        }
+                    }
+                    [IO.File]::WriteAllBytes($Target, $patched.ToArray())
+                } finally { $patched.Dispose() }
+            }
             if ((Get-Digest $Target) -ne $Entry.sha256) { throw "SHA256 mismatch for $($Entry.name)" }
             $partDir = Join-Path (Join-Path $stateDir 'partial') $Entry.sha256
             if ([IO.Directory]::Exists($partDir)) {
@@ -228,6 +249,58 @@ function Stage-Text($Target, $Content, $Encoding) {
     $before = Get-Digest $Target
     $after = Get-Digest $stage
     if ($before -ne $after) { Register-Change $Target $stage $before $after }
+}
+
+function Stage-ExpeditionProfile {
+    $repo = Split-Path -Parent $PSScriptRoot
+    $manifest = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'expedition-overlays.lock.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    $digest = [Security.Cryptography.SHA256]::Create()
+    try {
+        foreach ($file in $manifest) {
+            if ($file.target -notmatch '^(kubejs/data/|config/)[a-zA-Z0-9_./-]+$' -or $file.target -match '(^|/)\.\.(/|$)') {
+                throw "Invalid expedition overlay target: $($file.target)"
+            }
+            $content = [IO.File]::ReadAllText((Join-Path $repo $file.source)).Replace("`r`n", "`n")
+            $actual = [BitConverter]::ToString($digest.ComputeHash($utf8.GetBytes($content))).Replace('-', '')
+            if ($actual -ne $file.sha256) { throw "Expedition overlay source mismatch: $($file.source)" }
+            $target = Join-Path $root $file.target
+            $previous = if ([IO.File]::Exists($target)) { [IO.File]::ReadAllText($target).Replace("`r`n", "`n") }
+            if ($previous -ceq $content) { continue }
+            if ($VerifyOnly) { throw "Expedition overlay out of sync: $target" }
+            Stage-Text $target $content $utf8
+        }
+    } finally { $digest.Dispose() }
+
+    $fml = Join-Path $root 'config/fml.toml'
+    $current = if ([IO.File]::Exists($fml)) { [IO.File]::ReadAllText($fml) } else { '' }
+    $key = '(?m)^[ \t]*earlyWindowControl[ \t]*=[^\r\n]*'
+    $updates = [Regex]::Matches($current, $key)
+    if ($updates.Count -ne 1 -or $updates[0].Value.Trim() -notmatch '^earlyWindowControl\s*=\s*false$') {
+        if ($VerifyOnly) { throw 'Forge early-window profile is out of sync.' }
+        if ($updates.Count -gt 1) { throw 'Duplicate Forge earlyWindowControl in fml.toml.' }
+        $next = if ($updates.Count) { [Regex]::Replace($current, $key, 'earlyWindowControl = false') }
+                else { "earlyWindowControl = false`n" + $current }
+        Stage-Text $fml $next $utf8
+    }
+
+    $culling = Join-Path $root 'config/entityculling.json'
+    if ([IO.File]::Exists($culling)) {
+        $config = [IO.File]::ReadAllText($culling) | ConvertFrom-Json
+        $changed = $false
+        $entities = @('dog:devourer_head','dog:devourer_segment','dog:devourer_tail','dog:laser_volley','dog:fireball','dog:cosmic_worm_ritual')
+        foreach ($field in 'entityWhitelist','tickCullingWhitelist') {
+            $list = @($config.$field | Where-Object { $_ })
+            $add = @($entities | Where-Object { $list -notcontains $_ })
+            if ($add.Count) {
+                $config | Add-Member -NotePropertyName $field -NotePropertyValue ($list + $add) -Force
+                $changed = $true
+            }
+        }
+        if ($changed) {
+            if ($VerifyOnly) { throw 'Entity Culling expedition whitelist is out of sync.' }
+            Stage-Text $culling (($config | ConvertTo-Json -Depth 30) + "`n") $utf8
+        }
+    }
 }
 
 function Stage-Defaults {
@@ -265,6 +338,7 @@ try {
             Register-Change $jar.FullName $null (Get-Digest $jar.FullName) ''
         }
     }
+    Stage-ExpeditionProfile
     $defaultsSet = [IO.File]::Exists($receipt) -and [IO.File]::ReadAllText($receipt).Trim() -ceq $profile.profile
     if (-not $defaultsSet) {
         if ($VerifyOnly) { throw "Client profile has not completed initialization: $root" }
