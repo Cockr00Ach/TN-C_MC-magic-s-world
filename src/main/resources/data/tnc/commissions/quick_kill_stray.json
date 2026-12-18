@@ -1,0 +1,13 @@
+{
+  "title": "雪地上的冷箭",
+  "story": "雪原上有人射来的箭会冻住脚步。带盾到积雪地带，沿林边找流浪者。接单后击败目标，回酒馆领赏。",
+  "kind": "kill",
+  "target": "minecraft:stray",
+  "count": 3,
+  "level": 4,
+  "coins": 52,
+  "xp": 62,
+  "cooldown_seconds": 1200,
+  "goal": "击败 3 只流浪者",
+  "quick": true
+}

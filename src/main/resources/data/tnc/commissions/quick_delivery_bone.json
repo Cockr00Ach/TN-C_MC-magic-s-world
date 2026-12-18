@@ -1,0 +1,13 @@
+{
+  "title": "做一批骨粉",
+  "story": "园丁要给育苗床添肥。晚上到野地打骷髅，交整根骨头，先别磨成骨粉。数量够了就到酒馆告示墙交付，结算时会收走材料。",
+  "kind": "delivery",
+  "target": "minecraft:bone",
+  "count": 6,
+  "level": 1,
+  "coins": 27,
+  "xp": 31,
+  "cooldown_seconds": 900,
+  "goal": "交付 6 个骨头",
+  "quick": true
+}

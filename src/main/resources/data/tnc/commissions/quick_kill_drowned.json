@@ -1,0 +1,13 @@
+{
+  "title": "码头下的动静",
+  "story": "船夫不肯自己下水开闸。沿河滩和海岸浅水找溺尸，可以先把它们引上岸。接单后击败目标，回酒馆领赏。",
+  "kind": "kill",
+  "target": "minecraft:drowned",
+  "count": 4,
+  "level": 2,
+  "coins": 46,
+  "xp": 53,
+  "cooldown_seconds": 1200,
+  "goal": "击败 4 只溺尸",
+  "quick": true
+}

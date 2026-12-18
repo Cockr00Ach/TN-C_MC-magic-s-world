@@ -1,0 +1,13 @@
+{
+  "title": "矿灯队的火药",
+  "story": "矿灯队缺一批火药。用远程武器击倒苦力怕，赶在它自爆前拿到掉落。数量够了就到酒馆告示墙交付，结算时会收走材料。",
+  "kind": "delivery",
+  "target": "minecraft:gunpowder",
+  "count": 4,
+  "level": 2,
+  "coins": 36,
+  "xp": 38,
+  "cooldown_seconds": 900,
+  "goal": "交付 4 个火药",
+  "quick": true
+}

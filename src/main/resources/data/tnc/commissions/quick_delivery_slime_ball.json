@@ -1,0 +1,13 @@
+{
+  "title": "雨棚漏水",
+  "story": "巡守棚缺点黏合材料。潮湿地带能找到史莱姆，打到最小一层再收黏液球。数量够了就到酒馆告示墙交付，结算时会收走材料。",
+  "kind": "delivery",
+  "target": "minecraft:slime_ball",
+  "count": 4,
+  "level": 2,
+  "coins": 40,
+  "xp": 45,
+  "cooldown_seconds": 900,
+  "goal": "交付 4 个黏液球",
+  "quick": true
+}

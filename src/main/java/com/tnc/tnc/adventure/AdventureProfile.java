@@ -24,7 +24,8 @@ public final class AdventureProfile {
     public int rank() { return rank; }
     public int reputation() { return reputation; }
     public int commissions(){return nativeBounties;}
-    public void recordCommission(){reputation=Math.min(1_000_000,reputation+5);electronicBounties=Math.min(1_000_000,electronicBounties+1);nativeBounties=Math.min(1_000_000,paperBounties+electronicBounties);}
+    public void recordCommission(){recordCommission(5);}
+    public void recordCommission(int reputationReward){reputation=Math.min(1_000_000,reputation+reputationReward);electronicBounties=Math.min(1_000_000,electronicBounties+1);nativeBounties=Math.min(1_000_000,paperBounties+electronicBounties);}
     public boolean registered() { return registered; }
     public boolean hasMilestone(String id) { return milestones.contains(id); }
     public int learningPoints() { return learningBase + level() / 10 * 5; }

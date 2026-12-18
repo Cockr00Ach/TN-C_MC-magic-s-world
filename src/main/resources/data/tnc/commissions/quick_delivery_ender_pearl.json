@@ -1,0 +1,13 @@
+{
+  "title": "标记石校准",
+  "story": "一枚末影珍珠就够校准归路。夜里找末影人，用两格高的棚子护住自己。数量够了就到酒馆告示墙交付，结算时会收走材料。",
+  "kind": "delivery",
+  "target": "minecraft:ender_pearl",
+  "count": 1,
+  "level": 3,
+  "coins": 38,
+  "xp": 44,
+  "cooldown_seconds": 900,
+  "goal": "交付 1 个末影珍珠",
+  "quick": true
+}

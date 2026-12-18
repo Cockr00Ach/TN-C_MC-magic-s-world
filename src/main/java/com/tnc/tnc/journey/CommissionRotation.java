@@ -10,6 +10,8 @@ import java.util.Set;
 final class CommissionRotation {
     private static final Set<String> STARTER_HUNTS = Set.of("tnc:creeper_watch", "tnc:road_watch");
     private static final int REGULAR_LIMIT = 14;
+    static final int QUICK_ROTATION_SECONDS = 600;
+    private static final int QUICK_PER_KIND = 4;
 
     private CommissionRotation() {}
 
@@ -45,6 +47,22 @@ final class CommissionRotation {
             selected.add(offer.id());
         }
         stretch.stream().limit(2).forEach(offer -> selected.add(offer.id()));
+        return selected;
+    }
+
+    static Set<String> drawQuick(List<CommissionCatalog.Offer> eligible, long slot) {
+        var selected = new HashSet<String>();
+        for (String kind : List.of("kill", "delivery")) {
+            var available = eligible.stream().filter(CommissionCatalog.Offer::quick)
+                    .filter(offer -> offer.kind().equals(kind))
+                    .sorted(Comparator.comparing(CommissionCatalog.Offer::id))
+                    .toList();
+            if (available.isEmpty()) continue;
+            int start = Math.floorMod(slot * QUICK_PER_KIND, available.size());
+            for (int i = 0; i < Math.min(QUICK_PER_KIND, available.size()); i++) {
+                selected.add(available.get((start + i) % available.size()).id());
+            }
+        }
         return selected;
     }
 

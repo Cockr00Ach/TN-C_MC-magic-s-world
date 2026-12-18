@@ -1,0 +1,13 @@
+{
+  "title": "给信鸽写封信",
+  "story": "账房要换一批笔尖。鸡掉的羽毛就合用，村里养鸡攒下的也收。数量够了就到酒馆告示墙交付，结算时会收走材料。",
+  "kind": "delivery",
+  "target": "minecraft:feather",
+  "count": 6,
+  "level": 1,
+  "coins": 26,
+  "xp": 28,
+  "cooldown_seconds": 900,
+  "goal": "交付 6 个羽毛",
+  "quick": true
+}

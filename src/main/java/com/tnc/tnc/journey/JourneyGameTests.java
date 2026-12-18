@@ -139,7 +139,7 @@ public final class JourneyGameTests {
         for(int i=0;i<60;i++){
             String kind=types[i%types.length];
             offers.add(new CommissionCatalog.Offer("tnc:rotation_"+i,"fixture","fixture",kind,"minecraft:zombie",
-                    1,i<8?1:i<44?5:i<54?10:16,1,1,60,""));
+                    1,i<8?1:i<44?5:i<54?10:16,1,1,60,"",false));
         }
         var today=CommissionRotation.draw(offers,0,17);
         var tomorrow=CommissionRotation.draw(offers,0,18);
@@ -150,6 +150,59 @@ public final class JourneyGameTests {
                 &&result.stream().noneMatch(offer->offer.level()==16),"starter allowance and difficulty bound");
         helper.assertTrue(result.stream().map(CommissionCatalog.Offer::kind).distinct().count()==4,
                 "ordinary offers cover different activities");
+        helper.succeed();
+    }
+
+    @GameTest(template="building_test_empty",timeoutTicks=40)
+    public static void shortCommissionsRotateAndUseSeparateSlots(GameTestHelper helper) {
+        var pool = CommissionCatalog.all().stream().filter(CommissionCatalog.Offer::quick).toList();
+        helper.assertTrue(pool.size()==24, "The complete short-commission catalog loaded");
+        var first = CommissionRotation.drawQuick(pool,0);
+        var next = CommissionRotation.drawQuick(pool,1);
+        helper.assertTrue(first.size()==8 && next.size()==8 && java.util.Collections.disjoint(first,next),
+                "The next rotation replaces the previous eight offers");
+        helper.assertTrue(pool.stream().filter(offer -> first.contains(offer.id()) && offer.kind().equals("kill")).count()==4,
+                "Each rotation offers four hunts and four deliveries");
+
+        var player = AdventureGameTests.player(helper);
+        var pos = helper.absolutePos(new BlockPos(3,2,3));
+        player.setPos(pos.getX()+.5,pos.getY(),pos.getZ()+.5);
+        AdventureService.register(player);
+        helper.getLevel().setBlock(pos,AlchemyContent.BOARD.defaultBlockState(),3);
+        helper.assertTrue(CommissionService.openAt(player,pos),"Player opens the physical board");
+        var ledger = CommissionService.ledger(player);
+        for (int index = 0; index < 3; index++) {
+            var longOrder = new CompoundTag();
+            longOrder.putBoolean("Active",true);
+            ledger.put("tnc:fixture_"+index,longOrder);
+        }
+        var visible = CommissionService.snapshot(player).getList("Cards",10).stream()
+                .map(n -> (CompoundTag)n).filter(n -> n.getBoolean("Quick")).toList();
+        var hunt = visible.stream().filter(n -> n.getString("Kind").equals("kill")).findFirst().orElseThrow();
+        var delivery = visible.stream().filter(n -> n.getString("Kind").equals("delivery")).findFirst().orElseThrow();
+        CommissionService.act(player,"accept",hunt.getString("Id"));
+        CommissionService.act(player,"accept",delivery.getString("Id"));
+        helper.assertTrue(CommissionService.activeCount(ledger,true)==2 && CommissionService.activeCount(ledger,false)==3,
+                "Three long commissions leave both short slots available");
+        var third = CommissionService.snapshot(player).getList("Cards",10).stream().map(n -> (CompoundTag)n)
+                .filter(n -> n.getBoolean("Quick")&&!n.getBoolean("Active")).findFirst().orElseThrow();
+        CommissionService.act(player,"accept",third.getString("Id"));
+        helper.assertTrue(CommissionService.activeCount(ledger,true)==2,"A third short commission is refused");
+
+        var huntRecord = ledger.getCompound(hunt.getString("Id"));
+        CommissionService.progress(player,"kill",hunt.getString("Target"));
+        helper.assertTrue(huntRecord.getInt("Progress")==1,"Accepted short hunts record the requested mob");
+        var item = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(ResourceLocation.parse(delivery.getString("Target")));
+        player.getInventory().setItem(0,new ItemStack(item,delivery.getInt("Count")+2));
+        var profile = AdventureService.profile(player);
+        long coins = profile.coins();
+        int reputation = profile.reputation();
+        CommissionService.act(player,"claim",delivery.getString("Id"));
+        CommissionService.act(player,"claim",delivery.getString("Id"));
+        helper.assertTrue(player.getInventory().getItem(0).getCount()==2 && profile.coins()==coins+delivery.getInt("Coins")
+                && profile.reputation()==reputation+1,"Delivery consumes items and pays the reduced reward only once");
+        CommissionService.act(player,"accept",delivery.getString("Id"));
+        helper.assertTrue(!ledger.getCompound(delivery.getString("Id")).getBoolean("Active"),"Paid order respects cooldown");
         helper.succeed();
     }
 

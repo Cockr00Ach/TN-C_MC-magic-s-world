@@ -1,0 +1,13 @@
+{
+  "title": "拖车陷进泥里",
+  "story": "沼泽车辙里全是粘液。入夜去潮湿平地，遇到会分裂的史莱姆就清理干净。接单后击败目标，回酒馆领赏。",
+  "kind": "kill",
+  "target": "minecraft:slime",
+  "count": 4,
+  "level": 3,
+  "coins": 42,
+  "xp": 47,
+  "cooldown_seconds": 1200,
+  "goal": "击败 4 只史莱姆",
+  "quick": true
+}

@@ -1,0 +1,13 @@
+{
+  "title": "墙缝里的碎响",
+  "story": "采石工说山地石墙在响。检查山地或要塞的虫蚀石块，发现蠹虫就清理。接单后击败目标，回酒馆领赏。",
+  "kind": "kill",
+  "target": "minecraft:silverfish",
+  "count": 4,
+  "level": 4,
+  "coins": 49,
+  "xp": 54,
+  "cooldown_seconds": 1200,
+  "goal": "击败 4 只蠹虫",
+  "quick": true
+}

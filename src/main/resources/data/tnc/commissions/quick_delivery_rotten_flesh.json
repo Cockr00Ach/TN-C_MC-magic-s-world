@@ -1,0 +1,13 @@
+{
+  "title": "盐桶里的验材",
+  "story": "药室收腐肉试验防腐术。洞口、村外或河滩都能找到会掉腐肉的亡灵，仓库的旧货也可以拿来。数量够了就到酒馆告示墙交付，结算时会收走材料。",
+  "kind": "delivery",
+  "target": "minecraft:rotten_flesh",
+  "count": 8,
+  "level": 1,
+  "coins": 24,
+  "xp": 28,
+  "cooldown_seconds": 900,
+  "goal": "交付 8 个腐肉",
+  "quick": true
+}

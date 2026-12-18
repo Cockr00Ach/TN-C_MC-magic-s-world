@@ -1,0 +1,13 @@
+{
+  "title": "烧焦的药瓶",
+  "story": "村外泥路上发现了投掷药瓶的痕迹。找一名女巫，拉开距离躲药水，别让她慢慢喝药恢复。接单后击败目标，回酒馆领赏。",
+  "kind": "kill",
+  "target": "minecraft:witch",
+  "count": 1,
+  "level": 4,
+  "coins": 54,
+  "xp": 66,
+  "cooldown_seconds": 1200,
+  "goal": "击败 1 只女巫",
+  "quick": true
+}

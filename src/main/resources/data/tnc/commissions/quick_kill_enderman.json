@@ -1,0 +1,13 @@
+{
+  "title": "搬走路石的人",
+  "story": "驿站的路石接连少了几块。入夜在主世界开阔地带找末影人，先选一处两格高的掩体。接单后击败目标，回酒馆领赏。",
+  "kind": "kill",
+  "target": "minecraft:enderman",
+  "count": 1,
+  "level": 4,
+  "coins": 55,
+  "xp": 65,
+  "cooldown_seconds": 1200,
+  "goal": "击败 1 只末影人",
+  "quick": true
+}

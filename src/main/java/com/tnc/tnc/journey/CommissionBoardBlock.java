@@ -54,12 +54,12 @@ public final class CommissionBoardBlock extends HorizontalDirectionalBlock {
         var facing = state.getValue(FACING);
         var panel = state.getValue(PANEL);
         if (panel == 0) return alongFace(facing, 0, 0, 5, 16, 16, 11);
-        if (panel == 1) return alongFace(facing, 2, 0, 2, 12, 16, 14);
-        if (panel == 5) return alongFace(facing, 4, 0, 2, 14, 16, 14);
+        if (panel == 1) return alongFace(facing, 2, 0, 0, 12, 16, 12);
+        if (panel == 5) return alongFace(facing, 4, 0, 0, 14, 16, 12);
         if (panel < 6) return Shapes.empty();
         int column = (panel-1)%5;
-        return alongFace(facing, column==0 ? 1 : 0, panel<11 ? 1 : 0, 5,
-                column==4 ? 15 : 16, panel<11 ? 16 : 15, 12);
+        return alongFace(facing, column==0 ? 1 : 0, panel<11 ? 1 : 0, 0,
+                column==4 ? 15 : 16, panel<11 ? 16 : 15, 7);
     }
 
     @Override

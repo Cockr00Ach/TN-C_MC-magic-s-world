@@ -1,0 +1,13 @@
+{
+  "title": "夜路清障",
+  "story": "商队要赶在日出前上路。入夜后到主世界的村外或林缘，清掉拦路的僵尸。接单后击败目标，回酒馆领赏。",
+  "kind": "kill",
+  "target": "minecraft:zombie",
+  "count": 5,
+  "level": 1,
+  "coins": 48,
+  "xp": 55,
+  "cooldown_seconds": 1200,
+  "goal": "击败 5 只僵尸",
+  "quick": true
+}

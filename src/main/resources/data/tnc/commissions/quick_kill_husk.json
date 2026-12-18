@@ -1,0 +1,13 @@
+{
+  "title": "沙路守夜",
+  "story": "沙漠商队夜里被尸壳跟上。沿沙丘脚下巡查，留神饥饿效果。接单后击败目标，回酒馆领赏。",
+  "kind": "kill",
+  "target": "minecraft:husk",
+  "count": 4,
+  "level": 3,
+  "coins": 48,
+  "xp": 54,
+  "cooldown_seconds": 1200,
+  "goal": "击败 4 只尸壳",
+  "quick": true
+}

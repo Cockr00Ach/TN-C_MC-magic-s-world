@@ -1,0 +1,13 @@
+{
+  "title": "红瓶炼药单",
+  "story": "药师在做一批辨毒剂。清理蛛巢时把蜘蛛眼单独装好，别拿发酵过的来。数量够了就到酒馆告示墙交付，结算时会收走材料。",
+  "kind": "delivery",
+  "target": "minecraft:spider_eye",
+  "count": 3,
+  "level": 2,
+  "coins": 30,
+  "xp": 34,
+  "cooldown_seconds": 900,
+  "goal": "交付 3 个蜘蛛眼",
+  "quick": true
+}

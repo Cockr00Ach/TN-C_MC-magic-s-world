@@ -1,0 +1,13 @@
+{
+  "title": "路标上的箭",
+  "story": "向导在矿道入口发现一排箭。挑有拐角和掩体的洞段，挡过第一轮再还手。接单后击败目标，回酒馆领赏。",
+  "kind": "kill",
+  "target": "minecraft:skeleton",
+  "count": 4,
+  "level": 2,
+  "coins": 48,
+  "xp": 54,
+  "cooldown_seconds": 1200,
+  "goal": "击败 4 只骷髅",
+  "quick": true
+}

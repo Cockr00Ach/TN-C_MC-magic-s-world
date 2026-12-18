@@ -1,0 +1,13 @@
+{
+  "title": "护肩补缀",
+  "story": "巡队的几副护肩开了线。拿几张普通皮革给裁缝，牛场或旧库存都行。数量够了就到酒馆告示墙交付，结算时会收走材料。",
+  "kind": "delivery",
+  "target": "minecraft:leather",
+  "count": 4,
+  "level": 2,
+  "coins": 33,
+  "xp": 35,
+  "cooldown_seconds": 900,
+  "goal": "交付 4 个皮革",
+  "quick": true
+}

@@ -1,0 +1,13 @@
+{
+  "title": "低枝下的网",
+  "story": "林场回报低枝下遍地蛛丝。沿林缘和石洞入口清理普通蜘蛛，天亮前更容易遇见。接单后击败目标，回酒馆领赏。",
+  "kind": "kill",
+  "target": "minecraft:spider",
+  "count": 4,
+  "level": 1,
+  "coins": 42,
+  "xp": 48,
+  "cooldown_seconds": 1200,
+  "goal": "击败 4 只蜘蛛",
+  "quick": true
+}

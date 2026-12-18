@@ -34,8 +34,10 @@ public final class TownServices {
     public static BlockPos board(ServerLevel level) {
         var base = origin(level);
         if (base == null) return null;
-        return base.offset(serviceRecords(level).getBoolean(TavernCommissionWall.INSTALLED)
-                ? TavernCommissionWall.LOCAL_CENTER : com.tnc.tnc.tavern.TavernUpgrade.BOARD);
+        var records = serviceRecords(level);
+        if (records.getBoolean(TavernCommissionWall.INSTALLED)) return base.offset(TavernCommissionWall.LOCAL_CENTER);
+        if (records.getBoolean(TavernCommissionWall.PREVIOUS_INSTALL)) return base.offset(TavernCommissionWall.PREVIOUS_CENTER);
+        return base.offset(com.tnc.tnc.tavern.TavernUpgrade.BOARD);
     }
 
     private static CompoundTag serviceRecords(ServerLevel level) {
@@ -130,7 +132,7 @@ public final class TownServices {
         if (records.getBoolean(TavernCommissionWall.INSTALLED)) return;
         var former = o.offset(com.tnc.tnc.tavern.TavernUpgrade.BOARD);
         if (!l.hasChunkAt(former)) return;
-        prepareCommissionWall(l,o,former,records,store);
+        if (!records.getBoolean(TavernCommissionWall.PREVIOUS_INSTALL)) prepareCommissionWall(l,o,former,records,store);
         if (records.getBoolean("CommissionWallV2")) migrateCommissionWall(l,o,former,records,store);
     }
 
@@ -176,7 +178,7 @@ public final class TownServices {
         var retired = java.util.List.of(former, former.east(2), former.above(), former.above(2),
                 origin.offset(463,92,300));
         if (retired.stream().anyMatch(pos -> !level.hasChunkAt(pos))
-                || !TavernCommissionWall.place(level, origin.offset(TavernCommissionWall.LOCAL_CENTER))) return false;
+                || !TavernCommissionWall.place(level, origin, records.getBoolean(TavernCommissionWall.PREVIOUS_INSTALL))) return false;
         for (var pos : retired) {
             var state = level.getBlockState(pos);
             if (isLegacyBoard(level,pos)) {
@@ -231,7 +233,8 @@ public final class TownServices {
     private static <T extends Comparable<T>> net.minecraft.world.level.block.state.BlockState direction(net.minecraft.world.level.block.state.BlockState s,net.minecraft.world.level.block.state.properties.Property<T> p,String value){return p.getValue(value).map(v->s.setValue(p,v)).orElse(s);}
     public static boolean isTownBoard(ServerLevel l,BlockPos clicked){
         var b=board(l);if(b==null||!b.closerThan(clicked,12))return false;
-        if (serviceRecords(l).getBoolean(TavernCommissionWall.INSTALLED)) {
+        var records = serviceRecords(l);
+        if (records.getBoolean(TavernCommissionWall.INSTALLED) || records.getBoolean(TavernCommissionWall.PREVIOUS_INSTALL)) {
             var state = l.getBlockState(clicked);
             return TavernCommissionWall.panels(b).stream()
                     .anyMatch(panel -> panel.pos().equals(clicked) && panel.state() == state);

@@ -1,0 +1,13 @@
+{
+  "title": "仓门口的引线",
+  "story": "搬运工夜里总听到引线声。去主世界阴暗洞口找苦力怕，用弓隔开距离。爆炸自毁不会记在你的名下。接单后击败目标，回酒馆领赏。",
+  "kind": "kill",
+  "target": "minecraft:creeper",
+  "count": 3,
+  "level": 2,
+  "coins": 52,
+  "xp": 58,
+  "cooldown_seconds": 1200,
+  "goal": "击败 3 只苦力怕",
+  "quick": true
+}

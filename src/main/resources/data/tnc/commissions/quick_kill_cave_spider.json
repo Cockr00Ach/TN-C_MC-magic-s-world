@@ -1,0 +1,13 @@
+{
+  "title": "矿工不敢下井",
+  "story": "废弃矿井的木梁后挤满了洞穴蜘蛛。带盾和牛奶，从矿道边缘分开迎战。接单后击败目标，回酒馆领赏。",
+  "kind": "kill",
+  "target": "minecraft:cave_spider",
+  "count": 3,
+  "level": 4,
+  "coins": 55,
+  "xp": 65,
+  "cooldown_seconds": 1200,
+  "goal": "击败 3 只洞穴蜘蛛",
+  "quick": true
+}

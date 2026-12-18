@@ -112,10 +112,13 @@ public final class JourneyScreen extends Screen {
         texture(g, COMMISSION_BOARD, 0, 0, 600, 400, 0, 0, 900, 600, 900, 600);
         g.fillGradient(19, 18, 581, 83, 0xb61a100c, 0x191a100c);
         var all = state.getList("Cards", 10);
-        long active = all.stream().map(n -> (CompoundTag)n).filter(n -> n.getBoolean("Active")).count();
+        String slots = "普通 "+state.getInt("RegularActive")+"/"+state.getInt("RegularLimit")
+                +"  ·  短单 "+state.getInt("QuickActive")+"/"+state.getInt("QuickLimit");
         text(g, "云溪界 · 冒险者协会", 23, 15, 0xffd4b58a);
         scaledInk(g, calligraphy("冒险委托栏"), 23, 29, 2.12f, 0xffffecd0);
-        text(g, state.getString("RankTitle")+" · Lv."+state.getInt("PlayerLevel")+" · 已接 "+active+"/3", 421, 39, 0xffd7b882);
+        String title = state.getString("RankTitle")+" · Lv."+state.getInt("PlayerLevel");
+        text(g, title, 575-font.width(title), 25, 0xffd7b882);
+        text(g, slots, 575-font.width(slots), 39, 0xffd7b882);
         var selected = all.stream().map(n -> (CompoundTag)n)
                 .filter(n -> n.getString("Id").equals(selectedCommission)).findFirst().orElse(null);
         if (selected != null) {
@@ -129,6 +132,7 @@ public final class JourneyScreen extends Screen {
             boardTab(g, 209, "生态", "wild", mx, my);
             boardTab(g, 271, "已接", "active", mx, my);
             boardTab(g, 333, "补给", "supply", mx, my);
+            boardTab(g, 395, "短委托", "quick", mx, my);
             var visible = all.stream().map(n -> (CompoundTag)n).filter(this::inBoardFilter).toList();
             int pages = Math.max(1, (visible.size() + 7) / 8);
             page = Math.min(page, pages - 1);
@@ -142,6 +146,10 @@ public final class JourneyScreen extends Screen {
                 poster(g, card, x, y + (k % 3 - 1) * 2, 126, 132, choice.hit(mx, my));
             }
             if (cards.isEmpty()) text(g, "这一栏还没有委托", 32, 115, 0xffdfc69e);
+            if (boardFilter.equals("quick")) {
+                int refreshIn = state.getInt("QuickRefreshIn");
+                text(g,"换单 "+((refreshIn+59)/60)+" 分钟后",267,374,0xffd7b882);
+            }
             boardAction(g, 24, 369, 29, 18, "‹", "prev", "", mx, my);
             text(g, (page + 1) + " / " + pages, 65, 374, 0xffd7b882);
             boardAction(g, 106, 369, 29, 18, "›", "next", "", mx, my);
@@ -252,6 +260,7 @@ public final class JourneyScreen extends Screen {
             case "field" -> category(card).equals("探险")||card.getString("Kind").equals("floor");
             case "wild" -> category(card).equals("生态");
             case "active" -> card.getBoolean("Active");
+            case "quick" -> card.getBoolean("Quick");
             case "supply" -> category(card).equals("补给");
             default -> true;
         };
@@ -340,7 +349,9 @@ public final class JourneyScreen extends Screen {
         if (goal.isBlank() && card.getString("Kind").equals("floor")) goal = "通过地下城楼层";
         if (!goal.isBlank()) text(g, font.plainSubstrByWidth(goal, 216) + "  " + card.getInt("Progress") + "/" + card.getInt("Count"), 263, 257, 0xff2f5149);
         g.fill(263, 276, 563, 277, 0xffab925d);
-        text(g, "铜币 "+card.getInt("Coins")+"  ·  冒险经验 "+card.getInt("XP"), 263, 301, 0xff725331);
+        String reward = "铜币 "+card.getInt("Coins")+"  ·  冒险经验 "+card.getInt("XP");
+        if (card.getBoolean("Quick")) reward += "  ·  声望 1";
+        text(g, reward, 263, 301, 0xff725331);
         String id = card.getString("Id");
         if (card.getBoolean("Unavailable")) boardAction(g, 263, 322, 300, 20, "撤销已下架委托", "abandon", id, mx, my);
         else if (card.getBoolean("Active")) {

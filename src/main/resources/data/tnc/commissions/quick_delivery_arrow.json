@@ -1,0 +1,13 @@
+{
+  "title": "箭袋里的余粮",
+  "story": "值夜人需要一捆普通箭。掉落的箭、自制箭和仓储存货都能交，药箭另留。数量够了就到酒馆告示墙交付，结算时会收走材料。",
+  "kind": "delivery",
+  "target": "minecraft:arrow",
+  "count": 10,
+  "level": 1,
+  "coins": 28,
+  "xp": 31,
+  "cooldown_seconds": 900,
+  "goal": "交付 10 个箭",
+  "quick": true
+}
