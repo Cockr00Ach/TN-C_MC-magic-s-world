@@ -113,7 +113,7 @@ public final class JourneyScreen extends Screen {
         g.fillGradient(19, 18, 581, 83, 0xb61a100c, 0x191a100c);
         var all = state.getList("Cards", 10);
         String slots = "普通 "+state.getInt("RegularActive")+"/"+state.getInt("RegularLimit")
-                +"  ·  短单 "+state.getInt("QuickActive")+"/"+state.getInt("QuickLimit");
+                +"  ·  讨伐 "+state.getInt("QuickActive")+"/"+state.getInt("QuickLimit");
         text(g, "云溪界 · 冒险者协会", 23, 15, 0xffd4b58a);
         scaledInk(g, calligraphy("冒险委托栏"), 23, 29, 2.12f, 0xffffecd0);
         String title = state.getString("RankTitle")+" · Lv."+state.getInt("PlayerLevel");
@@ -132,7 +132,7 @@ public final class JourneyScreen extends Screen {
             boardTab(g, 209, "生态", "wild", mx, my);
             boardTab(g, 271, "已接", "active", mx, my);
             boardTab(g, 333, "补给", "supply", mx, my);
-            boardTab(g, 395, "短委托", "quick", mx, my);
+            boardTab(g, 395, "讨伐", "quick", mx, my);
             var visible = all.stream().map(n -> (CompoundTag)n).filter(this::inBoardFilter).toList();
             int pages = Math.max(1, (visible.size() + 7) / 8);
             page = Math.min(page, pages - 1);

@@ -122,7 +122,7 @@ public final class CommissionService {
             if(record.getBoolean("Active")){message(p,"这份委托已在手册中。");return;}
             int limit = o.quick() ? QUICK_ACTIVE_LIMIT : REGULAR_ACTIVE_LIMIT;
             if(activeCount(ledger,o.quick())>=limit){
-                message(p,o.quick() ? "短委托已接满两份，先交付或放弃一份。" : "普通委托已接满三份，先交付或放弃一份。");
+                message(p,o.quick() ? "讨伐已接满两份，先交付或放弃一份。" : "普通委托已接满三份，先交付或放弃一份。");
                 return;
             }
             if(settled(o,record)||waitSeconds(o,record,now)>0||!availableOffers(p,ledger,now).contains(o.id())){
