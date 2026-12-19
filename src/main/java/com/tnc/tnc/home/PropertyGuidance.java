@@ -78,7 +78,7 @@ public final class PropertyGuidance {
         if(origin==null){finish(p);AdventureService.sync(p,false,"");return;}
         if(p.getCamera()!=p)p.setCamera(p);
         var door=origin.offset(plot.entry());
-        var bounds=net.minecraft.world.phys.AABB.encapsulatingFullBlocks(origin.offset(plot.min()),origin.offset(plot.max())).inflate(6,2,6);
+        var bounds=new net.minecraft.world.phys.AABB(origin.offset(plot.min()),origin.offset(plot.max()).offset(1,1,1)).inflate(6,2,6);
         if(!bounds.contains(p.position())){
             p.teleportTo(p.serverLevel(),door.getX()+.5,door.getY()+.2,door.getZ()+.5,p.getYRot(),0);
             return;

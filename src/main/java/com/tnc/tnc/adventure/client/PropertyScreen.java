@@ -64,9 +64,9 @@ public final class PropertyScreen extends Screen {
         int x=ox+(plot.entry().getX()+252)*size/832;
         int y=oy+(plot.entry().getZ()+188)*size/832;
         int[] shift=switch(plot.id()){
-            case "sweet_cottage" -> new int[]{-11,14};
+            case "sweet_cottage" -> new int[]{5,17};
             case "east_house" -> new int[]{16,-12};
-            case "lamp_cottage" -> new int[]{9,11};
+            case "lamp_cottage" -> new int[]{-5,8};
             case "book_house" -> new int[]{-17,-13};
             default -> new int[]{-12,15};
         };
