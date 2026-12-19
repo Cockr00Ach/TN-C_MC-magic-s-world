@@ -515,6 +515,21 @@ try {
                         # only stayed green because no dark spell was in $spellIds yet.
                         'tnc:dark_power')
 
+        # These two spell markers are literal TNEffects registrations. Match the
+        # exact short UTF-8 constants in the packaged class, not a substring
+        # (e.g. a longer marker ending in water_cast must not satisfy this check).
+        $effectClass = Get-ClassText 'com/tnc/tnc/magic/TNEffects.class'
+        if ($effectClass -and $effectClass.Contains('net/minecraftforge/registries/DeferredRegister') -and
+                $effectClass.Contains('register')) {
+            foreach ($markerId in @('orbiting_thunder_orb', 'water_cast')) {
+                $utf8Prefix = [string][char]1 + [char]0 + [char]$markerId.Length
+                if ($effectClass.Contains($utf8Prefix + $markerId) -and
+                        $effectClass.Contains($utf8Prefix + $markerId.ToUpperInvariant())) {
+                    $registered += "tnc:$markerId"
+                }
+            }
+        }
+
         # Wind release markers are registered by a two-chain/five-tier RegisterEvent loop.
         # Require the packaged registration, marker and release bridge before accepting IDs.
         $windRegistration = Get-ClassText 'com/tnc/tnc/magic/wind/WindChainRegistration.class'
