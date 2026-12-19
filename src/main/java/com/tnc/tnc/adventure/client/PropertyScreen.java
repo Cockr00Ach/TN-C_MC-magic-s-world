@@ -26,11 +26,11 @@ public final class PropertyScreen extends Screen {
     private record Landmark(int x,int y,int labelX,int labelY) {}
     // Roof positions in the authored Skyhaven relief image.
     private static final Map<String,Landmark> LANDMARKS=Map.of(
-        "sweet_cottage",new Landmark(1176,816,-9,-11),
+        "sweet_cottage",new Landmark(1176,816,-2,-11),
         "lamp_cottage",new Landmark(929,755,-16,7),
         "south_cottage",new Landmark(751,917,-10,10),
         "east_house",new Landmark(1241,852,13,6),
-        "book_house",new Landmark(919,672,-9,-15));
+        "book_house",new Landmark(919,672,-16,-21));
     private int mapWidth,mapHeight,ox,oy,rail;
     private final List<HomePin> pins=new ArrayList<>();
     private double zoom=1,targetZoom=1,centerX=ATLAS_WIDTH/2.,centerY=ATLAS_HEIGHT/2.;
