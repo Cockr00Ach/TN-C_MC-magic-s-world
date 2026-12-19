@@ -129,6 +129,11 @@ public final class AdventureService {
     }
     public static void action(ServerPlayer player,AdventurePackets.Action action,String id) {
         if(action==AdventurePackets.Action.REQUEST){sync(player,false,"");return;}
+        if(com.tnc.tnc.home.PropertyGuidance.visiting(player)){
+            if(action==AdventurePackets.Action.PROPERTY_LOOK && "return".equals(id))
+                com.tnc.tnc.home.PropertyGuidance.finish(player);
+            sync(player,false,"");return;
+        }
         boolean allowed=switch(action){case REGISTER,PROMOTE,STORY_ADVANCE->TownServices.near(player,"guild");case ORDER->TownServices.near(player,EquipmentOrders.find(id)!=null?"armorer":"smith");case CLAIM->TownServices.near(player,EquipmentOrders.find(profile(player).smithDesign)!=null?"armorer":"smith");case BUY_HOME,BUY_HOME_INSTALLMENT,BANK_DEPOSIT,BANK_WITHDRAW,BANK_SAVE,BANK_TAKE,BANK_BORROW,BANK_CLEAR->TownServices.near(player,"broker");case PROPERTY_LOOK->TownServices.near(player,"broker")||TownServices.near(player,"shop");case SHOP_BUY,SHOP_SELL->TownServices.near(player,"shop");case ACCEPT,DELIVER,OPEN_BOARD->TownServices.atBoard(player);default->false;};
         if(!allowed){sync(player,false,"请到对应岗位办理：艾琳登记，酒馆栏交委托，莉娅制杖，铎恩制作装备，米洛办理银行与购房。");return;}
         String message=switch(action) {
@@ -169,7 +174,7 @@ public final class AdventureService {
     static CompoundTag snapshot(ServerPlayer player,String message,String role) {
         BankService.settle(player);var store=AdventureSavedData.get(player.server);var p=profile(player);
         var tag=AdventureSavedData.writeProfile(p);tag.putLong("ActiveTicks",store.activeTicks);tag.putBoolean("AtService",atService(player));tag.putString("Message",message);
-        tag.putBoolean("AtSmith",TownServices.near(player,"smith"));tag.putBoolean("AtBroker",TownServices.near(player,"broker"));tag.putBoolean("AtBoard",TownServices.atBoard(player));
+        tag.putBoolean("AtSmith",TownServices.near(player,"smith"));tag.putBoolean("HouseVisit",com.tnc.tnc.home.PropertyGuidance.visiting(player));tag.putBoolean("AtBroker",TownServices.near(player,"broker"));tag.putBoolean("AtBoard",TownServices.atBoard(player));
         tag.putBoolean("AtArmorer",TownServices.near(player,"armorer"));
         tag.putBoolean("AtShop",TownServices.near(player,"shop"));tag.put("Shop",ShopService.snapshot(player));
         tag.put("TownStories",TownStories.snapshot(player));

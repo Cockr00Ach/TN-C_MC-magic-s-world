@@ -28,6 +28,7 @@ public final class AdventureScreen extends Screen {
         return com.tnc.tnc.equipment.MageGear.find(style+(hat?"_hat_":"_outfit_")+(gearCategory==2?5:gearTier));
     }
     public static void accept(CompoundTag tag,boolean open) {
+        PropertyTourButton.visible=tag!=null&&tag.getBoolean("HouseVisit");
         if(tag==null)return;var mc=Minecraft.getInstance();
         if(open&&ServicePanel.fromRole(tag.getString("ServiceRole"))==ServicePanel.BANK)mc.setScreen(new BankScreen(tag));
         else if(open&&ServicePanel.fromRole(tag.getString("ServiceRole"))==ServicePanel.SHOP)mc.setScreen(new ShopScreen(tag));
