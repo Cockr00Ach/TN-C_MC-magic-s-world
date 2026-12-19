@@ -45,6 +45,30 @@ public final class SnowWolfStaminaOverlay {
     }
 
     public static void render(Minecraft minecraft, GuiGraphics graphics, float partialTick, int x, int y, int width) {
+        if(minecraft.player!=null && minecraft.player.getVehicle() instanceof com.tnc.tnc.mount.VoyageMount journey
+                && journey.isAlive() && journey.getControllingPassenger()==minecraft.player){
+            int value=journey.reserve(), limit=journey.flyer()?160:240;
+            int streak=journey.streak();
+            if(value==limit&&streak==0)return;
+            int tint=value<limit/5?0xFFFF795E:journey.flyer()?0xFFFFBE68:0xFF75E1EE;
+            graphics.fill(x,y+1,x+width,y+12,0xEC162733);
+            int end=x+width-3;
+            for(int j=0;j<3;j++){
+                int left=x+2+3*j;
+                graphics.fill(left,y+5-j,left+2,y+10-j,j<streak||journey.flyer()?tint:0xFF456779);
+            }
+            graphics.drawManaged(()->com.tnc.tnc.client.Ironwork.meter(graphics,x+11,y+6,width-12,6,
+                    8,value/(float)limit,tint,journey.flyer()?0xFF99521F:0xFF27739B,0xFF202535));
+            Component title=Component.translatable(journey.flyer()?"hud.tnc.voyage.wing":"hud.tnc.voyage.air",
+                    Mth.ceil(100f*value/limit));
+            graphics.pose().pushPose();
+            graphics.pose().translate((x+11+end)/2f,y+2,0);
+            float scale=Math.min(.5f,(width-14)/(float)Math.max(1,minecraft.font.width(title)));
+            graphics.pose().scale(scale,scale,1);
+            graphics.drawCenteredString(minecraft.font,title,0,0,0xFFEAF9FF);
+            graphics.pose().popPose();
+            return;
+        }
         if (linger <= 0 || displayedWolf == null || displayedWolf != riddenWolf()) return;
         final int ice = 0xFF7DE5F5;
         final int amber = 0xFFF4C958;

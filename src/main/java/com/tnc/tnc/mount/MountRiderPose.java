@@ -10,6 +10,9 @@ public record MountRiderPose(double seatY, double seatZ, float pitch, float spre
     private static final MountRiderPose GOAT = new MountRiderPose(32.14854, 7.21485, -26f, 51f, 3.9f, 15f, 3.45f);
     private static final MountRiderPose WOLF = new MountRiderPose(31.41857, 7.63926, -30f, 47f, 4.04f, 15f, 3.75f);
 
+    // Voyage geometry uses 16 units per block, independent of the land renderer scale.
+    private static final MountRiderPose PTEROSAUR = new MountRiderPose(22 / .754, 2.43864 / .754, -19, 49, 4.14f, 12, 3.4f);
+    private static final MountRiderPose DOLPHIN = new MountRiderPose(17.02 / .754, -3.30421 / .754, -19, 44, 3.6f, 11, 3.4f);
     public double rearOffset() {
         return seatZ * MODEL_UNIT;
     }
@@ -22,6 +25,8 @@ public record MountRiderPose(double seatY, double seatZ, float pitch, float spre
         return switch (species) {
             case "mountain_goat" -> GOAT;
             case "snow_wolf" -> WOLF;
+            case "wind_pterosaur" -> PTEROSAUR;
+            case "surf_dolphin" -> DOLPHIN;
             default -> UNICORN;
         };
     }

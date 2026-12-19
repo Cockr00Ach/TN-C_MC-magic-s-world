@@ -40,6 +40,8 @@ public final class MountRidingCamera {
         Vec3 eye = switch (mount.species()) {
             case "rainbow_unicorn" -> new Vec3(0, 48.5, 22.4);
             case "mountain_goat" -> new Vec3(0, 40.4, 22);
+            case "wind_pterosaur" -> new Vec3(0, 29.5, 25.7).scale(1 / (16 * MODEL_UNIT));
+            case "surf_dolphin" -> new Vec3(0, 16.1, 12.9).scale(1 / (16 * MODEL_UNIT));
             default -> new Vec3(0, 34.2, 23.1);
         };
         // A fixed point on the model avoids shaking from each keyframed head movement.

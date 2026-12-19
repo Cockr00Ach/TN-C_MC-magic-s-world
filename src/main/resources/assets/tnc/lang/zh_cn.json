@@ -1,4 +1,13 @@
 {
+  "key.categories.tnc_voyage": "TN-C 云海坐骑",
+  "key.tnc.voyage_down": "坐骑下降 / 下潜",
+  "key.tnc.voyage_ability": "俯冲 / 摆尾",
+  "hud.tnc.voyage.wing": "翼力 %s%%",
+  "hud.tnc.voyage.air": "共息 %s%%",
+  "entity.tnc.wind_pterosaur": "风神翼龙",
+  "item.tnc.wind_pterosaur_spawn_egg": "风神翼龙刷怪蛋",
+  "entity.tnc.surf_dolphin": "逐浪海豚",
+  "item.tnc.surf_dolphin_spawn_egg": "逐浪海豚刷怪蛋",
   "message.tnc.snow_wolf.tired": "雪狼快游不动了，靠岸休息",
   "hud.tnc.snow_wolf.swim_stamina": "游泳耐力 %s%%",
   "hud.tnc.snow_wolf.swim_exhausted": "游泳力竭",

@@ -20,8 +20,11 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public final class LandMountRenderer extends GeoEntityRenderer<LandMount>{
     public LandMountRenderer(EntityRendererProvider.Context context) {
-        super(context, new Model());
-        float scale = 0.65f * LandMounts.SIZE_MULTIPLIER;
+        this(context,false);
+    }
+    private LandMountRenderer(EntityRendererProvider.Context context,boolean voyage) {
+        super(context,new Model());
+        float scale = voyage ? 1f : 0.65f * LandMounts.SIZE_MULTIPLIER;
         withScale(scale);
         shadowRadius = scale;
     }
@@ -31,7 +34,8 @@ public final class LandMountRenderer extends GeoEntityRenderer<LandMount>{
                                   boolean rerender, float partial, int light, int overlay,
                                   float red, float green, float blue, float alpha) {
         // The neck, head, horns and mane share this subtree on all three mounts.
-        if (bone.getName().equals("neck") && MountRidingCamera.isActiveFor(mount)) return;
+        if (MountRidingCamera.isActiveFor(mount) && (bone.getName().equals("neck")
+                || mount instanceof VoyageMount && bone.getName().startsWith("wing_"))) return;
         super.renderRecursively(pose, mount, bone, type, buffers, out, rerender, partial, light, overlay,
                 red, green, blue, alpha);
     }
@@ -68,6 +72,8 @@ public final class LandMountRenderer extends GeoEntityRenderer<LandMount>{
     }
     @Mod.EventBusSubscriber(modid="tnc",bus=Mod.EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
     public static final class Registration{
-        @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers e){for(var t:java.util.List.of(LandMounts.UNICORN,LandMounts.GOAT,LandMounts.WOLF))e.registerEntityRenderer(t.get(),LandMountRenderer::new);}
+        @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers e){for(var t:java.util.List.of(LandMounts.UNICORN,LandMounts.GOAT,LandMounts.WOLF))e.registerEntityRenderer(t.get(),LandMountRenderer::new);
+            for(var t:java.util.List.of(LandMounts.PTEROSAUR, LandMounts.DOLPHIN))
+                e.registerEntityRenderer(t.get(),ctx->new LandMountRenderer(ctx,true));}
     }
 }

@@ -34,7 +34,7 @@ import software.bernie.geckolib.core.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 /** Vanilla horse owns input packets, authority, jumps, dismount safety and passenger persistence. */
-public final class LandMount extends Horse implements GeoEntity {
+public class LandMount extends Horse implements GeoEntity {
     private static final EntityDataAccessor<Integer> UNICORN_RUN_TICKS =
             SynchedEntityData.defineId(LandMount.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Byte> AIR_POSE =

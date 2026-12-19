@@ -1,4 +1,13 @@
 {
+  "key.categories.tnc_voyage": "TN-C Sky and Sea",
+  "key.tnc.voyage_down": "Descend / dive",
+  "key.tnc.voyage_ability": "Swoop / flick tail",
+  "hud.tnc.voyage.wing": "Wing power %s%%",
+  "hud.tnc.voyage.air": "Air %s%%",
+  "entity.tnc.wind_pterosaur": "Wind Pterosaur",
+  "item.tnc.wind_pterosaur_spawn_egg": "Wind Pterosaur Spawn Egg",
+  "entity.tnc.surf_dolphin": "Surf Dolphin",
+  "item.tnc.surf_dolphin_spawn_egg": "Surf Dolphin Spawn Egg",
   "message.tnc.snow_wolf.tired": "Your snow wolf is nearly exhausted. Head for shore.",
   "hud.tnc.snow_wolf.swim_stamina": "Swim stamina %s%%",
   "hud.tnc.snow_wolf.swim_exhausted": "Swim stamina depleted",
