@@ -47,6 +47,9 @@ public class LandMount extends Horse implements GeoEntity {
             SynchedEntityData.defineId(LandMount.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SWIM_CLIMBING =
             SynchedEntityData.defineId(LandMount.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> TRAIL =
+            SynchedEntityData.defineId(LandMount.class, EntityDataSerializers.INT);
+    private final TrailAbility.Input trailInput = new TrailAbility.Input();
     private static final int RUN_SYNC_INTERVAL = 3;
     private final AnimatableInstanceCache animationCache=GeckoLibUtil.createInstanceCache(this);
     // Server state and local rider prediction use the same tick rule.
@@ -83,6 +86,7 @@ public class LandMount extends Horse implements GeoEntity {
         entityData.define(SWIM_STAMINA, MountMotion.SWIM_CAPACITY);
         entityData.define(SWIM_PADDLING, false);
         entityData.define(SWIM_CLIMBING, false);
+        entityData.define(TRAIL, 0);
     }
 
     @Override
@@ -119,6 +123,68 @@ public class LandMount extends Horse implements GeoEntity {
         }
         return super.mobInteract(player,hand);
     }
+    public TrailAbility trail() {
+        return snow() ? TrailAbility.FROST : goat() ? TrailAbility.CRAG : TrailAbility.RAINBOW;
+    }
+
+    public int trailTicks() {
+        return entityData.get(TRAIL) & 255;
+    }
+
+    private boolean braking() {
+        return (entityData.get(TRAIL) & 256) != 0;
+    }
+
+    void acceptTrail(ServerPlayer player, int mask) {
+        if (!(this instanceof VoyageMount) && (mask & ~127) == 0 && isAlive() && player.isAlive()
+                && player.level() == level() && player.getVehicle() == this && getControllingPassenger() == player) {
+            trailInput.receive(mask);
+        }
+    }
+
+    private boolean snowOrIce() {
+        BlockState below = level().getBlockState(getBlockPosBelowThatAffectsMyMovement());
+        BlockState here = level().getBlockState(blockPosition());
+        return below.is(BlockTags.ICE) || below.is(BlockTags.SNOW) || here.is(BlockTags.SNOW);
+    }
+
+    private void tickTrail() {
+        if (!(level() instanceof net.minecraft.server.level.ServerLevel server) || this instanceof VoyageMount) return;
+        TrailAbility ability = trail();
+        int time = Math.max(0, trailTicks() - 1);
+        boolean pilot = isAlive() && getControllingPassenger() instanceof ServerPlayer rider && rider.isAlive();
+        if (!pilot) trailInput.clear();
+        boolean press = trailInput.consumePress();
+        boolean brake = pilot && trailInput.brake() && onGround() && !isInWater() && !isInLava();
+        boolean icy = pilot && snow() && (press || ability.active(time)) && snowOrIce();
+        if (press && pilot && !brake && time == 0 && getControllingPassenger() instanceof ServerPlayer player) {
+            if (ability.available(onGround(), isInWater() || isInLava(), unicornRunTicks >= 20, icy)) {
+                time = ability.cooldown;
+                playSound(switch (ability) {
+                    case RAINBOW -> SoundEvents.AMETHYST_BLOCK_CHIME;
+                    case CRAG -> SoundEvents.GOAT_PREPARE_RAM;
+                    case FROST -> SoundEvents.SNOW_GOLEM_SHOOT;
+                }, .72f, 1.17f);
+            } else {
+                player.displayClientMessage(Component.translatable("message.tnc.trail." + ability.species), true);
+            }
+        }
+        if (ability.active(time) && (!pilot || isInWater() || isInLava()
+                || (unicorn() && (unicornRunTicks == 0 || brake)))) {
+            time = ability.restore(time);
+        }
+        entityData.set(TRAIL, time | (brake ? 256 : 0));
+        if (ability.active(time) && tickCount % 4 == 0 && (!snow() || icy)) {
+            server.sendParticles(switch (ability) {
+                case RAINBOW -> net.minecraft.core.particles.ParticleTypes.END_ROD;
+                case CRAG -> net.minecraft.core.particles.ParticleTypes.CRIT;
+                case FROST -> net.minecraft.core.particles.ParticleTypes.SNOWFLAKE;
+            }, getX(), getY() + .18, getZ(), 3, .31, .07, .31, .025);
+        }
+        trailInput.tick();
+    }
+
+
     @Override
     public void tick() {
         if (lastMotionPosition != null
@@ -128,6 +194,7 @@ public class LandMount extends Horse implements GeoEntity {
         boolean startedGrounded = onGround();
         boolean startedSwimming = wantsToSwim();
         super.tick();
+        tickTrail();
         Vec3 here = position();
         Vec3 displacement = lastMotionPosition == null ? Vec3.ZERO : here.subtract(lastMotionPosition);
         lastMotionPosition = here;
@@ -169,6 +236,12 @@ public class LandMount extends Horse implements GeoEntity {
     protected void executeRidersJump(float charge, Vec3 input) {
         if (wantsToSwim()) {
             return;
+        }
+        if (goat() && trail().active(trailTicks()) && getControllingPassenger() instanceof Player rider) {
+            // Keep normal collision movement. Never teleport the rider through a roof.
+            boolean clearance = level().noCollision(this, getBoundingBox().expandTowards(0, 1.2, 0))
+                    && !level().getBlockCollisions(rider, rider.getBoundingBox().expandTowards(0, 1.2, 0)).iterator().hasNext();
+            charge *= trail().jump(trailTicks(), clearance);
         }
         super.executeRidersJump(charge, input);
         riddenJumpThisTick = getDeltaMovement().y > 0;
@@ -228,7 +301,7 @@ public class LandMount extends Horse implements GeoEntity {
 
     private float runProgress() {
         int ticks = isControlledByLocalInstance() ? unicornRunTicks : entityData.get(UNICORN_RUN_TICKS);
-        return MountMotion.unicornRunProgress(ticks);
+        return unicorn() && trail().active(trailTicks()) && ticks > 0 ? 1 : MountMotion.unicornRunProgress(ticks);
     }
 
     public float visualRunLean(float partialTick) {
@@ -314,6 +387,10 @@ public class LandMount extends Horse implements GeoEntity {
     @Override
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
+        trailInput.clear();
+        if (!level().isClientSide && !(this instanceof VoyageMount)) {
+            entityData.set(TRAIL, trail().restore(trailTicks()));
+        }
         unicornRunTicks = 0;
         lastRunPosition = null;
         lastRunUpdateTick = -1;
@@ -331,12 +408,10 @@ public class LandMount extends Horse implements GeoEntity {
     }
 
     @Override protected float getRiddenSpeed(Player player){
-        return super.getRiddenSpeed(player) * switch (species()) {
-            case "mountain_goat" -> 1.5f;
-            case "snow_wolf" -> 1.7f;
-            case "rainbow_unicorn" -> MountMotion.unicornSpeedMultiplier(unicornRunTicks);
-            default -> 1.0f;
-        };
+        float base = super.getRiddenSpeed(player);
+        if (this instanceof VoyageMount) return base;
+        boolean icy = snow() && trail().active(trailTicks()) && onGround() && snowOrIce();
+        return base * trail().movement(trailTicks(), unicornRunTicks, icy, braking() && onGround());
     }
 
     private boolean wantsToSwim() {
@@ -399,6 +474,7 @@ public class LandMount extends Horse implements GeoEntity {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        if (trailTicks() > 0) tag.putInt("TncTrailTicks", trailTicks());
         if (snow()) {
             tag.putInt("TncSwimStamina", swimStamina());
             tag.putBoolean("TncSwimWarningSent", tiredWarningSent);
@@ -408,6 +484,10 @@ public class LandMount extends Horse implements GeoEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        if (!(this instanceof VoyageMount)) {
+            trailInput.clear();
+            entityData.set(TRAIL, trail().restore(tag.getInt("TncTrailTicks")));
+        }
         if (snow()) {
             int stamina = tag.contains("TncSwimStamina", Tag.TAG_INT)
                     ? Mth.clamp(tag.getInt("TncSwimStamina"), 0, MountMotion.SWIM_CAPACITY)

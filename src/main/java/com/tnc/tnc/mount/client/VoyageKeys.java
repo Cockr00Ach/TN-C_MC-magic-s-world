@@ -1,6 +1,7 @@
 package com.tnc.tnc.mount.client;
 
 import com.tnc.tnc.mount.VoyageMount;
+import com.tnc.tnc.mount.LandMount;
 import com.tnc.tnc.mount.VoyageInput;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -26,7 +27,7 @@ public final class VoyageKeys {
         if(event.phase!=TickEvent.Phase.END)return;
         var mc=Minecraft.getInstance();
         var player=mc.player;
-        if(player==null||!(player.getVehicle() instanceof VoyageMount m)||m.getControllingPassenger()!=player){
+        if(player==null||!(player.getVehicle() instanceof LandMount m)||m.getControllingPassenger()!=player){
             prior=id=-1;
             return;
         }
@@ -34,7 +35,9 @@ public final class VoyageKeys {
         int mask=mc.screen!=null||!mc.isWindowActive()?0:(o.keyUp.isDown()?1:0)|(o.keyDown.isDown()?2:0)
             |(o.keyLeft.isDown()?4:0)|(o.keyRight.isDown()?8:0)|(o.keyJump.isDown()?16:0)
             |(DOWN.isDown()?32:0)|(ABILITY.isDown()?64:0);
-        if(id!=m.getId()||prior!=mask||player.tickCount%3==0){
+        boolean voyage = m instanceof VoyageMount;
+        if (!voyage) mask &= 32 | 64;
+        if(id!=m.getId()||prior!=mask||((voyage||mask!=0)&&player.tickCount%3==0)){
             id=m.getId();prior=mask;VoyageInput.send(id,mask);
         }
     }

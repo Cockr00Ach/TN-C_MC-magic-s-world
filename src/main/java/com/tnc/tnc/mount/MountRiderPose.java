@@ -1,14 +1,14 @@
 package com.tnc.tnc.mount;
 
-/** Coordinates mirror the v22 rider_seat bone, with +Z pointing to the mount's rear. */
+/** Coordinates mirror the v29 rider_seat bone, with +Z pointing to the mount's rear. */
 public record MountRiderPose(double seatY, double seatZ, float pitch, float spread,
                             float hipWidth, float legYaw, float hipTuck) {
     private static final double MODEL_UNIT = (0.65f * LandMounts.SIZE_MULTIPLIER) / 16.0;
     private static final double PLAYER_HIP_CORRECTION = 0.35;
 
-    private static final MountRiderPose UNICORN = new MountRiderPose(34.64827, 11.98939, -30f, 47f, 4.1f, 15f, 3.5f);
-    private static final MountRiderPose GOAT = new MountRiderPose(32.14854, 7.21485, -26f, 51f, 3.9f, 15f, 3.45f);
-    private static final MountRiderPose WOLF = new MountRiderPose(31.41857, 7.63926, -30f, 47f, 4.04f, 15f, 3.75f);
+    private static final MountRiderPose UNICORN = new MountRiderPose(34.6, 2.3, -29f, 46f, 3.54f, 13f, 3.5f);
+    private static final MountRiderPose GOAT = new MountRiderPose(32.6, 1.8, -29f, 51f, 3.91f, 15f, 3.45f);
+    private static final MountRiderPose WOLF = new MountRiderPose(31.9, 2.0, -29f, 46f, 3.82f, 15f, 3.65f);
 
     // Voyage geometry uses 16 units per block, independent of the land renderer scale.
     private static final MountRiderPose PTEROSAUR = new MountRiderPose(22 / .754, 2.43864 / .754, -19, 49, 4.14f, 12, 3.4f);

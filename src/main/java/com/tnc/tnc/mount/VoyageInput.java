@@ -12,7 +12,7 @@ import java.util.Optional;
 @Mod.EventBusSubscriber(modid="tnc")
 public final class VoyageInput {
     private static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(
-        ResourceLocation.fromNamespaceAndPath("tnc","voyage_input"),()->"1","1"::equals,"1"::equals);
+        ResourceLocation.fromNamespaceAndPath("tnc","voyage_input"),()->"2","2"::equals,"2"::equals);
     private record Input(int id,int mask){}
     static void register(){
         CHANNEL.registerMessage(0,Input.class,(v,b)->b.writeVarInt(v.id).writeByte(v.mask),
@@ -20,7 +20,10 @@ public final class VoyageInput {
                 var ctx=s.get();
                 ctx.enqueueWork(()->{
                     var sender=ctx.getSender();
-                    if(sender!=null&&sender.getVehicle() instanceof VoyageMount m&&m.getId()==v.id)m.accept(sender,v.mask);
+                    if (sender == null || !(sender.getVehicle() instanceof LandMount mount)
+                            || mount.getId() != v.id || (v.mask & ~127) != 0) return;
+                    if (mount instanceof VoyageMount voyage) voyage.accept(sender, v.mask);
+                    else mount.acceptTrail(sender, v.mask);
                 });
                 ctx.setPacketHandled(true);
             },Optional.of(NetworkDirection.PLAY_TO_SERVER));

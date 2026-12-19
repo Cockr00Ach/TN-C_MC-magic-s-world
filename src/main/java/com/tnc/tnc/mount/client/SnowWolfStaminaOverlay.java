@@ -69,6 +69,30 @@ public final class SnowWolfStaminaOverlay {
             graphics.pose().popPose();
             return;
         }
+        if (minecraft.player != null && minecraft.player.getVehicle() instanceof LandMount mount
+                && mount.isAlive() && mount.getControllingPassenger() == minecraft.player
+                && mount.trailTicks() > 0 && (!mount.snow() || !mount.isSurfaceSwimming() && linger == 0)) {
+            var trail = mount.trail();
+            int left = mount.trailTicks();
+            boolean active = trail.active(left);
+            int color = !active ? 0xFF92AEC4 : switch (trail) {
+                case RAINBOW -> 0xFFF693D3;
+                case CRAG -> 0xFFFFBD57;
+                case FROST -> 0xFF62DBF1;
+            };
+            graphics.fill(x,y+1,x+width,y+12,0xEC162733);
+            graphics.drawManaged(() -> com.tnc.tnc.client.Ironwork.meter(graphics,x+2,y+6,width-4,6,
+                    8,trail.meter(left),color,0xFF38596F,0xFF202535));
+            Component title = Component.translatable(active ? "hud.tnc.trail." + trail.species : "hud.tnc.trail.cooldown",
+                    active ? left - trail.cooldown + trail.duration : left);
+            graphics.pose().pushPose();
+            graphics.pose().translate(x+width/2f,y+2,0);
+            float scale = Math.min(.5f,(width-6)/(float)Math.max(1,minecraft.font.width(title)));
+            graphics.pose().scale(scale,scale,1);
+            graphics.drawCenteredString(minecraft.font,title,0,0,0xFFEAF9FF);
+            graphics.pose().popPose();
+            return;
+        }
         if (linger <= 0 || displayedWolf == null || displayedWolf != riddenWolf()) return;
         final int ice = 0xFF7DE5F5;
         final int amber = 0xFFF4C958;
