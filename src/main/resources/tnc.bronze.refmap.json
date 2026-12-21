@@ -1,6 +1,6 @@
 {
   "mappings": {
-    "com/tnc/tnc/mixin/MountChargeAccess": {
+    "com/tnc/tnc/mixin/MountChargeAccessor": {
       "jumpRidingTicks": "Lnet/minecraft/client/player/LocalPlayer;f_108607_:I",
       "jumpRidingScale": "Lnet/minecraft/client/player/LocalPlayer;f_108608_:F"
     },

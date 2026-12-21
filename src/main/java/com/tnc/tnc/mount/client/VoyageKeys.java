@@ -1,7 +1,7 @@
 package com.tnc.tnc.mount.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.tnc.tnc.mixin.MountChargeAccess;
+import com.tnc.tnc.mixin.MountChargeAccessor;
 import com.tnc.tnc.mount.LandMount;
 import com.tnc.tnc.mount.RiderControls;
 import com.tnc.tnc.mount.VoyageInput;
@@ -58,7 +58,7 @@ public final class VoyageKeys {
             prior = -1;
             previousTurn = nextTurn = appliedTurn = 0;
         }
-        if (!voyage && (Object)player instanceof MountChargeAccess charge
+        if (!voyage && (Object)player instanceof MountChargeAccessor charge
                 && RiderControls.holdJump(charge.tnc$getChargeTicks(), player.input.jumping)) {
             // Vanilla reads this same field for the HUD and both sides of the release packet.
             charge.tnc$setCharge(1);
