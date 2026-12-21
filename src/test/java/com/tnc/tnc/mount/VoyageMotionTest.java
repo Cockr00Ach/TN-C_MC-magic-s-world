@@ -134,7 +134,7 @@ class VoyageMotionTest {
         for(String id:new String[]{"wind_pterosaur","surf_dolphin"}){
             var animations=JsonParser.parseString(Files.readString(base.resolve("animations/mount/"+id+".animation.json")))
                     .getAsJsonObject().getAsJsonObject("animations");
-            for(Pose p:Pose.values()){
+            for(Pose p:java.util.EnumSet.range(Pose.REST, Pose.BEACHED)){
                 if((p.ordinal()<=Pose.LAND.ordinal())==id.startsWith("wind"))
                     assertTrue(animations.has("animation."+id+"."+p.name().toLowerCase(java.util.Locale.ROOT)),p.name());
             }

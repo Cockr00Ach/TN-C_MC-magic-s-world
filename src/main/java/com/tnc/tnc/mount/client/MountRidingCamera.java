@@ -42,6 +42,10 @@ public final class MountRidingCamera {
             case "mountain_goat" -> new Vec3(0, 40.1, 20.22);
             case "wind_pterosaur" -> new Vec3(0, 29.5, 25.7).scale(1 / (16 * MODEL_UNIT));
             case "surf_dolphin" -> new Vec3(0, 16.1, 12.9).scale(1 / (16 * MODEL_UNIT));
+            case "golden_griffin" -> new Vec3(0, 37.2, 18.4).scale(1 / (16 * MODEL_UNIT));
+            case "jade_hummingbird" -> new Vec3(0, 22.1, 7.2).scale(1 / (16 * MODEL_UNIT));
+            case "tidesong_whale" -> new Vec3(0, 39, 25).scale(1 / (16 * MODEL_UNIT));
+            case "reef_crab" -> new Vec3(0, 23, 12.6).scale(1 / (16 * MODEL_UNIT));
             default -> new Vec3(0, 37.9, 25.77);
         };
         // A fixed point on the model avoids shaking from each keyframed head movement.

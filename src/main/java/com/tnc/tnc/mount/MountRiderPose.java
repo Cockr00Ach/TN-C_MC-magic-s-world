@@ -13,6 +13,11 @@ public record MountRiderPose(double seatY, double seatZ, float pitch, float spre
     // Voyage geometry uses 16 units per block, independent of the land renderer scale.
     private static final MountRiderPose PTEROSAUR = new MountRiderPose(22 / .754, 2.43864 / .754, -19, 49, 4.14f, 12, 3.4f);
     private static final MountRiderPose DOLPHIN = new MountRiderPose(17.02 / .754, -3.30421 / .754, -19, 44, 3.6f, 11, 3.4f);
+    private static final MountRiderPose GRIFFIN = new MountRiderPose(28.3 / .754, 2.15163 / .754, -23, 50, 4.1f, 13, 3.5f);
+    private static final MountRiderPose HUMMINGBIRD = new MountRiderPose(17.75 / .754, 2.17171 / .754, -19, 40, 3.2f, 11, 3.25f);
+    private static final MountRiderPose WHALE = new MountRiderPose(36.5 / .754, -5.97348 / .754, -16, 60, 4.5f, 14, 3.2f);
+    private static final MountRiderPose CRAB = new MountRiderPose(19.4 / .754, 1.74 / .754, -18, 53, 4.22f, 12, 3.4f);
+
     public double rearOffset() {
         return seatZ * MODEL_UNIT;
     }
@@ -27,6 +32,10 @@ public record MountRiderPose(double seatY, double seatZ, float pitch, float spre
             case "snow_wolf" -> WOLF;
             case "wind_pterosaur" -> PTEROSAUR;
             case "surf_dolphin" -> DOLPHIN;
+            case "golden_griffin" -> GRIFFIN;
+            case "jade_hummingbird" -> HUMMINGBIRD;
+            case "tidesong_whale" -> WHALE;
+            case "reef_crab" -> CRAB;
             default -> UNICORN;
         };
     }

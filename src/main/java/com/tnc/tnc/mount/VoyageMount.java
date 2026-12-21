@@ -28,7 +28,10 @@ import static com.tnc.tnc.mount.VoyageMotion.*;
 /** Uses the land family's bareback interaction, passenger placement, persistence and damage sharing. */
 public final class VoyageMount extends LandMount {
     private static final EntityDataAccessor<Integer> STATE=SynchedEntityData.defineId(VoyageMount.class,EntityDataSerializers.INT);
+    private final VoyageKind kind;
     private final VoyageMotion motion;
+    private final ExpeditionController expedition;
+    private boolean pendingPress;
     private int keys, lastInput=-100, movedAt=-1;
     private double lastDescent,lastTravel;
     private Vec3 momentum=Vec3.ZERO;
@@ -36,7 +39,15 @@ public final class VoyageMount extends LandMount {
 
     public VoyageMount(EntityType<? extends Horse> type, Level level){
         super(type,level);
-        motion=new VoyageMotion(type==LandMounts.PTEROSAUR.get());
+        kind = VoyageKind.of(species());
+        if (kind == VoyageKind.PTEROSAUR || kind == VoyageKind.DOLPHIN) {
+            motion = new VoyageMotion(kind.flyer);
+            expedition = null;
+        } else {
+            var extra = new ExpeditionMotion(kind);
+            motion = extra;
+            expedition = new ExpeditionController(this, extra);
+        }
         setMaxUpStep(motion.flyer?.85f:.15f);
         setState();
     }
@@ -45,17 +56,33 @@ public final class VoyageMount extends LandMount {
         entityData.define(STATE,0);
     }
     @Override protected void randomizeAttributes(RandomSource random){
-        getAttribute(Attributes.MAX_HEALTH).setBaseValue(flyer()?40:34);
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(kind.health);
         getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(.24);
     }
     @Override protected void registerGoals(){}
     public boolean flyer(){return motion.flyer;}
     private void setState(){
-        entityData.set(STATE,motion.pose.ordinal() | motion.reserve<<8 | motion.streak<<16);
+        boolean mode = motion instanceof ExpeditionMotion extra && (extra.latched || extra.precise);
+        entityData.set(STATE, VoyageKind.pack(motion.pose, motion.reserve, motion.streak, motion.cooldown, mode));
     }
-    public int reserve(){return entityData.get(STATE)>>8&255;}
-    public int streak(){return entityData.get(STATE)>>16&3;}
-    public Pose pose(){return Pose.values()[entityData.get(STATE)&255];}
+    public int capacity() { return kind.capacity; }
+    public int reserve() { return VoyageKind.reserve(entityData.get(STATE)); }
+    public int streak() { return VoyageKind.streak(entityData.get(STATE)); }
+    public int abilityCooldown() { return VoyageKind.cooldown(entityData.get(STATE)); }
+    public boolean mode() { return VoyageKind.mode(entityData.get(STATE)); }
+    public Pose pose() { return VoyageKind.pose(entityData.get(STATE)); }
+    public boolean critical() {
+        return kind == VoyageKind.GRIFFIN ? reserve() <= 30 :
+                kind == VoyageKind.WHALE ? reserve() <= 600 : reserve() < capacity()/5;
+    }
+    public String meterName() {
+        return switch (kind) {
+            case HUMMINGBIRD -> mode() ? "precision" : "hover";
+            case GRIFFIN -> critical() ? "claw" : "wing";
+            case CRAB -> mode() ? "grip" : "gill";
+            default -> flyer() ? "wing" : "air";
+        };
+    }
 
     // The client only sends keys. Vanilla entity tracking interpolates our server-authored positions.
     @Override public boolean isControlledByLocalInstance(){return !level().isClientSide;}
@@ -66,6 +93,7 @@ public final class VoyageMount extends LandMount {
     void accept(ServerPlayer player,int input){
         if(isAlive()&&player.isAlive()&&getControllingPassenger()==player&&player.getVehicle()==this
                 && player.level()==level()&&(input&~127)==0){
+            if (expedition != null && held(input, ABILITY) && !held(keys, ABILITY)) pendingPress = true;
             keys=input;
             lastInput=tickCount;
         }
@@ -73,7 +101,12 @@ public final class VoyageMount extends LandMount {
     @Override protected void removePassenger(Entity passenger){
         super.removePassenger(passenger);
         keys=0;lastInput=-100;hasPilot=false;
+        pendingPress = false;
         motion.clearPilot();
+        if (expedition != null) {
+            expedition.reset();
+            momentum = Vec3.ZERO;
+        }
     }
     @Override public boolean canBeRiddenUnderFluidType(FluidType type,Entity passenger){
         return !flyer()&&(type==net.minecraftforge.common.ForgeMod.WATER_TYPE.get()||type==SkyhavenContent.TYPE)
@@ -83,12 +116,12 @@ public final class VoyageMount extends LandMount {
         return !flyer()&&isAlive()&&reserve()>0&&
                 (isInWater()||SkyhavenContent.TYPE!=null&&isInFluidType(SkyhavenContent.TYPE));
     }
-    private boolean water(BlockPos pos){
+    boolean water(BlockPos pos){
         if(!level().hasChunkAt(pos))return false;
         var fluid=level().getFluidState(pos);
         return fluid.is(FluidTags.WATER)||!fluid.isEmpty()&&fluid.getFluidType()==SkyhavenContent.TYPE;
     }
-    private boolean clear(AABB box){
+    boolean clear(AABB box){
         return level().hasChunksAt(BlockPos.containing(box.minX,box.minY,box.minZ),
                 BlockPos.containing(box.maxX,box.maxY,box.maxZ))&&level().getWorldBorder().isWithinBounds(box)
                 &&level().noCollision(this,box);
@@ -121,13 +154,22 @@ public final class VoyageMount extends LandMount {
         Player pilot=getControllingPassenger() instanceof Player p&&p.isAlive()?p:null;
         hasPilot=pilot!=null;
         int input=hasPilot&&tickCount-lastInput<=8?keys:0;
+        if (hasPilot && pendingPress && tickCount-lastInput <= 8) input |= ABILITY;
+        pendingPress = false;
+        if (tickCount-lastInput > 8 && motion instanceof ExpeditionMotion extra) extra.hold = 0;
         int steer=(held(input,RIGHT)?1:0)-(held(input,LEFT)?1:0);
+        if (kind == VoyageKind.HUMMINGBIRD || kind == VoyageKind.CRAB) steer = 0;
         float target=pilot==null?getYRot():pilot.getYRot()+steer*42;
         float yawError=Mth.wrapDegrees(target-getYRot());
         int bank=steer!=0?steer:Math.abs(yawError)>12?(yawError<0?-1:1):0;
         double vx=Math.sin(Math.toRadians(-getYRot())),vz=Math.cos(Math.toRadians(getYRot()));
         Pose old=motion.pose;
-        if(flyer()){
+        if (expedition != null) {
+            boolean permitted = (level().dimension() == Level.OVERWORLD || level().dimension() == SkyhavenContent.KEY)
+                    && !isInWater() && !isInLava() && getY() < level().getMaxBuildHeight() - 4;
+            setYRot(expedition.yaw(yawError));
+            momentum = expedition.step(pilot, input, permitted, bank);
+        } else if(flyer()){
             boolean managed=level().dimension()==Level.OVERWORLD||level().dimension()==SkyhavenContent.KEY;
             boolean grounded=onGround();
             boolean request=hasPilot&&!motion.flying&&held(input,UP);
@@ -141,15 +183,17 @@ public final class VoyageMount extends LandMount {
             if(old!=motion.pose&&motion.pose==Pose.DIVE)playSound(SoundEvents.PHANTOM_SWOOP,.55f,1.3f);
             if(motion.flying&&motion.pose==Pose.FLIGHT&&tickCount%26==0)playSound(SoundEvents.PHANTOM_FLAP,.33f,1.2f);
         }else dolphin(input,bank,yawError);
-        float rate=flyer()?(motion.speed>1.15?3:motion.flying?6:12):10;
-        float turn=motion.turn!=0?(float)motion.turn:Mth.clamp(yawError,-rate,rate);
-        setYRot(getYRot()+turn);
+        if (expedition == null) {
+            float rate=flyer()?(motion.speed>1.15?3:motion.flying?6:12):10;
+            float turn=motion.turn!=0?(float)motion.turn:Mth.clamp(yawError,-rate,rate);
+            setYRot(getYRot()+turn);
+            double yaw=Math.toRadians(getYRot());
+            Vec3 desired=new Vec3(-Math.sin(yaw)*motion.speed,motion.vertical,Math.cos(yaw)*motion.speed);
+            momentum=momentum.lerp(desired,flyer()&&motion.flying?.48:.73);
+            momentum=new Vec3(momentum.x,desired.y,momentum.z);
+        }
         yHeadRot=yBodyRot=getYRot();
         setXRot(0);
-        double yaw=Math.toRadians(getYRot());
-        Vec3 desired=new Vec3(-Math.sin(yaw)*motion.speed,motion.vertical,Math.cos(yaw)*motion.speed);
-        momentum=momentum.lerp(desired,flyer()&&motion.flying?.48:.73);
-        momentum=new Vec3(momentum.x,desired.y,momentum.z);
         if(!flyer()||motion.flying)fallDistance=0;
         boolean wall=false,ceiling=false;
         Vec3 start=position();
@@ -161,11 +205,23 @@ public final class VoyageMount extends LandMount {
                     BlockPos.containing(next.maxX+1,next.maxY+1,next.maxZ+1))||!level().getWorldBorder().isWithinBounds(next)){
                 wall=ceiling=true;break;
             }
+            if (kind == VoyageKind.HUMMINGBIRD && motion.pose == Pose.DART
+                    && !expedition.beakClear(step, Vec3.directionFromRotation(0, getYRot()))) {
+                wall = ceiling = true;
+                break;
+            }
             if(pilot!=null){
                 Vec3 offset=position().subtract(start).add(step);
                 // Sweep the rider's head too. The passenger box itself overlaps the mount.
                 AABB head=pilot.getBoundingBox().move(offset).deflate(.04);
                 if(level().getBlockCollisions(pilot,head).iterator().hasNext()){wall=ceiling=true;break;}
+            }
+            // A crab can step onto a block only when the rider also fits above it.
+            if (pilot != null && kind == VoyageKind.CRAB && maxUpStep() >= 1
+                    && level().getBlockCollisions(this, next.move(0, .09, 0)).iterator().hasNext()) {
+                AABB raised = pilot.getBoundingBox().move(position().subtract(start).add(step))
+                        .deflate(.025).expandTowards(0, 1.1, 0);
+                if (level().getBlockCollisions(pilot, raised).iterator().hasNext()) { wall = true; break; }
             }
             move(MoverType.SELF,step);
             wall|=horizontalCollision;
@@ -191,20 +247,21 @@ public final class VoyageMount extends LandMount {
     }
     @Override public void readAdditionalSaveData(CompoundTag tag){
         super.readAdditionalSaveData(tag);
-        if(tag.contains("VoyageReserve"))motion.reserve=Mth.clamp(tag.getInt("VoyageReserve"),0,flyer()?WING:AIR);
+        if(tag.contains("VoyageReserve"))motion.reserve=Mth.clamp(tag.getInt("VoyageReserve"),0,capacity());
         motion.flying=flyer()&&tag.getBoolean("VoyageAirborne");
-        motion.cooldown=Mth.clamp(tag.getInt("VoyageCooldown"),0,36);
+        motion.cooldown=Mth.clamp(tag.getInt("VoyageCooldown"),0,kind.cooldown);
+        if (motion instanceof ExpeditionMotion extra && extra.flying) motion.pose = Pose.GLIDE;
         setState();
     }
-    @Override protected SoundEvent getAmbientSound(){return flyer()?null:SoundEvents.DOLPHIN_AMBIENT;}
-    @Override protected SoundEvent getHurtSound(DamageSource src){return flyer()?SoundEvents.PHANTOM_HURT:SoundEvents.DOLPHIN_HURT;}
-    @Override protected SoundEvent getDeathSound(){return flyer()?SoundEvents.PHANTOM_DEATH:SoundEvents.DOLPHIN_DEATH;}
+    @Override protected SoundEvent getAmbientSound(){return kind == VoyageKind.DOLPHIN ? SoundEvents.DOLPHIN_AMBIENT : null;}
+    @Override protected SoundEvent getHurtSound(DamageSource src){return kind == VoyageKind.CRAB ? SoundEvents.TURTLE_HURT : flyer()?SoundEvents.PHANTOM_HURT:SoundEvents.DOLPHIN_HURT;}
+    @Override protected SoundEvent getDeathSound(){return kind == VoyageKind.CRAB ? SoundEvents.TURTLE_DEATH : flyer()?SoundEvents.PHANTOM_DEATH:SoundEvents.DOLPHIN_DEATH;}
     @Override public void registerControllers(AnimatableManager.ControllerRegistrar controllers){
         var clips=new EnumMap<Pose,RawAnimation>(Pose.class);
-        for(Pose p:Pose.values()){
+        for(Pose p:kind.clips){
             String key="animation."+species()+"."+p.name().toLowerCase(Locale.ROOT);
             clips.put(p,switch(p){
-                case TAKEOFF, LAND, PULL_UP, LEAP, ENTRY, FLICK_LEFT, FLICK_RIGHT -> RawAnimation.begin().thenPlayAndHold(key);
+                case TAKEOFF, LAND, PULL_UP, LEAP, ENTRY, FLICK_LEFT, FLICK_RIGHT, POUNCE, BLOW, SONG, SOUND_DIVE, ATTACH, CREST, RELEASE -> RawAnimation.begin().thenPlayAndHold(key);
                 default -> RawAnimation.begin().thenLoop(key);
             });
         }

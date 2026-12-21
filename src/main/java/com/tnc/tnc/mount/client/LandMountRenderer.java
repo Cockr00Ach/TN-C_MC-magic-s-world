@@ -35,7 +35,8 @@ public final class LandMountRenderer extends GeoEntityRenderer<LandMount>{
                                   float red, float green, float blue, float alpha) {
         // The neck, head, horns and mane share this subtree on all three mounts.
         if (MountRidingCamera.isActiveFor(mount) && (bone.getName().equals("neck")
-                || mount instanceof VoyageMount && bone.getName().startsWith("wing_"))) return;
+                || mount instanceof VoyageMount && (bone.getName().startsWith("wing_")
+                || bone.getName().startsWith("arm_") || bone.getName().startsWith("flipper_")))) return;
         super.renderRecursively(pose, mount, bone, type, buffers, out, rerender, partial, light, overlay,
                 red, green, blue, alpha);
     }
@@ -44,7 +45,16 @@ public final class LandMountRenderer extends GeoEntityRenderer<LandMount>{
         @Override
         public void setCustomAnimations(LandMount mount, long instanceId, AnimationState<LandMount> state) {
             super.setCustomAnimations(mount, instanceId, state);
-            if (mount.onGround() && mount.getControllingPassenger() instanceof LocalPlayer rider
+            if (mount instanceof VoyageMount journey && journey.species().equals("jade_hummingbird")) {
+                float spread = Math.max(0, 1 - journey.reserve() / 120f);
+                var left = getAnimationProcessor().getBone("fork_l");
+                var right = getAnimationProcessor().getBone("fork_r");
+                if (left != null && right != null) {
+                    left.setRotY(-.35f * spread);
+                    right.setRotY(.35f * spread);
+                }
+            }
+            if (!(mount instanceof VoyageMount) && mount.onGround() && mount.getControllingPassenger() instanceof LocalPlayer rider
                     && rider.zza > 0 && Minecraft.getInstance().options.keyJump.isDown()) {
                 var body = getAnimationProcessor().getBone("body");
                 if (body != null) {
@@ -73,7 +83,8 @@ public final class LandMountRenderer extends GeoEntityRenderer<LandMount>{
     @Mod.EventBusSubscriber(modid="tnc",bus=Mod.EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
     public static final class Registration{
         @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers e){for(var t:java.util.List.of(LandMounts.UNICORN,LandMounts.GOAT,LandMounts.WOLF))e.registerEntityRenderer(t.get(),LandMountRenderer::new);
-            for(var t:java.util.List.of(LandMounts.PTEROSAUR, LandMounts.DOLPHIN))
+            for(var t:java.util.List.of(LandMounts.PTEROSAUR, LandMounts.DOLPHIN,
+                    LandMounts.GRIFFIN, LandMounts.HUMMINGBIRD, LandMounts.WHALE, LandMounts.CRAB))
                 e.registerEntityRenderer(t.get(),ctx->new LandMountRenderer(ctx,true));}
     }
 }

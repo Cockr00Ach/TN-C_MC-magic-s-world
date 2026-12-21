@@ -1,12 +1,13 @@
 package com.tnc.tnc.mount;
 
 /** One step per server tick. Horizontal and vertical velocities are blocks/tick. */
-final class VoyageMotion {
+class VoyageMotion {
     static final int FORWARD=1, BACK=2, LEFT=4, RIGHT=8, UP=16, DOWN=32, ABILITY=64;
     static final int WING=160, AIR=240;
     enum Pose {
         REST, WALK, RUN, TAKEOFF, FLIGHT, GLIDE, BANK_LEFT, BANK_RIGHT, DIVE, PULL_UP, LAND,
-        FLOAT, SWIM, ASCEND, DESCEND, TURN_LEFT, TURN_RIGHT, LEAP, ENTRY, FLICK_LEFT, FLICK_RIGHT, BEACHED
+        FLOAT, SWIM, ASCEND, DESCEND, TURN_LEFT, TURN_RIGHT, LEAP, ENTRY, FLICK_LEFT, FLICK_RIGHT, BEACHED,
+        IDLE, POUNCE, HOVER, REVERSE, DART, BLOW, SONG, SOUND_DIVE, SIDESTEP, ATTACH, CLIMB, CREST, RELEASE
     }
     final boolean flyer;
     int reserve, streak, timer, cooldown, jumpTicks, transition, grace, chainTime, contactDelay, previousKeys;
