@@ -233,7 +233,7 @@ final class ExpeditionController {
         if (m.sounded) ping(ahead);
         if (echoTicks > 0 && pilot instanceof ServerPlayer player) echo(player);
         if (m.exhaled) {
-            mount.playSound(SoundEvents.DOLPHIN_BLOWHOLE, .8f, .54f);
+            mount.playSound(SoundEvents.DOLPHIN_SPLASH, .8f, .54f);
             ((ServerLevel)level).sendParticles(ParticleTypes.SPLASH, hole.x, hole.y, hole.z, 22, .22, .55, .22, .19);
         }
         if (pilot != null && before > m.reserve) {
