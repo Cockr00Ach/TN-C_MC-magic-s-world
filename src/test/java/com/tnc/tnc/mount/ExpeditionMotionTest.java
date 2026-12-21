@@ -12,7 +12,7 @@ import static com.tnc.tnc.mount.VoyageMotion.*;
 class ExpeditionMotionTest {
     @Test void packetDoesNotTruncateAirOrWingReserves() {
         for (var kind : values()) for (var clip : kind.clips) {
-            for (var v : new int[]{0, 1, 160, 255, 256, 600, 2400}) {
+            for (var v : new int[]{0, 1, 160, 255, 256, 600, 2400, 3200}) {
                 int state = pack(clip, v, 3, kind.cooldown, true);
                 assertEquals(v, reserve(state));
                 assertEquals(3, streak(state));
@@ -31,8 +31,8 @@ class ExpeditionMotionTest {
         assertFalse(m.flying);
         m.griffin(UP, true, true, true, true, 0);
         assertTrue(m.flying);
-        assertEquals(178, m.reserve);
-        for (int i = 0; i < 89; ++i) m.griffin(UP, false, true, true, true, 0);
+        assertEquals(238, m.reserve);
+        for (int i = 0; i < 119; ++i) m.griffin(UP, false, true, true, true, 0);
         assertEquals(0, m.reserve);
         m.griffin(UP, false, true, true, true, 0);
         assertTrue(m.vertical < 0);
@@ -50,7 +50,7 @@ class ExpeditionMotionTest {
         assertTrue(ExpeditionMotion.arcHeight(4, .86) > 4);
         assertTrue(m.canPounce(ABILITY));
         m.pounce(ExpeditionMotion.arcTicks(8));
-        assertEquals(150, m.reserve);
+        assertEquals(210, m.reserve);
         assertEquals(40, m.cooldown);
         m.griffin(ABILITY, true, true, true, true, 0);
         assertEquals(Pose.POUNCE, m.pose);
@@ -117,7 +117,7 @@ class ExpeditionMotionTest {
 
     @Test void birdCannotPersistAFloatWithNoPilotOrEnergy() {
         var m = bird();
-        fly(m,0,600);
+        fly(m,0,800);
         assertEquals(0,m.reserve);
         fly(m,UP,1);
         assertEquals(-.125,m.vertical);
@@ -137,13 +137,13 @@ class ExpeditionMotionTest {
         assertEquals(Pose.SOUND_DIVE,m.pose);
         for (int i = 0; i < 30; i++) m.whale(DOWN,true,false,4,false,0);
         assertEquals(-.30,m.vertical,1e-7);
-        for (int i = 0; i < 2370; i++) m.whale(0,true,false,4,false,0);
+        for (int i = 0; i < 3170; i++) m.whale(0,true,false,4,false,0);
         assertEquals(0,m.reserve);
         assertEquals(0,m.vertical,1e-7);
         m.whale(UP,true,false,4,false,0);
         assertTrue(m.vertical>0);
-        for (int i = 0; i < 120; i++) m.whale(0,true,true,0,false,0);
-        assertEquals(2400,m.reserve);
+        for (int i = 0; i < 160; i++) m.whale(0,true,true,0,false,0);
+        assertEquals(3200,m.reserve);
         assertFalse(m.submerged);
     }
 
@@ -178,7 +178,7 @@ class ExpeditionMotionTest {
         m.crab(UP,true,false,false,true,true);
         assertFalse(m.latched);
         assertTrue(m.vertical<0);
-        for (int i=0; i<160; i++) m.crab(UP,true,false,false,true,true);
+        for (int i=0; i<210; i++) m.crab(UP,true,false,false,true,true);
         assertEquals(0,m.reserve);
         m.crab(0,true,true,false,false,false);
         assertEquals(2,m.reserve);

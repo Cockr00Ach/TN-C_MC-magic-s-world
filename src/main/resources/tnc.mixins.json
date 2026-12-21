@@ -15,7 +15,7 @@
   ],
   "client": [
     "SkySeasonMixin", "BronzeHandInvoker",
-    "MountCameraInvoker",
+    "MountCameraInvoker", "MountChargeAccess",
     "VoiceSpellHotbarMixin",
     "BronzeHeldItemMixin",
     "MusicManagerMixin",

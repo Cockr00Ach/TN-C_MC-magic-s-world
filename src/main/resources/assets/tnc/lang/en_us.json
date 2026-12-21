@@ -33,7 +33,7 @@
   "hud.tnc.trail.cooldown": "Cooldown %s ticks",
   "key.categories.tnc_voyage": "TN-C Mounts",
   "key.tnc.voyage_down": "Brake / descend / dive",
-  "key.tnc.voyage_ability": "Mount ability / swoop / flick",
+  "key.tnc.voyage_ability": "Mount ability / Tail flick",
   "hud.tnc.voyage.wing": "Wing power %s%%",
   "hud.tnc.voyage.air": "Air %s%%",
   "entity.tnc.wind_pterosaur": "Wind Pterosaur",

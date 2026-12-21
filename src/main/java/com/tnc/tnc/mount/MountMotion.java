@@ -9,9 +9,9 @@ public final class MountMotion {
     static final double MAX_CONTIGUOUS_TRAVEL_SQR = MAX_CONTIGUOUS_TRAVEL * MAX_CONTIGUOUS_TRAVEL;
     static final float NORMAL_FRICTION = .6f;
     static final double WOLF_MUZZLE_HEIGHT = 31.1 * .754 / 16;
-    public static final int SWIM_CAPACITY = 360;
-    public static final int SWIM_SLOW_THRESHOLD = 126;
-    public static final int SWIM_WARNING_THRESHOLD = 54;
+    public static final int SWIM_CAPACITY = 480;
+    public static final int SWIM_SLOW_THRESHOLD = 168;
+    public static final int SWIM_WARNING_THRESHOLD = 72;
     static final int SWIM_RECOVERY_DELAY = 10;
     static final int SWIM_RECOVERY_PER_TICK = 2;
 

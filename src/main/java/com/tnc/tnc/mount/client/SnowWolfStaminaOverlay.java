@@ -44,7 +44,8 @@ public final class SnowWolfStaminaOverlay {
         else if (linger > 0) --linger;
     }
 
-    public static void render(Minecraft minecraft, GuiGraphics graphics, float partialTick, int x, int y, int width) {
+    public static void render(Minecraft minecraft, GuiGraphics graphics, float partialTick, int x, int y, int baseWidth) {
+        int width = com.tnc.tnc.mount.RiderControls.barWidth(baseWidth, graphics.guiWidth() - x - 5);
         if(minecraft.player!=null && minecraft.player.getVehicle() instanceof com.tnc.tnc.mount.VoyageMount journey
                 && journey.isAlive() && journey.getControllingPassenger()==minecraft.player){
             int value=journey.reserve(), limit=journey.capacity();

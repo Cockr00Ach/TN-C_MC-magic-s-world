@@ -12,23 +12,23 @@ import java.util.Optional;
 @Mod.EventBusSubscriber(modid="tnc")
 public final class VoyageInput {
     private static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(
-        ResourceLocation.fromNamespaceAndPath("tnc","voyage_input"),()->"2","2"::equals,"2"::equals);
-    private record Input(int id,int mask){}
+        ResourceLocation.fromNamespaceAndPath("tnc","voyage_input"),()->"3","3"::equals,"3"::equals);
+    private record Input(int id,int mask,float yaw,float pitch){}
     static void register(){
-        CHANNEL.registerMessage(0,Input.class,(v,b)->b.writeVarInt(v.id).writeByte(v.mask),
-            b->new Input(b.readVarInt(),b.readUnsignedByte()),(v,s)->{
+        CHANNEL.registerMessage(0,Input.class,(v,b)->b.writeVarInt(v.id).writeByte(v.mask).writeFloat(v.yaw).writeFloat(v.pitch),
+            b->new Input(b.readVarInt(),b.readUnsignedByte(),b.readFloat(),b.readFloat()),(v,s)->{
                 var ctx=s.get();
                 ctx.enqueueWork(()->{
                     var sender=ctx.getSender();
                     if (sender == null || !(sender.getVehicle() instanceof LandMount mount)
-                            || mount.getId() != v.id || (v.mask & ~127) != 0) return;
-                    if (mount instanceof VoyageMount voyage) voyage.accept(sender, v.mask);
+                            || mount.getId() != v.id || (v.mask & ~127) != 0 || !RiderControls.valid(v.yaw, v.pitch)) return;
+                    if (mount instanceof VoyageMount voyage) voyage.accept(sender, v.mask, v.yaw, v.pitch);
                     else mount.acceptTrail(sender, v.mask);
                 });
                 ctx.setPacketHandled(true);
             },Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
-    public static void send(int id,int mask){CHANNEL.sendToServer(new Input(id,mask));}
+    public static void send(int id,int mask,float yaw,float pitch){CHANNEL.sendToServer(new Input(id,mask,yaw,pitch));}
     @SubscribeEvent public static void breathe(LivingBreatheEvent event){
         var entity=event.getEntity();
         if(entity instanceof VoyageMount mount&&mount.suppliesAir()

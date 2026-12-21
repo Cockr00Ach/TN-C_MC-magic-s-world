@@ -46,7 +46,7 @@ public final class LandMountRenderer extends GeoEntityRenderer<LandMount>{
         public void setCustomAnimations(LandMount mount, long instanceId, AnimationState<LandMount> state) {
             super.setCustomAnimations(mount, instanceId, state);
             if (mount instanceof VoyageMount journey && journey.species().equals("jade_hummingbird")) {
-                float spread = Math.max(0, 1 - journey.reserve() / 120f);
+                float spread = Math.max(0, 1 - 5f * journey.reserve() / journey.capacity());
                 var left = getAnimationProcessor().getBone("fork_l");
                 var right = getAnimationProcessor().getBone("fork_r");
                 if (left != null && right != null) {

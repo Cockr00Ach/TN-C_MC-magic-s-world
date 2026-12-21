@@ -33,7 +33,7 @@
   "hud.tnc.trail.cooldown": "特长冷却 %s tick",
   "key.categories.tnc_voyage": "TN-C 坐骑",
   "key.tnc.voyage_down": "地面减速 / 下降 / 下潜",
-  "key.tnc.voyage_ability": "坐骑特长 / 俯冲 / 摆尾",
+  "key.tnc.voyage_ability": "坐骑特长 / 摆尾急转",
   "hud.tnc.voyage.wing": "翼力 %s%%",
   "hud.tnc.voyage.air": "共息 %s%%",
   "entity.tnc.wind_pterosaur": "风神翼龙",

@@ -41,9 +41,9 @@ class VoyageMotionTest {
     @Test void diveUsesRealDescentAndDecaysAfterPullUp() {
         var m=new VoyageMotion(true);
         m.flying=true;
-        for(int i=0;i<30;i++)m.air(FORWARD|ABILITY,false,false,true,true,true,65,0,0,0);
+        for(int i=0;i<30;i++)m.air(FORWARD,false,false,true,true,true,65,0,0,0);
         assertEquals(0,m.diveExtra);
-        for(int i=0;i<30;i++)m.air(FORWARD|ABILITY,false,false,true,true,true,65,.9,0,0);
+        for(int i=0;i<30;i++)m.air(FORWARD,false,false,true,true,true,65,.9,0,0);
         assertEquals(1.7,m.speed,1e-6);
         m.air(FORWARD,false,false,true,true,true,0,.9,0,0);
         assertEquals(Pose.PULL_UP,m.pose);
@@ -55,7 +55,7 @@ class VoyageMotionTest {
     @Test void fatigueRequiresReleaseToRecharge() {
         var m=new VoyageMotion(true);
         m.flying=true;
-        for(int i=0;i<200;i++)m.air(FORWARD|UP,false,false,true,true,true,0,0,0,0);
+        for(int i=0;i<WING+40;i++)m.air(FORWARD|UP,false,false,true,true,true,0,0,0,0);
         assertEquals(0,m.reserve);
         assertTrue(m.vertical<0);
         for(int i=0;i<40;i++)m.air(0,false,false,true,true,true,0,0,0,0);

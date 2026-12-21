@@ -477,6 +477,7 @@ public class LandMount extends Horse implements GeoEntity {
         if (trailTicks() > 0) tag.putInt("TncTrailTicks", trailTicks());
         if (snow()) {
             tag.putInt("TncSwimStamina", swimStamina());
+            tag.putInt("TncSwimCapacity", MountMotion.SWIM_CAPACITY);
             tag.putBoolean("TncSwimWarningSent", tiredWarningSent);
         }
     }
@@ -490,7 +491,8 @@ public class LandMount extends Horse implements GeoEntity {
         }
         if (snow()) {
             int stamina = tag.contains("TncSwimStamina", Tag.TAG_INT)
-                    ? Mth.clamp(tag.getInt("TncSwimStamina"), 0, MountMotion.SWIM_CAPACITY)
+                    ? RiderControls.restore(tag.getInt("TncSwimStamina"),
+                        tag.contains("TncSwimCapacity") ? tag.getInt("TncSwimCapacity") : 360, MountMotion.SWIM_CAPACITY)
                     : MountMotion.migrateSwimDistance(tag.getFloat("TncSwimDistance"));
             entityData.set(SWIM_STAMINA, stamina);
             tiredWarningSent = tag.contains("TncSwimWarningSent")

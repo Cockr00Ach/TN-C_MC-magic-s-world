@@ -48,8 +48,9 @@ final class ExpeditionController {
     float yaw(float error) {
         if (m.latched && face != null) return face.toYRot();
         if (m.onArc || m.burst > 0) return mount.getYRot();
+        // Strafing and reversing must not inherit a lagging vehicle heading.
+        if (m.kind == HUMMINGBIRD || m.kind == CRAB) return mount.getYRot() + error;
         float rate = switch (m.kind) {
-            case HUMMINGBIRD -> 22;
             case WHALE -> 4;
             default -> 10;
         };
@@ -237,8 +238,8 @@ final class ExpeditionController {
             ((ServerLevel)level).sendParticles(ParticleTypes.SPLASH, hole.x, hole.y, hole.z, 22, .22, .55, .22, .19);
         }
         if (pilot != null && before > m.reserve) {
-            if (before == 601) pilot.displayClientMessage(Component.translatable("message.tnc.voyage.low_air"), true);
-            if (before == 241 || m.reserve < 240 && mount.tickCount % 80 == 0)
+            if (before == m.kind.capacity / 4 + 1) pilot.displayClientMessage(Component.translatable("message.tnc.voyage.low_air"), true);
+            if (before == m.kind.capacity / 10 + 1 || m.reserve < m.kind.capacity / 10 && mount.tickCount % 80 == 0)
                 pilot.displayClientMessage(Component.translatable(openAbove()
                         ? "message.tnc.voyage.surface" : "message.tnc.voyage.roof"), true);
         }
@@ -298,11 +299,10 @@ final class ExpeditionController {
             case WHALE -> whale(pilot, keys, ahead, bank);
             case CRAB -> {
                 crab(pilot, keys, mount.position());
-                ahead = Vec3.directionFromRotation(0, mount.getYRot());
             }
             default -> throw new IllegalStateException();
         }
-        return new Vec3(ahead.x * m.speed - ahead.z * m.lateral, m.vertical,
-                ahead.z * m.speed + ahead.x * m.lateral);
+        var planar = RiderControls.direction(mount.getYRot(), m.speed, m.lateral);
+        return new Vec3(planar.x(), m.vertical, planar.z());
     }
 }

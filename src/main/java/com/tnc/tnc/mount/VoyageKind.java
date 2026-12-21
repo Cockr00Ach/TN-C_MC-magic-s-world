@@ -6,15 +6,15 @@ import static com.tnc.tnc.mount.VoyageMotion.Pose.*;
 
 /** Server motion, save data and the rider HUD share these limits. */
 enum VoyageKind {
-    PTEROSAUR("wind_pterosaur", true, 160, 0, 40, EnumSet.range(REST, LAND)),
-    DOLPHIN("surf_dolphin", false, 240, 36, 34, EnumSet.range(FLOAT, BEACHED)),
-    GRIFFIN("golden_griffin", true, 180, 40, 48,
+    PTEROSAUR("wind_pterosaur", true, 210, 0, 40, EnumSet.range(REST, LAND)),
+    DOLPHIN("surf_dolphin", false, 320, 36, 34, EnumSet.range(FLOAT, BEACHED)),
+    GRIFFIN("golden_griffin", true, 240, 40, 48,
             EnumSet.of(IDLE, REST, WALK, RUN, TAKEOFF, FLIGHT, BANK_LEFT, BANK_RIGHT, GLIDE, POUNCE, LAND)),
-    HUMMINGBIRD("jade_hummingbird", true, 600, 40, 30,
+    HUMMINGBIRD("jade_hummingbird", true, 800, 40, 30,
             EnumSet.of(REST, WALK, TAKEOFF, HOVER, REVERSE, BANK_LEFT, BANK_RIGHT, GLIDE, DART, LAND)),
-    WHALE("tidesong_whale", false, 2400, 160, 56,
+    WHALE("tidesong_whale", false, 3200, 160, 56,
             EnumSet.of(FLOAT, SWIM, TURN_LEFT, TURN_RIGHT, DESCEND, ASCEND, BLOW, SONG, SOUND_DIVE)),
-    CRAB("reef_crab", false, 160, 0, 50,
+    CRAB("reef_crab", false, 210, 0, 50,
             EnumSet.of(IDLE, WALK, SIDESTEP, ATTACH, CLIMB, CREST, RELEASE));
 
     final String id;
@@ -29,6 +29,16 @@ enum VoyageKind {
         this.cooldown = cooldown;
         this.health = health;
         this.clips = clips;
+    }
+
+    int originalCapacity() {
+        return switch (this) {
+            case PTEROSAUR, CRAB -> 160;
+            case DOLPHIN -> 240;
+            case GRIFFIN -> 180;
+            case HUMMINGBIRD -> 600;
+            case WHALE -> 2400;
+        };
     }
 
     static VoyageKind of(String id) {

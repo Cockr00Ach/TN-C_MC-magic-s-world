@@ -74,15 +74,16 @@ final class ExpeditionMotion extends VoyageMotion {
             vertical = 0;
         }
         boolean climb = held(keys, UP) && !held(keys, DOWN);
-        boolean forward = held(keys, FORWARD) && !held(keys, BACK);
+        int drive = pilot ? axis(keys, FORWARD, BACK) : 0;
+        boolean forward = drive > 0;
         if (!flying) {
             if (grounded) recover(4);
-            speed = approach(speed, forward ? .55 : 0, .075);
+            speed = approach(speed, forward ? .55 : drive < 0 ? -.23 : 0, .075);
             vertical = grounded ? -.08 : Math.max(-1.3, vertical - .08);
             windup = grounded && managed && pilot && climb && space && reserve >= 12 ? windup + 1 : 0;
             if (windup == 0) {
                 pose = transition > 0 ? Pose.LAND : speed > .32 ? Pose.RUN :
-                        speed > .01 ? Pose.WALK : pilot ? Pose.IDLE : Pose.REST;
+                        Math.abs(speed) > .01 ? Pose.WALK : pilot ? Pose.IDLE : Pose.REST;
                 if (transition > 0) transition--;
                 return;
             }
@@ -102,7 +103,7 @@ final class ExpeditionMotion extends VoyageMotion {
         }
         boolean rising = climb && reserve >= 2;
         spend(rising ? 2 : 1);
-        speed = approach(speed, forward ? .70 : 0, .08);
+        speed = approach(speed, forward ? .70 : drive < 0 ? -.28 : 0, .08);
         vertical = approach(vertical, rising ? .5 : held(keys, DOWN) ? -.36 : 0, .10);
         pose = transition > 0 ? Pose.TAKEOFF : bank < 0 ? Pose.BANK_LEFT :
                 bank > 0 ? Pose.BANK_RIGHT : Pose.FLIGHT;

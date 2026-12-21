@@ -179,10 +179,10 @@ class LandMountResourceTest {
   assertFalse(MountMotion.activelyPaddling(idle, forward.scale(-.014), forward));
   assertTrue(MountMotion.activelyPaddling(forward, idle, forward));
   assertTrue(MountMotion.activelyPaddling(forward.reverse(), idle, forward.reverse()));
-  assertEquals(180, MountMotion.migrateSwimDistance(24));
-  assertEquals(360, MountMotion.migrateSwimDistance(0));
+  assertEquals(240, MountMotion.migrateSwimDistance(24));
+  assertEquals(480, MountMotion.migrateSwimDistance(0));
   assertEquals(0, MountMotion.migrateSwimDistance(48));
-  assertEquals(360, MountMotion.migrateSwimDistance(Float.NaN));
+  assertEquals(480, MountMotion.migrateSwimDistance(Float.NaN));
   assertEquals(.44, MountMotion.swimSpeedFactor(MountMotion.SWIM_CAPACITY));
   assertEquals(.44, MountMotion.swimSpeedFactor(MountMotion.SWIM_SLOW_THRESHOLD));
   assertEquals(.33, MountMotion.swimSpeedFactor(MountMotion.SWIM_WARNING_THRESHOLD), 1e-6);

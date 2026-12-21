@@ -28,6 +28,9 @@ import static com.tnc.tnc.mount.VoyageMotion.*;
 /** Uses the land family's bareback interaction, passenger placement, persistence and damage sharing. */
 public final class VoyageMount extends LandMount {
     private static final EntityDataAccessor<Integer> STATE=SynchedEntityData.defineId(VoyageMount.class,EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> FOLLOW_TURN =
+            SynchedEntityData.defineId(VoyageMount.class, EntityDataSerializers.FLOAT);
+    private float inputYaw, inputPitch;
     private final VoyageKind kind;
     private final VoyageMotion motion;
     private final ExpeditionController expedition;
@@ -54,6 +57,7 @@ public final class VoyageMount extends LandMount {
     @Override protected void defineSynchedData(){
         super.defineSynchedData();
         entityData.define(STATE,0);
+        entityData.define(FOLLOW_TURN, 0f);
     }
     @Override protected void randomizeAttributes(RandomSource random){
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(kind.health);
@@ -73,7 +77,7 @@ public final class VoyageMount extends LandMount {
     public Pose pose() { return VoyageKind.pose(entityData.get(STATE)); }
     public boolean critical() {
         return kind == VoyageKind.GRIFFIN ? reserve() <= 30 :
-                kind == VoyageKind.WHALE ? reserve() <= 600 : reserve() < capacity()/5;
+                kind == VoyageKind.WHALE ? reserve() <= capacity()/4 : reserve() < capacity()/5;
     }
     public String meterName() {
         return switch (kind) {
@@ -84,16 +88,28 @@ public final class VoyageMount extends LandMount {
         };
     }
 
-    // The client only sends keys. Vanilla entity tracking interpolates our server-authored positions.
+    public float followTurn() { return entityData.get(FOLLOW_TURN); }
+
+    @Override public void tick() {
+        super.tick();
+        if (kind == VoyageKind.HUMMINGBIRD || kind == VoyageKind.CRAB || kind == VoyageKind.GRIFFIN) {
+            // Vanilla derives body yaw from displacement, which turns side steps into apparent backpedals.
+            yBodyRot = yHeadRot = getYRot();
+        }
+    }
+
+    // Clients send keys and look angles only. Positions and ability turns are server-authored.
     @Override public boolean isControlledByLocalInstance(){return !level().isClientSide;}
     @Override public boolean canJump(){return false;}
     @Override public void onPlayerJump(int amount){}
     @Override protected void tickRidden(Player player,Vec3 input){}
     @Override protected Vec3 getRiddenInput(Player player,Vec3 input){return Vec3.ZERO;}
-    void accept(ServerPlayer player,int input){
+    void accept(ServerPlayer player,int input,float yaw,float pitch){
         if(isAlive()&&player.isAlive()&&getControllingPassenger()==player&&player.getVehicle()==this
                 && player.level()==level()&&(input&~127)==0){
-            if (expedition != null && held(input, ABILITY) && !held(keys, ABILITY)) pendingPress = true;
+            inputYaw = yaw;
+            inputPitch = pitch;
+            if ((expedition != null || kind == VoyageKind.DOLPHIN) && held(input, ABILITY) && !held(keys, ABILITY)) pendingPress = true;
             keys=input;
             lastInput=tickCount;
         }
@@ -103,6 +119,7 @@ public final class VoyageMount extends LandMount {
         keys=0;lastInput=-100;hasPilot=false;
         pendingPress = false;
         motion.clearPilot();
+        if (!level().isClientSide) entityData.set(FOLLOW_TURN, 0f);
         if (expedition != null) {
             expedition.reset();
             momentum = Vec3.ZERO;
@@ -153,13 +170,14 @@ public final class VoyageMount extends LandMount {
         movedAt=tickCount;
         Player pilot=getControllingPassenger() instanceof Player p&&p.isAlive()?p:null;
         hasPilot=pilot!=null;
-        int input=hasPilot&&tickCount-lastInput<=8?keys:0;
+        boolean fresh = hasPilot && tickCount-lastInput <= 8;
+        int input = fresh ? keys : 0;
         if (hasPilot && pendingPress && tickCount-lastInput <= 8) input |= ABILITY;
         pendingPress = false;
         if (tickCount-lastInput > 8 && motion instanceof ExpeditionMotion extra) extra.hold = 0;
         int steer=(held(input,RIGHT)?1:0)-(held(input,LEFT)?1:0);
         if (kind == VoyageKind.HUMMINGBIRD || kind == VoyageKind.CRAB) steer = 0;
-        float target=pilot==null?getYRot():pilot.getYRot()+steer*42;
+        float target = !fresh ? getYRot() : inputYaw + (kind == VoyageKind.DOLPHIN ? followTurn() : steer * 42);
         float yawError=Mth.wrapDegrees(target-getYRot());
         int bank=steer!=0?steer:Math.abs(yawError)>12?(yawError<0?-1:1):0;
         double vx=Math.sin(Math.toRadians(-getYRot())),vz=Math.cos(Math.toRadians(getYRot()));
@@ -177,15 +195,20 @@ public final class VoyageMount extends LandMount {
             boolean drop=request&&clear(box.move(vx*1.9,0,vz*1.9).expandTowards(0,-4,0));
             boolean room=request&&clear(box.expandTowards(vx*2.6,2.4,vz*2.6));
             motion.air(input,grounded,drop,room,managed&&!isInWater()&&!isInLava()&&getY()<level().getMaxBuildHeight()-3,
-                    hasPilot,pilot==null?0:pilot.getXRot(),lastDescent,lastTravel,bank);
+                    hasPilot,fresh ? inputPitch : 0,lastDescent,lastTravel,bank);
             if(old!=motion.pose&&(motion.pose==Pose.TAKEOFF||motion.pose==Pose.PULL_UP))
                 playSound(SoundEvents.PHANTOM_FLAP,.65f,1.1f);
             if(old!=motion.pose&&motion.pose==Pose.DIVE)playSound(SoundEvents.PHANTOM_SWOOP,.55f,1.3f);
             if(motion.flying&&motion.pose==Pose.FLIGHT&&tickCount%26==0)playSound(SoundEvents.PHANTOM_FLAP,.33f,1.2f);
-        }else dolphin(input,bank,yawError);
+        }else dolphin(input,steer,yawError);
         if (expedition == null) {
             float rate=flyer()?(motion.speed>1.15?3:motion.flying?6:12):10;
-            float turn=motion.turn!=0?(float)motion.turn:Mth.clamp(yawError,-rate,rate);
+            float turn = Mth.clamp(yawError,-rate,rate);
+            if (kind == VoyageKind.DOLPHIN && fresh) {
+                float delta = (float)(motion.turn + motion.steering);
+                if (delta != 0) entityData.set(FOLLOW_TURN, RiderControls.wrap(followTurn() + delta));
+                turn += delta;
+            }
             setYRot(getYRot()+turn);
             double yaw=Math.toRadians(getYRot());
             Vec3 desired=new Vec3(-Math.sin(yaw)*motion.speed,motion.vertical,Math.cos(yaw)*motion.speed);
@@ -242,12 +265,14 @@ public final class VoyageMount extends LandMount {
     @Override public void addAdditionalSaveData(CompoundTag tag){
         super.addAdditionalSaveData(tag);
         tag.putInt("VoyageReserve",motion.reserve);
+        tag.putInt("VoyageCapacity",capacity());
         tag.putBoolean("VoyageAirborne",motion.flying);
         tag.putInt("VoyageCooldown",motion.cooldown);
     }
     @Override public void readAdditionalSaveData(CompoundTag tag){
         super.readAdditionalSaveData(tag);
-        if(tag.contains("VoyageReserve"))motion.reserve=Mth.clamp(tag.getInt("VoyageReserve"),0,capacity());
+        if(tag.contains("VoyageReserve"))motion.reserve=RiderControls.restore(tag.getInt("VoyageReserve"),
+                tag.contains("VoyageCapacity") ? tag.getInt("VoyageCapacity") : kind.originalCapacity(), capacity());
         motion.flying=flyer()&&tag.getBoolean("VoyageAirborne");
         motion.cooldown=Mth.clamp(tag.getInt("VoyageCooldown"),0,kind.cooldown);
         if (motion instanceof ExpeditionMotion extra && extra.flying) motion.pose = Pose.GLIDE;

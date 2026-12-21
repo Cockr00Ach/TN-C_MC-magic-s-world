@@ -1,5 +1,9 @@
 {
   "mappings": {
+    "com/tnc/tnc/mixin/MountChargeAccess": {
+      "jumpRidingTicks": "Lnet/minecraft/client/player/LocalPlayer;f_108607_:I",
+      "jumpRidingScale": "Lnet/minecraft/client/player/LocalPlayer;f_108608_:F"
+    },
     "com/tnc/tnc/mixin/MountCameraInvoker": {
       "setPosition": "Lnet/minecraft/client/Camera;m_90581_(Lnet/minecraft/world/phys/Vec3;)V"
     },
