@@ -1,7 +1,7 @@
 {
-  "sourceCommit": "9a6c66f40eab9f0821e0f4aa885e8df5697b6e49",
+  "sourceCommit": "c72d60b8bffcd3af11d77df7b7f94fa1d6db01e1",
   "sourceTrees": {
-    "src/main": "5b0bf1ea5ad11fc96ec65e50259f6f110007179e",
+    "src/main": "afb2b849144c165d399d11988bbc0e4c910b73f6",
     "build.gradle": "8ed8d2c7a01898e586d00e0018f2963239ca4348",
     "gradle.properties": "221940de3a996a25dde293417d320a6c184b2f36",
     "settings.gradle": "758df8b3aff684c767e6121a5549e4f0d934d2b4",
@@ -13,16 +13,16 @@
     "id": "tnc",
     "folder": "mods",
     "name": "tnc-1.0.0.jar",
-    "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-9a6c66f40eab/tnc-1.0.0.jar",
-    "size": 217586126,
-    "sha256": "f849d76e33cb7329222be1f82c87bf1cbc004b8991f67bf4e2ef820cbcf2156d"
+    "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-c72d60b8bffc/tnc-1.0.0.jar",
+    "size": 217593576,
+    "sha256": "0975f58675a914ac1beb31b94caf3453b30cc2581907290e2329add473e6a9ba"
   },
   "addons": [
     {
       "id": "tncwonders",
       "folder": "mods",
       "name": "tnc-wild-wonders-1.0.0.jar",
-      "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-9a6c66f40eab/tnc-wild-wonders-1.0.0.jar",
+      "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-c72d60b8bffc/tnc-wild-wonders-1.0.0.jar",
       "size": 5853690,
       "sha256": "7ed9edec3341f622523059194139024a205014209c42b0f5074fed533a4071bb"
     },
@@ -30,7 +30,7 @@
       "id": "tncanimals",
       "folder": "mods",
       "name": "tncanimals-1.0.0.jar",
-      "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-9a6c66f40eab/tncanimals-1.0.0.jar",
+      "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-c72d60b8bffc/tncanimals-1.0.0.jar",
       "size": 621875,
       "sha256": "447c00bd78b9c2aebb78d24e91ae4c1fe4bc3c5aa616f572f2498667d986ef29"
     }
