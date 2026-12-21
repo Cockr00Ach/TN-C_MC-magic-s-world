@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "kubejs:war_trophy_ignis",
+    "kubejs:war_trophy_ender_guardian",
+    "kubejs:war_trophy_the_harbinger",
+    "kubejs:war_trophy_gorgon",
+    "kubejs:war_trophy_frostmaw",
+    "kubejs:war_trophy_ender_dragon"
+  ]
+}

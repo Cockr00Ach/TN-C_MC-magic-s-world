@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "kubejs:war_trophy_the_leviathan",
+    "kubejs:war_trophy_netherite_monstrosity",
+    "kubejs:war_trophy_the_prowler",
+    "kubejs:war_trophy_hydra",
+    "kubejs:war_trophy_ferrous_wroughtnaut",
+    "kubejs:war_trophy_wither"
+  ]
+}
