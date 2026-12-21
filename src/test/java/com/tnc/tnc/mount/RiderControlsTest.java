@@ -55,6 +55,8 @@ class RiderControlsTest {
         m.flying=true;
         m.air(FORWARD,false,false,true,true,true,14,0,0,0);
         assertFalse(m.diving);
+        for(int i=0;i<30;i++) m.air(FORWARD,false,false,true,true,true,0,0,0,0);
+        assertEquals(1.15,m.speed,1e-6);
         for(int i=0;i<30;i++) m.air(FORWARD,false,false,true,true,true,62,.85,0,0);
         assertEquals(1.70,m.speed,1e-6);
         assertTrue(m.vertical<0);
