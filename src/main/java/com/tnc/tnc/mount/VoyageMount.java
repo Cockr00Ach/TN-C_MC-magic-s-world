@@ -247,7 +247,7 @@ public final class VoyageMount extends LandMount {
                 if (level().getBlockCollisions(pilot, raised).iterator().hasNext()) { wall = true; break; }
             }
             move(MoverType.SELF,step);
-            wall|=horizontalCollision;
+            wall |= horizontalCollision || (motion.pose == Pose.DART && verticalCollision && step.y < 0);
             ceiling|=verticalCollision&&step.y>0;
             if(wall||ceiling)break;
         }

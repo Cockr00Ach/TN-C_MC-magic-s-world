@@ -7,7 +7,7 @@ class VoyageMotion {
     enum Pose {
         REST, WALK, RUN, TAKEOFF, FLIGHT, GLIDE, BANK_LEFT, BANK_RIGHT, DIVE, PULL_UP, LAND,
         FLOAT, SWIM, ASCEND, DESCEND, TURN_LEFT, TURN_RIGHT, LEAP, ENTRY, FLICK_LEFT, FLICK_RIGHT, BEACHED,
-        IDLE, POUNCE, HOVER, REVERSE, DART, BLOW, SONG, SOUND_DIVE, SIDESTEP, ATTACH, CLIMB, CREST, RELEASE
+        IDLE, POUNCE, HOVER, REVERSE, DART, BLOW, SONG, SOUND_DIVE, SIDESTEP, ATTACH, CLIMB, CREST, RELEASE, TUCKED
     }
     final boolean flyer;
     int reserve, streak, timer, cooldown, jumpTicks, transition, grace, chainTime, contactDelay, previousKeys;
@@ -15,7 +15,8 @@ class VoyageMotion {
     boolean flying, diving, jumped, validEntry;
     private static final double[] FLICK = {2, 6, 10, 14.5, 14.5, 10, 6, 2};
     double turn, steering;
-    boolean dolphinDiving, pitchingUp;
+    boolean dolphinDiving, pitchingUp, wingsTucked;
+    private int unfoldTicks;
     Pose pose;
     int side;
     VoyageMotion(boolean flyer) {
@@ -34,7 +35,8 @@ class VoyageMotion {
         validEntry=false;
         diving=false;
         turn=steering=diveExtra=0;
-        dolphinDiving=pitchingUp=false;
+        dolphinDiving=pitchingUp=wingsTucked=false;
+        unfoldTicks=0;
         grace=0;
         timer=0;
     }
@@ -53,7 +55,8 @@ class VoyageMotion {
         boolean forward=held(keys,FORWARD), up=held(keys,UP), down=held(keys,DOWN);
         boolean brake=held(keys,BACK);
         if(ground&&flying&&vertical<=0){
-            flying=diving=pitchingUp=false;
+            flying=diving=pitchingUp=wingsTucked=false;
+            unfoldTicks=0;
             grace=0;
             diveExtra=vertical=0;
             transition=12;
@@ -99,8 +102,21 @@ class VoyageMotion {
             double vy=dive?-.48-.47*Math.min(1,pitch/85):down?-.31:climb?(pull ? .25 + .10 * Math.min(1, -pitch/75) : .25):
                     brake?-.18:glide?-speed/12:0;
             vertical=approach(vertical,vy,grace>0?.16:.072);
-            pose=dive?Pose.DIVE:grace>0?Pose.PULL_UP:steer<0?Pose.BANK_LEFT:steer>0?Pose.BANK_RIGHT:
-                    glide?Pose.GLIDE:Pose.FLIGHT;
+            // The vertical recovery timer also runs when levelling off. Keep the wings
+            // tucked through level flight until a climb, without replaying a fold on every climb.
+            if (dive) {
+                wingsTucked = true;
+                unfoldTicks = 0;
+            } else if (!pilot || !allowed || down || brake || glide) {
+                wingsTucked = false;
+                unfoldTicks = 0;
+            } else if (wingsTucked && climb) {
+                wingsTucked = false;
+                unfoldTicks = 8;
+            }
+            pose = dive ? Pose.DIVE : wingsTucked ? Pose.TUCKED : unfoldTicks > 0 ? Pose.PULL_UP :
+                    steer < 0 ? Pose.BANK_LEFT : steer > 0 ? Pose.BANK_RIGHT : glide ? Pose.GLIDE : Pose.FLIGHT;
+            if (unfoldTicks > 0) unfoldTicks--;
             if(grace>0)grace--;
         }
     }

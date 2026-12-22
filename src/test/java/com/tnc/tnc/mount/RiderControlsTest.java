@@ -72,6 +72,30 @@ class RiderControlsTest {
         assertFalse(m.diving);
     }
 
+    @Test void wingsOpenOnGlideAndOrdinaryClimbsDoNotRestartTheFold() {
+        var m = new VoyageMotion(true);
+        m.flying = true;
+        m.air(FORWARD,false,false,true,true,true,-30,0,0,0);
+        assertEquals(Pose.FLIGHT,m.pose);
+        m.air(FORWARD,false,false,true,true,true,55,0,0,0);
+        assertEquals(Pose.DIVE,m.pose);
+        m.air(FORWARD,false,false,true,true,true,0,.5,0,0);
+        assertEquals(Pose.TUCKED,m.pose);
+        assertEquals(Pose.TUCKED, VoyageKind.pose(VoyageKind.pack(m.pose,m.reserve,0,0,false)));
+        m.air(0,false,false,true,true,true,0,0,0,0);
+        assertEquals(Pose.GLIDE,m.pose);
+        m.air(FORWARD,false,false,true,true,true,-30,0,0,0);
+        assertEquals(Pose.FLIGHT,m.pose);
+        m.air(FORWARD,false,false,true,true,true,55,0,0,0);
+        m.clearPilot();
+        assertFalse(m.wingsTucked);
+        for(int i=0;i<10;i++) m.air(FORWARD,false,false,true,true,true,55,.4,0,0);
+        assertTrue(m.vertical < 0);
+        m.air(FORWARD,true,false,true,true,true,0,0,0,0);
+        assertEquals(Pose.LAND,m.pose);
+        assertFalse(m.wingsTucked);
+    }
+
     @Test void noFreeClimbOrFlightWhenRiderGone() {
         var m=new VoyageMotion(true);
         m.flying=true;

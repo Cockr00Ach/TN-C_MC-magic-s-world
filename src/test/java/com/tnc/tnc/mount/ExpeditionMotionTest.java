@@ -90,6 +90,24 @@ class ExpeditionMotionTest {
         assertEquals(0, m.speed);
     }
 
+    @Test void dartDistanceIsFixedInThreeDimensionsAndReleaseDoesNotAddDrift() {
+        for (int keys : new int[]{FORWARD, BACK, LEFT, RIGHT, UP, DOWN, FORWARD|LEFT|UP, BACK|RIGHT|DOWN}) {
+            var m = bird();
+            fly(m, keys | ABILITY, 5);
+            double x = 0, y = 0, z = 0;
+            for (int tick = 0; tick < 8; tick++) {
+                fly(m, tick == 0 ? keys | ABILITY : 0, 1);
+                assertEquals(Pose.DART, m.pose);
+                x += m.lateral;
+                y += m.vertical;
+                z += m.speed;
+            }
+            assertEquals(7, Math.sqrt(x*x+y*y+z*z), 1e-6);
+            fly(m, 0, 1);
+            assertEquals(0, Math.abs(m.speed)+Math.abs(m.lateral)+Math.abs(m.vertical), 1e-6);
+        }
+    }
+
     @Test void dartTakesEightStepsAndCannotAutoRepeat() {
         var m = bird();
         int k = ABILITY | BACK | RIGHT;
@@ -101,7 +119,7 @@ class ExpeditionMotionTest {
             d += Math.hypot(m.speed, m.lateral);
             assertEquals(Pose.DART,m.pose);
         }
-        assertEquals(4, d, 1e-6);
+        assertEquals(7, d, 1e-6);
         assertEquals(initial - 48, m.reserve);
         assertEquals(40,m.cooldown);
         m.cooldown = 0;

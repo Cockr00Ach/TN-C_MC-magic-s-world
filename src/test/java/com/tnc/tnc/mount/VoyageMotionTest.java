@@ -46,7 +46,14 @@ class VoyageMotionTest {
         for(int i=0;i<30;i++)m.air(FORWARD,false,false,true,true,true,65,.9,0,0);
         assertEquals(1.7,m.speed,1e-6);
         m.air(FORWARD,false,false,true,true,true,0,.9,0,0);
-        assertEquals(Pose.PULL_UP,m.pose);
+        assertEquals(Pose.TUCKED,m.pose);
+        for(int i=0;i<12;i++)m.air(FORWARD,false,false,true,true,true,0,0,0,1);
+        assertEquals(Pose.TUCKED,m.pose);
+        assertEquals(0,m.vertical,1e-6);
+        for(int i=0;i<8;i++){
+            m.air(FORWARD|UP,false,false,true,true,true,0,0,0,0);
+            assertEquals(Pose.PULL_UP,m.pose);
+        }
         for(int i=0;i<40;i++)m.air(FORWARD,false,false,true,true,true,0,0,0,1);
         assertEquals(Pose.BANK_RIGHT,m.pose);
         assertEquals(1.15,m.speed,1e-6);
@@ -134,9 +141,8 @@ class VoyageMotionTest {
         for(String id:new String[]{"wind_pterosaur","surf_dolphin"}){
             var animations=JsonParser.parseString(Files.readString(base.resolve("animations/mount/"+id+".animation.json")))
                     .getAsJsonObject().getAsJsonObject("animations");
-            for(Pose p:java.util.EnumSet.range(Pose.REST, Pose.BEACHED)){
-                if((p.ordinal()<=Pose.LAND.ordinal())==id.startsWith("wind"))
-                    assertTrue(animations.has("animation."+id+"."+p.name().toLowerCase(java.util.Locale.ROOT)),p.name());
+            for (Pose p : VoyageKind.of(id).clips) {
+                assertTrue(animations.has("animation."+id+"."+p.name().toLowerCase(java.util.Locale.ROOT)),p.name());
             }
             assertTrue(Files.isRegularFile(base.resolve("geo/mount/"+id+".geo.json")));
             assertTrue(Files.isRegularFile(base.resolve("textures/entity/mount/"+id+".png")));

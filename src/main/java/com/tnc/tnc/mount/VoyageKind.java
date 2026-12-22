@@ -6,7 +6,8 @@ import static com.tnc.tnc.mount.VoyageMotion.Pose.*;
 
 /** Server motion, save data and the rider HUD share these limits. */
 enum VoyageKind {
-    PTEROSAUR("wind_pterosaur", true, 210, 0, 40, EnumSet.range(REST, LAND)),
+    PTEROSAUR("wind_pterosaur", true, 210, 0, 40, EnumSet.of(REST, WALK, RUN, TAKEOFF, FLIGHT, GLIDE,
+            BANK_LEFT, BANK_RIGHT, DIVE, TUCKED, PULL_UP, LAND)),
     DOLPHIN("surf_dolphin", false, 320, 36, 34, EnumSet.range(FLOAT, BEACHED)),
     GRIFFIN("golden_griffin", true, 240, 40, 48,
             EnumSet.of(IDLE, REST, WALK, RUN, TAKEOFF, FLIGHT, BANK_LEFT, BANK_RIGHT, GLIDE, POUNCE, LAND)),

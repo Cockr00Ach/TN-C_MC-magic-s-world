@@ -4,6 +4,8 @@ import static com.tnc.tnc.mount.VoyageKind.*;
 
 /** Per-tick decisions independent of the world. The controller supplies only checked terrain. */
 final class ExpeditionMotion extends VoyageMotion {
+    static final int DART_TICKS = 8;
+    private static final double DART_DISTANCE = 7.0;
     final VoyageKind kind;
     int windup, burst, hold, diveTicks, arcTick, arcDuration;
     boolean precise, latched, submerged, sounded, exhaled, onArc, spent, supported;
@@ -146,12 +148,13 @@ final class ExpeditionMotion extends VoyageMotion {
         if (held(keys, ABILITY)) {
             if (hold < 7) hold++;
             if (hold == 6 && length > 0 && reserve >= 48 && cooldown == 0) {
-                burst = 8;
+                burst = DART_TICKS;
                 cooldown = kind.cooldown;
                 spend(48);
-                dartForward = .5 * f / length;
-                dartSide = .5 * s / length;
-                dartUp = .5 * u / length;
+                double step = DART_DISTANCE / DART_TICKS / length;
+                dartForward = step * f;
+                dartSide = step * s;
+                dartUp = step * u;
                 transition = 0;
             }
         } else {

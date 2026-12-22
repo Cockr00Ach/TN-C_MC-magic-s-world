@@ -150,7 +150,7 @@ final class ExpeditionController {
         boolean mode = m.precise;
         m.bird(keys, mount.onGround(), pilot != null, allowed, room);
         if (mode != m.precise) mount.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, .45f, m.precise ? 1.65f : 1);
-        if (m.burst == 7) mount.playSound(SoundEvents.PHANTOM_SWOOP, .42f, 1.9f);
+        if (m.burst == ExpeditionMotion.DART_TICKS - 1) mount.playSound(SoundEvents.PHANTOM_SWOOP, .42f, 1.9f);
         if (m.flying && mount.tickCount % 18 == 0 && m.pose != Pose.GLIDE)
             mount.playSound(SoundEvents.PHANTOM_FLAP, m.pose == Pose.HOVER ? .09f : .19f, 1.96f);
     }
