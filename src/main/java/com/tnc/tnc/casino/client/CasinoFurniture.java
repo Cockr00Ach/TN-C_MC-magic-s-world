@@ -11,7 +11,7 @@ public final class CasinoFurniture {
     /** Sized frame with constant rail/leg thickness; tabletop ornaments use their own proportions. */
     public static void table(PoseStack p,VertexConsumer b,float width,float depth,float top,int light) {
         TNCasinoGeometry.box(p,b,.06F,top-.18F,.06F,width-.06F,top-.04F,depth-.06F,CasinoPalette.WOOD,light);
-        TNCasinoGeometry.box(p,b,.18F,top-.04F,.18F,width-.18F,top,depth-.18F,CasinoPalette.FELT,light);
+        TNCasinoGeometry.box(p,b,.16F,top-.04F,.16F,width-.16F,top,depth-.16F,CasinoPalette.FELT,light);
         for(float x:new float[]{.24F,width-.56F})for(float z:new float[]{.24F,depth-.56F}) {
             TNCasinoGeometry.box(p,b,x,0,z,x+.32F,top-.18F,z+.32F,CasinoPalette.WOOD_DARK,light);
             TNCasinoGeometry.box(p,b,x-.025F,.08F,z-.025F,x+.345F,.14F,z+.345F,CasinoPalette.BRASS_DARK,light);
@@ -20,17 +20,56 @@ public final class CasinoFurniture {
         TNCasinoGeometry.box(p,b,.02F,top-.04F,depth-.16F,width-.02F,top+.05F,depth-.02F,CasinoPalette.CARD_BACK,light);
         TNCasinoGeometry.box(p,b,.02F,top-.04F,.16F,.16F,top+.05F,depth-.16F,CasinoPalette.CARD_BACK,light);
         TNCasinoGeometry.box(p,b,width-.16F,top-.04F,.16F,width-.02F,top+.05F,depth-.16F,CasinoPalette.CARD_BACK,light);
+        // Recessed apron and capped feet give the wide frame a readable silhouette.
+        TNCasinoGeometry.box(p,b,.25F,top-.32F,.25F,width-.25F,top-.18F,depth-.25F,CasinoPalette.WOOD_DARK,light);
+        TNCasinoGeometry.box(p,b,.23F,top-.32F,.23F,width-.23F,top-.29F,depth-.23F,CasinoPalette.BRASS_DARK,light);
+        for(float x:new float[]{.4F,width-.4F}) {
+            for(float z:new float[]{.4F,depth-.4F}) {
+                TNCasinoGeometry.box(p,b,x-.21F,0,z-.21F,x+.21F,.08F,z+.21F,CasinoPalette.WOOD_TOP,light);
+                TNCasinoGeometry.box(p,b,x-.20F,top-.35F,z-.20F,x+.20F,top-.18F,z+.20F,CasinoPalette.WOOD_TOP,light);
+                TNCasinoGeometry.box(p,b,x-.21F,top-.35F,z-.21F,x+.21F,top-.32F,z+.21F,CasinoPalette.BRASS,light);
+            }
+            TNCasinoGeometry.box(p,b,x-.24F,top+.05F,.015F,x+.24F,top+.07F,.165F,CasinoPalette.BRASS,light);
+            TNCasinoGeometry.box(p,b,x-.24F,top+.05F,depth-.165F,x+.24F,top+.07F,depth-.015F,CasinoPalette.BRASS,light);
+        }
+        for(int i=0;i<7;i++) {
+            float x=width/2+(i-3)*.95F;
+            for(float z:new float[]{.09F,depth-.09F}) {
+                p.pushPose();p.translate(x,top+.05F,z);p.mulPose(com.mojang.math.Axis.YP.rotationDegrees(45));
+                TNCasinoGeometry.box(p,b,-.037F,0,-.037F,.037F,.009F,.037F,CasinoPalette.CARD_FACE,light);
+                p.popPose();
+            }
+        }
         bettingBox(p,b,.17F,top+.003F,.17F,width-.34F,depth-.34F,light);
     }
 
     public static void oval(PoseStack p, VertexConsumer b, float cx, float cz,
                             float rx, float rz, float bottom, float top, int color, int light) {
-        // Narrow strips preserve the stepped silhouette of Minecraft furniture.
-        for (int i=0;i<32;i++) {
-            float z0=-rz+2*rz*i/32, z1=-rz+2*rz*(i+1)/32;
-            float z=(z0+z1)/2;
-            float half=rx*(float)Math.sqrt(1-z*z/(rz*rz));
-            TNCasinoGeometry.box(p,b,cx-half,bottom,cz+z0,cx+half,top,cz+z1,color,light);
+        // Each slice contributes a continuous top, bottom and two sloping side faces.
+        int slices = rx > 1 ? 32 : 8;
+        float x0 = 0, z0 = cz-rz;
+        for (int i=1; i<=slices; i++) {
+            double angle = Math.PI*i/slices;
+            float x1 = (float)Math.sin(angle)*rx, z1 = cz-(float)Math.cos(angle)*rz;
+            vertex(p,b,cx-x0,top,z0,0,1,0,color,light);
+            vertex(p,b,cx-x1,top,z1,0,1,0,color,light);
+            vertex(p,b,cx+x1,top,z1,0,1,0,color,light);
+            vertex(p,b,cx+x0,top,z0,0,1,0,color,light);
+            vertex(p,b,cx-x0,bottom,z0,0,-1,0,color,light);
+            vertex(p,b,cx+x0,bottom,z0,0,-1,0,color,light);
+            vertex(p,b,cx+x1,bottom,z1,0,-1,0,color,light);
+            vertex(p,b,cx-x1,bottom,z1,0,-1,0,color,light);
+            float length = (float)Math.hypot(x1-x0,z1-z0);
+            float nx=(z1-z0)/length, nz=(x0-x1)/length;
+            for(int side=-1;side<=1;side+=2) {
+                float ax=side>0?cx+x0:cx-x1, az=side>0?z0:z1;
+                float bx=side>0?cx+x1:cx-x0, bz=side>0?z1:z0;
+                vertex(p,b,ax,bottom,az,side*nx,0,nz,color,light);
+                vertex(p,b,ax,top,az,side*nx,0,nz,color,light);
+                vertex(p,b,bx,top,bz,side*nx,0,nz,color,light);
+                vertex(p,b,bx,bottom,bz,side*nx,0,nz,color,light);
+            }
+            x0=x1; z0=z1;
         }
     }
 
@@ -45,6 +84,8 @@ public final class CasinoFurniture {
 
     public static void chips(PoseStack p,VertexConsumer b,float x,float y,float z,int light) {
         TNCasinoGeometry.box(p,b,x-0.05F,y-0.02F,z-0.05F,x+0.68F,y,z+0.23F,CasinoPalette.WOOD_DARK,light);
+        for(float edge:new float[]{z-.05F,z+.215F})
+            TNCasinoGeometry.box(p,b,x-.05F,y,edge,x+.68F,y+.045F,edge+.015F,CasinoPalette.BRASS,light);
         for(int stack=0;stack<4;stack++) for(int layer=0;layer<3+stack%2;layer++) {
             int color=stack==0?CasinoPalette.CHIP_RED:stack==1?CasinoPalette.CHIP_BLUE:
                     stack==2?CasinoPalette.CHIP_WHITE:CasinoPalette.FELT;

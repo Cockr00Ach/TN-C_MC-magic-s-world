@@ -16,7 +16,6 @@ public final class TNCasinoGameEntity extends TNMachineEntity {
     public int spinTicks() { return game == Game.WHEEL ? 100 : 50; }
     public int clientSpinTicks() { return spinTicks(); }
     public int resultTicks() { return 80; }
-    protected int maxStake() { return 1; }
     protected int sanitizeResult(int slot, int raw) { return Math.floorMod(raw, game == Game.WHEEL ? 12 : slot==2 ? 16 : 13); }
     public int cardSuit(int card) { return (result(2) >> (Math.floorMod(card,2)*2)) & 3; }
     protected String[] betNames() { return game == Game.WHEEL ? new String[]{"固定倍率转轮"} : CasinoRules.CARD_BETS; }
@@ -24,11 +23,11 @@ public final class TNCasinoGameEntity extends TNMachineEntity {
         return game == Game.WHEEL ? stake * CasinoRules.WHEEL_MULTIPLIERS[r[0]]
                 : CasinoRules.cards(r[0]+1, r[1]+1, selectedBet, stake);
     }
-    public void interact(ServerPlayer player) {
-        if (!prepareRound(player)) return;
-        ServerLevel server = (ServerLevel) level;
+    protected void roll(ServerLevel server) {
         for (int i=0;i<3;i++) result[i] = server.random.nextInt(game == Game.WHEEL ? 12 : i==2 ? 16 : 13);
-        beginSpin(server, worldPosition, getBlockState());
+    }
+
+    @Override protected void announce(ServerPlayer player) {
         tell(player, game == Game.WHEEL ? "幸运转轮开转，指针倍率包含本金：0/1/2/4 倍。"
                 : "比牌开局：" + betName() + "，A 最小、K 最大；赢返回 2 倍，同点返本。");
     }

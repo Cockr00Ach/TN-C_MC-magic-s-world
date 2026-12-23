@@ -15,6 +15,7 @@ public final class TNCasinoGameRenderer implements BlockEntityRenderer<TNCasinoG
     @Override
     public void render(TNCasinoGameEntity machine,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay) {
         if(machine.getLevel()==null) return;
+        CasinoWagers.render(machine,partial,pose,buffers,light);
         VertexConsumer buffer=buffers.getBuffer(RenderType.entityCutoutNoCull(TNCasinoGeometry.white()));
         boolean wheel=machine.game()==TNCasinoGameEntity.Game.WHEEL;
         float cx=wheel?2:4,cz=wheel?(float)(0.7*4/3):2;
@@ -47,6 +48,8 @@ public final class TNCasinoGameRenderer implements BlockEntityRenderer<TNCasinoG
             int color=mult==0?CasinoPalette.CARD_BACK:mult==4?CasinoPalette.BRASS_DARK:CasinoPalette.FELT;
             CasinoFurniture.sector(p,b,0.18F,1.3F,-0.09F,-0.025F,i*30-14.5F,i*30+14.5F,color,light);
             p.pushPose();p.mulPose(Axis.ZP.rotationDegrees(i*30));
+            TNCasinoGeometry.box(p,b,-.026F,.235F,-.106F,.026F,.438F,-.091F,CasinoPalette.BRASS,light);
+            CasinoTrim.jewel(p,b,0,.43F,-.107F,.046F,color,light);
             for(int mark=0;mark<mult;mark++) TNCasinoGeometry.box(p,b,-0.11F+mark*0.06F,0.95F,-0.105F,
                     -0.075F+mark*0.06F,1.08F,-0.095F,CasinoPalette.CARD_FACE,light);
             TNCasinoGeometry.box(p,b,-0.016F,1.24F,-0.105F,0.016F,1.3F,-0.095F,CasinoPalette.BRASS,light);
@@ -57,6 +60,7 @@ public final class TNCasinoGameRenderer implements BlockEntityRenderer<TNCasinoG
         p.popPose();p.popPose();
         TNCasinoGeometry.box(p,b,1.42F,3.35F,0.40F,1.58F,3.59F,0.55F,CasinoPalette.BRASS,light);
         TNCasinoGeometry.box(p,b,1.465F,3.24F,0.39F,1.535F,3.45F,0.44F,CasinoPalette.CHIP_RED,light);
+        CasinoTrim.wheel(p,b,m,elapsed,light);
         // Complete all solid geometry before selecting font buffers.
         p.pushPose();p.translate(1.5F,2.03F,0.64F);p.mulPose(Axis.ZP.rotationDegrees(spin));
         for(int i=0;i<12;i++) {
@@ -65,7 +69,7 @@ public final class TNCasinoGameRenderer implements BlockEntityRenderer<TNCasinoG
             p.popPose();
         }
         p.popPose();
-        CasinoTableDetails.label(font,p,buffers,m.spinning()?"转动中…":m.spins()==0?"幸运转轮 · 1铜币":
+        CasinoTableDetails.label(font,p,buffers,m.spinning()?"转动中…":m.spins()==0?"幸运转轮 · 右键加注":
                 CasinoRules.WHEEL_MULTIPLIERS[m.result(0)]+"倍 · 返回"+m.lastPayout(),1.5F,0.365F,0.38F,light);
     }
     private void cards(TNCasinoGameEntity m,PoseStack p,VertexConsumer b,MultiBufferSource buffers,float elapsed,int light) {
@@ -79,17 +83,29 @@ public final class TNCasinoGameRenderer implements BlockEntityRenderer<TNCasinoG
             TNCasinoGeometry.box(p,b,x-.26F,.1F,1.55F,x+.26F,.15F,2.45F,CasinoPalette.BRASS_DARK,light);
             TNCasinoGeometry.box(p,b,x-.19F,.15F,1.7F,x+.19F,.79F,2.3F,CasinoPalette.WOOD,light);
         }
-        CasinoFurniture.chips(p,b,5.6F,1.093F,2.8F,light);
+        TNCasinoGeometry.box(p,b,1.98F,.24F,1.9F,6.02F,.37F,2.1F,CasinoPalette.WOOD_DARK,light);
+        TNCasinoGeometry.box(p,b,1.98F,.37F,1.92F,6.02F,.405F,2.08F,CasinoPalette.BRASS_DARK,light);
+        for(float x:new float[]{1.8F,6.2F}) {
+            TNCasinoGeometry.box(p,b,x-.29F,.64F,1.57F,x+.29F,.79F,2.43F,CasinoPalette.WOOD_TOP,light);
+            TNCasinoGeometry.box(p,b,x-.27F,.60F,1.60F,x+.27F,.64F,2.40F,CasinoPalette.BRASS,light);
+        }
+        CasinoFurniture.chips(p,b,5.92F,1.109F,2.32F,light);
         TNCasinoGeometry.box(p,b,1.2F,1.09F,2.65F,1.63F,1.22F,3.03F,CasinoPalette.WOOD_DARK,light);
         TNCasinoGeometry.box(p,b,1.22F,1.22F,2.67F,1.61F,1.24F,3.01F,CasinoPalette.BRASS_DARK,light);
         TNCasinoGeometry.box(p,b,1.25F,1.24F,2.71F,1.58F,1.26F,2.97F,CasinoPalette.CARD_BACK,light);
         for(int i=0;i<2;i++) {
+            if (m.selectedBet()==i)
+                TNCasinoGeometry.box(p,b,2.52F+i*2,1.09F,.82F,3.48F+i*2,1.094F,1.88F,0x216B59,light);
             CasinoFurniture.bettingBox(p,b,2.5F+i*2F,1.091F,.8F,1F,1.1F,light);
             p.pushPose();p.translate(3F+i*2F,1.13F,1.35F);p.scale(1.4F,1.4F,1.4F);
             p.mulPose(Axis.ZP.rotationDegrees(m.spins()>0?180*(1-reveal(m,elapsed,i)):180));
             TNCasinoGeometry.box(p,b,-0.22F,-0.013F,-0.30F,0.22F,0.013F,0.30F,CasinoPalette.CARD_FACE,light);
             TNCasinoGeometry.box(p,b,-0.20F,-0.016F,-0.28F,0.20F,-0.014F,0.28F,CasinoPalette.CARD_BACK,light);
             CasinoFurniture.bettingBox(p,b,-0.16F,-0.019F,-0.24F,0.32F,0.48F,light);
+            p.pushPose();
+            p.mulPose(Axis.XP.rotationDegrees(-90));
+            CasinoTrim.jewel(p,b,0,0,-.020F,.086F,CasinoPalette.FELT,light);
+            p.popPose();
             if(m.spins()>0) {
                 CasinoCardFaces.suit(p,b,m.cardSuit(i),0,0.04F,0.025F,light);
                 CasinoCardFaces.suit(p,b,m.cardSuit(i),-0.15F,-0.12F,0.010F,light);
@@ -97,7 +113,15 @@ public final class TNCasinoGameRenderer implements BlockEntityRenderer<TNCasinoG
             }
             p.popPose();
         }
-        for(int seat=0;seat<6;seat++) CasinoFurniture.bettingBox(p,b,1.5F+seat*.88F,1.091F,3.45F,.6F,.32F,light);
+        // Seat markers follow the actual oval, including the two outer seats.
+        for(int seat=0;seat<6;seat++) {
+            float dx=(seat-2.5F)*.79F;
+            float z=2+1.42F*(float)Math.sqrt(1-dx*dx/11.56F);
+            p.pushPose();p.translate(4+dx,1.091F,z);p.mulPose(Axis.YP.rotationDegrees(dx*8));
+            CasinoFurniture.bettingBox(p,b,-.275F,0,-.125F,.55F,.25F,light);
+            TNCasinoGeometry.box(p,b,-.06F,.001F,-.05F,.06F,.005F,.05F,CasinoPalette.BRASS,light);
+            p.popPose();
+        }
         if(m.spins()>0) for(int i=0;i<2;i++) {
             p.pushPose();p.translate(3F+i*2F,1.13F,1.35F);p.scale(1.4F,1.4F,1.4F);p.mulPose(Axis.ZP.rotationDegrees(180*(1-reveal(m,elapsed,i))));
             CasinoTableDetails.label(font,p,buffers,rank(m.result(i)+1),-0.15F,0.017F,-0.23F,light,
@@ -107,7 +131,7 @@ public final class TNCasinoGameRenderer implements BlockEntityRenderer<TNCasinoG
         CasinoTableDetails.label(font,p,buffers,"玩家",3F,1.094F,.55F,light);
         CasinoTableDetails.label(font,p,buffers,"庄家",5F,1.094F,.55F,light);
         CasinoTableDetails.label(font,p,buffers,"贵宾比牌 · "+m.betName(),4,1.094F,2.7F,light);
-        CasinoTableDetails.label(font,p,buffers,m.spinning()?"翻牌中…":m.spins()==0?"A小 K大 · 同点返本":"返回 "+m.lastPayout()+" 铜币",4,1.094F,3.05F,light);
+        CasinoTableDetails.label(font,p,buffers,m.spinning()?"翻牌中…":m.spins()==0?"A小 K大 · 同点返本":"返回 "+m.lastPayout()+" 件",4,1.094F,3.05F,light);
     }
     private static float reveal(TNCasinoGameEntity m,float elapsed,int i) { return m.spinning()?Mth.clamp((elapsed-i*18)/26,0,1):1; }
     private void faceLabel(PoseStack p,MultiBufferSource buffers,String text,float x,float y,float z,float scale,int light) {

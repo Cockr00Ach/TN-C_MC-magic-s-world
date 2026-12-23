@@ -1,0 +1,37 @@
+{
+  "id": "tnc:main/casino_first",
+  "enabled": true,
+  "weight": 1,
+  "category": "main",
+  "chapter": "tnc:chapters/s1",
+  "repeatable": false,
+  "sync_with_team": false,
+  "title": "赌场初遇",
+  "short_description": "天空赌场 · 和前台与老板打个照面",
+  "description": "前台收下任何物品换赌场币，老板每天准备一批随机商品。这里的玩法比传闻简单。",
+  "icon": "tnc:casino_coin",
+  "refresh_pool": "triggered",
+  "min_player_level": 0,
+  "objectives": [
+    {
+      "type": "dialogue",
+      "id": "meet_casino",
+      "text": "天空赌场 · 和前台与老板打个照面",
+      "amount": 1,
+      "consume": false,
+      "radius": 10,
+      "waypoint_requires_tracking": true
+    }
+  ],
+  "rewards": [
+    {
+      "type": "experience",
+      "amount": 20,
+      "count": 1
+    }
+  ],
+  "npc": {
+    "entity_type": "tnc:casino_guest",
+    "display_name": "赌场前台"
+  }
+}

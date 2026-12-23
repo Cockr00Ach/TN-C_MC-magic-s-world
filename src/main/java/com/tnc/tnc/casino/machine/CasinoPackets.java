@@ -24,6 +24,10 @@ public final class CasinoPackets {
         CHANNEL.messageBuilder(TableClick.class,0,NetworkDirection.PLAY_TO_SERVER)
                 .encoder((m,b)->b.writeBlockPos(m.pos)).decoder(b->new TableClick(b.readBlockPos()))
                 .consumerMainThread(TableClick::handle).add();
+        CHANNEL.messageBuilder(PrizeJump.class,2,NetworkDirection.PLAY_TO_CLIENT)
+                .encoder((m,b)->{b.writeBlockPos(m.pos);b.writeVarInt(m.target);b.writeItem(m.stack);})
+                .decoder(b->new PrizeJump(b.readBlockPos(),b.readVarInt(),b.readItem()))
+                .consumerMainThread(PrizeJump::handle).add();
         CHANNEL.messageBuilder(Celebration.class,1,NetworkDirection.PLAY_TO_CLIENT)
                 .encoder((m,b)->{b.writeDouble(m.x);b.writeDouble(m.y);b.writeDouble(m.z);})
                 .decoder(b->new Celebration(b.readDouble(),b.readDouble(),b.readDouble()))
@@ -49,6 +53,19 @@ public final class CasinoPackets {
             context.setPacketHandled(true);
         }
     }
+    public record PrizeJump(BlockPos pos, int target, net.minecraft.world.item.ItemStack stack) {
+        static void handle(PrizeJump message, Supplier<NetworkEvent.Context> supplier) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> com.tnc.tnc.casino.client.CasinoWagers.jump(message));
+            supplier.get().setPacketHandled(true);
+        }
+    }
+    static void jump(ServerLevel level, BlockPos pos, net.minecraft.server.level.ServerPlayer player,
+                     net.minecraft.world.item.ItemStack stack) {
+        CHANNEL.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(
+                pos.getX(), pos.getY(), pos.getZ(), 40, level.dimension())), new PrizeJump(pos, player.getId(), stack));
+    }
+
     public record Celebration(double x,double y,double z) {
         static void handle(Celebration message,Supplier<NetworkEvent.Context> supplier) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT,()->()->com.tnc.tnc.casino.client.CasinoEffects.burst(message));

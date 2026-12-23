@@ -134,7 +134,7 @@ public final class TNSlotMachineRenderer implements BlockEntityRenderer<TNSlotMa
 
         // ---- 投币口（正面中段 ✓）----
         add(out, 0.40F, 1.00F, 0.050F, 0.60F, 1.03F, 0.075F, CasinoPalette.BRASS);
-        add(out, 0.43F, 1.005F, 0.052F, 0.57F, 1.025F, 0.078F, CasinoPalette.WELL);
+        add(out, 0.43F, 1.005F, 0.042F, 0.57F, 1.025F, 0.050F, CasinoPalette.WELL);
 
         // ---- 出币槽（正面下段 ✓）----
         add(out, 0.28F, 0.16F, 0.050F, 0.72F, 0.34F, 0.075F, CasinoPalette.WELL);
@@ -144,10 +144,10 @@ public final class TNSlotMachineRenderer implements BlockEntityRenderer<TNSlotMa
         add(out, 0.94F, 1.30F, 0.30F, 0.99F, 1.44F, 0.44F, CasinoPalette.IRON);
 
         // ---- 四角黄铜护条（让 1 格宽也不显单薄 ✓）----
-        add(out, 0.06F, 0.07F, 0.06F, 0.09F, 1.82F, 0.08F, CasinoPalette.BRASS_DARK);
-        add(out, 0.91F, 0.07F, 0.06F, 0.94F, 1.82F, 0.08F, CasinoPalette.BRASS_DARK);
-        add(out, 0.06F, 0.07F, 0.86F, 0.09F, 1.82F, 0.88F, CasinoPalette.BRASS_DARK);
-        add(out, 0.91F, 0.07F, 0.86F, 0.94F, 1.82F, 0.88F, CasinoPalette.BRASS_DARK);
+        add(out, 0.052F, 0.07F, 0.055F, 0.09F, 1.82F, 0.08F, CasinoPalette.BRASS_DARK);
+        add(out, 0.91F, 0.07F, 0.055F, 0.948F, 1.82F, 0.08F, CasinoPalette.BRASS_DARK);
+        add(out, 0.052F, 0.07F, 0.86F, 0.09F, 1.82F, 0.88F, CasinoPalette.BRASS_DARK);
+        add(out, 0.91F, 0.07F, 0.86F, 0.948F, 1.82F, 0.88F, CasinoPalette.BRASS_DARK);
 
         // Walnut panel with burgundy inset, fine gold lines and an ivory marquee.
         add(out, 0.18F, 0.44F, 0.047F, 0.82F, 0.94F, 0.058F, CasinoPalette.CARD_BACK);
@@ -170,6 +170,7 @@ public final class TNSlotMachineRenderer implements BlockEntityRenderer<TNSlotMa
         if (machine.getLevel() == null) return;
 
         final int packed = light;
+        CasinoWagers.render(machine,partialTick,pose,buffers,light);
         VertexConsumer buffer = buffers.getBuffer(
                 RenderType.entityCutoutNoCull(TNCasinoGeometry.white()));
 
@@ -189,6 +190,7 @@ public final class TNSlotMachineRenderer implements BlockEntityRenderer<TNSlotMa
             TNCasinoGeometry.box(pose, buffer, part.pos(), part.size(), part.color(), packed);
         }
 
+        CasinoTrim.cabinet(pose, buffer, machine, elapsed, packed);
         // 滚筒（真正的圆筒 ✓）
         for (int reel = 0; reel < TNSlotMachineEntity.REELS; reel++) {
             drawReel(pose, buffer, machine, reel, elapsed, packed);
@@ -240,6 +242,7 @@ public final class TNSlotMachineRenderer implements BlockEntityRenderer<TNSlotMa
         TNCasinoGeometry.cylinder(pose, buffer, local, REEL_R, REEL_H, 0.02F,
                 REEL_SEGMENTS, -degrees, CasinoPalette.DRUM, light,
                 segment -> CasinoPalette.symbol(Math.floorMod(segment/(REEL_SEGMENTS/symbols),symbols)));
+        CasinoTrim.drum(pose, buffer, degrees, REEL_R, light);
         for (float edge : new float[]{-REEL_H*0.5F,REEL_H*0.5F}) {
             TNCasinoGeometry.studs(pose,buffer,new Vector3f(0,edge,0),REEL_R,
                     0.015F,0.018F,REEL_SEGMENTS,-degrees,CasinoPalette.BRASS_DARK,light);
@@ -264,15 +267,15 @@ public final class TNSlotMachineRenderer implements BlockEntityRenderer<TNSlotMa
             }
             float cx = 0.24F + i * 0.26F;
             TNCasinoGeometry.box(pose, buffer,
-                    new Vector3f(cx - 0.07F, 1.63F, 0.053F),
-                    new Vector3f(0.14F, 0.06F, 0.02F), color, light);
+                    new Vector3f(cx - 0.07F, 1.63F, 0.038F),
+                    new Vector3f(0.14F, 0.06F, 0.012F), color, color == CasinoPalette.LAMP_OFF ? light : 0xF000F0);
         }
     }
 
     /** 中奖判定（读的是服务端同步下来的结果下标 ✓）。 */
     private static boolean isWin(TNSlotMachineEntity machine) {
         int a = machine.result(0), b = machine.result(1), c = machine.result(2);
-        return a == b || b == c || a == c;
+        return machine.phase() == TNMachineEntity.Phase.RESULT && (a == b || b == c || a == c);
     }
 
     /**
@@ -295,7 +298,7 @@ public final class TNSlotMachineRenderer implements BlockEntityRenderer<TNSlotMa
         pose.pushPose();
         pose.translate(0.965F, 1.37F, 0.37F);
         // 绕 Z 转 ⇒ 在 XY 平面里往外侧扳 ✓
-        pose.mulPose(Axis.ZP.rotationDegrees(angle));
+        pose.mulPose(Axis.XP.rotationDegrees(-angle));
 
         // 杆身（往 +Y 长 ✓）
         TNCasinoGeometry.box(pose, buffer,

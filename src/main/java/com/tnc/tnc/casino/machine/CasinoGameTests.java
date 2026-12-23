@@ -27,6 +27,95 @@ public final class CasinoGameTests {
         m.stake=1;m.bettor=p.getUUID();m.result[0]=m.result[1]=m.result[2]=5;
         m.beginSpin(h.getLevel(),m.getBlockPos(),m.getBlockState());
     }
+    private static void drain(TNMachineEntity machine, ServerPlayer player) {
+        while (machine.owed() > 0) {
+            int before = machine.owed();
+            machine.dispense(player.serverLevel(), player);
+            if (before == machine.owed()) break;
+        }
+    }
+
+    @GameTest(template="casino_test_empty",timeoutTicks=65)
+    public static void repeatedDepositsRestartClockAndLockMaterial(GameTestHelper h) {
+        var m = slot(h);
+        var p = player(h);
+        var other = player(h);
+        p.getInventory().setItem(0, new ItemStack(Items.DIAMOND, 5));
+        other.getInventory().setItem(0, new ItemStack(Items.DIAMOND, 5));
+        m.interact(p);
+        m.interact(other);
+        h.assertTrue(m.stake() == 1 && other.getMainHandItem().getCount() == 5, "Other player blocked");
+        h.runAfterDelay(10, () -> {
+            m.interact(p);
+            p.getInventory().setItem(0, new ItemStack(Items.STONE));
+            m.interact(p);
+            h.assertTrue(m.stake() == 2 && !p.getMainHandItem().isEmpty(), "Reject mixed stake");
+            var copy = new TNSlotMachineEntity(m.getBlockPos(), m.getBlockState());
+            copy.load(m.getUpdateTag());
+            h.assertTrue(copy.stake() == 2 && copy.displayedItem().is(Items.DIAMOND), "Renderer sees stack");
+            var tag = new CompoundTag();
+            m.saveAdditional(tag);
+            m.load(tag);
+        });
+        h.runAfterDelay(44, () -> h.assertTrue(!m.spinning(), "Second deposit extends betting"));
+        h.runAfterDelay(55, () -> {
+            h.assertTrue(m.spinning() && m.spins() == 1 && m.stake() == 2, "One round for two deposits");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="casino_test_empty",timeoutTicks=60)
+    public static void casinoCounterTradesAndOwnerStock(GameTestHelper h) {
+        var p = player(h);
+        var coins = CasinoResidents.coin();
+        var gem = new ItemStack(Items.DIAMOND, 2);
+        p.getInventory().setItem(0, gem);
+        p.getInventory().setItem(1, new ItemStack(coins));
+        p.getInventory().setItem(2, new ItemStack(Items.IRON_PICKAXE));
+        var exchange = CasinoShop.exchange(p);
+        h.assertTrue(exchange.size() == 1, "Only eligible materials appear");
+        var deal = exchange.get(0);
+        var named = gem.copy().setHoverName(net.minecraft.network.chat.Component.literal("Keep"));
+        h.assertTrue(!deal.satisfiedBy(named, ItemStack.EMPTY), "Do not consume a different variant");
+        h.assertTrue(deal.take(gem, ItemStack.EMPTY) && gem.getCount() == 1 && deal.getResult().is(coins),
+                "Exchange one material for a chip");
+        var stock = CasinoShop.stock(h.getLevel(), 3);
+        h.assertTrue(stock.size() == 12 && stock.stream().allMatch(o -> o.getCostA().is(coins)
+                && !o.getResult().isEmpty()), "Every product costs chips");
+        h.succeed();
+    }
+
+    @GameTest(template="casino_test_empty",timeoutTicks=30)
+    public static void casinoMaterialSurvivesReloadAndPartialClaim(GameTestHelper h) {
+        var m = slot(h);
+        var p = player(h);
+        var pearls = new ItemStack(Items.ENDER_PEARL, 2);
+        pearls.setHoverName(net.minecraft.network.chat.Component.literal("Lucky"));
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pearls);
+        m.interact(p);
+        h.assertTrue(!m.spinning() && pearls.getCount() == 1, "Exactly one pearl staked");
+        p.getInventory().setItem(0, ItemStack.EMPTY);
+        m.interact(p);
+        h.assertTrue(m.spinning(), "Empty hand starts immediately");
+        p.getInventory().setItem(0, pearls);
+        m.result[0] = m.result[1] = m.result[2] = 5;
+        CompoundTag saved = new CompoundTag();
+        m.saveAdditional(saved);
+        m.load(saved);
+        m.settle(h.getLevel(), m.getBlockPos(), m.getBlockState());
+        for (int i = 1; i < 36; i++) p.getInventory().setItem(i, new ItemStack(Items.STONE, 64));
+        drain(m, p);
+        h.assertTrue(pearls.getCount() == 16 && m.owed() == 35, "Only 15 named pearls fit");
+        saved = new CompoundTag();
+        m.saveAdditional(saved);
+        m.load(saved);
+        for (int i = 1; i <= 3; i++) p.getInventory().setItem(i, ItemStack.EMPTY);
+        drain(m, p);
+        h.assertTrue(m.owed() == 0 && p.getInventory().countItem(Items.ENDER_PEARL) == 51
+                && ItemStack.isSameItemSameTags(pearls, p.getInventory().getItem(3)), "Named prize spans stacks");
+        h.succeed();
+    }
+
     @GameTest(template="casino_test_empty",timeoutTicks=30)
     public static void casinoLosingStakeIsConsumedAndDoesNotCarryToNextRound(GameTestHelper h) {
         var m=slot(h);m.stake=1;m.result[0]=0;m.result[1]=1;m.result[2]=2;
@@ -38,16 +127,18 @@ public final class CasinoGameTests {
         var m=slot(h);var p=player(h);var other=player(h);winning(m,h,p);
         m.settle(h.getLevel(),m.getBlockPos(),m.getBlockState());m.interact(other);
         h.assertTrue(m.owed()==50&&other.getInventory().countItem(TNMod.COPPER_COIN.get())==0,"Other player cannot take payout");
-        m.interact(p);m.interact(p);
+        m.interact(p);
+        h.assertTrue(m.owed()==49, "First item jumps separately");
+        drain(m,p);m.interact(p);
         h.assertTrue(m.owed()==0&&p.getInventory().countItem(TNMod.COPPER_COIN.get())==50,"Exactly one payout");h.succeed();
     }
     @GameTest(template="casino_test_empty",timeoutTicks=30)
     public static void casinoPartialInventoryPayoutKeepsOnlyUnreceivedCoins(GameTestHelper h) {
         var m=slot(h);var p=player(h);winning(m,h,p);m.settle(h.getLevel(),m.getBlockPos(),m.getBlockState());
         for(int i=0;i<36;i++)p.getInventory().setItem(i,new ItemStack(Items.STONE,64));
-        p.getInventory().setItem(0,new ItemStack(TNMod.COPPER_COIN.get(),60));m.interact(p);
+        p.getInventory().setItem(0,new ItemStack(TNMod.COPPER_COIN.get(),60));drain(m,p);
         h.assertTrue(m.owed()==46&&p.getInventory().getItem(0).getCount()==64,"Only four coins fit; debt is 46");
-        p.getInventory().setItem(1,ItemStack.EMPTY);m.interact(p);
+        p.getInventory().setItem(1,ItemStack.EMPTY);drain(m,p);
         h.assertTrue(m.owed()==0&&p.getInventory().countItem(TNMod.COPPER_COIN.get())==110,"Total received exactly 50");h.succeed();
     }
     @GameTest(template="casino_test_empty",timeoutTicks=30)

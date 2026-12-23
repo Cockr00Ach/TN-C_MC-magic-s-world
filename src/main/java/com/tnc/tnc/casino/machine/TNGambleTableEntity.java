@@ -11,15 +11,14 @@ public final class TNGambleTableEntity extends TNMachineEntity {
     public int spinTicks() { return 64; }
     public int clientSpinTicks() { return 64; }
     public int resultTicks() { return 80; }
-    protected int maxStake() { return 1; }
     protected int sanitizeResult(int slot, int raw) { return Math.floorMod(raw, 6); }
     protected String[] betNames() { return CasinoRules.DICE_BETS; }
     protected int payoutFor(int[] r, int stake) { return CasinoRules.dice(r[0]+1, r[1]+1, r[2]+1, selectedBet, stake); }
-    public void interact(ServerPlayer player) {
-        if (!prepareRound(player)) return;
-        ServerLevel server = (ServerLevel) level;
+    protected void roll(ServerLevel server) {
         for (int i=0;i<3;i++) result[i] = server.random.nextInt(6);
-        beginSpin(server, worldPosition, getBlockState());
+    }
+
+    @Override protected void announce(ServerPlayer player) {
         tell(player, "摇骰开局，押" + betName() + "；普通返回 2 倍，豹子返回 24 倍。豹子使普通押注落空。");
     }
     protected void onSettled(ServerLevel level, BlockPos pos, int payout) {

@@ -148,6 +148,7 @@ public final class TNRouletteRenderer implements BlockEntityRenderer<TNRouletteT
         if (table.getLevel() == null) return;
 
         final int packed = light;
+        CasinoWagers.render(table,partialTick,pose,buffers,light);
         VertexConsumer buffer = buffers.getBuffer(
                 RenderType.entityCutoutNoCull(TNCasinoGeometry.white()));
 
@@ -164,6 +165,20 @@ public final class TNRouletteRenderer implements BlockEntityRenderer<TNRouletteT
         pose.translate(-4.0D, 0.0D, -2.0D);
         CasinoFurniture.table(pose,buffer,8,4,TOP,packed);
 
+        // Raised brass rim around the wooden bowl and a fitted chip rack.
+        CasinoFurniture.chips(pose,buffer,4.31F,.917F,2.94F,packed);
+        TNCasinoGeometry.cylinder(pose,buffer,new Vector3f(2,.927F,2),1.42F,.068F,.16F,48,0,CasinoPalette.WOOD_TOP,packed,null);
+        TNCasinoGeometry.cylinder(pose,buffer,new Vector3f(2,.966F,2),1.43F,.025F,.048F,48,0,CasinoPalette.BRASS,packed,null);
+        TNCasinoGeometry.box(pose,buffer,5.51F,TOP,.805F,7.49F,.955F,3.395F,CasinoPalette.WOOD_DARK,packed);
+        CasinoFurniture.bettingBox(pose,buffer,5.522F,.956F,.818F,1.956F,2.565F,packed);
+        // Printed number reference. The three raised colour keys retain their original hit boxes.
+        TNCasinoGeometry.box(pose,buffer,3.78F,TOP,.77F,5.22F,.908F,2.752F,CasinoPalette.BRASS_DARK,packed);
+        for(int n=0;n<=36;n++) {
+            float x=n==0?3.795F:3.795F+(n-1)%3*.475F;
+            float z=n==0?.785F:.945F+(n-1)/3*.15F;
+            int color=table.phase()==TNMachineEntity.Phase.RESULT && table.result(0)==n ? 0xAD772D : pocketColor(n);
+            TNCasinoGeometry.box(pose,buffer,x,.908F,z,x+(n==0?1.41F:.46F),.916F,z+.137F,color,packed);
+        }
         float wheelSpin = wheelAngle(table, elapsed);
         // Enlarge the circular assembly equally in X/Z, independently of the 8x4 frame.
         pose.pushPose();pose.translate(.28F,0,0);pose.scale(2,1,2);
@@ -197,6 +212,11 @@ public final class TNRouletteRenderer implements BlockEntityRenderer<TNRouletteT
             pose.popPose();
         }
         pose.popPose();
+        for(int n=0;n<=36;n++) {
+            float x=n==0?4.5F:4.025F+(n-1)%3*.475F;
+            float z=n==0?.81F:.97F+(n-1)/3*.15F;
+            CasinoTableDetails.label(font,pose,buffers,Integer.toString(n),x,.921F,z,packed,0xFFF3D7,.010F);
+        }
         for(int button=0;button<3;button++) CasinoTableDetails.label(font,pose,buffers,
                 com.tnc.tnc.casino.machine.RouletteControls.LABELS[button],6.5F,1.03F,1.14F+button*0.85F,packed,
                 0xFFF1D3,0.012F);
@@ -253,6 +273,13 @@ public final class TNRouletteRenderer implements BlockEntityRenderer<TNRouletteT
         TNCasinoGeometry.cylinder(pose, buffer, local, POCKET_R * 0.72F, 0.020F, 0.10F,
                 ringSegments, 0.0F, CasinoPalette.WOOD_TOP, light, null);
 
+        // Cover the hollow centre of the ring and add a rotating four-arm spindle.
+        TNCasinoGeometry.cylinder(pose,buffer,new Vector3f(0,.013F,0),.18F,.048F,.22F,24,0,CasinoPalette.WOOD_TOP,light,null);
+        TNCasinoGeometry.box(pose,buffer,-.044F,.02F,-.044F,.044F,.152F,.044F,CasinoPalette.BRASS_DARK,light);
+        for(int i=0;i<4;i++) {
+            TNCasinoGeometry.boxPolar(pose,buffer,new Vector3f(0,.119F,0),new Vector3f(.027F,.035F,.21F),.132F,i*90,CasinoPalette.BRASS,light);
+            TNCasinoGeometry.boxPolar(pose,buffer,new Vector3f(0,.12F,0),new Vector3f(.049F,.06F,.049F),.227F,i*90,CasinoPalette.CARD_FACE,light);
+        }
         // ⑥ 黄铜轴心 ＋ 一圈铆钉（让盘心不空 ✓）
         TNCasinoGeometry.cylinder(pose, buffer, local, 0.15F, 0.055F, 0.16F,
                 12, 0.0F, CasinoPalette.BRASS_DARK, light, null);

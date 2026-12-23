@@ -20,7 +20,6 @@ public final class TNSlotMachineEntity extends TNMachineEntity {
 
     private static final int RESULT_TICKS = 60;
 
-    private static final int MAX_STAKE = 8;
 
     public TNSlotMachineEntity(BlockPos pos, BlockState state) {
         super(TNCasinoRegistry.SLOT_ENTITY, pos, state);
@@ -35,8 +34,6 @@ public final class TNSlotMachineEntity extends TNMachineEntity {
     @Override
     public int resultTicks() { return RESULT_TICKS; }
 
-    @Override
-    protected int maxStake() { return MAX_STAKE; }
 
     @Override
     protected int sanitizeResult(int slot, int raw) { return Math.floorMod(raw, SYMBOLS); }
@@ -58,12 +55,12 @@ public final class TNSlotMachineEntity extends TNMachineEntity {
     }
 
     @Override
-    public void interact(ServerPlayer player) {
-        if (!prepareRound(player)) return;
-        ServerLevel server = (ServerLevel) level;
+    protected void roll(ServerLevel server) {
         for (int slot = 0; slot < RESULT_SLOTS; slot++) result[slot] = server.random.nextInt(SYMBOLS);
-        beginSpin(server, worldPosition, getBlockState());
-        tell(player, "投入 1 枚铜币：对子返本，三同按符号返回 3/4/6/10/20/50 倍。");
+    }
+
+    @Override protected void announce(ServerPlayer player) {
+        tell(player, "投入 " + stake + " 件：对子返本，三同按符号返回 3/4/6/10/20/50 倍。");
     }
 
     @Override

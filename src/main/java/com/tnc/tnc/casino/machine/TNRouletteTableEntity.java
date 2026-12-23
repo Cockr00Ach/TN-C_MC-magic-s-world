@@ -20,7 +20,6 @@ public final class TNRouletteTableEntity extends TNMachineEntity {
 
     private static final int RESULT_TICKS = 70;
 
-    private static final int MAX_STAKE = 8;
 
     public TNRouletteTableEntity(BlockPos pos, BlockState state) {
         super(TNCasinoRegistry.ROULETTE_ENTITY, pos, state);
@@ -35,8 +34,6 @@ public final class TNRouletteTableEntity extends TNMachineEntity {
     @Override
     public int resultTicks() { return RESULT_TICKS; }
 
-    @Override
-    protected int maxStake() { return MAX_STAKE; }
 
     @Override
     protected int sanitizeResult(int slot, int raw) {
@@ -53,21 +50,21 @@ public final class TNRouletteTableEntity extends TNMachineEntity {
 
     public void chooseColour(ServerPlayer player,int bet) {
         if(bet!=0&&bet!=1&&bet!=6) return;
-        if(spinning()) {tell(player,"轮盘正在转，本局押注已锁定。");return;}
+        if(spinning() || stake > 0 || owed > 0) {tell(player,"本局押注已锁定。");return;}
         if(!(level instanceof ServerLevel server)) return;
         selectedBet=bet;setChanged();sync(server,worldPosition,getBlockState(),false);
-        tell(player,"已选"+betName()+"；手持铜币右键桌面开局。绿零只押号码0，返回36倍。");
+        tell(player,"已选"+betName()+"；手持任何物品右键桌面加注。绿零只押号码0，返回36倍。");
     }
 
     @Override
-    public void interact(ServerPlayer player) {
-        if (!prepareRound(player)) return;
-        ServerLevel server = (ServerLevel) level;
+    protected void roll(ServerLevel server) {
         result[0] = server.random.nextInt(POCKETS);
         result[1] = server.random.nextInt(DIE_FACES);
         result[2] = server.random.nextInt(DIE_FACES);
-        beginSpin(server, worldPosition, getBlockState());
-        tell(player, "投入 1 枚铜币，押" + betName() + "：普通押注返回 2 倍，绿零返回 36 倍。");
+    }
+
+    @Override protected void announce(ServerPlayer player) {
+        tell(player, "投入 " + stake + " 件，押" + betName() + "：普通押注返回 2 倍，绿零返回 36 倍。");
     }
 
     @Override

@@ -3,6 +3,11 @@ package com.tnc.tnc.casino.machine;
 /** Integer-only rules. Returns include the stake; randomness belongs to the server. */
 public final class CasinoRules {
     private CasinoRules() {}
+
+    // Stagger individual items, accelerating only for large jackpots.
+    public static int payoutBatch(int remaining) {
+        return Math.min(8, (remaining + 99) / 100);
+    }
     public static final String[] ROULETTE_BETS = {"红色", "黑色", "单数", "双数", "小号 1–18", "大号 19–36", "绿零"};
     public static final String[] DICE_BETS = {"小 4–10", "大 11–17", "单数（豹子除外）", "双数（豹子除外）", "豹子"};
     public static final String[] CARD_BETS = {"玩家牌大", "庄家牌大"};

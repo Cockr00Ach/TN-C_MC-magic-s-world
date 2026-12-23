@@ -100,6 +100,7 @@ public final class TNGambleTableRenderer implements BlockEntityRenderer<TNGamble
         if (table.getLevel() == null) return;
 
         // Table and dice use the room lighting.
+        CasinoWagers.render(table,partialTick,pose,buffers,light);
         VertexConsumer buffer = buffers.getBuffer(
                 RenderType.entityCutoutNoCull(TNCasinoGeometry.white()));
 
@@ -114,19 +115,26 @@ public final class TNGambleTableRenderer implements BlockEntityRenderer<TNGamble
         pose.mulPose(Axis.YP.rotationDegrees(TNCasinoGeometry.yawFor(facing)));
         pose.translate(-4.0D, 0.0D, -2.0D);
         CasinoFurniture.table(pose,buffer,8,4,.81F,light);
+        CasinoTrim.dice(pose,buffer,light);
         CasinoFurniture.chips(pose,buffer,5.6F,.815F,.8F,light);
 
         CasinoFurniture.bettingBox(pose,buffer,2.06F,0.816F,1.26F,3.4F,1.8F,light);
-        for(int seat=0;seat<5;seat++) CasinoFurniture.bettingBox(pose,buffer,1F+seat*1.24F,
-                0.816F,3.16F,.84F,.48F,light);
+        for(int seat=0;seat<5;seat++) {
+            float x=.94F+seat*1.28F;
+            boolean selected=seat==table.selectedBet();
+            TNCasinoGeometry.box(pose,buffer,x,.81F,3.18F,x+1F,.82F,3.63F,selected?0x943344:0x103A35,light);
+            CasinoFurniture.bettingBox(pose,buffer,x,.821F,3.18F,1F,.45F,light);
+        }
         float elapsed = (table.getLevel().getGameTime()-table.startedAt())+partialTick;
-        for (int i=0;i<3;i++) CasinoTableDetails.die(pose, buffer, 2.9F+i*.8F,0.915F,2.4F,
+        for (int i=0;i<3;i++) CasinoTableDetails.die(pose, buffer, 2.9F+i*.8F,0.921F,2.17F,
                 table.result(i)+1,elapsed,table.clientSpinTicks()-i*6,table.spinning(),light);
+        for(int seat=0;seat<5;seat++) CasinoTableDetails.label(font,pose,buffers,
+                com.tnc.tnc.casino.machine.CasinoRules.DICE_BETS[seat],1.44F+seat*1.28F,.829F,3.35F,light,0xFFF1D3,.009F);
         CasinoTableDetails.label(font,pose,buffers,"三骰 · " + table.betName(),4,0.819F,0.8F,light);
-        String outcome = table.spinning() ? "摇骰中…" : table.spins()==0 ? "潜行选注 · 铜币开局" :
+        String outcome = table.spinning() ? "摇骰中…" : table.spins()==0 ? "右键下注，空手开始" :
                 "点数 " + (table.result(0)+1) + "/" + (table.result(1)+1) + "/" + (table.result(2)+1)
-                + " · 返回 " + table.lastPayout() + " 铜币";
-        CasinoTableDetails.label(font,pose,buffers,outcome,4,0.819F,3.44F,light);
+                + " · 返回 " + table.lastPayout() + " 件";
+        CasinoTableDetails.label(font,pose,buffers,outcome,3.76F,0.825F,2.78F,light);
         pose.popPose();
     }
 

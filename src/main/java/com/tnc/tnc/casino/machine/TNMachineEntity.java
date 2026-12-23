@@ -1,10 +1,15 @@
 package com.tnc.tnc.casino.machine;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
+import com.tnc.tnc.TNMod;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -48,8 +53,20 @@ public abstract class TNMachineEntity extends BlockEntity {
     protected long nextSpinAllowedAt;
     /** 欠着的赔付（服务端私有 ✗，不进同步包 ✓）。 */
     protected int owed;
-    /** 已投入的币（服务端私有 ✗）。 */
+    /** 已投入的物品（服务端私有 ✗）。 */
     protected int stake;
+    // Old saves record only counts and always represent copper coins.
+    private ItemStack wager = ItemStack.EMPTY;
+
+    private ItemStack prize(int count) {
+        if (wager.isEmpty()) return new ItemStack(TNMod.COPPER_COIN.get(), count);
+        return wager.copyWithCount(Math.min(Math.max(1, count), wager.getMaxStackSize()));
+    }
+
+    /** Every non-empty ItemStack is valid, including weapons, tools, armor and tagged items. */
+    static boolean canWager(ItemStack stack) {
+        return !stack.isEmpty();
+    }
     protected int spins;
     protected java.util.UUID owner;
     protected java.util.UUID bettor;
@@ -65,29 +82,57 @@ public abstract class TNMachineEntity extends BlockEntity {
      * 玩家右键了这台机器 ✓ —— <b>每台机器的玩法入口</b> ✗（不是抽象状态机的一部分 ✗）。
      * 由 {@link TNCasinoMachineBlock#use} 转发过来 ✓，只在服务端被调用 ✓。
      */
-    public abstract void interact(net.minecraft.server.level.ServerPlayer player);
+    protected abstract void roll(ServerLevel server);
+    protected abstract void announce(ServerPlayer player);
+
+    private long startAt;
+    private boolean waitingForSpace;
+    public long startAt() { return startAt; }
+    public ItemStack displayedItem() { return wager; }
+
+    private void startRound(ServerLevel server) {
+        startAt = 0;
+        roll(server);
+        beginSpin(server, worldPosition, getBlockState());
+        var player = server.getServer().getPlayerList().getPlayer(bettor);
+        if (player != null) announce(player);
+    }
 
     /**
      * 方块每次服务端 tick 调这里 ✓（由 {@link TNCasinoMachineBlock} 的 ticker 转发 ✓）。
      * 默认就是"推进状态机"✓，子类要加自己的 tick 逻辑就覆写并调 {@code super} ✓。
      */
     public void serverTick(ServerLevel level, BlockPos pos, BlockState state) {
+        if (stake > 0 && !spinning() && bettor != null && level.getGameTime() >= startAt) {
+            startRound(level);
+            return;
+        }
+        if (owed > 0 && bettor != null && (!waitingForSpace || level.getGameTime() % 10 == 0)) {
+            var player = level.getServer().getPlayerList().getPlayer(bettor);
+            if (player != null && player.isAlive() && !player.isSpectator() && player.level() == level
+                    && player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)) <= 196) {
+                dispense(level, player);
+            }
+        }
         advance(level, pos, state);
     }
 
     /**
-     * 机器被拆时把<b>投入的币与欠的赔付</b>掉出来 ✓ ——
+     * 机器被拆时把<b>投入的物品与欠的赔付</b>掉出来 ✓ ——
      * 不让玩家的钱凭空消失 ✗（这一条必须留着，否则拆机器就等于没收 ✓）。
      */
     public void dropOwed(net.minecraft.world.level.Level level, BlockPos pos) {
         if (level.isClientSide) return;
         // An interrupted round resolves once instead of refunding a known losing result.
         int total = owed + (phase == Phase.SPINNING ? Math.max(0, payoutFor(result, stake)) : stake);
-        if (total > 0) {
+        int limit = prize(1).getMaxStackSize();
+        while (total > 0) {
+            int count = Math.min(total, limit);
             net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5D, pos.getY() + 0.5D,
-                    pos.getZ() + 0.5D, new net.minecraft.world.item.ItemStack(
-                            com.tnc.tnc.TNMod.COPPER_COIN.get(), total));
+                    pos.getZ() + 0.5D, prize(count));
+            total -= count;
         }
+        wager = ItemStack.EMPTY;
         owed = 0;
         stake = 0;
         setChanged();
@@ -157,14 +202,15 @@ public abstract class TNMachineEntity extends BlockEntity {
             owed += payout;
         }
         stake = 0;
+        if (owed == 0) wager = ItemStack.EMPTY;
         setChanged();
         sync(level, pos, state, false);
         onSettled(level, pos, payout);
         if(profit) CasinoPackets.celebrate(level,pos,state);
         if (bettor != null) {
             var player = level.getServer().getPlayerList().getPlayer(bettor);
-            if (player != null) tell(player, "本局已结算：返回 " + payout + " 枚铜币（含本金）。" +
-                    (payout > 0 ? "右键设备领取。" : "本局未中奖。"));
+            if (player != null) tell(player, "本局已结算：返回 " + payout + " 件（含本金）。" +
+                    (payout > 0 ? "靠近设备，奖品会自动跳入背包。" : "本局未中奖。"));
         }
     }
 
@@ -229,6 +275,9 @@ public abstract class TNMachineEntity extends BlockEntity {
         tag.putLong("SettledAt", settledAt);
         tag.putInt("SelectedBet", selectedBet);
         tag.putInt("LastPayout", lastPayout);
+        tag.putInt("Stake", stake);
+        tag.putLong("StartAt", startAt);
+        if (stake > 0) tag.put("Wager", prize(1).save(new CompoundTag()));
         return tag;
     }
 
@@ -260,8 +309,10 @@ public abstract class TNMachineEntity extends BlockEntity {
         tag.putInt("SelectedBet", selectedBet);
         tag.putInt("LastPayout", lastPayout);
         tag.putLong("NextSpinAllowedAt", nextSpinAllowedAt);
+        tag.putLong("StartAt", startAt);
         tag.putInt("Owed", owed);
         tag.putInt("Stake", stake);
+        if (!wager.isEmpty()) tag.put("Wager", wager.save(new CompoundTag()));
         if (owner != null) tag.putUUID("Owner", owner);
         if (bettor != null) tag.putUUID("Bettor", bettor);
     }
@@ -279,8 +330,10 @@ public abstract class TNMachineEntity extends BlockEntity {
         selectedBet = Math.floorMod(tag.getInt("SelectedBet"), betNames().length);
         lastPayout = Math.max(0, tag.getInt("LastPayout"));
         nextSpinAllowedAt = tag.getLong("NextSpinAllowedAt");
+        startAt = tag.getLong("StartAt");
+        wager = tag.contains("Wager") ? ItemStack.of(tag.getCompound("Wager")) : ItemStack.EMPTY;
         owed = Math.max(0, tag.getInt("Owed"));
-        stake = Math.max(0, Math.min(maxStake(), tag.getInt("Stake")));
+        stake = Math.max(0, Math.min(MAX_STAKE, tag.getInt("Stake")));
         spins = Math.max(0, tag.getInt("Spins"));
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         bettor = tag.hasUUID("Bettor") ? tag.getUUID("Bettor") : null;
@@ -299,7 +352,7 @@ public abstract class TNMachineEntity extends BlockEntity {
     protected abstract int sanitizeResult(int slot, int raw);
 
     /** 单次最多攒多少币 ✓。 */
-    protected abstract int maxStake();
+    private static final int MAX_STAKE = 64;
 
     /** 存档里可能存着别的版本写的名字 ⇒ 认不出就当待机 ✓（别抛异常把区块读崩 ✗）。 */
     private static Phase readPhase(String name) {
@@ -315,45 +368,71 @@ public abstract class TNMachineEntity extends BlockEntity {
     public int selectedBet() { return selectedBet; }
     public int lastPayout() { return lastPayout; }
 
-    /** Shared physical-coin interaction. A payout belongs to the player who paid. */
-    protected boolean prepareRound(net.minecraft.server.level.ServerPlayer player) {
-        if (!(level instanceof ServerLevel server)) return false;
-        if (spinning()) { tell(player, "设备正在运行，请等结果。"); return false; }
-        if (owed > 0) {
-            if (bettor != null && !bettor.equals(player.getUUID())) {
-                tell(player, "本局奖金由投币的玩家领取。"); return false;
-            }
-            // Inventory.add can partially insert. Keep only the actual remainder as debt.
-            net.minecraft.world.item.ItemStack coins = new net.minecraft.world.item.ItemStack(
-                    com.tnc.tnc.TNMod.COPPER_COIN.get(), owed);
-            player.getInventory().add(coins);
-            int received = owed - coins.getCount();
-            owed = coins.getCount();
-            player.getInventory().setChanged();
-            setChanged();
-            sync(server, worldPosition, getBlockState(), false);
-            tell(player, "领取 " + received + " 枚铜币" + (owed > 0 ? "，仍有 " + owed + " 枚待领。" : "。"));
-            return false;
+    // Only credit items the inventory actually accepts. The client animates those exact items.
+    void dispense(ServerLevel server, ServerPlayer player) {
+        if (owed <= 0 || (bettor != null && !bettor.equals(player.getUUID()))) return;
+        int count = Math.min(owed, Math.min(prize(1).getMaxStackSize(), CasinoRules.payoutBatch(owed)));
+        ItemStack batch = prize(count);
+        player.getInventory().add(batch);
+        int received = count - batch.getCount();
+        if (received == 0) {
+            if (!waitingForSpace) tell(player, "背包满了，设备暂存 " + owed + " 件，腾出空间后继续。");
+            waitingForSpace = true;
+            return;
         }
-        if (!ready(server)) { tell(player, "设备正在复位。"); return false; }
-        if (player.isShiftKeyDown()) {
-            selectedBet = (selectedBet + 1) % betNames().length;
-            setChanged();
-            sync(server, worldPosition, getBlockState(), false);
-            tell(player, "投注：" + betName() + "。手持铜币右键开局，每局 1 枚。");
-            return false;
+        waitingForSpace = false;
+        owed -= received;
+        player.getInventory().setChanged();
+        setChanged();
+        CasinoPackets.jump(server, worldPosition, player, prize(received));
+        if (owed == 0) {
+            wager = ItemStack.EMPTY;
+            tell(player, "奖品已全部入包。");
         }
-        net.minecraft.world.item.ItemStack held = player.getMainHandItem();
-        if (!held.is(com.tnc.tnc.TNMod.COPPER_COIN.get())) {
-            tell(player, "投注：" + betName() + "；潜行右键切换，手持铜币右键投入 1 枚，结果后右键领奖。");
-            return false;
+    }
+
+    public final void interact(ServerPlayer player) {
+        if (!(level instanceof ServerLevel server) || player.isSpectator()) return;
+        if (spinning()) { tell(player, "设备正在运行，请等结果。"); return; }
+        if ((stake > 0 || owed > 0) && bettor != null && !bettor.equals(player.getUUID())) {
+            tell(player, "其他玩家正在使用这台设备。");
+            return;
         }
-        held.shrink(1);
+        if (owed > 0) { dispense(server, player); return; }
+        if (!ready(server)) { tell(player, "设备正在复位。"); return; }
+        ItemStack held = player.getMainHandItem();
+        if (stake > 0 && held.isEmpty()) {
+            if (player.isShiftKeyDown()) {
+                owed = stake;
+                stake = 0;
+                startAt = 0;
+                setChanged();
+                sync(server, worldPosition, getBlockState(), false);
+                tell(player, "已撤注，正在退回材料。");
+            } else startRound(server);
+            return;
+        }
+        if (player.isShiftKeyDown() && stake > 0) {
+            tell(player, "空手潜行右键撤回下注。");
+            return;
+        }
+        if (!canWager(held) || (stake > 0 && !ItemStack.isSameItemSameTags(held, wager))) {
+            tell(player, stake > 0 ? "本局只能追加相同物品。" : "手持任何物品右键下注。");
+            return;
+        }
+        if (stake >= MAX_STAKE) { tell(player, "本局已押满 64 件。"); return; }
+        if (stake == 0) wager = held.split(1);
+        else held.shrink(1);
         player.getInventory().setChanged();
         bettor = player.getUUID();
-        stake = 1;
+        stake++;
+        phase = Phase.IDLE;
         lastPayout = 0;
-        return true;
+        startAt = server.getGameTime() + 40;
+        setChanged();
+        sync(server, worldPosition, getBlockState(), false);
+        server.playSound(null, worldPosition, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, .4F, .9F + stake * .012F);
+        tell(player, betName() + " · 已下注 " + stake + " 件 · 继续右键追加，空手右键开始");
     }
 
     protected static void tell(net.minecraft.server.level.ServerPlayer player, String text) {
@@ -363,7 +442,7 @@ public abstract class TNMachineEntity extends BlockEntity {
     @Override
     public net.minecraft.world.phys.AABB getRenderBoundingBox() {
         return getLevel()==null?new net.minecraft.world.phys.AABB(worldPosition).inflate(9):
-                getBlockState().getShape(getLevel(),worldPosition).bounds().move(worldPosition).inflate(.5);
+                getBlockState().getShape(getLevel(),worldPosition).bounds().move(worldPosition).inflate(2.5);
     }
 
     public void claim(java.util.UUID player) {

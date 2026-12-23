@@ -6,6 +6,9 @@ import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.trading.*;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.goal.*;
@@ -14,9 +17,64 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import java.util.*;
 
-/** Casino staff and guests use real navigation, with no villager trades or village schedules. */
+/** Casino staff and guests use real navigation, with dedicated staff trades. */
 public final class CasinoGuestEntity extends Villager {
     private boolean reception;
+    private boolean boss;
+    private long tradingDay;
+    private MerchantOffers counter = new MerchantOffers();
+
+    @Override public MerchantOffers getOffers() { return counter; }
+    @Override public boolean showProgressBar() { return false; }
+    @Override public void notifyTrade(MerchantOffer offer) { offer.increaseUses(); }
+
+    @Override public void tick() {
+        super.tick();
+        if (!reception || !(level() instanceof ServerLevel server)) return;
+        Player customer = getTradingPlayer();
+        if (customer != null && (distanceToSqr(customer) > 36 || (boss && tradingDay != CasinoShop.day(server)))) {
+            customer.closeContainer();
+        }
+        if (!boss && tickCount % 100 == 1 && !isNoGravity()) ensureBoss(server);
+    }
+
+    // The existing receptionist also upgrades already populated saves when only the lobby is loaded.
+    private void ensureBoss(ServerLevel server) {
+        UUID id = UUID.nameUUIDFromBytes(("casino-boss:" + getUUID()).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        if (server.getEntity(id) != null) return;
+        for (int distance : new int[]{2, 1, 3}) {
+            for (var direction : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                BlockPos pos = home.relative(direction, distance);
+                if (!server.hasChunkAt(pos) || !server.areEntitiesLoaded(new net.minecraft.world.level.ChunkPos(pos).toLong())) continue;
+                var box = new AABB(pos.getX()+.2, pos.getY(), pos.getZ()+.2, pos.getX()+.8, pos.getY()+1.95, pos.getZ()+.8);
+                if (!server.noCollision(box) || server.getBlockState(pos.below()).getCollisionShape(server, pos.below()).isEmpty()) continue;
+                var owner = CasinoResidents.TYPE.get().create(server);
+                if (owner == null) return;
+                owner.setUUID(id);
+                owner.configure(true, 3, pos, List.of());
+                owner.boss = true;
+                owner.setCustomName(Component.literal("赌场老板 · 每日商店"));
+                owner.setVillagerData(new VillagerData(VillagerType.TAIGA, VillagerProfession.CLERIC, 5));
+                server.addFreshEntity(owner);
+                return;
+            }
+        }
+    }
+
+    private void trade(ServerPlayer player) {
+        if (isTrading()) {
+            player.displayClientMessage(Component.literal("正在接待其他客人，请稍候。"), true);
+            return;
+        }
+        tradingDay = CasinoShop.day(player.serverLevel());
+        counter = boss ? CasinoShop.stock(player.serverLevel(), tradingDay) : CasinoShop.exchange(player);
+        if (counter.isEmpty()) {
+            player.displayClientMessage(Component.literal("把任何物品放进背包，每件可换 1 枚赌场币。潜行右键查看玩法。"), false);
+            return;
+        }
+        setTradingPlayer(player);
+        openTradingScreen(player, Component.literal(boss ? "赌场商店 · 每日清晨换货" : "小金 · 材料换赌场币 1:1"), 1);
+    }
     private BlockPos home=BlockPos.ZERO;
     private List<BlockPos> route=List.of();
     private int layoutVersion;
@@ -90,23 +148,34 @@ public final class CasinoGuestEntity extends Villager {
     @Override public InteractionResult mobInteract(Player player,InteractionHand hand) {
         if(hand!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;
         if(player instanceof ServerPlayer server&&distanceToSqr(player)<=36) {
+            if (boss || (reception && !player.isShiftKeyDown())) {
+                trade(server);
+                return InteractionResult.CONSUME;
+            }
             List<String> lines=reception?List.of(
-                "欢迎来到天空赌场！地下大厅有轮盘、庄家牌桌、摇骰桌、老虎机和幸运转轮。每局投入一枚实体铜币。",
-                "右键设备任意部位即可操作；潜行右键切换投注。轮盘桌的红、绿、黑按键可直接选色，绿零中奖返回36倍。",
-                "结果出来后右键领奖，只有投注者能领取。庄家牌桌 A 最小、K 最大，同点返本；净赢钱会放烟花。"):
+                "右键我选择背包材料，每件换一枚赌场币。赌场币能下注，也能在旁边的老板处买东西，每天清晨换货。",
+                "欢迎来到天空赌场！地下大厅有轮盘、庄家牌桌、摇骰桌、老虎机和幸运转轮。手持同一种材料反复右键加注，最多 64 件。",
+                "继续右键可以追加，空手右键开始，空手潜行右键撤回。轮盘桌直接点击红、绿、黑按钮选颜色。",
+                "中奖后靠近设备，奖品会逐个跳进你的背包。庄家牌桌 A 最小、K 最大，同点返本；净赢钱会放烟花。"):
                 List.of("我来逛逛赌场，先看看别人玩。","设备旁边留着通道，走累了也可以上楼休息。");
             var id=ResourceLocation.fromNamespaceAndPath("tnc",reception?"casino/reception":"casino/guest");
-            var script=new DialogueScript(id,null,null,List.of(),null,List.of(),List.of(),lines.stream().map(line->new DialogueScript.Line(getCustomName().getString(),line)).toList());
+            var casinoFirst=ResourceLocation.fromNamespaceAndPath("tnc","main/casino_first");
+            var script=new DialogueScript(id,null,null,List.of(casinoFirst),casinoFirst,List.of(),List.of(),lines.stream().map(line->new DialogueScript.Line(getCustomName().getString(),line)).toList());
             DialogueNetwork.openFor(server,script,getUUID());
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
     @Override public void addAdditionalSaveData(CompoundTag t) {
-        super.addAdditionalSaveData(t);t.putInt("CasinoLayoutVersion",layoutVersion);t.putBoolean("CasinoReception",reception);t.putLong("CasinoHome",home.asLong());
+        super.addAdditionalSaveData(t);
+        t.remove("Offers"); // Never persist a customer's inventory previews.
+        t.putBoolean("CasinoBoss", boss);
+        t.putInt("CasinoLayoutVersion",layoutVersion);t.putBoolean("CasinoReception",reception);t.putLong("CasinoHome",home.asLong());
         t.putLongArray("CasinoRoute",route.stream().mapToLong(BlockPos::asLong).toArray());
     }
     @Override public void readAdditionalSaveData(CompoundTag t) {
-        super.readAdditionalSaveData(t);layoutVersion=t.getInt("CasinoLayoutVersion");reception=t.getBoolean("CasinoReception");home=BlockPos.of(t.getLong("CasinoHome"));
+        super.readAdditionalSaveData(t);
+        boss = t.getBoolean("CasinoBoss");
+        layoutVersion=t.getInt("CasinoLayoutVersion");reception=t.getBoolean("CasinoReception");home=BlockPos.of(t.getLong("CasinoHome"));
         route=Arrays.stream(t.getLongArray("CasinoRoute")).mapToObj(BlockPos::of).toList();
         setNoAi(reception);setPersistenceRequired();setInvulnerable(true);setAge(0);
         nextPathAttempt=level().getGameTime()+20+getId()%80;
