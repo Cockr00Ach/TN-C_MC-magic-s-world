@@ -22,6 +22,16 @@ public final class StoneStage {
     public static void add(StoneScene fx){
         var level=Minecraft.getInstance().level;
         if(level!=world){world=level;active.clear();}
+        if(fx.key().startsWith("duel_")&&level!=null){
+            var local=new StoneScene(fx.key(),fx.tier(),fx.anchor(),fx.point(),level.getGameTime(),fx.duration());
+            DuelDirector.receive(local);
+            if(fx.key().equals("duel_word")||fx.key().equals("duel_intro"))return;
+            if(fx.key().equals("duel_end")||fx.key().equals("duel_merge"))
+                active.removeIf(v->v.key().equals("duel_ray")||v.key().equals("duel_strike"));
+            active.removeIf(v->v.key().equals(local.key())&&v.anchor()==local.anchor());
+            active.add(local);
+            return;
+        }
         if(fx.anchor()>=0)active.removeIf(v->v.anchor()==fx.anchor()&&v.key().equals(fx.key()));
         if(active.size()>=96)active.remove(0);
         active.add(fx);
@@ -66,6 +76,7 @@ public final class StoneStage {
         active.removeIf(v->now>=v.start()+v.duration()||now<v.start()-20);
         var camera=e.getCamera().getPosition();PoseStack pose=new PoseStack();
         for(var fx:active){
+            if(DuelDirector.merging()&&!fx.key().equals("duel_merge")&&!fx.key().equals("duel_sky"))continue;
             var ent=fx.anchor()<0||fx.key().equals("cloud")?null:mc.level.getEntity(fx.anchor());
             if(fx.anchor()>=0&&(ent==null||!ent.isAlive())){
                 if(!fx.key().equals("cloud"))continue;
@@ -76,6 +87,10 @@ public final class StoneStage {
             if(camera.distanceToSqr(at)>128*128)continue;
             boolean self=ent!=null&&ent==mc.getCameraEntity()&&mc.options.getCameraType().isFirstPerson();
             Vec3 delta=at.subtract(camera);pose.pushPose();pose.translate(delta.x,delta.y,delta.z);
+            if(fx.key().startsWith("duel_")){
+                DuelArt.render(pose,batch,fx,age,fade,self,at,ent);
+                pose.popPose();continue;
+            }
             if(fx.key().equals("hunt")&&ent!=null){
                 var prey=mc.level.getEntity(fx.tier());
                 Vec3 hit=prey==null?fx.point():prey.getPosition(e.getPartialTick()).add(0,prey.getBbHeight()*.5,0);

@@ -32,7 +32,7 @@ import org.joml.Matrix4f;
 
 @Mod.EventBusSubscriber(modid = "tnc", value = Dist.CLIENT)
 public final class YanPrologueDefeatClient {
-    private static final int CAMERA_HANDOFF = 16;
+    private static final int CAMERA_HANDOFF = 1;
     private static final int[] ELEMENT_COLORS = {
             0xb298ff, 0xff7540, 0x70f5bb, 0x61bfff, 0xe9b465, 0xfff1b1, 0xa057de
     };
@@ -41,20 +41,21 @@ public final class YanPrologueDefeatClient {
     private static RemotePlayer body;
     private static ArmorStand camera;
     private static CameraType previous;
-    private static Vec3 feet, chest;
+    private static Vec3 feet, chest, focus;
     private static float yaw;
     private static int age;
 
     private YanPrologueDefeatClient() {}
 
     static void begin(YanPrologueNetwork.Defeat defeat) {
+        com.tnc.tnc.client.DuelDirector.close();
         end();
         var mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || !mc.level.dimension().location().equals(YanPrologueScript.DIMENSION)) return;
         world = mc.level;
         feet = defeat.position();
         yaw = defeat.yaw();
-        chest = feet.add(Vec3.directionFromRotation(0, yaw - 90).scale(.63)).add(0, .28, 0);
+        chest = feet.add(0, .78, 0);
         body = new RemotePlayer(world, mc.player.getGameProfile());
         body.moveTo(feet.x, feet.y, feet.z, yaw, 0);
         body.yBodyRot = body.yBodyRotO = yaw;
@@ -66,6 +67,7 @@ public final class YanPrologueDefeatClient {
     }
 
     static void end() {
+        com.tnc.tnc.client.DuelDirector.close();
         if (body == null) return;
         var mc = Minecraft.getInstance();
         if (camera != null && mc.getCameraEntity() == camera) {
@@ -102,7 +104,8 @@ public final class YanPrologueDefeatClient {
             float rise = smooth((age - CAMERA_HANDOFF) / 80F);
             var side = Vec3.directionFromRotation(0, yaw + 90 + rise * 26);
             var eye = chest.add(side.scale(4.4 + rise * 2.6)).add(0, 2.1 + rise * 4.5, 0);
-            var toward = chest.add(0, .25 + rise, 0).subtract(eye);
+            focus = chest.add(0, .25 + rise, 0);
+            var toward = focus.subtract(eye);
             camera.xo = camera.getX();
             camera.yo = camera.getY();
             camera.zo = camera.getZ();
@@ -115,6 +118,15 @@ public final class YanPrologueDefeatClient {
                 camera.setOldPosAndRot();
             }
         }
+    }
+
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
+    public static void aim(net.minecraftforge.client.event.ViewportEvent.ComputeCameraAngles event) {
+        if (camera == null || focus == null || Minecraft.getInstance().getCameraEntity()!=camera) return;
+        var direction=focus.subtract(event.getCamera().getPosition());
+        event.setYaw((float)Math.toDegrees(Math.atan2(-direction.x,direction.z)));
+        event.setPitch((float)-Math.toDegrees(Math.atan2(direction.y,direction.horizontalDistance())));
+        event.setRoll(0);
     }
 
     @SubscribeEvent
@@ -151,12 +163,6 @@ public final class YanPrologueDefeatClient {
     public static void render(RenderLevelStageEvent event) {
         if (body == null || event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER) return;
         var view = event.getCamera().getPosition();
-        var offset = feet.subtract(view);
-        var dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
-        dispatcher.render(body, offset.x, offset.y, offset.z, yaw, event.getPartialTick(),
-                event.getPoseStack(), BUFFERS, dispatcher.getPackedLightCoords(body, event.getPartialTick()));
-        BUFFERS.endBatch();
-
         float time = age + event.getPartialTick();
         if (time < YanPrologueScript.CORPSE_HOLD || time > YanPrologueScript.CLOCK_START + 7) return;
         var matrix = new Matrix4f(event.getPoseStack().last().pose());

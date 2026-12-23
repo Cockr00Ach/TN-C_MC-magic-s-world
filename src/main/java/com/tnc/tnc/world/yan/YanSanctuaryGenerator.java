@@ -182,7 +182,7 @@ public final class YanSanctuaryGenerator extends ChunkGenerator {
         if (y == 0) return Blocks.BEDROCK.defaultBlockState();
         if (y > 0 && y < FLOOR - GROUND_DEPTH) return Blocks.DEEPSLATE.defaultBlockState();
         if (y > 0 && y < FLOOR) return Blocks.BLACKSTONE.defaultBlockState();
-        if (y < FLOOR || y > STRUCTURE_TOP) return Blocks.AIR.defaultBlockState();
+        if (y < FLOOR || y > (repeatAltar ? YanOpeningAltar.PEAK : STRUCTURE_TOP)) return Blocks.AIR.defaultBlockState();
         return repeatAltar ? YanOpeningAltar.block(x, y, z) : YanSanctuaryLayout.platform(x, y, z);
     }
 
@@ -205,6 +205,7 @@ public final class YanSanctuaryGenerator extends ChunkGenerator {
     static BlockState dragonMaterial(short packed) { return Dragon.STONES[packed & MATERIAL_MASK].state; }
 
     private int top(int x, int z, Heightmap.Types type, short[] dragon) {
+        if(repeatAltar && Math.abs(x)<=YanOpeningAltar.EDGE && Math.abs(z)<=YanOpeningAltar.EDGE) return YanOpeningAltar.height(x,z)+1;
         if (dragon != null) return dragonY(dragon[dragon.length - 1]) + 1;
         if (Math.abs(x) > (repeatAltar ? YanOpeningAltar.EDGE : 37) || z < -45 || z > 56) return FLOOR + 1;
         for (int y = STRUCTURE_TOP; y >= FLOOR; y--) {
@@ -228,7 +229,7 @@ public final class YanSanctuaryGenerator extends ChunkGenerator {
                     short[] column = dragon == null ? null : dragon.column(wx, wz);
                     int surfaceY = top(wx, wz, Heightmap.Types.WORLD_SURFACE_WG, column) - 1;
                     int oceanY = top(wx, wz, Heightmap.Types.OCEAN_FLOOR_WG, column) - 1;
-                    for (int y = 0; y <= Math.min(surfaceY, STRUCTURE_TOP); y++) {
+                    for (int y = 0; y <= Math.min(surfaceY, repeatAltar?YanOpeningAltar.PEAK:STRUCTURE_TOP); y++) {
                         BlockState state = ground(wx, y, wz);
                         if (!state.isAir()) chunk.setBlockState(pos.set(x, y, z), state, false);
                     }

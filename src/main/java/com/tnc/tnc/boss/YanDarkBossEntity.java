@@ -191,6 +191,9 @@ public class YanDarkBossEntity extends Monster implements GeoEntity {
         action.triggerableAnim("playmagic_1", RawAnimation.begin().thenPlay("playmagic_1"));
         action.triggerableAnim("playmagic_2", RawAnimation.begin().thenPlay("playmagic_2"));
         controllers.add(action);
+        controllers.add(new AnimationController<YanDarkBossEntity>(this,"orbit",3,state ->
+            level().dimension().equals(com.tnc.tnc.world.yan.YanPrologue.WORLD) && state.isMoving()
+                ? state.setAndContinue(RawAnimation.begin().thenLoop("drift")) : PlayState.STOP));
     }
 
     @Override
@@ -702,6 +705,10 @@ public class YanDarkBossEntity extends Monster implements GeoEntity {
     @Override
     public void aiStep() {
         super.aiStep();
+        if (this instanceof com.tnc.tnc.world.yan.YanPrologue.Actor) {
+            bossEvent.setProgress(getHealth()/getMaxHealth());
+            return;
+        }
         if (this.level().isClientSide()) {
             return;
         }

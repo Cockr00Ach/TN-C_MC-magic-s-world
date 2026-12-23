@@ -76,6 +76,7 @@ public final class TNWaterFieldEntity extends Entity {
                     else at=block.getType()==HitResult.Type.MISS?player.position().add(player.getLookAngle().scale(12)):surface;
                 } else at=block.getType()==HitResult.Type.MISS?player.position():surface.add(0,.05,0);
             }
+            if(k==2 && t==2)at=com.tnc.tnc.world.yan.YanPrologue.hailCenter(player,at);
             boolean slash=k==0&&(t==2||t==3);
             if(slash) {
                 at=player.getEyePosition();
@@ -420,4 +421,3 @@ public final class TNWaterFieldEntity extends Entity {
     @Override protected void addAdditionalSaveData(CompoundTag t){}
     @Override public boolean isPickable(){return false;}
 }
-

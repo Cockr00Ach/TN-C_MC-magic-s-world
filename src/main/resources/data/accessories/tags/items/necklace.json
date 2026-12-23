@@ -1,6 +1,7 @@
 {
-  "replace": false,
-  "values": [
-    "tnc:purity_amulet"
-  ]
+ "replace": false,
+ "values": [
+  "tnc:purity_amulet",
+  "tnc:starless_oath"
+ ]
 }

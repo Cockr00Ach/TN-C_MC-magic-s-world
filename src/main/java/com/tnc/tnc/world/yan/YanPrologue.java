@@ -76,6 +76,7 @@ public final class YanPrologue {
         Phase phase = Phase.STORY;
         Actor boss;
         int age;
+        final Duel duel=new Duel();
         boolean rewindAcknowledged;
         Vec3 executionPosition, defeatPosition;
         final ArrayDeque<ChunkPos> upgrades = new ArrayDeque<>();
@@ -89,7 +90,7 @@ public final class YanPrologue {
         }
     }
 
-    static final class Actor extends YanDarkBossEntity {
+    public static final class Actor extends YanDarkBossEntity {
         private BlockPos stageCenter;
         private Vec3 lastFooting;
         Actor(ServerLevel level, UUID owner) {
@@ -129,8 +130,30 @@ public final class YanPrologue {
             fallDistance = 0;
         }
 
-        boolean tryExecution() { return maybeStartExecution(); }
-        void advanceExecution() { if (execTick() >= 0) tickExecution(); }
+        @Override public boolean hurt(DamageSource source,float amount){
+            if(!getPersistentData().hasUUID(ACTOR))return false;
+            Scene s=SCENES.get(getPersistentData().getUUID(ACTOR));
+            if(s==null||s.boss!=this||s.phase!=Phase.COMBAT||source.is(DamageTypes.PLAYER_ATTACK))return false;
+            var attacker=source.getEntity();
+            if(attacker!=s.player&&!s.player.getUUID().equals(summoner(attacker)))return false;
+            int element;
+            var direct=source.getDirectEntity();
+            if(direct instanceof com.tnc.tnc.magic.water.TNWaterFieldEntity)element=0;
+            else if(source.is(DamageTypeTags.IS_FIRE))element=1;
+            else if(direct instanceof com.tnc.tnc.magic.TNTornadoEntity
+                ||direct instanceof com.tnc.tnc.magic.TNWindBladeEntity)element=3;
+            else if(direct instanceof com.tnc.tnc.magic.EarthAttackEntity)element=4;
+            else if(direct==s.player && source.is(DamageTypes.INDIRECT_MAGIC))element=2;
+            else return false;
+            return s.duel.damage(s,element,amount);
+        }
+        @Override public void setDeltaMovement(Vec3 v){
+            super.setDeltaMovement(Vec3.ZERO);
+        }
+        @Override public boolean isPushable(){return false;}
+        @Override public void push(double x,double y,double z){}
+        @Override public void knockback(double strength,double x,double z){}
+
     }
 
     private YanPrologue() {}
@@ -147,7 +170,7 @@ public final class YanPrologue {
     static boolean canCast(ServerPlayer player) {
         if (!inCombat(player)) return false;
         var boss = SCENES.get(player.getUUID()).boss;
-        return boss == null || boss.execTick() < YanExecutionRules.AT_PLAYER;
+        return boss != null && SCENES.get(player.getUUID()).duel.elements();
     }
 
     public static boolean usingKit(ServerPlayer player) {
@@ -234,7 +257,7 @@ public final class YanPrologue {
 
     private static void prepareArrival(Scene scene) {
         if (!scene.chunksReady) return;
-        for (int i = 0; i < 2 && !scene.upgrades.isEmpty(); i++) {
+        for (int i = 0; i < 6 && !scene.upgrades.isEmpty(); i++) {
             YanOpeningAltar.upgradeChunk(scene.arena, scene.upgrades.remove(), scene.entry.getX());
         }
         if (!scene.upgrades.isEmpty()) return;
@@ -256,9 +279,9 @@ public final class YanPrologue {
     static void startCombat(Scene scene) {
         if (scene.player.level() != scene.arena) return;
         var boss = new Actor(scene.arena, scene.player.getUUID());
-        var at = Vec3.atBottomCenterOf(scene.altar);
+        var at = Vec3.atBottomCenterOf(scene.entry).add(0,0,-12);
         boss.moveTo(at.x, at.y, at.z, 0, 0);
-        boss.getAttribute(Attributes.MAX_HEALTH).setBaseValue(80);
+        boss.getAttribute(Attributes.MAX_HEALTH).setBaseValue(DuelRules.INITIAL_HP);
         boss.setHealth(boss.getMaxHealth());
         boss.stageCenter = new BlockPos(scene.entry.getX(), YanOpeningAltar.FEET, 0);
         boss.lastFooting = at;
@@ -271,8 +294,10 @@ public final class YanPrologue {
             rewind(scene);
             return;
         }
-        boss.setTarget(scene.player);
-        scene.player.displayClientMessage(Component.literal("序幕法杖已就绪。蹲下右击祭坛上的雷纹石，可提前进入回溯。"), false);
+        boss.setNoAi(true);
+        boss.setNoGravity(true);
+        scene.duel.begin(scene);
+        scene.player.displayClientMessage(Component.literal("对话结束后即可施法。按住潜行三秒可跳过对决。"), false);
     }
 
     @SubscribeEvent
@@ -291,7 +316,7 @@ public final class YanPrologue {
                 case ARRIVING -> { if (scene.age > 1800) rewind(scene); }
                 case COMBAT -> tickFight(scene);
                 case DEFEAT -> {
-                    if (scene.boss != null && !scene.boss.isRemoved()) scene.boss.advanceExecution();
+
                     holdPlayer(scene, scene.defeatPosition);
                     if (scene.age >= YanPrologueScript.DEFEAT_TICKS) rewind(scene);
                 }
@@ -311,37 +336,59 @@ public final class YanPrologue {
             rewind(scene);
             return;
         }
-        boss.keepOnStage();
-        if (boss.execTick() < 0 && player.getY() < YanOpeningAltar.FLOOR - 6) {
-            var at = Vec3.atBottomCenterOf(scene.entry);
-            player.teleportTo(at.x, at.y, at.z);
-            player.fallDistance = 0;
+        if(scene.duel.stage==6||scene.duel.stage==1){
+            if(scene.executionPosition==null)scene.executionPosition=player.position();
+            holdPlayer(scene,scene.executionPosition);
+        }else{
+            Vec3 center=Vec3.atBottomCenterOf(scene.entry.offset(0,0,-11));
+            Vec3 delta=player.position().subtract(center).multiply(1,0,1);
+            if(delta.length()>18.25||Math.abs(player.getY()-center.y)>.6){
+                Vec3 back=center.add(delta.normalize().scale(Math.min(18,delta.length())));
+                player.teleportTo(back.x,back.y,back.z);
+            }
+            player.setSprinting(false);
         }
-        // Keep distinct multiplayer encounters separated beyond either visible altar.
-        if (boss.execTick() < 0 && YanOpeningAltar.gauge(player.getX() - scene.entry.getX() - .5,
-                player.getZ() - .5) > YanSanctuaryGenerator.LANE_WIDTH / 2 - 16) {
-            rewind(scene);
-            return;
+        if (player.isShiftKeyDown()) {
+            if (++scene.duel.skip>=60){rewind(scene);return;}
+        } else scene.duel.skip=0;
+        if(player.getInventory().selected!=0){
+            player.getInventory().selected=0;
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(0));
         }
-        if (boss.getTarget() != player) boss.setTarget(player);
-        if (boss.execTick() >= YanExecutionRules.AT_PLAYER && boss.execTick() <= YanExecutionRules.AT_IMPACT) {
-            if (scene.executionPosition == null) scene.executionPosition = player.position();
-            holdPlayer(scene, scene.executionPosition);
-        }
-        if (boss.execTick() >= 0) {
-            boss.advanceExecution();
-            return;
-        }
-        if (scene.age % 20 == 0) healPulse(player);
-        if (boss.tryExecution()) {
-            player.displayClientMessage(Component.literal("衍 · 万雷归体"), true);
-        } else if (boss.execUsed()) {
-            // Recover the story if the already-started execution loses its target or the impact is blocked.
-            defeat(scene);
-        }
+        scene.duel.tick(scene);
+    }
+    static void recordSpell(ServerPlayer player,int spell){
+        var scene=SCENES.get(player.getUUID());
+        if(scene!=null && spell>=0)scene.duel.recordSpell(spell);
     }
 
-    private static void defeat(Scene scene) {
+    public static Vec3 hailCenter(ServerPlayer player,Vec3 original){
+        var scene=SCENES.get(player.getUUID());
+        if(scene==null||!inCombat(player)||scene.boss==null||!scene.duel.elements())return original;
+        var boss=scene.boss;
+        Vec3 aim=boss.getBoundingBox().getCenter().subtract(player.getEyePosition());
+        if(aim.lengthSqr()>36*36||aim.normalize().dot(player.getLookAngle())<.96||!player.hasLineOfSight(boss))
+            return original;
+        return boss.position();
+    }
+
+    public static void beam(ServerPlayer player){
+        var scene=SCENES.get(player.getUUID());
+        if(scene!=null && inCombat(player))scene.duel.beam(scene);
+    }
+
+    @SubscribeEvent
+    public static void releaseFused(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem event){
+        if(event.getHand()!=net.minecraft.world.InteractionHand.MAIN_HAND
+            ||!event.getLevel().dimension().equals(WORLD)
+            ||!YanPrologueSpells.isFusedWand(event.getItemStack()))return;
+        if(!(event.getEntity() instanceof ServerPlayer player))return;
+        beam(player);
+        event.setCancellationResult(net.minecraft.world.InteractionResult.CONSUME);
+        event.setCanceled(true);
+    }
+
+    static void defeat(Scene scene) {
         if (scene.phase != Phase.COMBAT) return;
         var player = scene.player;
         var feet = player.position();
@@ -405,7 +452,7 @@ public final class YanPrologue {
     private static void holdPlayer(Scene scene, Vec3 point) {
         var player = scene.player;
         if (player.level() != scene.arena) return;
-        if (player.distanceToSqr(point) > .04) {
+        if (player.distanceToSqr(point) > .0025) {
             player.teleportTo(point.x, point.y, point.z);
         }
         player.setDeltaMovement(Vec3.ZERO);
@@ -413,6 +460,7 @@ public final class YanPrologue {
     }
 
     private static void rewind(Scene scene) {
+        scene.duel.land(scene);
         if (scene.phase == Phase.REWIND) return;
         scene.phase = Phase.REWIND;
         scene.age = 0;
@@ -444,7 +492,15 @@ public final class YanPrologue {
         SkyhavenTravel.login(player);
     }
 
+    private static UUID summoner(Entity attacker) {
+        if (attacker instanceof com.tnc.tnc.dark.TNDarkSummonEntity summon) return summon.owner();
+        if (attacker instanceof com.tnc.tnc.light.TNFightingAngelEntity angel) return angel.owner();
+        if (attacker instanceof OwnableEntity owned) return owned.getOwnerUUID();
+        return null;
+    }
+
     static void abandon(Scene scene) {
+        scene.duel.land(scene);
         SCENES.remove(scene.player.getUUID(), scene);
         scene.arena.getChunkSource().removeRegionTicket(ARENA_TICKET, new ChunkPos(scene.entry), 5, scene.player.getUUID());
         if (scene.boss != null) {
@@ -475,21 +531,18 @@ public final class YanPrologue {
         var effects = new ListTag();
         for (var effect : player.getActiveEffects()) effects.add(effect.save(new CompoundTag()));
         original.put("Effects", effects);
+        OathSlot.save(player,original);
         record.put(KIT, original);
         data.setDirty();
         player.server.overworld().getDataStorage().save();
         player.getInventory().clearContent();
         player.getInventory().selected = 0;
         player.getInventory().setItem(0, YanPrologueSpells.wand());
-        player.getInventory().setItem(1, new ItemStack(Items.DIAMOND_SWORD));
-        player.getInventory().setItem(2, new ItemStack(Items.BOW));
-        player.getInventory().setItem(3, new ItemStack(Items.ARROW, 32));
-        player.getInventory().setItem(4, new ItemStack(Items.COOKED_BEEF, 8));
         player.getInventory().setItem(Inventory.INVENTORY_SIZE, new ItemStack(Items.IRON_BOOTS));
         player.getInventory().setItem(Inventory.INVENTORY_SIZE + 1, new ItemStack(Items.IRON_LEGGINGS));
         player.getInventory().setItem(Inventory.INVENTORY_SIZE + 2, new ItemStack(Items.IRON_CHESTPLATE));
         player.getInventory().setItem(Inventory.INVENTORY_SIZE + 3, new ItemStack(Items.IRON_HELMET));
-        player.getInventory().offhand.set(0, new ItemStack(Items.SHIELD));
+        OathSlot.wear(player,original);
         player.setGameMode(GameType.ADVENTURE);
         player.setHealth(player.getMaxHealth());
         player.getFoodData().setFoodLevel(20);
@@ -497,7 +550,7 @@ public final class YanPrologue {
         var knockback = player.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
         knockback.removeModifier(KNOCKBACK);
         knockback.addTransientModifier(new AttributeModifier(KNOCKBACK, "Yan prologue knockback resistance",
-                Math.max(0, .9 - knockback.getValue()), AttributeModifier.Operation.ADDITION));
+                Math.max(0, 1 - knockback.getValue()), AttributeModifier.Operation.ADDITION));
         if (magic != null) {
             magic.setMaxMana(YanPrologueSpells.MAX_MANA);
             magic.setMana(YanPrologueSpells.MAX_MANA);
@@ -506,9 +559,14 @@ public final class YanPrologue {
         player.inventoryMenu.broadcastChanges();
     }
 
+    static void breakOath(ServerPlayer player){
+        OathSlot.restore(player,JourneyData.get(player.server).player(player.getUUID()).getCompound(KIT));
+    }
+
     static void recoverKit(ServerPlayer player, CompoundTag record) {
         if (!record.contains(KIT, Tag.TAG_COMPOUND)) return;
         var original = record.getCompound(KIT);
+        OathSlot.restore(player,original);
         // The cursor stack is outside Inventory; clear it before returning the real inventory.
         player.containerMenu.setCarried(ItemStack.EMPTY);
         player.closeContainer();
@@ -546,70 +604,17 @@ public final class YanPrologue {
         if (player.getHealth() < player.getMaxHealth()) player.heal(2);
     }
 
-    private static UUID summoner(Entity attacker) {
-        if (attacker instanceof com.tnc.tnc.dark.TNDarkSummonEntity summon) return summon.owner();
-        if (attacker instanceof com.tnc.tnc.light.TNFightingAngelEntity angel) return angel.owner();
-        if (attacker instanceof OwnableEntity owned) return owned.getOwnerUUID();
-        return null;
-    }
-
-    private static boolean spellHit(DamageSource source) {
-        return source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC)
-                || source.is(DamageTypeTags.IS_FIRE)
-                || source.typeHolder().unwrapKey().map(key -> key.location().getNamespace().equals("spell_power")).orElse(false)
-                || source.getDirectEntity() instanceof com.tnc.tnc.magic.fire.TNFlameHandEntity
-                || summoner(source.getEntity()) != null;
-    }
-
-    private static boolean executionImpact(Scene scene, DamageSource source) {
-        var boss = scene.boss;
-        return scene.phase == Phase.COMBAT && boss != null && boss.getPhase() == 2
-                && source.getEntity() == boss && source.getDirectEntity() == boss
-                && boss.execTargetId() == scene.player.getId() && boss.execTick() == YanExecutionRules.AT_IMPACT + 1;
-    }
-
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void combatDamage(LivingHurtEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && inCombat(player)) {
-            if (!executionImpact(SCENES.get(player.getUUID()), event.getSource())) event.setAmount(event.getAmount() * .10F);
-        } else if (event.getEntity() instanceof Actor boss && spellHit(event.getSource())) {
-            event.setAmount(event.getAmount() * 3F);
-        }
-    }
-
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void stopAtExecutionThreshold(LivingDamageEvent event) {
-        if (event.getEntity() instanceof Actor boss && boss.getPhase() == 2) {
-            float threshold = boss.getMaxHealth() * YanExecutionRules.TRIGGER_HEALTH_RATIO;
-            event.setAmount(Math.min(event.getAmount(), Math.max(0, boss.getHealth() - threshold)));
-        }
-    }
-
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void attack(LivingAttackEvent event) {
-        if (event.getEntity() instanceof YanDarkBossEntity boss && boss.getPersistentData().hasUUID(ACTOR)) {
-            Entity attacker = event.getSource().getEntity();
-            UUID caster = attacker instanceof ServerPlayer player ? player.getUUID() : summoner(attacker);
-            if (!boss.getPersistentData().getUUID(ACTOR).equals(caster)
-                    || boss instanceof Actor actor && actor.execUsed()) event.setCanceled(true);
-        }
-        if (event.getEntity() instanceof ServerPlayer player && active(player)) {
-            var scene = SCENES.get(player.getUUID());
-            if (scene.phase != Phase.COMBAT
-                    || event.getSource().getEntity() instanceof ServerPlayer other && other != player) event.setCanceled(true);
-        }
+        if(event.getEntity() instanceof Actor) event.setCanceled(true);
+        if(event.getEntity() instanceof ServerPlayer player && active(player))event.setCanceled(true);
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void death(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && active(player)) {
             event.setCanceled(true);
-            var scene = SCENES.get(player.getUUID());
-            if (executionImpact(scene, event.getSource())) {
-                defeat(scene);
-            } else if (scene.boss != null && scene.boss.getPhase() == 1 && scene.phase == Phase.COMBAT) {
-                player.setHealth(Math.max(1, player.getMaxHealth() * .45F));
-            } else player.setHealth(1);
+            player.setHealth(1);
         } else if (event.getEntity() instanceof YanDarkBossEntity boss && boss.getPersistentData().hasUUID(ACTOR)) {
             event.setCanceled(true);
         }

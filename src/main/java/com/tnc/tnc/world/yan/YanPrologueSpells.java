@@ -1,6 +1,6 @@
 package com.tnc.tnc.world.yan;
 
-import com.tnc.tnc.TNMod;
+import com.tnc.tnc.adventure.ElementWands;
 import com.tnc.tnc.magic.MagicStone;
 import com.tnc.tnc.magic.MagicStoneData;
 import com.tnc.tnc.magic.SpellCatalog;
@@ -18,16 +18,27 @@ public final class YanPrologueSpells {
     static final int MAX_MANA = 1000;
     private static final String WAND_MARK = "TncYanPrologueWand";
     static final List<ResourceLocation> SPELLS = List.of(
-            "lightning_recharge", "molten_crush", "giant_gale", "wind_weapon_2",
-            "abyss", "earth_rift", "divine_light", "summon_lord"
+            "rainfall", "solar_judgment", "lightning_storm", "giant_gale", "earth_god_spear"
     ).stream().map(path -> ResourceLocation.fromNamespaceAndPath("tnc", path)).toList();
 
     static ItemStack wand() {
-        var wand = new ItemStack(TNMod.WAND.get());
-        wand.setHoverName(Component.literal("序幕法杖 · 吴归衡"));
+        var wand = ElementWands.stack(ElementWands.find("water_wand_5"));
         wand.getOrCreateTag().putBoolean(WAND_MARK, true);
         SpellEngineBridge.writePrologueContainer(wand, SPELLS);
         return wand;
+    }
+
+    static ItemStack fusedWand(){
+        var wand=ElementWands.stack(ElementWands.find("water_wand_5"));
+        wand.setHoverName(Component.literal("傲慢的水龙王 · 五行归墟·寂世崩解之万象噬灭本源"));
+        wand.getOrCreateTag().putBoolean(WAND_MARK,true);
+        wand.getOrCreateTag().putBoolean("TncYanFused",true);
+        SpellEngineBridge.writePrologueContainer(wand,List.of());
+        return wand;
+    }
+
+    public static boolean isFusedWand(ItemStack stack){
+        return isWand(stack)&&stack.getTag().getBoolean("TncYanFused");
     }
 
     public static boolean isWand(ItemStack stack) {
@@ -47,8 +58,11 @@ public final class YanPrologueSpells {
     public static void release(ServerPlayer player, MagicStoneData stone, SpellCatalog.Entry entry) {
         if (blocksCast(player, entry.id()) || !stone.spendMana(entry.manaCost())) return;
         MagicStone.markCast(player);
+        YanPrologue.recordSpell(player,SPELLS.indexOf(entry.id()));
         TnSpellMechanics.onSpellCast(player, entry.id(), stone);
+        stone.setMana(MAX_MANA);
         MagicStoneNetwork.syncTo(player);
+
     }
 
     private YanPrologueSpells() {}

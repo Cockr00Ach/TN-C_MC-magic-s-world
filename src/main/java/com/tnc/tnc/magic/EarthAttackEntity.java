@@ -219,7 +219,10 @@ public final class EarthAttackEntity extends Entity {
                 if(airborneClosest.distanceToSqr(position())>radius*radius)continue;
                 impactCentre=position();
             }
-            e.invulnerableTime=0;e.hurt(source==null?level().damageSources().indirectMagic(this,caster):source,damage);
+            e.invulnerableTime=0;
+            var hitSource = source == null || e instanceof com.tnc.tnc.world.yan.YanPrologue.Actor
+                    ? level().damageSources().indirectMagic(this,caster) : source;
+            e.hurt(hitSource,damage);
             Vec3 delta=e.position().subtract(impactCentre).normalize();e.setDeltaMovement(e.getDeltaMovement().add(delta.scale(mode()==2?1.35:.3)).add(0,mode()==2?.65:.25,0));e.hurtMarked=true;
             if(mode()==1||mode()==4||mode()==6)e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN,60,0));
         }
