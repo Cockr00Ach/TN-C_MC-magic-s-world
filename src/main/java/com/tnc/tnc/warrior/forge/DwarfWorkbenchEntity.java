@@ -56,6 +56,8 @@ public class DwarfWorkbenchEntity extends BlockEntity implements WorldlyContaine
 
     public static boolean acceptsMaterial(ItemStack stack) {
         if (stack.isEmpty()) return false;
+        for (int rank=1; rank<WarriorForgeContent.CORES.length; rank++)
+            if (stack.is(WarriorForgeContent.CORES[rank])) return true;
         if (stack.is(Items.IRON_INGOT) || stack.is(WarriorForgeContent.SWORD_GRIP)
                 || stack.is(WarriorForgeContent.LONG_GRIP) || stack.is(WarriorForgeContent.MACE_GRIP)) return true;
         var id = ForgeRegistries.ITEMS.getKey(stack.getItem());

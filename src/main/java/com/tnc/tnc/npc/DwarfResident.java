@@ -88,6 +88,11 @@ public final class DwarfResident extends DwarfNpcEntity {
         }
     }
 
+    @Override public void tick() {
+        super.tick();
+        if (!level().isClientSide && IslandMetalTrader.merchant(this) && IslandMetalTrader.expired(this)) discard();
+    }
+
     @Override protected void customServerAiStep() {
         super.customServerAiStep();
         boolean reconcile=(tickCount+getId())%40==0;

@@ -77,6 +77,7 @@ public final class DwarfHiring {
     }
 
     static void talk(ServerPlayer player,DwarfResident resident) {
+        if (IslandMetalTrader.merchant(resident)) { IslandMetalTrader.open(player,resident); return; }
         var store=AdventureSavedData.get(player.server);
         var data=resident.getPersistentData();
         DwarfTraits.discover(resident);
@@ -113,7 +114,7 @@ public final class DwarfHiring {
         var server=player.server;
         var quote=player.getPersistentData();
         if (!(player.serverLevel().getEntity(target) instanceof DwarfResident resident)
-                || !resident.isAlive() || !player.isAlive() || player.isSpectator() || player.distanceToSqr(resident)>36
+                || IslandMetalTrader.merchant(resident) || !resident.isAlive() || !player.isAlive() || player.isSpectator() || player.distanceToSqr(resident)>36
                 || !quote.hasUUID(QUOTE) || !target.equals(quote.getUUID(QUOTE))
                 || server.overworld().getGameTime()>quote.getLong(UNTIL)) return;
         quote.remove(QUOTE); quote.remove(UNTIL);

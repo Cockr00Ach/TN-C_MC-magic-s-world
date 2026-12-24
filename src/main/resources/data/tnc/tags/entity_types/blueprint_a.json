@@ -1,0 +1,69 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "cataclysm:the_harbinger",
+      "required": false
+    },
+    {
+      "id": "cataclysm:the_watcher",
+      "required": false
+    },
+    {
+      "id": "cataclysm:the_prowler",
+      "required": false
+    },
+    {
+      "id": "cataclysm:aptrgangr",
+      "required": false
+    },
+    {
+      "id": "iceandfire:gorgon",
+      "required": false
+    },
+    {
+      "id": "eeeabsmobs:relic_annihilator",
+      "required": false
+    },
+    {
+      "id": "illageandspillage:magispeller",
+      "required": false
+    },
+    {
+      "id": "illageandspillage:spiritcaller",
+      "required": false
+    },
+    {
+      "id": "illageandspillage:freakager",
+      "required": false
+    },
+    {
+      "id": "illageandspillage:ragno",
+      "required": false
+    },
+    {
+      "id": "dungeonnowloading:chaos_spawner",
+      "required": false
+    },
+    {
+      "id": "dungeonnowloading:fairkeeper_boros",
+      "required": false
+    },
+    {
+      "id": "dungeonnowloading:fairkeeper_ouros",
+      "required": false
+    },
+    {
+      "id": "dodosmobs:bone_chimera",
+      "required": false
+    },
+    {
+      "id": "soulsweapons:returning_knight",
+      "required": false
+    },
+    {
+      "id": "abyssal_corrupter:abyssal_corrupter",
+      "required": false
+    }
+  ]
+}

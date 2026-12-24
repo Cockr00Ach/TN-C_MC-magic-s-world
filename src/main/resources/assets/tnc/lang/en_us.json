@@ -1,4 +1,11 @@
 {
+  "item.tnc.weapon_blueprint": "Weapon Blueprint",
+  "block.tnc.blank_bench": "Billet Bench",
+  "item.tnc.weapon_blank_1": "Tier 1 Weapon Blank",
+  "item.tnc.weapon_blank_2": "Tier 2 Weapon Blank",
+  "item.tnc.weapon_blank_3": "Tier 3 Weapon Blank",
+  "item.tnc.weapon_blank_4": "Tier 4 Weapon Blank",
+  "item.tnc.weapon_blank_5": "Tier 5 Weapon Blank",
   "hud.tnc.voyage.wait": " · CD %s t",
   "hud.tnc.voyage.precision": "Precision %s%%",
   "hud.tnc.voyage.hover": "Flutter %s%%",

@@ -64,7 +64,15 @@ public final class WarriorForgeBlock extends BaseEntityBlock {
         if(hand!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;
         if((player.getMainHandItem().getItem() instanceof com.tnc.tnc.warrior.forge.ForgeHammerItem) && !player.isShiftKeyDown()
                 && kind != Kind.BELLOWS && kind != Kind.PRESS)return InteractionResult.PASS;
-        if(player instanceof ServerPlayer p&&l.getBlockEntity(pos) instanceof WarriorForgeEntity be)be.interact(p,hit);
+        if (player instanceof ServerPlayer p && l.getBlockEntity(pos) instanceof WarriorForgeEntity be) {
+            var held=p.getMainHandItem();
+            boolean choose = kind != Kind.BELLOWS && be.work.isEmpty() && !be.hasStoredWork(p.getUUID())
+                    && (held.isEmpty() || (kind==Kind.HEARTH && !p.isShiftKeyDown()
+                        && (held.is(net.minecraft.world.item.Items.IRON_INGOT) || BlankBenchBlock.isBlank(held)
+                            || WarriorForgeEntity.isSpiritIron(held))));
+            if (choose && be.mayUse(p)) ForgeDesignNetwork.open(p,be);
+            else be.interact(p,hit);
+        }
         return InteractionResult.sidedSuccess(l.isClientSide);
     }
     @Override public void onRemove(BlockState old,Level level,BlockPos pos,BlockState next,boolean moving) {

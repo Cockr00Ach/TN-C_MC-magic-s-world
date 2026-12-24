@@ -63,13 +63,14 @@ public final class IslandSmithy {
     private static final class State extends SavedData {
         BlockPos floor;
         boolean built, fitted;
-        BlockPos bellows, press;
+        BlockPos bellows, press, blankBench;
         final Map<UUID, ArrayDeque<ItemStack>> recovered = new HashMap<>();
 
         static State get(ServerLevel level) {
             return level.getDataStorage().computeIfAbsent(tag -> {
                 State state = new State();
                 if (tag.contains("Floor", 4)) state.floor = BlockPos.of(tag.getLong("Floor"));
+                state.blankBench = tag.contains("BlankBench",4) ? BlockPos.of(tag.getLong("BlankBench")) : null;
                 state.press = tag.contains("Press",4) ? BlockPos.of(tag.getLong("Press")) : null;
                 state.bellows = tag.contains("Bellows",4) ? BlockPos.of(tag.getLong("Bellows")) : null;
                 state.fitted = tag.getBoolean("FittedForge");
@@ -88,6 +89,7 @@ public final class IslandSmithy {
 
         @Override public CompoundTag save(CompoundTag tag) {
             if (floor != null) tag.putLong("Floor", floor.asLong());
+            if (blankBench != null) tag.putLong("BlankBench",blankBench.asLong());
             if (press != null) tag.putLong("Press",press.asLong());
             if (bellows != null) tag.putLong("Bellows",bellows.asLong());
             tag.putBoolean("Built", built); tag.putBoolean("FittedForge", fitted);
@@ -165,6 +167,7 @@ public final class IslandSmithy {
     public static boolean isPublicStation(ServerLevel level, BlockPos pos) {
         BlockPos floor = floorCenter(level);
         return floor != null && ((pos.equals(State.get(level).bellows) && level.getBlockState(pos).is(WarriorForgeContent.BELLOWS))
+                || (pos.equals(State.get(level).blankBench) && level.getBlockState(pos).is(WarriorForgeContent.BLANK_BENCH))
                 || (pos.equals(State.get(level).press) && level.getBlockState(pos).is(WarriorForgeContent.PRESS))
                 || (pos.equals(floor.offset(-3, 1, -1)) && level.getBlockState(pos).is(WarriorForgeContent.HEARTH))
                 || (pos.equals(floor.above()) && level.getBlockState(pos).is(WarriorForgeContent.ANVIL))
@@ -249,6 +252,11 @@ public final class IslandSmithy {
             return;
         }
         State state = State.get(level);
+        if (state.built && state.blankBench == null && state.floor != null && server.getTickCount()%100 == 0) {
+            state.blankBench = fit(level,WarriorForgeContent.BLANK_BENCH,state.floor,
+                    new int[][]{{-3,1},{-2,1},{-4,1},{-4,0}});
+            if (state.blankBench != null) state.setDirty();
+        }
         if (state.built && !state.fitted && server.getTickCount()%40 == 0) {
             if (state.bellows == null) state.bellows = fit(level,WarriorForgeContent.BELLOWS,state.floor,
                     new int[][]{{-2,-1},{-3,0},{-4,-1},{-3,-2}});
@@ -297,8 +305,10 @@ public final class IslandSmithy {
             BlockPos pos = floor.offset(offset[0],1,offset[1]);
             if (!level.hasChunkAt(pos)) continue;
             if (level.getBlockState(pos).is(block)) return pos;
-            if (level.isEmptyBlock(pos) && level.setBlockAndUpdate(pos,block.defaultBlockState().setValue(
-                    WarriorForgeBlock.FACING,net.minecraft.core.Direction.SOUTH))) return pos;
+            var placement = block.defaultBlockState();
+            if (placement.hasProperty(WarriorForgeBlock.FACING))
+                placement = placement.setValue(WarriorForgeBlock.FACING,net.minecraft.core.Direction.SOUTH);
+            if (level.isEmptyBlock(pos) && level.setBlockAndUpdate(pos,placement)) return pos;
         }
         return null;
     }

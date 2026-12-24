@@ -1,4 +1,11 @@
 {
+  "item.tnc.weapon_blueprint": "兵器图纸",
+  "block.tnc.blank_bench": "制胚台",
+  "item.tnc.weapon_blank_1": "1级武器胚",
+  "item.tnc.weapon_blank_2": "2级武器胚",
+  "item.tnc.weapon_blank_3": "3级武器胚",
+  "item.tnc.weapon_blank_4": "4级武器胚",
+  "item.tnc.weapon_blank_5": "5级武器胚",
   "hud.tnc.voyage.wait": " · 冷却 %s t",
   "hud.tnc.voyage.precision": "精飞 %s%%",
   "hud.tnc.voyage.hover": "振翅力 %s%%",

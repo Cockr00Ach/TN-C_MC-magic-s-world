@@ -18,7 +18,7 @@ import net.minecraft.world.item.Items;
 
 /** The teacher reads real workpieces and shares the vanilla recipe book and written book. */
 public final class ForgeTeaching {
-    private static final int GUIDE_EDITION = 6;
+    private static final int GUIDE_EDITION = 8;
     private static final String GUIDE_TAG = "TncForgeGuide";
     private static final ResourceLocation[] RECIPES = {
             WarriorForgeContent.id("warrior_hearth"), WarriorForgeContent.id("warrior_anvil"),
@@ -85,7 +85,7 @@ public final class ForgeTeaching {
 
     public static List<String> lesson(ForgeSession work) {
         if (work == null) {
-            return List.of("先打一把汉式铁剑。拿4块铁锭右键左边的赤膛炉，放进去就开始烧。炉上若是别的兵器，先空手潜行右键空炉，搜「汉式铁剑」。");
+            return List.of("先打一把越式青铜剑。在制胚台用4块铁锭做一级武器胚，拿着它右键赤膛炉，选「越式青铜剑」确认投炉。");
         }
         if (work.handForged) return switch (work.stage) {
             case HEATING -> work.reheatingForQuench
