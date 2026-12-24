@@ -9,8 +9,8 @@ class ForgeTeachingTest {
         assertEquals(1, lesson.size());
         var first = lesson.get(0);
         assertTrue(first.contains("4块铁锭"));
-        assertTrue(first.contains("右键左边的赤膛炉"));
-        assertTrue(first.contains("就开始烧"));
+        assertTrue(first.contains("制胚台"));
+        assertTrue(first.contains("确认投炉"));
         assertFalse(first.contains("煤"));
         assertFalse(first.contains("木棍"));
         assertFalse(first.contains("柄"));

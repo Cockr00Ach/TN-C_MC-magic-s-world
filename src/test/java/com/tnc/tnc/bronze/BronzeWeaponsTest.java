@@ -50,6 +50,11 @@ class BronzeWeaponsTest {
                 }
                 for(var face:element.getAsJsonObject("faces").entrySet())for(var uv:face.getValue().getAsJsonObject().getAsJsonArray("uv"))assertTrue(uv.getAsDouble()>=0&&uv.getAsDouble()<=16);
             }
+            if(type==BronzeProfile.SPEAR){
+                assertFalse(Files.exists(root.resolve("data/tnc/recipes/bronze_spear.json")));
+                assertFalse(Files.exists(root.resolve("data/tnc/recipes/bronze_spear_from_militia.json")));
+                continue;
+            }
             var recipe=JsonParser.parseString(Files.readString(root.resolve("data/tnc/recipes/"+type.id()+".json"))).getAsJsonObject();
             if(type==BronzeProfile.HALBERD){assertEquals("tnc:bronze_fusion",recipe.get("type").getAsString());continue;}
             assertEquals("tnc:"+type.id(),recipe.getAsJsonObject("result").get("item").getAsString());
