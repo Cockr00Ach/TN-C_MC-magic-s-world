@@ -18,6 +18,30 @@ public final class InkWingedTigerGameTests {
     private static LivingEntity target(GameTestHelper h,int z){var e=h.spawn(EntityType.VILLAGER,new BlockPos(20,4,z));e.setNoAi(true);e.setNoGravity(true);e.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);e.setHealth(1000);return e;}
     private static java.util.List<InkTigerEffectEntity> effects(GameTestHelper h,InkWingedTigerEntity t){return h.getLevel().getEntitiesOfClass(InkTigerEffectEntity.class,t.getBoundingBox().inflate(100),e->e.ownedBy(t));}
     private static void clean(GameTestHelper h,InkWingedTigerEntity t,LivingEntity... enemies){for(var e:effects(h,t))e.discard();t.discard();for(var e:enemies)e.discard();}
+    @BeforeBatch(batch="ink_twinFlanks")
+    public static void isolateTwin(net.minecraft.server.level.ServerLevel level){InkCombatTestIsolation.clear(level);}
+    @GameTest(batch="ink_twinFlanks",template="ink_crane_empty",timeoutTicks=125)
+    public static void twinFlanks(GameTestHelper h){
+        InkCombatTestIsolation.prepare(h);
+        var t=tiger(h);var e=target(h,26);
+        h.assertTrue(t.startInkAttack(5,e),"Split must start");
+        h.runAtTickTime(30,()->{
+            var copies=h.getLevel().getEntitiesOfClass(InkWingedTigerEntity.class,t.getBoundingBox().inflate(64),InkWingedTigerEntity::isDouble);
+            h.assertTrue(copies.size()==1,"Exactly one real double");
+            var copy=copies.get(0);
+            h.assertTrue(!copy.shouldBeSaved()&&!copy.startInkAttack(5,e),"No persistence or recursive split");
+            h.assertTrue(copy.isAlliedTo(t)&&!InkTigerEffectEntity.hostile(t,copy),"No friendly fire");
+            h.assertTrue(copy.position().subtract(e.position()).dot(t.position().subtract(e.position()))<0,"Opposite flank");
+        });
+        h.runAtTickTime(93,()->{
+            h.assertTrue(e.getHealth()<1000,"The double landed a real hit");
+            h.assertTrue(!t.startInkAttack(5,e),"Cooldown prevents a duplicate");
+            clean(h,t,e);
+            h.assertTrue(h.getLevel().getEntitiesOfClass(InkWingedTigerEntity.class,t.getBoundingBox().inflate(64),
+                    x->x.isDouble()&&x.isAlive()).isEmpty(),"No surviving double after boss removal");
+            h.succeed();
+        });
+    }
     @GameTest(batch="ink_skyShotChargesThenHitsGrowsAndExplodesOnlyOnce",template="ink_crane_empty",timeoutTicks=220)
     public static void skyShotChargesThenHitsGrowsAndExplodesOnlyOnce(GameTestHelper h){
         InkCombatTestIsolation.prepare(h);

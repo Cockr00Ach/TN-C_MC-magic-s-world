@@ -53,6 +53,12 @@ public final class InkCranePhantomEntity extends Entity implements GeoEntity {
 
     public static InkCranePhantomEntity spawn(InkCraneBossEntity owner, LivingEntity victim,
                                               int mode, Vec3 position, Vec3 motionOrDestination) {
+        return launch(owner,victim,mode,position,motionOrDestination);
+    }
+    static InkCranePhantomEntity echo(InkCelestialDragonEntity dragon,LivingEntity target,Vec3 at){
+        return launch(dragon,target,PURSUIT,at,target.getEyePosition().subtract(at).normalize().scale(.8));
+    }
+    private static InkCranePhantomEntity launch(LivingEntity owner,LivingEntity victim,int mode,Vec3 position,Vec3 motionOrDestination){
         InkCranePhantomEntity effect = InkBossRegistration.INK_CRANE_PHANTOM.create(owner.level());
         if (effect == null) return null;
         effect.entityData.set(MODE, mode);
@@ -96,6 +102,10 @@ public final class InkCranePhantomEntity extends Entity implements GeoEntity {
             }
             return;
         }
+        if(mode()==PURSUIT && ownerId!=null && ((ServerLevel)level()).getEntity(ownerId) instanceof InkCelestialDragonEntity dragon){
+            if(dragon.isAlive())pursuit(dragon,age());else discard();
+            return;
+        }
         InkCraneBossEntity owner = owner();
         if (owner == null || !owner.isAlive()) {
             // A harmless finished painting may outlive its caster; never repeat damage.
@@ -115,12 +125,12 @@ public final class InkCranePhantomEntity extends Entity implements GeoEntity {
         return entity instanceof InkCraneBossEntity crane ? crane : null;
     }
 
-    private boolean canHit(InkCraneBossEntity owner, Entity candidate) {
+    private boolean canHit(LivingEntity owner, Entity candidate) {
         return candidate instanceof LivingEntity living && living.isAlive() && candidate != owner
                 && !owner.isAlliedTo(candidate) && !candidate.isSpectator();
     }
 
-    private void pursuit(InkCraneBossEntity owner, int t) {
+    private void pursuit(LivingEntity owner, int t) {
         if (finished()) { if (t >= fadeAt + 15) discard(); return; }
         Entity victim = targetId == null ? null : ((ServerLevel) level()).getEntity(targetId);
         if (victim == null || !victim.isAlive() || distanceToSqr(victim) > 80 * 80) {
@@ -148,7 +158,7 @@ public final class InkCranePhantomEntity extends Entity implements GeoEntity {
         if (hit != null) {
             hit.getEntity().hurt(damageSources().mobAttack(owner), drake ? 30.0F : 10.0F);
             if (drake && hit.getEntity() instanceof LivingEntity struck) {
-                var seal = spawn(owner, struck, RITUAL, struck.position(), Vec3.ZERO);
+                launch(owner, struck, RITUAL, struck.position(), Vec3.ZERO);
                 playSound(SoundEvents.GENERIC_EXPLODE, 2, 0.6F);
             }
             setPos(hit.getLocation()); finish(t);

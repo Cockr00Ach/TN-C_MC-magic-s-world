@@ -29,7 +29,9 @@ public final class InkCelestialDragonGameTests {
     @GameTest(batch="ink_dragonReallyFliesInOpenAir",template="ink_crane_empty",timeoutTicks=70)
     public static void dragonReallyFliesInOpenAir(GameTestHelper h){
         InkCombatTestIsolation.prepare(h);
-        var e=dragon(h);e.setPos(e.getX(),h.getLevel().getMaxBuildHeight()-85,e.getZ());e.setNoAi(false);Vec3 at=e.position();
+        var e=dragon(h);
+        double clearance=InkDragonFlightRules.bounds(Vec3.ZERO,0).maxY+7;
+        e.setPos(e.getX(),h.getLevel().getMaxBuildHeight()-clearance,e.getZ());e.setNoAi(false);Vec3 at=e.position();
         for(int x=-15;x<=15;x++)for(int z=-15;z<=15;z++)h.getLevel().getChunkAt(e.blockPosition().offset(x*16,0,z*16));
         h.runAtTickTime(50,()->{boolean moved=e.position().distanceTo(at)>2&&e.isNoGravity();String detail=" ticks="+e.tickCount+" from="+at+" to="+e.position()+" noAI="+e.isNoAi();e.discard();h.assertTrue(moved,"Airborne cruise must actually move without gravity"+detail);h.succeed();});
     }

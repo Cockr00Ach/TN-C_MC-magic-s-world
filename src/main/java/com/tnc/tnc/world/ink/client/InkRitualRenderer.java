@@ -23,6 +23,7 @@ public final class InkRitualRenderer extends EntityRenderer<InkRitualEntity> {
         seal(pose,buffers,age,e.mode()==InkRitualEntity.CRANE?5:10,fade);
     }
     static void seal(PoseStack pose,MultiBufferSource buffers,double age,double radius,float alpha){
+        new InkAttackLight(pose,buffers).orbit(new Vec3(0,.32,0),radius,age,alpha);
         pose.pushPose();try{
             pose.translate(0,.055,0);pose.mulPose(Axis.YP.rotationDegrees((float)(age*3.5)));
             var ink=buffers.getBuffer(RenderType.entityTranslucent(SEAL));

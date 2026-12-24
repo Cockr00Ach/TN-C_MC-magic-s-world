@@ -24,4 +24,13 @@ class InkDragonRenderBudgetTest {
             System.out.println("Dragon visible triangles restored="+near+", shadow triangles="+mesh.triangles(2));
         }
     }
+    @Test void shaderPackNarrowsExpensiveWindowWithoutRemovingSilhouette(){
+        assertEquals(0,InkDragonRenderBudget.lod("body",40,false,true));
+        assertEquals(1,InkDragonRenderBudget.lod("body",80,false,true));
+        assertEquals(2,InkDragonRenderBudget.lod("body",180,false,true));
+        assertTrue(InkDragonRenderBudget.filamentStep(80,true)>InkDragonRenderBudget.filamentStep(80,false));
+        assertEquals(16,InkDragonRenderBudget.wakeLimit(true));
+        assertEquals(2,InkDragonRenderBudget.compactLod("body",0,false));
+        assertEquals(2,InkDragonRenderBudget.compactLod("head",0,false));
+    }
 }

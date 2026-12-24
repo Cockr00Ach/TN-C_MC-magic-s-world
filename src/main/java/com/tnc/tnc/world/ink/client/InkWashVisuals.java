@@ -15,6 +15,7 @@ final class InkWashVisuals {
     private InkWashVisuals(){}
     private static int count(int full){var setting=Minecraft.getInstance().options.particles().get();return setting==ParticleStatus.MINIMAL?Math.max(4,full/3):setting==ParticleStatus.DECREASED?full*2/3:full;}
     static void gather(PoseStack pose,MultiBufferSource buffers,double age,Vec3 center,double radius,double reach){
+        new InkAttackLight(pose,buffers).orbit(center,radius*1.08,age,1);
         var out=buffers.getBuffer(RenderType.entityTranslucent(BRUSH));
         for(int i=0;i<count(18);i++){
             double phase=(age*.018+i*.61803398875)%1;
@@ -37,6 +38,7 @@ final class InkWashVisuals {
     static void burst(PoseStack pose,MultiBufferSource buffers,double age,double radius){
         if(age<0||age>=36)return;
         double t=age/36,spread=radius*(1-Math.pow(1-t,3));
+        new InkAttackLight(pose,buffers).orbit(new Vec3(0,.7,0),spread,age,1-t);
         wash(pose,buffers,age,(float)((1-t)*.75),spread);
         for(int i=0;i<count(24);i++){
             double a=i*2.399963,r=spread*(.35+(i%7)*.105);
