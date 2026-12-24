@@ -63,13 +63,13 @@ public final class InkRealmCommands {
                             tiger.moveTo(player.getX()+forward.x,player.getY()+1,player.getZ()+forward.z,player.getYRot()+180,0);
                             level.addFreshEntity(tiger);context.getSource().sendSuccess(()->Component.literal("玄墨翼虎已踏墨现身。"),true);return 1;
                         }))
-                        .then(Commands.literal("tiger_attack").then(Commands.argument("move",IntegerArgumentType.integer(1,4)).executes(context->{
+                        .then(Commands.literal("tiger_attack").then(Commands.argument("move",IntegerArgumentType.integer(1,5)).executes(context->{
                             var player=context.getSource().getPlayerOrException();var tiger=player.serverLevel().getEntitiesOfClass(
-                                    InkWingedTigerEntity.class,player.getBoundingBox().inflate(96),LivingEntity->LivingEntity.isAlive())
+                                    InkWingedTigerEntity.class,player.getBoundingBox().inflate(96),t->t.isAlive()&&!t.isDouble())
                                     .stream().min(java.util.Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
                             if(tiger==null){context.getSource().sendFailure(Component.literal("附近没有翼虎，请先用 /tnc ink tiger 召唤。"));return 0;}
                             if(!tiger.startInkAttack(IntegerArgumentType.getInteger(context,"move"),player)){
-                                context.getSource().sendFailure(Component.literal("翼虎正在出招，请稍后重试。"));return 0;}
+                                context.getSource().sendFailure(Component.literal("翼虎正在出招、分身尚在场或技能条件未满足。"));return 0;}
                             return 1;
                         })))
                         .then(Commands.literal("enter").executes(context -> {

@@ -82,7 +82,12 @@ public final class InkCelestialDragonEntity extends PathfinderMob {
     }
     @Override public void aiStep(){
         if(!level().isClientSide&&InkEncounter.introducing(this)){setDeltaMovement(Vec3.ZERO);return;}
-        super.aiStep();setNoGravity(true);setDeltaMovement(Vec3.ZERO);fallDistance=0;if(level().isClientSide)return;
+        super.aiStep();setNoGravity(true);setDeltaMovement(Vec3.ZERO);fallDistance=0;
+        if(level().isClientSide)return;
+        if(tickCount%3==0 && level() instanceof ServerLevel sl){
+            sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SQUID_INK,getX(),getY()+getBbHeight()*.42,getZ(),6,getBbWidth()*.32,getBbHeight()*.28,getBbWidth()*.32,.018);
+            if(inkMove()!=0) sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE,getX(),getY()+getBbHeight()*.7,getZ(),3,.45,.35,.45,.012);
+        }
         bar.setName(getDisplayName());bar.setProgress(getHealth()/getMaxHealth());if(!isAlive()){if(inkMove()!=0)stopAttack();return;}
         if(isGroundedForObservation()){
             if(inkMove()!=0)stopAttack();setTarget(null);placeOnGround();return;
@@ -262,11 +267,18 @@ public final class InkCelestialDragonEntity extends PathfinderMob {
     @Override public void readAdditionalSaveData(CompoundTag tag){super.readAdditionalSaveData(tag);boolean legacy=tag.getInt("InkMotionVersion")<2;entityData.set(GROUNDED,!legacy&&tag.getBoolean("InkGroundObservation"));if(legacy)setNoAi(false);groundPlaced=false;if(tag.contains("InkFlightHome")){var p=tag.getCompound("InkFlightHome");home=new Vec3(p.getDouble("x"),p.getDouble("y"),p.getDouble("z"));}setNoGravity(true);}
     @Override public boolean isPushable(){return false;}
     @Override protected void doPush(Entity e){}
+    /** Modestly widen the normal pick box without indexing one entity into dozens of chunks. */
+    @Override public float getPickRadius(){return 8F;}
     @Override public boolean removeWhenFarAway(double distance){return false;}
     @Override public void startSeenByPlayer(ServerPlayer p){super.startSeenByPlayer(p);bar.addPlayer(p);}
     @Override public void stopSeenByPlayer(ServerPlayer p){bar.removePlayer(p);super.stopSeenByPlayer(p);}
     @Override public void die(DamageSource source){stopAttack();bar.removeAllPlayers();super.die(source);}
     @Override public void remove(RemovalReason reason){InkRestraints.release(this);bar.removeAllPlayers();super.remove(reason);}
-    @Override public AABB getBoundingBoxForCulling(){AABB own=(isGroundedForObservation()?InkDragonFlightRules.restingBounds(position(),getYRot()):InkDragonFlightRules.bounds(position(),getYRot())).inflate(3);return inkMove()==0?own:own.inflate(220*SCALE);}
+    @Override public AABB getBoundingBoxForCulling(){
+        if(isGroundedForObservation())return InkDragonFlightRules.restingBounds(position(),getYRot()).inflate(3);
+        // A curved tail can leave the rest-pose box; this is cosmetic, not the combat hitbox.
+        return (isGroundedForObservation()?InkDragonFlightRules.restingBounds(position(),getYRot()):InkDragonFlightRules.bounds(position(),getYRot()))
+                .inflate(72*SCALE,inkMove()==0?18*SCALE:96*SCALE,72*SCALE);
+    }
     @Override public boolean shouldRenderAtSqrDistance(double d){return d<512*512;}
 }

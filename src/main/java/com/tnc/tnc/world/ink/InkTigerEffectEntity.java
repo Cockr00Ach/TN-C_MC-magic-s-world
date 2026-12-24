@@ -33,6 +33,14 @@ public final class InkTigerEffectEntity extends Entity implements GeoEntity {
     private int finishedAt;
     public InkTigerEffectEntity(EntityType<? extends InkTigerEffectEntity> type,Level level){super(type,level);noPhysics=true;setNoGravity(true);}
     public static InkTigerEffectEntity spawn(InkWingedTigerEntity owner,LivingEntity target,int mode,Vec3 at){
+        return launch(owner,target,mode,at);
+    }
+    static InkTigerEffectEntity echo(InkCelestialDragonEntity dragon,LivingEntity target,Vec3 at){
+        var e=launch(dragon,target,GHOST,at);
+        if(e!=null){e.entityData.set(RELEASE,42);e.entityData.set(FOLLOW,false);}
+        return e;
+    }
+    private static InkTigerEffectEntity launch(LivingEntity owner,LivingEntity target,int mode,Vec3 at){
         var e=InkBossRegistration.INK_TIGER_EFFECT.create(owner.level());if(e==null)return null;
         e.ownerId=owner.getUUID();e.targetId=target==null?null:target.getUUID();
         e.entityData.set(MODE,mode);e.entityData.set(START,owner.level().getGameTime());
@@ -50,7 +58,11 @@ public final class InkTigerEffectEntity extends Entity implements GeoEntity {
     public Deque<Vec3> trail(){return trail;}
     public boolean ownedBy(Entity owner){return owner.getUUID().equals(ownerId);}
     @Override protected void defineSynchedData(){entityData.define(MODE,SHOT);entityData.define(START,0L);entityData.define(DONE,false);entityData.define(RELEASE,22);entityData.define(FOLLOW,true);}
-    private InkWingedTigerEntity owner(){var e=ownerId==null?null:((ServerLevel)level()).getEntity(ownerId);return e instanceof InkWingedTigerEntity t?t:null;}
+    private LivingEntity owner(){
+        var e=ownerId==null?null:((ServerLevel)level()).getEntity(ownerId);
+        if(mode()==GHOST&&e instanceof InkCelestialDragonEntity dragon)return dragon;
+        return e instanceof InkWingedTigerEntity t?t:null;
+    }
     public static boolean hostile(LivingEntity owner,Entity e){return e instanceof LivingEntity l&&l.isAlive()&&e!=owner&&!owner.isAlliedTo(e)&&!e.isSpectator()&&!(e instanceof Player p&&p.isCreative());}
     private boolean visible(Vec3 from,Vec3 to){return level().clip(new ClipContext(from,to,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,this)).getType()==HitResult.Type.MISS;}
     @Override public void tick(){
@@ -67,7 +79,7 @@ public final class InkTigerEffectEntity extends Entity implements GeoEntity {
         }
         if(mode()==BALL){
             if(t==InkCraneAttackRules.BALL_EXPLODE){hurtArea(owner,position().add(0,2,0),9,38);playSound(SoundEvents.GENERIC_EXPLODE,3,.5F);}
-            if(t>=32&&t<100)pullBall(owner,t);
+            if(t>=32&&t<100&&owner instanceof InkWingedTigerEntity tiger)pullBall(tiger,t);
             if(t>=220)discard();return;
         }
         var target=targetId==null?null:((ServerLevel)level()).getEntity(targetId);
@@ -91,7 +103,7 @@ public final class InkTigerEffectEntity extends Entity implements GeoEntity {
         if(hit!=null){
             setPos(hit.getLocation());
             if(mode()==SHOT){hit.getEntity().hurt(damageSources().mobAttack(owner),8);anchorBall();}
-            else{hurtArea(owner,position(),6,30);entityData.set(DONE,true);finishedAt=t;setDeltaMovement(Vec3.ZERO);}
+            else{hurtArea(owner,position(),6,owner instanceof InkCelestialDragonEntity?14:30);entityData.set(DONE,true);finishedAt=t;setDeltaMovement(Vec3.ZERO);}
         }else if(block.getType()!=HitResult.Type.MISS){
             setPos(end);if(mode()==SHOT)anchorBall();else{entityData.set(DONE,true);finishedAt=t;setDeltaMovement(Vec3.ZERO);}
         }else setPos(end);
@@ -102,7 +114,7 @@ public final class InkTigerEffectEntity extends Entity implements GeoEntity {
         while(ground.getY()>limit&&level().getBlockState(ground.below()).getCollisionShape(level(),ground.below()).isEmpty())ground=ground.below();
         setPos(getX(),ground.getY()+.05,getZ());setDeltaMovement(Vec3.ZERO);entityData.set(MODE,BALL);entityData.set(START,level().getGameTime());
     }
-    public void hurtArea(InkWingedTigerEntity owner,Vec3 center,double radius,float damage){
+    public void hurtArea(LivingEntity owner,Vec3 center,double radius,float damage){
         for(var e:level().getEntitiesOfClass(LivingEntity.class,new AABB(center,center).inflate(radius),v->hostile(owner,v)))
             if(e.getBoundingBox().getCenter().distanceToSqr(center)<=radius*radius&&visible(center,e.getEyePosition()))e.hurt(damageSources().mobAttack(owner),damage);
     }

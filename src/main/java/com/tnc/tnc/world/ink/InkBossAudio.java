@@ -42,7 +42,7 @@ public final class InkBossAudio {
             int phase=0;
             if(player.isAlive()){
                 if(trial!=null&&trial.phase()>0&&trial.musicContains(player.position()))phase=trial.musicPhase();
-                if(phase==0){
+                else {
                     var boss=level.getEntitiesOfClass(Mob.class,player.getBoundingBox().inflate(160),e->e.isAlive()&&phaseOf(e)>0)
                             .stream().min(java.util.Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
                     if(boss!=null)phase=phaseOf(boss);
