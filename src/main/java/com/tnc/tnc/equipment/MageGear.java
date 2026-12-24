@@ -53,7 +53,7 @@ public final class MageGear {
     public static int mana(LivingEntity p){return value(p,true);}
     public static int regen(LivingEntity p){return value(p,false);}
     private static int value(LivingEntity p,boolean mana){int n=0;for(var s:List.of(EquipmentSlot.CHEST,EquipmentSlot.HEAD)){var d=worn(p,s);if(d!=null)n+=mana?d.mana:d.regen;}return n;}
-    public static int spellCost(LivingEntity p,int base){var d=worn(p,EquipmentSlot.HEAD);return d!=null&&d.divine&&base>0?Math.max(1,(int)Math.ceil(base*.92)):base;}
+    public static int spellCost(LivingEntity p,int base){base=com.tnc.tnc.titles.TitleCombat.cost(p,base);var d=worn(p,EquipmentSlot.HEAD);return d!=null&&d.divine&&base>0?Math.max(1,(int)Math.ceil(base*.92)):base;}
     public static ItemStack stack(Design d){return new ItemStack(ITEMS.get(d.id).get());}
     public static final class RelicItem extends Item {
         private final String name;RelicItem(String name){super(new Properties().stacksTo(1).rarity(Rarity.EPIC));this.name=name;}

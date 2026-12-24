@@ -190,7 +190,7 @@ public final class FreeMagicServer {
             return;
         }
         var data = MagicStone.getOrNull(player);
-        if (data == null || data.getMana() < charge.cost()) {
+        if (data == null || data.getMana() < com.tnc.tnc.titles.TitleCombat.cost(player,charge.cost())) {
             reject(session, "魔力不足，水形未能凝聚。");
             return;
         }
@@ -297,11 +297,12 @@ public final class FreeMagicServer {
             return false;
         }
         var data = MagicStone.getOrNull(player);
-        if (data == null || !data.spendMana(charge.cost())) {
+        if (data == null || !data.spendMana(com.tnc.tnc.titles.TitleCombat.cost(player,charge.cost()))) {
             error(player, "魔力不足，水形未能凝聚。");
             return false;
         }
 
+        com.tnc.tnc.titles.TitleCombat.cast(player,data.getMana()+com.tnc.tnc.titles.TitleCombat.cost(player,charge.cost()),data.getMana(),data.getMaxMana());
         MagicStoneNetwork.syncTo(player);
         for (int index = 0; index < charge.count(); index++) {
             if (intent.shape().stationary()) {
@@ -312,7 +313,7 @@ public final class FreeMagicServer {
             }
         }
         if (charge.remainingWaves() <= 1) return false;
-        if (data.getMana() < charge.cost()) {
+        if (data.getMana() < com.tnc.tnc.titles.TitleCombat.cost(player,charge.cost())) {
             error(player, "魔力不足，后续水形未能凝聚。");
             return false;
         }
