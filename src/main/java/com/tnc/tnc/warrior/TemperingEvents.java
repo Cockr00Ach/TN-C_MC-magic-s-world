@@ -13,6 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.SwordItem;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -65,9 +66,14 @@ public final class TemperingEvents {
         if(gained==0)return 0;
         sync(player);
         player.displayClientMessage(Component.literal("磨砺 +" + gained + " · " + summary(next,data.cap(player.getUUID()))), true);
-        if(TemperingRules.rank(next)>TemperingRules.rank(old))
+        if(TemperingRules.rank(next)>TemperingRules.rank(old)) {
+            int tier=TemperingRules.rank(next);
+            float[] rgb=tier>=4?new float[]{0.95f,0.75f,0.20f}:tier==3?new float[]{0.45f,0.85f,1.0f}:tier==2?new float[]{0.55f,1.0f,0.55f}:new float[]{0.75f,0.75f,0.85f};
+            player.serverLevel().sendParticles(new DustParticleOptions(new org.joml.Vector3f(rgb),1.4f),player.getX(),player.getY()+1.0,player.getZ(),tier>=4?36:tier>=3?28:20,.65,.9,.65,.08);
             player.sendSystemMessage(Component.literal("修习精进 · "+TemperingRules.rankName(next)+"：额外减伤 "+String.format(Locale.ROOT,"%.1f%%",TemperingRules.reduction(next)*100)));
-        if(next==data.cap(player.getUUID()))player.sendSystemMessage(Component.literal("已达到当前战士天赋的磨砺上限。"));
+        }
+        if(next==data.stageCap(player.getUUID()) && data.ascension(player.getUUID()) < 4) player.sendSystemMessage(Component.literal("已达到阶段磨砺上限。请打开 Whispering Quests，完成升阶任务后继续磨砺。"));
+        else if(next==data.cap(player.getUUID()))player.sendSystemMessage(Component.literal("已达到当前战士天赋的磨砺上限。"));
         return gained;
     }
     @SubscribeEvent(priority = EventPriority.LOW)
@@ -96,7 +102,7 @@ public final class TemperingEvents {
         var tag = event.getEntity().getPersistentData();
         if (tag.getBoolean("tncTemperingRewarded")) return;
         tag.putBoolean("tncTemperingRewarded", true);
-        award(player, TemperingRules.killReward(event.getEntity().getMaxHealth()));
+        award(player, TemperingRules.killReward(event.getEntity().getMaxHealth(), data.points(player.getUUID())));
     }
     public static String summary(int points) {
         return summary(points,TemperingRules.MAX_POINTS);
@@ -175,7 +181,7 @@ public final class TemperingEvents {
                 .then(Commands.argument("points", IntegerArgumentType.integer(0, TemperingRules.MAX_POINTS)).executes(ctx -> {
                     var p = ctx.getSource().getPlayerOrException(); int value = IntegerArgumentType.getInteger(ctx, "points");
                     var data=TemperingData.get(p.server);
-                    if (!data.enrolled(p.getUUID()) || value > data.cap(p.getUUID())) {
+                    if (!data.enrolled(p.getUUID()) || value > data.stageCap(p.getUUID())) {
                         ctx.getSource().sendFailure(Component.literal("磨砺不能超过当前战士天赋上限："+data.cap(p.getUUID())));return 0;
                     }
                     data.set(p.getUUID(), value); sync(p);
@@ -222,3 +228,4 @@ public final class TemperingEvents {
         return done;
     }
 }
+

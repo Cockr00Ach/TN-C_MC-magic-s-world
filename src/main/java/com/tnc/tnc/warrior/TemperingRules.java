@@ -25,4 +25,11 @@ public final class TemperingRules {
         if (!Float.isFinite(maxHealth) || maxHealth <= 0) return 0;
         return Math.max(2, Math.min(20, (int)(maxHealth / 10)));
     }
+    /** Long-cycle balance. Routine enemies fade as the warrior advances. */
+    public static int killReward(float maxHealth, int points) {
+        int base=killReward(maxHealth);
+        return switch(rank(points)) { case 0 -> base; case 1 -> Math.max(1,base*3/5);
+            case 2 -> Math.max(1,base/5); case 3 -> base>=10 ? Math.max(1,base*3/5) : 0;
+            default -> base>=10 ? base : 0; };
+    }
 }
