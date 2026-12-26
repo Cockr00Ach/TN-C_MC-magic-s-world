@@ -7,6 +7,7 @@ import com.tnc.tnc.magic.TNEffects;
 import com.tnc.tnc.magic.TNMagicCircleEntity;
 import com.tnc.tnc.magic.TNOrbEntities;
 import com.tnc.tnc.magic.TNNightGripEntity;
+import com.tnc.tnc.magic.fire.FireHeat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -86,6 +87,8 @@ public final class DomainService {
 
     /** 玩家 → 下一次可以出手的 tick ✓。 */
     private static final Map<UUID, Long> NEXT = new HashMap<>();
+    /** 光领域给队友的“一次免伤”护符：被伤害事件消费，而不是永久无敌。 */
+    private static final Map<UUID, Integer> LIGHT_GUARD = new HashMap<>();
     public static void cancelPending(UUID owner) { PENDING.remove(owner); NEXT.remove(owner); }
 
     /** 一次预警中的打击。 */
@@ -252,12 +255,15 @@ public final class DomainService {
         Vec3 center = player.position();
         double radius = DomainSpells.AURA_RADIUS;
 
-        // ① 地面上滚一圈本系粒子（16 颗，不用实体，便宜 ✓）
-        for (int i = 0; i < 16; i++) {
-            double angle = i * (Math.PI * 2.0D / 16.0D) + level.getGameTime() * 0.02D;
-            level.sendParticles(auraParticle(element),
-                    center.x + Math.cos(angle) * radius, center.y + 0.15D,
-                    center.z + Math.sin(angle) * radius, 1, 0.0D, 0.02D, 0.0D, 0.0D);
+        // ① 双层地面环：让“范围”一眼可见；固定点数，不创建实体。
+        int ring = 24;
+        for (int i = 0; i < ring; i++) {
+            double angle = i * (Math.PI * 2.0D / ring) + level.getGameTime() * 0.018D;
+            double c = Math.cos(angle), s = Math.sin(angle);
+            level.sendParticles(auraParticle(element), center.x + c * radius, center.y + 0.12D,
+                    center.z + s * radius, 1, 0.0D, 0.015D, 0.0D, 0.0D);
+            level.sendParticles(auraParticle(element), center.x + c * radius * .72D, center.y + 0.10D,
+                    center.z + s * radius * .72D, 1, 0.0D, 0.01D, 0.0D, 0.0D);
         }
 
         // ② 敌人：掉血 + 每两秒染一次本系状态 ✓
@@ -267,7 +273,13 @@ public final class DomainService {
             auraFlavour(player, domain, target, second);
         }
 
-        // ③ 光领域：站在领域里的玩家（含自己）持续回血 ✓
+        // ③ 领域的“队友侧”效果。只在脉冲时刷新，避免每 tick 堆叠状态和网络包。
+        List<Player> allies = allies(player, center, radius);
+        for (Player ally : allies) {
+            allyFlavour(player, ally, domain, allies.size(), second);
+        }
+
+        // ④ 光领域：站在领域里的玩家（含自己）持续回血 ✓
         if (element == Element.LIGHT) {
             if (player instanceof com.tnc.tnc.dungeon.mirror.MirrorSpellHand) {
                 player.heal(DomainSpells.AURA_HEAL);
@@ -289,11 +301,19 @@ public final class DomainService {
         switch (domain.element()) {
             case LIGHTNING -> {
                 if (second) {                                    // 麻一下 ✓
-                    target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,
-                            12, 0, false, true, true));
+                    target.addEffect(new MobEffectInstance(TNEffects.STATIC_CHARGE.get(),
+                            140, 0, false, false, true));
                 }
             }
-            case FIRE -> target.setSecondsOnFire(1);             // 一直烧着 ✓
+            case FIRE -> {
+                target.setSecondsOnFire(1);
+                // 领域不是大火墙，而是脚下短促的烙印；同时快速累积燃点。
+                if (second) {
+                    circle(owner.serverLevel(), ground(owner.serverLevel(), target.position()),
+                            1.15D, 24, DomainSpells.of(Element.FIRE).style());
+                    FireHeat.add(target, owner, 5.0F);
+                }
+            }
             case WATER -> {
                 if (second) {                                    // 潮湿 ✓
                     target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,
@@ -325,6 +345,78 @@ public final class DomainService {
                     target.addEffect(new MobEffectInstance(MobEffects.GLOWING,
                             40, 0, false, false, false));
                 }
+            }
+        }
+    }
+
+    /** 领域给队友的轻量增益；每秒刷新一次，效果会自然覆盖而不会无限叠层。 */
+    private static void allyFlavour(ServerPlayer owner, Player ally,
+                                    DomainSpells.Domain domain, int count, boolean second) {
+        if (ally.isSpectator()) return;
+        switch (domain.element()) {
+            case WATER -> {
+                ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 30, 0, false, false, true));
+                if (second) {
+                    double t = ally.level().getGameTime() * .12D;
+                    for (int i = 0; i < 3; i++) {
+                        double a = t + i * Math.PI * 2D / 3D;
+                    owner.serverLevel().sendParticles(ParticleTypes.SPLASH,
+                                ally.getX() + Math.cos(a) * .55D, ally.getY() + .18D,
+                                ally.getZ() + Math.sin(a) * .55D, 1, 0, .02D, 0, .01D);
+                    }
+                    owner.serverLevel().sendParticles(ParticleTypes.BUBBLE, ally.getX(), ally.getY() + .7D,
+                            ally.getZ(), 3, .28D, .18D, .28D, .01D);
+                }
+            }
+            case WIND -> {
+                ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 30, 0, false, false, true));
+                ally.addEffect(new MobEffectInstance(MobEffects.JUMP, 30, 1, false, false, true));
+                ally.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 35, 0, false, false, true));
+                if (second) owner.serverLevel().sendParticles(ParticleTypes.CLOUD, ally.getX(), ally.getY() + .65D,
+                        ally.getZ(), 7, .45D, .18D, .45D, .045D);
+            }
+            case LIGHT -> {
+                // 清掉一个负面效果，表现为“免疫一个负面效果”，而不是粗暴清空全部状态。
+                if (second) {
+                    ally.getActiveEffects().stream()
+                            .filter(e -> !e.getEffect().isBeneficial())
+                            .findFirst().ifPresent(e -> ally.removeEffect(e.getEffect()));
+                    LIGHT_GUARD.putIfAbsent(ally.getUUID(), 1);
+                    owner.serverLevel().sendParticles(ParticleTypes.END_ROD, ally.getX(), ally.getY() + 1.0D,
+                            ally.getZ(), 5, .25D, .45D, .25D, .01D);
+                    owner.serverLevel().sendParticles(ParticleTypes.GLOW, ally.getX(), ally.getY() + .9D,
+                            ally.getZ(), 2, .18D, .25D, .18D, .01D);
+                }
+            }
+            case EARTH -> {
+                float allyShield = Math.min(8.0F, ally.getAbsorptionAmount() + 1.5F);
+                ally.setAbsorptionAmount(allyShield);
+                if (ally == owner) {
+                    // 队友越多，领域本人的岩盾越厚；上限避免无限增长。
+                    float casterShield = Math.min(24.0F, ally.getAbsorptionAmount() + Math.max(1, count) * .75F);
+                    ally.setAbsorptionAmount(casterShield);
+                }
+                if (second) {
+                    owner.serverLevel().sendParticles(ParticleTypes.CRIT, ally.getX(), ally.getY() + .35D,
+                            ally.getZ(), 5, .35D, .22D, .35D, .025D);
+                    owner.serverLevel().sendParticles(ParticleTypes.POOF, ally.getX(), ally.getY() + .9D,
+                            ally.getZ(), 2, .22D, .35D, .22D, .01D);
+                }
+            }
+            case LIGHTNING -> {
+                if (second) owner.serverLevel().sendParticles(ParticleTypes.ELECTRIC_SPARK, ally.getX(), ally.getY() + 1.0D,
+                        ally.getZ(), 6, .32D, .5D, .32D, .08D);
+            }
+            case DARK -> {
+                if (ally != owner) {
+                    ally.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 30, 0, false, true, true));
+                }
+                if (second) owner.serverLevel().sendParticles(ParticleTypes.SCULK_SOUL, ally.getX(), ally.getY() + .8D,
+                        ally.getZ(), 4, .3D, .45D, .3D, .01D);
+            }
+            case FIRE -> {
+                if (second) owner.serverLevel().sendParticles(ParticleTypes.FLAME, ally.getX(), ally.getY() + .15D,
+                        ally.getZ(), 5, .3D, .08D, .3D, .015D);
             }
         }
     }
@@ -559,12 +651,33 @@ public final class DomainService {
         return owner.serverLevel().getEntitiesOfClass(LivingEntity.class, box,t->hittable(owner,t));
     }
 
+    /** 领域内的队友（包含施法者），用同一平面范围，避免队友站在高台上吃不到 buff。 */
+    private static List<Player> allies(ServerPlayer owner, Vec3 center, double radius) {
+        AABB box = new AABB(center.x - radius, center.y - 2.0D, center.z - radius,
+                center.x + radius, center.y + 4.0D, center.z + radius);
+        return owner.serverLevel().getEntitiesOfClass(Player.class, box,
+                p -> p.isAlive() && !p.isSpectator() && (p == owner || p.isAlliedTo(owner)));
+    }
+
     // ------------------------------------------------------------------
     //  战士附伤 ＋ 记住"谁在被玩家/队友打"
     // ------------------------------------------------------------------
 
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onHurt(LivingHurtEvent event) {
+        if (event.getEntity() instanceof ServerPlayer shielded && LIGHT_GUARD.getOrDefault(shielded.getUUID(), 0) > 0) {
+            int left = LIGHT_GUARD.getOrDefault(shielded.getUUID(), 0) - 1;
+            if (left <= 0) LIGHT_GUARD.remove(shielded.getUUID());
+            else LIGHT_GUARD.put(shielded.getUUID(), left);
+            event.setCanceled(true);
+            if (shielded.level() instanceof ServerLevel level) {
+                level.sendParticles(ParticleTypes.END_ROD, shielded.getX(), shielded.getY() + 1.0D,
+                        shielded.getZ(), 12, .35D, .55D, .35D, .04D);
+                level.playSound(null, shielded.blockPosition(), SoundEvents.AMETHYST_BLOCK_BREAK,
+                        SoundSource.PLAYERS, .5F, 1.6F);
+            }
+            return;
+        }
         if (event.isCanceled() || !(event.getSource().getDirectEntity() instanceof ServerPlayer player)
                 || event.getEntity().level().isClientSide()) {
             return;
@@ -783,6 +896,7 @@ public final class DomainService {
     public static void forget(UUID uuid) {
         PENDING.remove(uuid);
         NEXT.remove(uuid);
+        LIGHT_GUARD.remove(uuid);
     }
 
     /** 调试用：现在记着多少个"刚被打过"的目标。 */

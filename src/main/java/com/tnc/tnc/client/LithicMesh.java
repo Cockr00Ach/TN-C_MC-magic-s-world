@@ -146,17 +146,62 @@ final class LithicMesh {
         Vec3 mid=new Vec3(x,y,z+.15-.18*abs(x));
         for(int i=0;i<6;i++)solid(prev[i],mid,prev[(i+1)%6],prev[(i+1)%6],palette[min(palette.length-1,new int[]{4,2,1,2,3,4}[i])]);
     }
+    // Soul-like palette.  The core is deliberately restrained so the shield reads as
+    // a heavy relic instead of a bright gold toy.
+    static final int[] BASALT={0x090b12,0x141821,0x222936,0x343846,0x4b4a53};
+    static final int[] AMBER={0x3c2118,0x704022,0xa66a32,0xc38d4c,0xe6c078};
     void shield(){
-        plate(0,0,0,.355,.68,0,SLATE,3);
-        for(int sign:new int[]{-1,1}){
-            plate(sign*.255,.066,.032,.16,.49,.23*sign,SHALE,sign);
-            if(rank>=2)plate(sign*.21,.28,.108,.116,.33,.4*sign,SLATE,4);
-            if(rank>=3)plate(sign*.14,-.18,.119,.083,.32,.34*sign,SHALE,8);
-            if(rank>=4)plate(sign*.36,.24,.077,.064,.32,.17*sign,JADE,6);
-            if(rank>=5)plate(sign*.105,.46,.16,.078,.33,.26*sign,SHALE,2);
+        // A battered kite shield: deep rim, recessed boss and a broken mineral vein.
+        plate(0,0,0,.50,.82,.045,BASALT,3);
+        plate(0,.02,.12,.365,.63,.12,BASALT,1);
+        plate(.025,.09,.205,.19,.39,.16,AMBER,2);
+        plate(-.01,.10,.235,.11,.24,.16,new int[]{0x211720,0x49302a,0x775438,0xa37a48,0xd0a866},4);
+        for(int s:new int[]{-1,1}){
+            plate(s*.34,.12,.19,.18,.45,s*.31,BASALT,5+s);
+            plate(s*.245,-.31,.205,.17,.37,s*.46,BASALT,7+s);
+            plate(s*.365,.43,.115,.09,.35,s*.52,AMBER,9+s);
+            if(rank>=2)plate(s*.46,.18,.09,.075,.24,s*.62,BASALT,8+s);
+            if(rank>=4)plate(s*.37,-.10,.239,.055,.22,s*.37,AMBER,3+s);
         }
-        plate(0,.025,.155,.16,.32,0,SHALE,0);
-        plate(0,.025,.261,.086,.208,0,JADE,7);
+        plate(-.12,.44,.22,.30,.29,.48,BASALT,2);
+        plate(.18,.34,.25,.16,.18,.63,BASALT,4);
+        plate(-.06,-.58,.144,.14,.22,-.18,BASALT,3);
+        plate(.012,.015,.31,.072,.18+.024*sin(t*.19),.24,AMBER,7);
+        if(rank>=3)plate(-.26,.60,.155,.10,.36,.48,BASALT,8);
+        // Hairline cracks are kept narrow and asymmetrical, like chipped relic metal.
+        crack(-.06,.28,.18,.02,.018,0xc08b4d);
+        crack(.18,.02,.30,-.28,.014,0x775034);
+        crack(-.13,-.06,-.27,-.34,.014,0x9c6b3c);
+        crack(.02,.29,-.10,.54,.012,0x5b3d2c);
+    }
+    void sovereign(){
+        // The armor is a relic cuirass, not a symmetric block.  Shoulder fragments
+        // sit at different elevations and the core is recessed behind a black collar.
+        plate(0,4.7,0,2.9,3.65,0,BASALT,4);
+        plate(-.34,4.82,.78,1.18,2.54,-.08,BASALT,2);
+        plate(.40,4.66,.84,1.05,2.28,.11,BASALT,3);
+        for(int s:new int[]{-1,1}){
+            for(int i=0;i<3;i++){
+                plate(s*(1.28-.29*i),5.78-.99*i,.75,1.13,.96,s*.76,BASALT,i+1);
+                plate(s*(1.31-.29*i),5.19-.99*i,.83,.72,.20,s*1.36,AMBER,i);
+                plate(s*(3.18+.21*i),6.58-.56*i,.13,1.20,.96,s*.48,BASALT,4+i);
+                plate(s*(.90+i*.47),8.18-.2*i,.1,.30,1.72-.28*i,s*.46,i==1?AMBER:BASALT,i);
+            }
+            plate(s*3.62,3.80,.46,.94,1.82,-s*.26,BASALT,2);
+            plate(s*.49,7.46,1.28,.39,.14,s*1.32,AMBER,2);
+            plate(s*.71,7.13,1.31,.27,.67,s*.51,BASALT,5);
+        }
+        plate(0,7.60,.92,1.20,1.56,0,BASALT,3);
+        plate(0,7.98,1.38,.29,.92,0,new int[]{0x11131a,0x252936,0x3d3b44,0x57505a,0x796f73},3);
+        plate(0,5.30,1.22,.70,1.36,0,AMBER,1);
+        plate(0,5.30,1.43,.35,.83+.1*sin(t*.17),0,BASALT,2);
+        crack(-1.8,4.25, -.62,5.05,.028,0xa77643);
+        crack(.44,4.90,1.74,5.66,.021,0x7b5637);
+        crack(-.2,6.10,.42,7.04,.018,0xc28d4d);
+    }
+    private void crack(double x1,double y1,double x2,double y2,double width,int color){
+        Vec3 a=new Vec3(x1,y1,.46),b=new Vec3(x2,y2,.46),d=b.subtract(a).normalize(),n=new Vec3(-d.y*width,d.x*width,0);
+        solid(a.add(n),b.add(n),b.subtract(n),a.subtract(n),color);
     }
     static Vec3 seam(int i){
         return new Vec3(com.tnc.tnc.magic.FaultRules.offset(i),0,i*1.55);
