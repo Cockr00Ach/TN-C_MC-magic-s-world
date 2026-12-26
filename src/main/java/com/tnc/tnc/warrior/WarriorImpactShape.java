@@ -38,6 +38,83 @@ public final class WarriorImpactShape {
         }
         return out;
     }
+    /**
+     * Weapon-aware contact mesh. The original five impact kinds remain the fallback for
+     * old packets and non-weapon feedback. Newer hit packets carry a compact weapon
+     * pattern in the colour's unused high byte, which only changes the silhouette.
+     */
+    public static List<Quad> build(int kind,float t,int color,int seed,boolean metal,
+                                   WarriorWaveStyle.Pattern pattern){
+        if(pattern==null || (kind!=0 && kind!=3)) return build(kind,t,color,seed,metal);
+        var out=new ArrayList<>(contact(kind==3,t,color,seed,metal));
+        if(!Float.isFinite(t)||t<0||t>=1)return out;
+        float fade=(1-t)*(1-t);
+        int bright=WarriorTrailAppearance.mix(color,0xffffff,.74);
+        double scale=(kind==3?.94:.66)*(1+.35*t)*(1+.045*pattern.variant());
+        switch(pattern.style()){
+            case SWORD -> {
+                // A narrow vertical cut with two star points.
+                slash(out,0,scale,bright,fade,.035);
+                slash(out,Math.PI/2,scale*.56,color,fade*.74f,.022);
+            }
+            case SABRE -> {
+                // A curved blade lands on a slightly canted, offset cut.
+                slash(out,.11+.035*pattern.variant(),scale*1.05,bright,fade,.039);
+                slash(out,Math.PI/2+.18,scale*.48,color,fade*.66f,.018);
+            }
+            case GREAT -> {
+                // Heavy weapons leave a broad, low split in the contact plane.
+                slash(out,0,scale*1.28,bright,fade,.075);
+                slash(out,.16,scale*.68,color,fade*.72f,.033);
+            }
+            case GUANDAO -> {
+                // The guandao bites on a broad diagonal and returns with a short hook.
+                slash(out,-.24,scale*1.34,bright,fade,.068);
+                slash(out,.48,scale*.73,color,fade*.63f,.028);
+            }
+            case HAMMER -> {
+                ring(out,scale*.72,.075,bright,fade,10);
+                ring(out,scale*.38,.043,color,fade*.72f,8);
+            }
+            case SPEAR -> {
+                slash(out,Math.PI/2,scale*1.42,bright,fade,.028);
+                slash(out,Math.PI/2+.38,scale*.62,color,fade*.65f,.018);
+            }
+            case HALBERD -> {
+                slash(out,Math.PI/2-.22,scale*1.20,bright,fade,.048);
+                slash(out,-.43,scale*.83,color,fade*.66f,.027);
+            }
+            case SCYTHE -> {
+                crescent(out,scale,bright,fade,1);
+                crescent(out,scale*.72,color,fade*.68f,-1);
+            }
+            case BOW -> {
+                for(int i=-1;i<=1;i++) feather(out,i*.24,scale*(.72+Math.abs(i)*.12),bright,fade);
+            }
+        }
+        return out;
+    }
+    private static void slash(List<Quad> out,double angle,double length,int color,float alpha,double width){
+        var axis=radial(angle,1);var side=radial(angle+Math.PI/2,width);
+        var base=axis.scale(-length*.24);var tip=axis.scale(length);
+        out.add(new Quad(base.add(side),tip.add(side.scale(.25)),tip.subtract(side.scale(.25)),base.subtract(side),color,alpha));
+    }
+    private static void crescent(List<Quad> out,double radius,int color,float alpha,int sign){
+        int segments=7; Vec3 prev=null;
+        for(int i=0;i<=segments;i++){
+            double u=(double)i/segments, a=Math.PI*(.18+.64*u), r=radius*(.42+.58*Math.sin(Math.PI*u));
+            Vec3 p=radial(sign*a,r).add(new Vec3(0,.09*Math.sin(Math.PI*u),0));
+            if(prev!=null){var axis=p.subtract(prev);var side=new Vec3(-axis.y,axis.x,0).normalize().scale(.034*(1-u));
+                out.add(new Quad(prev.add(side),p.add(side),p.subtract(side),prev.subtract(side),color,alpha));}
+            prev=p;
+        }
+    }
+    private static void feather(List<Quad> out,double offset,double length,int color,float alpha){
+        var a=new Vec3(offset,-.04,0);
+        var b=new Vec3(offset+length*.72,length,0);
+        var c=new Vec3(offset+length*.98,length*.72,0);
+        out.add(new Quad(a,b,c,a,color,alpha));
+    }
     // Seeded, asymmetric slivers in a surface-local frame. No camera-facing star or ring.
     private static List<Quad> contact(boolean heavy,float t,int color,int seed,boolean metal){
         var out=new ArrayList<Quad>();var random=new Random(seed);

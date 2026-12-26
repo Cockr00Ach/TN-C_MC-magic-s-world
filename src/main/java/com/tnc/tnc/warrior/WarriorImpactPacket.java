@@ -30,6 +30,16 @@ public record WarriorImpactPacket(ResourceLocation dimension, Vec3 at, int kind,
             (float)Math.min(128,Math.max(target.getBbHeight(),target.getBbWidth())),normal,p.getRandom().nextInt(),target.getArmorValue()>0);
         com.tnc.tnc.network.MagicStoneNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(()->p),packet);
     }
+    static void recall(ServerPlayer p,Vec3 at,WarriorLineMotifs.Motif motif){
+        var packet=new WarriorImpactPacket(p.level().dimension().location(),at,4,SpiritMotion.light(motif),
+                p.level().getGameTime(),p.getId(),0,p.getLookAngle(),0,false);
+        com.tnc.tnc.network.MagicStoneNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(()->p),packet);
+    }
+    static void focus(ServerPlayer p,Vec3 at,boolean kill){
+        var packet=new WarriorImpactPacket(p.level().dimension().location(),at,kill?4:1,
+                kill?0xff692e:0xffd562,p.level().getGameTime(),p.getId(),1,p.getLookAngle(),0,true);
+        com.tnc.tnc.network.MagicStoneNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(()->p),packet);
+    }
     public static void send(ServerPlayer p,Vec3 at,int kind){
         var packet=new WarriorImpactPacket(p.level().dimension().location(),at,kind,WarriorCombatEffects.style(p).color,p.level().getGameTime());
         com.tnc.tnc.network.MagicStoneNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(()->p),packet);

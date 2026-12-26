@@ -32,6 +32,8 @@ public final class WarriorImpactRenderer {
         long now=world.getGameTime();
         if(ACTIVE.size()>=64)ACTIVE.remove(0);
         ACTIVE.add(new Impact(p,now));
+        if(p.kind()==4 && p.attacker()>=0 && !p.metal() && p.targetSize()==0)
+            WarriorLineMotifRenderer.recall(p.at(),p.attacker(),p.color());
         // Observers see contact, but only the attacker receives camera recoil.
         if(mc.player!=null&&mc.player.getId()==p.attacker()&&p.targetSize()>0&&(p.kind()==0||p.kind()==3)){
             var recoil=new Recoil(now,WarriorHitFeedback.strength(p.targetSize(),p.kind()==3),WarriorHitFeedback.duration(p.targetSize()),p.seed());
@@ -49,6 +51,18 @@ public final class WarriorImpactRenderer {
         ACTIVE.removeIf(p->world.getGameTime()-p.received()>WarriorImpactShape.duration(p.packet().kind()));
         RECOIL.removeIf(p->world.getGameTime()-p.received()>p.duration());
         var player=Minecraft.getInstance().player;if(player==null||!player.isAlive())RECOIL.clear();
+    }
+    @SubscribeEvent public static void focus(ViewportEvent.ComputeFov e){
+        var mc=Minecraft.getInstance();
+        if(mc.player==null || world==null || mc.level!=world || mc.getCameraEntity()!=mc.player || mc.isPaused())return;
+        double zoom=0;
+        for(var hit:ACTIVE){
+            var packet=hit.packet();
+            if(packet.attacker()!=mc.player.getId() || !packet.metal() || (packet.kind()!=1 && packet.kind()!=4))continue;
+            double t=(world.getGameTime()-hit.received()+e.getPartialTick())/WarriorImpactShape.duration(packet.kind());
+            if(t>=0 && t<1)zoom=Math.max(zoom,Math.sin(Math.PI*t)*(packet.kind()==4?.115:.052));
+        }
+        if(zoom>0)e.setFOV(e.getFOV()*(1-zoom*mc.options.fovEffectScale().get()));
     }
     @SubscribeEvent public static void camera(ViewportEvent.ComputeCameraAngles e){
         syncWorld();var mc=Minecraft.getInstance();
@@ -85,7 +99,9 @@ public final class WarriorImpactRenderer {
             var n=p.normal().normalize();boolean contact=p.kind()==0||p.kind()==3;
             var r=p.kind()==2?new Vec3(1,0,0):right;var u=p.kind()==2?new Vec3(0,0,1):up;
             if(contact){r=(Math.abs(n.y)>.95?new Vec3(1,0,0):new Vec3(0,1,0)).cross(n).normalize();u=n.cross(r).normalize();}
-            for(var q:WarriorImpactShape.build(p.kind(),age/WarriorImpactShape.duration(p.kind()),p.color(),p.seed(),p.metal())){
+            int impactColor=p.color()&0xffffff;
+            var pattern=WarriorWaveStyle.unpack(p.color());
+            for(var q:WarriorImpactShape.build(p.kind(),age/WarriorImpactShape.duration(p.kind()),impactColor,p.seed(),p.metal(),pattern)){
                 for(var point:new Vec3[]{q.a(),q.b(),q.c(),q.d()}){
                     var v=p.at().add(r.scale(point.x)).add(u.scale(point.y)).add(n.scale(point.z));
                     out.vertex(matrix,(float)v.x,(float)v.y,(float)v.z).color((q.color()>>16&255)/255f,(q.color()>>8&255)/255f,(q.color()&255)/255f,q.alpha()).endVertex();
