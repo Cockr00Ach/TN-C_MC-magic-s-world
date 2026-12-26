@@ -131,9 +131,9 @@ public final class ForgeWeaponData {
         }
     }
     private static void spiritHint(ItemTooltipEvent event, ForgeSpirit spirit) {
-        event.getToolTip().add(Component.literal(com.tnc.tnc.warrior.SpiritArt.description(spirit))
+        event.getToolTip().add(Component.literal("幻兽 · " + spirit.title + "  /  以战士连招召唤")
                 .withStyle(net.minecraft.ChatFormatting.GREEN));
-        event.getToolTip().add(Component.literal("幻兽命中非玩家目标时触发，自身增益每次召唤限一次")
+        event.getToolTip().add(Component.literal("沿途打击敌人，同一次召唤对每个目标只命中一次")
                 .withStyle(net.minecraft.ChatFormatting.GRAY));
     }
 

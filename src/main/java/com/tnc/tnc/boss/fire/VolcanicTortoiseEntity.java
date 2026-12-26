@@ -1639,6 +1639,7 @@ public final class VolcanicTortoiseEntity extends Monster implements GeoEntity {
             double half = QUAKE_BAND * 0.5D;
             this.quakeHit(level, this.quakeCenter, radius - half, radius + half);
         }
+        com.tnc.tnc.titles.TitleCombat.quake(this,level,quakeCenter,castYaw,actionTicks);
         if (this.actionTicks >= QUAKE_TICKS) {
             this.finishAction(this.isPhaseTwo() ? 40 : 60);
             this.quakeCooldown = this.isPhaseTwo() ? 200 : 280;
@@ -1698,8 +1699,9 @@ public final class VolcanicTortoiseEntity extends Monster implements GeoEntity {
             if (!this.quakeHits.add(victim.getUUID())) {
                 continue;
             }
+            com.tnc.tnc.titles.TitleCombat.quakeHit(this,victim);
             if (QUAKE_DAMAGE > 0.0F) {
-                victim.hurt(this.damageSources().mobAttack(this), QUAKE_DAMAGE);
+                victim.hurt(this.damageSources().mobAttack(this), victim instanceof net.minecraft.server.level.ServerPlayer sp && com.tnc.tnc.titles.Titles.has(sp,com.tnc.tnc.titles.Title.QUAKE) ? QUAKE_DAMAGE*.75F : QUAKE_DAMAGE);
             }
             Vec3 push = victim.position().subtract(center);
             double dx;

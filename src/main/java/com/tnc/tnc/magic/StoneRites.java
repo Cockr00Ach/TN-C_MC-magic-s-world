@@ -62,6 +62,7 @@ public final class StoneRites {
                 for(var ally:w.players()){
                     if(ally!=p&&(t<4||!p.isAlliedTo(ally)||p.distanceToSqr(ally)>32*32))continue;
                     buff(ally,MobEffects.ABSORPTION,duration,t==5?7:t-1);
+                    com.tnc.tnc.titles.TitleCombat.shield(p,ally,t==5?7:t-1);
                     buff(ally,MobEffects.DAMAGE_RESISTANCE,duration,t==5?2:t>=3?1:0);
                     if(t==5)buff(ally,TNEffects.EARTH_AEGIS.get(),duration,0);
                     follow(ally,"shield",t,duration);

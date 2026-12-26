@@ -200,6 +200,7 @@ public final class SpellEngineManaHook {
                         "§b[TN-C] 风神降临：蓝耗减半 §7(-" + (fullCost - fullCost / 2) + ")"), true);
             }
             // 记下这次施法：接下来几秒不回魔，好让玩家在 HUD 上看得见刚扣掉的那一截
+            com.tnc.tnc.titles.TitleCombat.cast(player,result.before(),data.getMana(),data.getMaxMana());
             MagicStone.markCast(player);
             // 数据层表达不出来的那几条（回蓝 / 光环 / 拖尾 / 无冷却）交给机制层
             com.tnc.tnc.magic.TnSpellMechanics.onSpellCast(player, spellId, data);

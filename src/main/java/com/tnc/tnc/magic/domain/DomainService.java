@@ -301,8 +301,11 @@ public final class DomainService {
         switch (domain.element()) {
             case LIGHTNING -> {
                 if (second) {                                    // 麻一下 ✓
-                    target.addEffect(new MobEffectInstance(TNEffects.STATIC_CHARGE.get(),
-                            140, 0, false, false, true));
+                    // Use the original short slow when the optional charge effect is unavailable.
+                    var charge = net.minecraftforge.registries.ForgeRegistries.MOB_EFFECTS.getValue(
+                            net.minecraft.resources.ResourceLocation.parse("tnc:static_charge"));
+                    target.addEffect(charge != null ? new MobEffectInstance(charge, 140, 0, false, false, true)
+                            : new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 12, 0, false, true, true));
                 }
             }
             case FIRE -> {

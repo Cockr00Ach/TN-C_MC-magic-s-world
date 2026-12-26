@@ -68,7 +68,7 @@ public final class ElementalRuntime {
             if(intent.ability().target!=ElementalIntent.Target.SELF&&intent.ability().target!=ElementalIntent.Target.CHANNEL_SELF&&(!ElementalTargets.visible(owner,owner.getEyePosition(),next)||intent.ability().target==ElementalIntent.Target.PROJECTILE&&!ElementalTargets.open(owner,next,.35*intent.scale())))return "阵列空间被遮挡，请调整准星。";
             placements.add(new Placement(next,null,nextId()));
         }
-        var data=MagicStone.getOrNull(owner);if(data.getMana()<intent.cost()*placements.size())return "魔力不足，未开始凝聚。";
+        var data=MagicStone.getOrNull(owner);if(data.getMana()<com.tnc.tnc.titles.TitleCombat.cost(owner,intent.cost()*placements.size()))return "魔力不足，未开始凝聚。";
         var charge=new Charge(owner,session,intent,placements);
         CHARGES.put(owner.getUUID(),charge);
         charge.show(ElementalNetwork.FORM);
@@ -93,8 +93,11 @@ public final class ElementalRuntime {
                 ready ? .46F : .40F, pitch);
     }
     static boolean pay(ServerPlayer owner,int cost){
+        cost=com.tnc.tnc.titles.TitleCombat.cost(owner,cost);
         var data=MagicStone.getOrNull(owner);if(data==null||data.getMana()<cost)return false;
-        data.setMana(data.getMana()-cost);MagicStone.markCast(owner);MagicStoneNetwork.syncTo(owner);return true;
+        data.setMana(data.getMana()-cost);
+        com.tnc.tnc.titles.TitleCombat.cast(owner,data.getMana()+cost,data.getMana(),data.getMaxMana());
+        MagicStone.markCast(owner);MagicStoneNetwork.syncTo(owner);return true;
     }
     static void cancel(ServerPlayer owner,long session){var charge=CHARGES.get(owner.getUUID());if(charge!=null&&charge.session==session){CHARGES.remove(owner.getUUID());charge.show(ElementalNetwork.END);}}
     static void stop(ServerPlayer owner){var charge=CHARGES.remove(owner.getUUID());if(charge!=null)charge.show(ElementalNetwork.END);FireMagicEngine.stopChannels(owner);ElementalEffects.stopChannels(owner);}
