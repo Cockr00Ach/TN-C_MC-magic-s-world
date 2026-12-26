@@ -65,7 +65,11 @@ public final class TortoiseTransitionFx {
             long now = level.getGameTime();
             Long last = LAST_TICK.put(boss, now);
             if (last != null && last == now) continue;
-            Budget budget = new Budget(Math.min(available, TortoiseTransition.particleBudget(boss.transitionAge(0))));
+            int limit = TortoiseTransition.particleBudget(boss.transitionAge(0));
+            if (mc.options.particles().get() == net.minecraft.client.ParticleStatus.MINIMAL) limit /= 3;
+            else if (mc.options.particles().get() == net.minecraft.client.ParticleStatus.DECREASED
+                    || mc.player.distanceToSqr(boss) > 32 * 32) limit /= 2;
+            Budget budget = new Budget(Math.min(available, limit));
             int before = budget.left;
             emitBeat(mc, boss, boss.transitionAge(0), budget);
             available -= before - budget.left;
@@ -119,9 +123,14 @@ public final class TortoiseTransitionFx {
             Vec3 vent = boss.craterPoint();
             float force = 1.0F - (age - TortoiseTransition.MODEL_SWAP) / 32.0F;
             // A narrow eruptive jet, with no black smoke over the silhouette.
-            for (int i = 0; i < 12; i++) {
-                Vec3 at = vent.add((random.nextDouble() - 0.5) * 0.65, random.nextDouble() * 2.8, (random.nextDouble() - 0.5) * 0.65);
-                fire(mc, budget, at, new Vec3((random.nextDouble() - 0.5) * 0.08, 0.18 + force * 0.2, (random.nextDouble() - 0.5) * 0.08), 1.4F, 12);
+            // Break a single plume into a hot spine and two twisting outward jets.
+            for (int i = 0; i < 12 && budget.left > 0; i++) {
+                double turn = age * 0.42 + i * Math.PI + random.nextDouble() * 0.35;
+                double spread = i % 3 == 0 ? 0.02 : 0.055 + force * 0.11;
+                double dx = Math.cos(turn), dz = Math.sin(turn);
+                Vec3 at = vent.add(dx * 0.28, random.nextDouble() * 1.4, dz * 0.28);
+                fire(mc, budget, at, new Vec3(dx * spread, 0.19 + force * 0.23, dz * spread),
+                        i % 3 == 0 ? 1.65F : 1.1F, 12);
             }
             for (int i = 0; i < (age < 61 ? 8 : 5); i++) {
                 double angle = random.nextDouble() * Math.PI * 2;

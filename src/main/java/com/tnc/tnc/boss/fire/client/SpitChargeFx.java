@@ -41,6 +41,7 @@ public final class SpitChargeFx {
             SEEN.clear();
             return;
         }
+        if (mc.isPaused()) return;
         long now = mc.level.getGameTime();
         java.util.Set<Integer> alive = new java.util.HashSet<>();
 
@@ -73,15 +74,20 @@ public final class SpitChargeFx {
             float progress = Mth.clamp(age / (float) total, 0.0F, 1.0F);
             Vec3 center = chargeCenter(boss);
             // 少量火星向核心汇聚：越接近发射越密集。
-            int count = 1 + (int) (progress * 2.0F);
+            // Inhale along two opposing spirals normal to the mouth, contracting into the core.
+            double yaw = Math.toRadians(boss.getYRot());
+            double rightX = Math.cos(yaw), rightZ = Math.sin(yaw);
+            int count = boss.isPhaseTwo() && progress > 0.55F ? 3 : 2;
+            double radius = (boss.isPhaseTwo() ? 2.0D : 1.7D) - 0.55D * progress;
             for (int i = 0; i < count; i++) {
-                double angle = mc.level.random.nextDouble() * Math.PI * 2.0D;
-                double radius = 1.1D + mc.level.random.nextDouble() * 0.9D;
-                double x = center.x + Math.cos(angle) * radius;
-                double y = center.y + (mc.level.random.nextDouble() - 0.35D) * 1.2D;
-                double z = center.z + Math.sin(angle) * radius;
-                mc.level.addParticle(ParticleTypes.FLAME, x, y, z,
-                        (center.x - x) * 0.12D, (center.y - y) * 0.12D, (center.z - z) * 0.12D);
+                double angle = (0.32D + 0.15D * progress) * age + i * (Math.PI * 2 / count);
+                double side = Math.cos(angle) * radius;
+                double up = Math.sin(angle) * Math.min(radius * 0.7D, boss.isPhaseTwo() ? 0.58D : 1.1D);
+                double pull = 0.09D + progress * 0.08D;
+                double drift = -side * pull - up * 0.075D;
+                mc.level.addParticle(i == 0 && progress > 0.72F ? ParticleTypes.SMALL_FLAME : ParticleTypes.FLAME,
+                        center.x + side * rightX, center.y + up, center.z + side * rightZ,
+                        drift * rightX, -up * pull + side * 0.04D, drift * rightZ);
             }
         }
         Iterator<Map.Entry<Integer, long[]>> it = SEEN.entrySet().iterator();

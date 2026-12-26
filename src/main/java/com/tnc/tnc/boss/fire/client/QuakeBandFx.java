@@ -88,6 +88,7 @@ public final class QuakeBandFx {
 
     private static final class Wave {
         final int cast;
+        WarningMesh warning;
         final Vec3 center;
         final float yaw;
         final TortoiseQuake.Playback clock = new TortoiseQuake.Playback();
@@ -187,7 +188,11 @@ public final class QuakeBandFx {
         if (preview != null && (localTick - preview.born >= HOLD_TICKS
                 || (!preview.held && preview.age(0) >= TortoiseQuake.LIFETIME))) preview = null;
         var present = new HashSet<UUID>();
-        int dustBudget = 32;
+        int dustBudget = switch (mc.options.particles().get()) {
+            case MINIMAL -> 5;
+            case DECREASED -> 16;
+            default -> 32;
+        };
         for (var entity : mc.level.entitiesForRendering()) {
             if (!(entity instanceof VolcanicTortoiseEntity boss) || boss.quakeWaveStart() < 0
                     || boss.isDeadOrDying() || boss.quakeWaveCenter().distanceToSqr(mc.player.position()) > RANGE_SQR) continue;
@@ -199,6 +204,7 @@ public final class QuakeBandFx {
                 BOSS_WAVES.put(owner, wave);
             }
             wave.clock.receive(wave.cast, boss.quakeWaveAge(), localTick);
+            if (wave.age(0) >= 0) wave.warning = null;
             if (wave.age(0) >= TortoiseQuake.LIFETIME) wave.surfaces.clear();
             else dustBudget -= dust(mc, wave, Math.min(12, dustBudget));
         }
@@ -309,41 +315,71 @@ public final class QuakeBandFx {
         TextureAtlasSprite white = mc.getTextureAtlas(TEXTURE).apply(
                 ResourceLocation.fromNamespaceAndPath("minecraft","block/white_concrete"));
         float u=(white.getU0()+white.getU1())*0.5F,v=(white.getV0()+white.getV1())*0.5F;
-        double start=Math.toRadians(wave.yaw)-TortoiseQuake.HALF_ANGLE;
-        double step=TortoiseQuake.HALF_ANGLE*2/64.0D;
-        int vertices=0;
-        for (int a=0;a<64;a++) {
-            double angle=start+a*step;
-            for (int r=0;r<22;r++) vertices+=warningQuad(wave,camera,r,r+1,angle,angle+step,alpha,u,v);
-            vertices+=warningQuad(wave,camera,TortoiseQuake.RADIUS-0.18D,TortoiseQuake.RADIUS,
-                    angle,angle+step,0.86F,u,v);
-        }
-        for (int r=0;r<22;r++) {
-            double width=0.12D/Math.max(1,r+0.5D);
-            vertices+=warningQuad(wave,camera,r,r+1,start,start+width,0.86F,u,v);
-            double end=start+2*TortoiseQuake.HALF_ANGLE;
-            vertices+=warningQuad(wave,camera,r,r+1,end-width,end,0.86F,u,v);
-        }
-        return vertices;
+        if (wave.warning == null) wave.warning = new WarningMesh(wave);
+        return wave.warning.draw(camera, age, alpha, u, v);
     }
 
-    private static int warningQuad(Wave wave, Vec3 camera, double inner, double outer,
-                                   double from, double to, float alpha, float u, float v) {
-        double[] radii={inner,outer,outer,inner},angles={from,from,to,to};
-        double[] xs=new double[4],ys=new double[4],zs=new double[4];
-        double low=Double.MAX_VALUE,high=-Double.MAX_VALUE;
-        for (int i=0;i<4;i++) {
-            xs[i]=wave.center.x-Math.sin(angles[i])*radii[i];
-            zs[i]=wave.center.z+Math.cos(angles[i])*radii[i];
-            Surface surface=wave.tile(Mth.floor(xs[i]),Mth.floor(zs[i]));
-            if (surface==null) return 0;
-            ys[i]=surface.groundY+0.055D;
-            low=Math.min(low,ys[i]);high=Math.max(high,ys[i]);
+    /** Locked terrain, relative coordinates. Only tint and the countdown move during wind-up. */
+    private static final class WarningMesh {
+        private static final int SEGMENTS = 64;
+        private static final int STEPS = (int) TortoiseQuake.RADIUS;
+        private static final int MAX_QUADS = SEGMENTS * (STEPS + 1) + 2 * STEPS;
+        private final Vec3 center;
+        private final float[] xyz = new float[MAX_QUADS * 12];
+        private final float[] bands = new float[MAX_QUADS];
+        private int count;
+
+        WarningMesh(Wave wave) {
+            center = wave.center;
+            double start = Math.toRadians(wave.yaw) - TortoiseQuake.HALF_ANGLE;
+            double step = TortoiseQuake.HALF_ANGLE * 2 / SEGMENTS;
+            for (int a = 0; a < SEGMENTS; a++) {
+                double angle = start + a * step;
+                double x0 = -Math.sin(angle), z0 = Math.cos(angle);
+                double x1 = -Math.sin(angle + step), z1 = Math.cos(angle + step);
+                for (int r = 0; r < STEPS; r++) add(wave, r, r+1, x0, z0, x1, z1, r + 0.5F);
+                add(wave, STEPS - 0.18D, STEPS, x0, z0, x1, z1, -1);
+            }
+            double end = start + SEGMENTS * step;
+            for (int r = 0; r < STEPS; r++) {
+                double w = 0.12D / Math.max(1, r + 0.5D);
+                add(wave, r, r+1, -Math.sin(start), Math.cos(start), -Math.sin(start+w), Math.cos(start+w), -1);
+                add(wave, r, r+1, -Math.sin(end-w), Math.cos(end-w), -Math.sin(end), Math.cos(end), -1);
+            }
         }
-        if (high-low>1.05D) return 0; // Do not bridge a wall or cliff.
-        for (int i=0;i<4;i++) BUILDER.vertex(xs[i]-camera.x,ys[i]-camera.y,zs[i]-camera.z)
-                .color(1.0F,0.025F,0.01F,alpha).uv(u,v).uv2(0x00F000F0).endVertex();
-        return 4;
+
+        private void add(Wave wave, double inner, double outer, double x0, double z0, double x1, double z1, float band) {
+            double low = Double.MAX_VALUE, high = -Double.MAX_VALUE;
+            for (int i = 0; i < 4; i++) {
+                double radius = i == 1 || i == 2 ? outer : inner;
+                double dx = (i < 2 ? x0 : x1) * radius;
+                double dz = (i < 2 ? z0 : z1) * radius;
+                Surface surface = wave.tile(Mth.floor(center.x + dx), Mth.floor(center.z + dz));
+                if (surface == null) return;
+                low = Math.min(low, surface.groundY);
+                high = Math.max(high, surface.groundY);
+                int j = count * 12 + i * 3;
+                xyz[j] = (float) dx;
+                xyz[j+1] = (float) (surface.groundY - center.y + 0.055D);
+                xyz[j+2] = (float) dz;
+            }
+            if (high - low <= 1.05D) bands[count++] = band;
+        }
+
+        int draw(Vec3 camera, double age, float alpha, float u, float v) {
+            float front = (float) (STEPS * (1.0D + age / TortoiseQuake.WARNING_TICKS));
+            double x = center.x - camera.x, y = center.y - camera.y, z = center.z - camera.z;
+            for (int q = 0; q < count; q++) {
+                boolean rim = bands[q] < 0;
+                float pulse = rim ? 0 : Math.max(0, 1 - Math.abs(bands[q] - front) / 1.75F);
+                float opacity = rim ? 0.86F : alpha + 0.22F * pulse;
+                for (int j = q * 12; j < q * 12 + 12; j += 3) {
+                    BUILDER.vertex(x + xyz[j], y + xyz[j+1], z + xyz[j+2])
+                            .color(1.0F, 0.025F + pulse * 0.22F, 0.01F, opacity).uv(u,v).uv2(0x00F000F0).endVertex();
+                }
+            }
+            return count * 4;
+        }
     }
 
     @SubscribeEvent
@@ -353,6 +389,7 @@ public final class QuakeBandFx {
         if (mc.level != currentLevel || mc.level == null || mc.player == null) return;
         float partial = mc.isPaused() ? 0 : event.getPartialTick();
         Vec3 camera = event.getCamera().getPosition();
+        if (preview == null && BOSS_WAVES.isEmpty()) return;
         List<Wave> waves = new ArrayList<>();
         if (preview != null) waves.add(preview);
         BOSS_WAVES.values().stream().filter(w -> w.age(partial) < TortoiseQuake.LIFETIME)
@@ -390,12 +427,16 @@ public final class QuakeBandFx {
                     }
                     vertices+=4;
                 }
-                float shadow=(float)(Math.min(1,pose.lift()/TortoiseQuakeTiles.PEAK_LIFT)*0.30D)*opacity;
+                // Reuse the exposed footprint for hot fissures under the breaking crest.
+                float rise = (float) Math.min(1, pose.lift() / TortoiseQuakeTiles.PEAK_LIFT);
+                float heat = Math.max(0, (rise - 0.48F) * 1.9F);
+                float shadow = (0.28F + heat * 0.40F) * rise * opacity;
+                int light = heat > 0 ? 0x00F000F0 : tile.light;
                 double y=tile.groundY+0.012D-camera.y,x=cell.x()-camera.x,z=cell.z()-camera.z;
-                BUILDER.vertex(x,y,z).color(0.02F,0.02F,0.02F,shadow).uv(tile.shadowU,tile.shadowV).uv2(tile.light).endVertex();
-                BUILDER.vertex(x,y,z+1).color(0.02F,0.02F,0.02F,shadow).uv(tile.shadowU,tile.shadowV).uv2(tile.light).endVertex();
-                BUILDER.vertex(x+1,y,z+1).color(0.02F,0.02F,0.02F,shadow).uv(tile.shadowU,tile.shadowV).uv2(tile.light).endVertex();
-                BUILDER.vertex(x+1,y,z).color(0.02F,0.02F,0.02F,shadow).uv(tile.shadowU,tile.shadowV).uv2(tile.light).endVertex();
+                BUILDER.vertex(x,y,z).color(0.02F + 0.95F*heat,0.02F + 0.23F*heat,0.02F,shadow).uv(tile.shadowU,tile.shadowV).uv2(light).endVertex();
+                BUILDER.vertex(x,y,z+1).color(0.02F + 0.95F*heat,0.02F + 0.23F*heat,0.02F,shadow).uv(tile.shadowU,tile.shadowV).uv2(light).endVertex();
+                BUILDER.vertex(x+1,y,z+1).color(0.02F + 0.95F*heat,0.02F + 0.23F*heat,0.02F,shadow).uv(tile.shadowU,tile.shadowV).uv2(light).endVertex();
+                BUILDER.vertex(x+1,y,z).color(0.02F + 0.95F*heat,0.02F + 0.23F*heat,0.02F,shadow).uv(tile.shadowU,tile.shadowV).uv2(light).endVertex();
                 vertices+=4;
                 remaining--;
             }

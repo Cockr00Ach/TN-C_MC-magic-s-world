@@ -37,8 +37,7 @@ public final class FireBlobFx {
     /** 蓄力火团最终半径（格）。 */
     private static final double CHARGE_RADIUS = 1.23D;
 
-    /** 每 tick 补位上限，配合 4–9 tick 寿命把同时存活粒子控制在 ~150 以内。 */
-    private static final int MAX_SPAWN_PER_TICK = 88;
+    private static final int MAX_FLIGHT = 72;
 
     /** bossId -> {serverStart, localTickAtStart} */
     private static final Map<Integer, long[]> CHARGE_SEEN = new ConcurrentHashMap<>();
@@ -60,7 +59,13 @@ public final class FireBlobFx {
             PHASE.clear();
             return;
         }
+        if (mc.isPaused()) return;
         long now = level.getGameTime();
+        if (!PHASE.isEmpty()) PHASE.keySet().removeIf(id -> level.getEntity(id) == null);
+        net.minecraft.client.ParticleStatus quality = mc.options.particles().get();
+        boolean minimal = quality == net.minecraft.client.ParticleStatus.MINIMAL;
+        boolean reduced = quality == net.minecraft.client.ParticleStatus.DECREASED;
+        int flightBudget = minimal ? 18 : reduced ? 36 : MAX_FLIGHT;
         Vec3 eye = mc.player.position();
 
         // 1) 飞行中的火球：内部密火苗 + 中层 + 少量外缘火舌 + 短尾焰
@@ -69,6 +74,7 @@ public final class FireBlobFx {
             if (ball.position().distanceToSqr(eye) > MAX_DIST_SQR) {
                 continue;
             }
+            if (flightBudget <= 0) break;
             boolean firstSeen = !PHASE.containsKey(ball.getId());
             int phase = PHASE.computeIfAbsent(ball.getId(), id -> level.random.nextInt(360));
             Vec3 center = ball.position();
@@ -77,11 +83,14 @@ public final class FireBlobFx {
                         center.x, center.y, center.z);
             }
             Vec3 motion = ball.getDeltaMovement();
-            spawnFlight(level, center, FLIGHT_RADIUS, now + phase, motion);
+            int detail = TortoiseFxBudget.detail(eye.distanceToSqr(center), minimal, reduced);
+            int count = Math.min(flightBudget, 6 + detail * 6);
+            spawnFlight(level, center, FLIGHT_RADIUS, now + phase, motion, count);
+            flightBudget -= count;
         }
 
         // 1b) 喷发弹幕：同一套火团，但更小、尾迹更短，整场共享粒子预算
-        int mortarBudget = 90;
+        int mortarBudget = minimal ? 28 : reduced ? 54 : 90;
         FireBlobParticle.pushOverrides(2, 4, 1.75F);
         try {
             for (VolcanicMortarEntity ball : level.getEntitiesOfClass(VolcanicMortarEntity.class,
@@ -136,19 +145,18 @@ public final class FireBlobFx {
      * 飞行火球：方块模型本身就是本体，这里只在模型表面贴一层小火苗，
      * 让轮廓像在燃烧，而不是再堆一整个粒子球。
      */
-    private static void spawnFlight(ClientLevel level, Vec3 center, double radius, long seed, Vec3 motion) {
-        int budget = 18;
+    private static void spawnFlight(ClientLevel level, Vec3 center, double radius, long seed, Vec3 motion, int budget) {
 
-        budget -= spawnShell(level, center, radius * 0.95D, 11,
+        budget -= spawnShell(level, center, radius * 0.95D, budget / 2,
                 TortoiseParticles.FIRE_MID.get(), seed + 17L, budget);
-        budget -= spawnShell(level, center, radius * 1.06D, 5,
+        budget -= spawnShell(level, center, radius * 1.06D, Math.max(0, budget - 4),
                 TortoiseParticles.FIRE_EDGE.get(), seed + 31L, budget);
 
         if (motion.lengthSqr() > 1.0E-6D && budget > 0) {
             Vec3 back = motion.normalize().scale(-1.0D);
-            int tail = Math.min(budget, 2);
+            int tail = Math.min(budget, 4);
             for (int i = 0; i < tail; i++) {
-                double dist = radius * (0.95D + 0.30D * level.random.nextFloat()) + i * 0.14D;
+                double dist = radius * (0.95D + 0.12D * level.random.nextFloat()) + i * 0.29D;
                 double jitter = (level.random.nextDouble() - 0.5D) * 0.14D;
                 spawn(level, TortoiseParticles.FIRE_EDGE.get(),
                         center.x + back.x * dist + jitter,
@@ -163,8 +171,8 @@ public final class FireBlobFx {
     /** 弹幕火球：模型更小，表面只贴 10 颗左右，预算约 12/颗。 */
     private static int spawnMortar(ClientLevel level, Vec3 center, Vec3 motion, long seed, int budget) {
         int spawned = 0;
-        spawned += spawnShell(level, center, 0.52D, 8, TortoiseParticles.FIRE_MID.get(), seed + 7L, budget - spawned);
-        spawned += spawnShell(level, center, 0.60D, 4, TortoiseParticles.FIRE_EDGE.get(), seed + 13L, budget - spawned);
+        spawned += spawnShell(level, center, 0.52D, 2, TortoiseParticles.FIRE_MID.get(), seed + 7L, budget - spawned);
+        spawned += spawnShell(level, center, 0.60D, 1, TortoiseParticles.FIRE_EDGE.get(), seed + 13L, budget - spawned);
         if (motion.lengthSqr() > 1.0E-6D && spawned < budget) {
             Vec3 back = motion.normalize().scale(-1.0D);
             spawn(level, TortoiseParticles.FIRE_EDGE.get(),
@@ -211,10 +219,10 @@ public final class FireBlobFx {
                                   SimpleParticleType type, long seed, int budget) {
         int spawned = 0;
         for (int i = 0; i < count && spawned < budget; i++) {
-            double t = (seed + i) * 0.61803398875D + i * 0.37D;
-            double y = 1.0D - 2.0D * ((t * 0.5D) % 1.0D);
+            // Stratified latitude and a rotating golden-angle azimuth, also valid for negative seeds.
+            double y = 1.0D - 2.0D * ((i + 0.5D) / count);
             double r = Math.sqrt(Math.max(0.0D, 1.0D - y * y));
-            double a = 2.399963D * (seed + i);
+            double a = 2.399963D * i + (seed % 4096) * 0.41D;
             double ox = Math.cos(a) * r;
             double oz = Math.sin(a) * r;
             spawn(level, type,

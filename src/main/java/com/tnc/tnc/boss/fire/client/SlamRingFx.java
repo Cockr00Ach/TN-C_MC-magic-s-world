@@ -44,14 +44,14 @@ public final class SlamRingFx {
     public static final int TICKS = VolcanicTortoiseEntity.SLAM_RING_TICKS;
     /** 最大半径（格）。 */
     public static final double MAX_RADIUS = VolcanicTortoiseEntity.SLAM_RING_RADIUS;
-    /** 圆周间距（格）：0.45 格，配合 0.8~1.0 格宽的贴片，相邻至少重叠一倍。 */
-    private static final double SPACING = 0.45D;
+    /** 圆周间距（格）：单层在最外圈也有重叠。 */
+    private static final double SPACING = 0.64D;
     /** 每一层的圆周位置数。 */
     public static final int COUNT = (int) Math.ceil(Math.PI * 2.0D * MAX_RADIUS / SPACING);
     /** 层数：内 / 中 / 外。 */
     public static final int LAYERS = 3;
     /** 额外的高火舌数量（叠在中层上，制造局部高峰）。 */
-    public static final int EXTRA = 120;
+    public static final int EXTRA = 64;
     /** 全部粒子数。 */
     public static final int TOTAL = COUNT * LAYERS + EXTRA;
 
@@ -114,7 +114,7 @@ public final class SlamRingFx {
                         case 1 -> {   // 中层：主波峰
                             offset[idx] = -0.24D + level.random.nextDouble() * 0.50D;
                             height[idx] = (0.78D + level.random.nextDouble() * 0.22D) * wave;
-                            width[idx] = 0.85D + level.random.nextDouble() * 0.20D;
+                            width[idx] = 0.96D + level.random.nextDouble() * 0.20D;
                             lean[idx] = 0.24D + level.random.nextDouble() * 0.14D;
                         }
                         default -> {  // 外侧：向外倾倒的传播前沿
@@ -129,7 +129,7 @@ public final class SlamRingFx {
             for (int idx = COUNT * LAYERS; idx < TOTAL; idx++) {
                 angle[idx] = level.random.nextDouble() * Math.PI * 2.0D;
                 offset[idx] = -0.10D + level.random.nextDouble() * 0.40D;
-                height[idx] = 1.02D + level.random.nextDouble() * 0.30D;
+                height[idx] = 1.18D + level.random.nextDouble() * 0.44D;
                 width[idx] = 0.55D + level.random.nextDouble() * 0.14D;
                 lean[idx] = 0.38D + level.random.nextDouble() * 0.16D;
                 phase[idx] = level.random.nextFloat();
@@ -194,12 +194,19 @@ public final class SlamRingFx {
     }
 
     private static void spawn(ClientLevel level, Ring ring) {
+        Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        net.minecraft.client.ParticleStatus quality = Minecraft.getInstance().options.particles().get();
+        int detail = TortoiseFxBudget.detail(camera.distanceToSqr(ring.centerX, ring.centerY, ring.centerZ),
+                quality == net.minecraft.client.ParticleStatus.MINIMAL,
+                quality == net.minecraft.client.ParticleStatus.DECREASED);
         pending = ring;
         pendingIndex = 0;
         try {
             for (int i = 0; i < TOTAL; i++) {
+                if (!TortoiseFxBudget.ringLayer(i / COUNT, detail)) continue;
+                pendingIndex = i;
                 // alwaysVisible：跳过距离/粒子数量限制，保证主环不会因为客户端设置被裁掉。
-                level.addAlwaysVisibleParticle(TortoiseParticles.SLAM_FLAME.get(),
+                level.addAlwaysVisibleParticle(TortoiseParticles.SLAM_FLAME.get(), true,
                         ring.centerX, ring.centerY, ring.centerZ, 0.0D, 0.0D, 0.0D);
             }
         } finally {

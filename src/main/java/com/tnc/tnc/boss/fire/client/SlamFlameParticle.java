@@ -32,7 +32,8 @@ public final class SlamFlameParticle extends TextureSheetParticle {
 
     private final SpriteSet sprites;
     private final SlamRingFx.Ring ring;
-    private final double angle;
+    private final double radialX, radialZ;
+    private final float crestPhase;
     private final double radialOffset;
     private final double height;
     private final double width;
@@ -51,7 +52,8 @@ public final class SlamFlameParticle extends TextureSheetParticle {
         this.groundY = y;
         if (this.ring == null) {
             // 只可能发生在别处手动 spawn 的时候：立刻消失，不留下无主火焰。
-            this.angle = 0.0D;
+            this.radialX = this.radialZ = 0.0D;
+            this.crestPhase = 0;
             this.radialOffset = 0.0D;
             this.height = 0.0D;
             this.width = 0.0D;
@@ -65,7 +67,9 @@ public final class SlamFlameParticle extends TextureSheetParticle {
             return;
         }
         int index = Math.max(0, Math.min(SlamRingFx.TOTAL - 1, SlamRingFx.pendingIndex++));
-        this.angle = ring.angle[index];
+        this.radialX = Math.cos(ring.angle[index]);
+        this.radialZ = Math.sin(ring.angle[index]);
+        this.crestPhase = (float) (ring.angle[index] * 9.0D);
         this.radialOffset = ring.offset[index];
         this.height = ring.height[index];
         this.width = ring.width[index];
@@ -114,8 +118,8 @@ public final class SlamFlameParticle extends TextureSheetParticle {
     /** 把粒子放到 {@code R(age) + radialOffset} 的圆周上，并贴当前地表。 */
     private void moveToRing(float age) {
         double radius = ring.radius(age) + this.radialOffset;
-        double px = ring.centerX + Math.cos(this.angle) * radius;
-        double pz = ring.centerZ + Math.sin(this.angle) * radius;
+        double px = ring.centerX + this.radialX * radius;
+        double pz = ring.centerZ + this.radialZ * radius;
         if ((int) age % 2 == 0) {
             this.groundY = groundAt(px, pz);
         }
@@ -162,18 +166,19 @@ public final class SlamFlameParticle extends TextureSheetParticle {
         }
         float age = this.age + partialTick;
         double radius = this.ring.radius(age) + this.radialOffset;
-        double px = this.ring.centerX + Math.cos(this.angle) * radius;
-        double pz = this.ring.centerZ + Math.sin(this.angle) * radius;
+        double px = this.ring.centerX + this.radialX * radius;
+        double pz = this.ring.centerZ + this.radialZ * radius;
         double py = this.groundY + 0.04D;
 
         // 贴片所在平面 = 切线方向 x 竖直方向；顶部沿半径向外倒。
-        double rx = Math.cos(this.angle);
-        double rz = Math.sin(this.angle);
+        double rx = this.radialX;
+        double rz = this.radialZ;
         double tx = -rz;
         double tz = rx;
         double half = this.width * 0.5D;
-        double h = this.height * (1.0D + 0.07D * Math.sin(age * 0.35D + this.phase * 6.2832D));
-        double leanDist = this.lean;
+        float crest = Mth.sin(crestPhase - age * 0.46F);
+        double h = this.height * (1.0D + 0.21D * crest + 0.06D * Mth.sin(age * 0.35F + this.phase * 6.2832F));
+        double leanDist = this.lean * (1.0D + 0.26D * crest);
 
         Vec3 cam = camera.getPosition();
         float ox = (float) (px - cam.x);
@@ -198,7 +203,7 @@ public final class SlamFlameParticle extends TextureSheetParticle {
         int light = this.getLightColor(partialTick);
         float r = this.rCol;
         float g = this.gCol;
-        float b = this.bCol;
+        float b = this.bCol * (this.layer == 1 ? 0.82F + 0.18F * crest : 0.70F);
         float a = this.alpha;
 
         // 两个绕序各写一遍，避免不同渲染状态下的背面剔除把火带裁掉。

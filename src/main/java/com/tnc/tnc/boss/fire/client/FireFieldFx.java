@@ -35,32 +35,37 @@ public final class FireFieldFx {
         if (level == null || mc.player == null) {
             return;
         }
+        if (mc.isPaused()) return;
         AABB area = mc.player.getBoundingBox().inflate(VIEW_DISTANCE);
         List<VolcanicFireFieldEntity> fields = level.getEntitiesOfClass(VolcanicFireFieldEntity.class, area);
         if (fields.isEmpty()) {
             return;
         }
         long now = level.getGameTime();
+        boolean sparse = mc.options.particles().get() == net.minecraft.client.ParticleStatus.MINIMAL;
+        int budget = sparse ? 12 : 48;
         for (VolcanicFireFieldEntity field : fields) {
+            if (budget <= 0) break;
             Vec3 center = field.position();
             double radius = field.radius();
-            for (int i = 0; i < 2; i++) {
-                double a = level.random.nextDouble() * Math.PI * 2.0D;
-                double d = radius * Math.sqrt(level.random.nextDouble());
+            int count = sparse || mc.player.distanceToSqr(field) > 32 * 32 ? 1 : 2;
+            for (int i = 0; i < count && budget > 0; i++, budget--) {
+                double a = (now % 4096) * 0.39D + field.getId() + i * Math.PI;
+                double d = radius * (i == 0 ? 0.88D + 0.08D * Math.sin(a * 3) : level.random.nextDouble() * 0.72D);
                 double x = center.x + Math.cos(a) * d;
                 double z = center.z + Math.sin(a) * d;
                 double y = center.y + 0.05D + level.random.nextDouble() * 0.35D;
                 level.addAlwaysVisibleParticle(TortoiseParticles.FIRE_MID.get(), true, x, y, z,
                         (level.random.nextDouble() - 0.5D) * 0.01D, 0.02D, (level.random.nextDouble() - 0.5D) * 0.01D);
             }
-            if ((now & 1L) == 0L) {
+            if (!sparse && ((now + field.getId()) & 3L) == 0L) {
                 double a = level.random.nextDouble() * Math.PI * 2.0D;
                 double d = radius * 0.75D * Math.sqrt(level.random.nextDouble());
                 level.addParticle(ParticleTypes.LARGE_SMOKE,
                         center.x + Math.cos(a) * d, center.y + 0.4D, center.z + Math.sin(a) * d,
                         0.0D, 0.03D, 0.0D);
             }
-            if ((now % 6L) == 0L) {
+            if (!sparse && (now + field.getId()) % 6L == 0L) {
                 level.addParticle(ParticleTypes.FLAME,
                         center.x + (level.random.nextDouble() - 0.5D) * radius,
                         center.y + 0.1D,

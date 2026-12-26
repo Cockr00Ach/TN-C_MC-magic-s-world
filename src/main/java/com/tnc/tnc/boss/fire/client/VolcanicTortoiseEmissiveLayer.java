@@ -41,6 +41,13 @@ public final class VolcanicTortoiseEmissiveLayer extends GeoRenderLayer<Volcanic
         float alpha = entity.isDyingAnimation() ? (phaseTwo ? 1.0F : 0.55F) * TortoiseDeath.glow(entity.deathAge(partialTick))
                 : entity.isTransitioning() ? TortoiseTransition.glow(entity.transitionAge(partialTick))
                 : phaseTwo ? 1.0F : 0.55F;
+        // Reuse the original emissive pass. Death and transition keep their own envelopes.
+        if (!entity.isDyingAnimation() && !entity.isTransitioning()) {
+            float t = entity.tickCount + partialTick;
+            float pulse = net.minecraft.util.Mth.sin(t * (entity.isEnraged() ? 0.32F : 0.12F));
+            float heat = entity.spitChargeStart() >= 0 ? 1.0F : entity.isWeakened() ? 0.45F : 0.88F + pulse * 0.11F;
+            alpha = (phaseTwo ? 1.0F : entity.spitChargeStart() >= 0 ? 0.94F : 0.62F) * heat;
+        }
         if (alpha <= 0) return;
         ResourceLocation texture = phaseTwo ? GLOW_TWO : GLOW_ONE;
         RenderType glow = RenderType.entityTranslucentEmissive(texture);
