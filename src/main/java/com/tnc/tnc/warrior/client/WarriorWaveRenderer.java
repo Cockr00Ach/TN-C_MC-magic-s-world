@@ -3,18 +3,11 @@ package com.tnc.tnc.warrior.client;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.tnc.tnc.TNMod;
 import com.tnc.tnc.warrior.WarriorWavePacket;
-import com.tnc.tnc.warrior.WarriorAnimation;
-import com.tnc.tnc.warrior.WarriorCombos;
-import com.tnc.tnc.warrior.WarriorWeaponFamily;
-import com.tnc.tnc.warrior.WarriorWeapons;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
@@ -27,7 +20,6 @@ import org.joml.Matrix4f;
 @Mod.EventBusSubscriber(modid = TNMod.MODID, value = Dist.CLIENT)
 public final class WarriorWaveRenderer {
     private record Visible(WarriorWavePacket packet,long receivedAt) {}
-    private static final WeakHashMap<Player,WarriorAnimationClient.Active> RELEASED=new WeakHashMap<>();
     private static final List<Visible> WAVES = new ArrayList<>();
     private static ClientLevel world;
     private static final net.minecraft.client.renderer.MultiBufferSource.BufferSource BUFFERS =
@@ -37,43 +29,17 @@ public final class WarriorWaveRenderer {
         var level = Minecraft.getInstance().level;
         if (level == null || !level.dimension().location().equals(packet.dimension())) return;
         if (world != level) { WAVES.clear(); world = level; }
+        // The moving attack has one visual owner. Retain the low travelling front on a ground slam.
+        if (packet.animation()!=null && WarriorQiVisualRenderer.launch(level, packet)) return;
         if (WAVES.size() >= 128) WAVES.remove(0);
         WAVES.add(new Visible(packet,level.getGameTime()));
     }
-    // Keyboard Z and attack clicks have the same network action. Only the independent Z
-    // binding can safely add a particle; native / Better Combat clicks own their sweep.
     @SubscribeEvent public static void tick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         var level = Minecraft.getInstance().level;
-        if (world != level) { WAVES.clear(); RELEASED.clear(); world = level; }
+        if (world != level) { WAVES.clear(); world = level; }
         if(level==null || Minecraft.getInstance().isPaused())return;
         WAVES.removeIf(w -> level.getGameTime() - w.receivedAt() > w.packet().range() / w.packet().speed() + 1);
-        var eye=Minecraft.getInstance().getCameraEntity();
-        if(eye==null)return;
-        for(var p:level.players()){
-            if(!p.isAlive() || p.isInvisible() || p.distanceToSqr(eye)>48*48)continue;
-            var active=WarriorAnimationClient.active(p.getId());
-            if(active==null || active.hold() || RELEASED.get(p)==active)continue;
-            var clip=WarriorMartialClips.clip(active,p.getMainHandItem());
-            if(clip==null || !clip.moves("bladeWave")){RELEASED.put(p,active);continue;}
-            float[] beat=clip.rotation("bladeWave",0);
-            var family=WarriorWeapons.family(p.getMainHandItem());
-            float t=WarriorHeavyMotion.progress(active.animation(),family,false,active.progress(0));
-            if(t<beat[0])continue;
-            RELEASED.put(p,active);
-            if(t>beat[0]+.24f || beat[2]>1.5f || !independentCut(p,active,family))continue;
-            // Same position and zero velocity as Player.sweepAttack's vanilla particle packet.
-            float yaw=p.getYRot()*Mth.DEG_TO_RAD;
-            level.addParticle(ParticleTypes.SWEEP_ATTACK,p.getX()-Mth.sin(yaw),
-                    p.getY(.5),p.getZ()+Mth.cos(yaw),0,0,0);
-        }
-    }
-    private static boolean independentCut(Player player,WarriorAnimationClient.Active active,WarriorWeaponFamily family){
-        WarriorAnimation action=active.animation();
-        if(action==WarriorAnimation.SLASH_LEFT || action==WarriorAnimation.SLASH_RIGHT)return true;
-        if(action==WarriorAnimation.SLASH_HORIZONTAL)return true;
-        for(var skill:WarriorCombos.forFamily(family))if(skill.animation()==action)return true;
-        return false;
     }
     @SubscribeEvent public static void render(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER || WAVES.isEmpty()) return;
@@ -96,40 +62,68 @@ public final class WarriorWaveRenderer {
             if (side.lengthSqr() < 1e-6) side = new Vec3(1,0,0);
             side = side.normalize();
             Vec3 up = side.cross(wave.direction()).normalize();
-            // Ground waves lie across the ground; air blades are upright, with sharp pointed ends.
-            Vec3 span = WarriorWaveVisual.span(side,up,wave.halfWidth(),wave.ground());
-            if (!wave.ground()) center = center.add(up.scale(.65));
-            for (int echo = 2; echo >= 0; echo--) {
-                Vec3 at = center.subtract(wave.direction().scale(echo * .32));
-                float alpha = fade * (echo == 0 ? 1 : .10f / echo);
-                strip(vertices, matrix, wave, at, span, .48,
-                        com.tnc.tnc.warrior.WarriorTrailAppearance.mix(wave.edge(),0x07101B,.78),alpha*.75f);
-                strip(vertices, matrix, wave, at, span, .32, wave.edge(), alpha * .85f);
-                strip(vertices, matrix, wave, at, span, .16, wave.core(), alpha * .95f);
-                strip(vertices, matrix, wave, at, span, .045, 0xF4FDFF, alpha * .95f);
+            double d2=center.distanceToSqr(camera);
+            if(d2>96*96)continue;
+            boolean near=d2<32*32;
+            double phase=distance/Math.max(.01,wave.range());
+            double bloom=1-Math.pow(1-Math.min(1,age/1.6),3);
+            double width=wave.halfWidth()*(.74+.37*bloom+.09*phase);
+            Vec3 span=WarriorWaveVisual.span(side,up,width,wave.ground());
+            if(!wave.ground()){
+                center=center.add(up.scale(.65));
+                span=span.add(up.scale(width*(.22-.44*phase)));
             }
-            // A perpendicular narrow spine gives the blade volume when viewed edge-on.
-            strip(vertices, matrix, wave, center, wave.ground() ? up.scale(.13) : side.scale(.10),
-                    .28, wave.core(), fade * .45f);
+            int steps=near?36:16;
+            int white=com.tnc.tnc.warrior.WarriorTrailAppearance.mix(wave.core(),0xffffff,.82);
+            double wake=Math.min(distance*.78,wave.speed()*(wave.ground()?2.3:1.7));
+            // Share the cross section between adjacent panels. The thin lip stays
+            // bright while the body dissolves into a transparent, swept-back wake.
+            Vec3[] last=new Vec3[6], next=new Vec3[6];
+            float previous=0;
+            for(int i=0;i<=steps;i++){
+                double t=2.0*i/steps-1, k=1-t*t;
+                float alpha=fade*(float)Math.sqrt(k);
+                Vec3 tip=WarriorWaveVisual.point(center,wave.direction(),span,t,0,wave.ground());
+                Vec3 back=wave.ground()?wave.direction().scale(-.86).add(up.scale(.48))
+                        :up.scale(-.78).add(wave.direction().scale(-.58));
+                double thickness=k*(.83+.17*bloom);
+                next[0]=tip.add(back.scale(-.09*thickness));
+                next[1]=tip;
+                next[2]=tip.add(back.scale(.046*thickness));
+                next[3]=tip.add(back.scale(.18*thickness));
+                next[4]=tip.add(back.scale(.43*thickness));
+                double ripple=.72+.18*Math.sin(t*13-age*1.4)+.10*Math.cos(t*23+age);
+                next[5]=next[4].subtract(wave.direction().scale(wake*k*ripple))
+                        .add(up.scale((wave.ground()?.17:-.16)*k*ripple));
+                if(i>0){
+                    panel(vertices,matrix,last,next,0,wave.edge(),white,0,.94f,previous,alpha);
+                    panel(vertices,matrix,last,next,1,white,white,.94f,1,previous,alpha);
+                    panel(vertices,matrix,last,next,2,white,wave.core(),1,.72f,previous,alpha);
+                    panel(vertices,matrix,last,next,3,wave.core(),wave.edge(),.72f,.29f,previous,alpha);
+                    panel(vertices,matrix,last,next,4,wave.edge(),wave.edge(),.29f,0,previous,alpha);
+                    if(near && Math.abs(t)<.91){
+                        double lag=.15+.32*(1-k);
+                        Vec3 tail=wave.direction().scale(-wake*lag);
+                        Vec3 a=last[3].add(tail),b=next[3].add(tail);
+                        Vec3 line=back.scale(.035*k);
+                        vertex(vertices,matrix,a,wave.core(),previous*.42f);
+                        vertex(vertices,matrix,b,wave.core(),alpha*.42f);
+                        vertex(vertices,matrix,b.add(line),wave.edge(),0);
+                        vertex(vertices,matrix,a.add(line),wave.edge(),0);
+                    }
+                }
+                Vec3[] tmp=last;last=next;next=tmp;
+                previous=alpha;
+            }
         }
         buffers.endBatch(WarriorTrailRenderType.TYPE);
     }
-    private static void strip(VertexConsumer out, Matrix4f matrix, WarriorWavePacket wave,
-            Vec3 center, Vec3 span, double width, int color, float alpha) {
-        for (int i = 0; i < 48; i++) {
-            double a = -1 + i / 24.0, b = -1 + (i + 1) / 24.0;
-            Vec3 outerA = point(wave, center, span, a, 0);
-            Vec3 outerB = point(wave, center, span, b, 0);
-            Vec3 innerA = point(wave, center, span, a, width);
-            Vec3 innerB = point(wave, center, span, b, width);
-            float aa = alpha * (float) Math.pow(Math.max(0, 1 - a * a), .35);
-            float ab = alpha * (float) Math.pow(Math.max(0, 1 - b * b), .35);
-            vertex(out, matrix, outerA, color, aa); vertex(out, matrix, outerB, color, ab);
-            vertex(out, matrix, innerB, color, ab); vertex(out, matrix, innerA, color, aa);
-        }
-    }
-    private static Vec3 point(WarriorWavePacket wave, Vec3 center, Vec3 span, double t, double width) {
-        return WarriorWaveVisual.point(center,wave.direction(),span,t,width,wave.ground());
+    private static void panel(VertexConsumer out,Matrix4f matrix,Vec3[] a,Vec3[] b,int j,
+                              int front,int rear,float bright,float dim,float prev,float alpha){
+        vertex(out,matrix,a[j],front,prev*bright);
+        vertex(out,matrix,b[j],front,alpha*bright);
+        vertex(out,matrix,b[j+1],rear,alpha*dim);
+        vertex(out,matrix,a[j+1],rear,prev*dim);
     }
     private static void vertex(VertexConsumer out, Matrix4f matrix, Vec3 point, int color, float alpha) {
         out.vertex(matrix, (float) point.x, (float) point.y, (float) point.z)

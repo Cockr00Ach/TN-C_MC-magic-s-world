@@ -27,6 +27,18 @@ class WarriorMeshPacketTest {
             assertThrows(io.netty.handler.codec.DecoderException.class, () -> WarriorWavePacket.decode(bytes));
         } finally { bytes.release(); }
     }
+
+    @Test void crescentFlagRoundTripsWithTheLaunchSnapshot() {
+        var packet = new WarriorWavePacket(ResourceLocation.fromNamespaceAndPath("minecraft", "overworld"),
+                Vec3.ZERO, new Vec3(0, 0, 1), false, true, 1.2, 7, 1.2,
+                0xE9FCFF, 0x2464C0, 500, WarriorAnimation.SWORD_SWALLOW);
+        var bytes = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            packet.encode(bytes);
+            assertEquals(packet, WarriorWavePacket.decode(bytes));
+            assertTrue(packet.crescent());
+        } finally { bytes.release(); }
+    }
     @Test void gripStaysFixedForBothHandsAndRotatedNonUniformModels() {
         for (float side : new float[]{1, -1}) {
             Matrix4f item = new Matrix4f().translation(side * -.4375f, .390625f, .078125f)

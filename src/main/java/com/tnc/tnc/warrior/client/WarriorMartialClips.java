@@ -42,6 +42,10 @@ final class WarriorMartialClips {
     }
 
     static WarriorComboAnimations.Clip clip(WarriorAnimationClient.Active active,ItemStack stack) {
+        if(active.animation()==WarriorAnimation.ULTIMATE && active.slot()==com.tnc.tnc.warrior.WarriorUltimates.ULTIMATE_SLOT_B){
+            var form=com.tnc.tnc.warrior.WarriorUltimates.secondary(stack);
+            if(form!=null)return WarriorDualClips.clip(form);
+        }
         var cue=com.tnc.tnc.warrior.WarriorActionCue.of(active.slot());
         String label=null;
         if(cue!=null)label=cue.name();

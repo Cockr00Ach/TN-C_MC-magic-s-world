@@ -18,7 +18,7 @@ import com.tnc.tnc.warrior.WarriorDomainLink;
 @Mod.EventBusSubscriber(modid="tnc")
 public final class WarriorUltimateService {
     private record Cast(WarriorUltimates.Art art,long start,ItemStack weapon,int slot,float yaw,boolean elementalVolley,
-                        net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {}
+                        int ultimateSlot,net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {}
     private static final Map<UUID,Cast> ACTIVE=new HashMap<>();
     private static final Map<UUID,WarriorUltimateInput> INPUT=new HashMap<>();
     private static final Set<UUID> SYNC_PENDING=new HashSet<>();
@@ -70,8 +70,14 @@ public final class WarriorUltimateService {
             return false;
         }
         var id=ForgeRegistries.ITEMS.getKey(weapon.getItem());if(id==null)return false;
-        var art=WarriorUltimates.forId(id.toString());
-        if(!INPUT.computeIfAbsent(p.getUUID(),x->new WarriorUltimateInput()).push(id.toString(),art.keys(),move.key(),now))return false;
+        String itemId=id.toString();
+        var primary=WarriorUltimates.forId(itemId);
+        var alternate=WarriorUltimates.secondary(weapon);
+        int matched=INPUT.computeIfAbsent(p.getUUID(),x->new WarriorUltimateInput())
+                .pushSlots(itemId,primary.keys(),alternate==null?null:alternate.art(primary).keys(),move.key(),now);
+        if(matched<0)return false;
+        int ultimateSlot=matched==1?WarriorUltimates.ULTIMATE_SLOT_B:WarriorUltimates.ULTIMATE_SLOT_A;
+        var art=matched==1?alternate.art(primary):primary;
         if(!spendEnergy(p.getPersistentData())) {
             p.displayClientMessage(net.minecraft.network.chat.Component.literal("§e奥义能量 "+energy(p)+"/"+ENERGY_REQUIRED+" · 每放出一次连招积攒一格"),true);
             return false;
@@ -82,10 +88,13 @@ public final class WarriorUltimateService {
         state.finisherUntil=now+WarriorUltimates.DURATION;
         WarriorSwordUltimate.clear(p);WarriorPolearmUltimates.clear(p);
         var cast=new Cast(art,now,weapon,p.getInventory().selected,p.getYRot(),
-                WarriorWeapons.family(weapon)==WarriorWeaponFamily.BOW && WarriorSpecialUltimates.elemental(p),p.level().dimension());
+                matched==0 && WarriorWeapons.family(weapon)==WarriorWeaponFamily.BOW && WarriorSpecialUltimates.elemental(p),
+                ultimateSlot,p.level().dimension());
         ACTIVE.put(p.getUUID(),cast);
+        int visualSlot=cast.elementalVolley()?WarriorAnimationPacket.ELEMENTAL_VOLLEY:
+                alternate==null?-1:cast.ultimateSlot();
         WarriorAnimationPacket.broadcast(p,WarriorAnimation.ULTIMATE,WarriorUltimates.DURATION,
-                WarriorAnimationPacket.START,cast.elementalVolley()?WarriorAnimationPacket.ELEMENTAL_VOLLEY:-1);
+                WarriorAnimationPacket.START,visualSlot);
         p.displayClientMessage(net.minecraft.network.chat.Component.literal("✦ "+art.name()+" · "+art.description()),true);
         return true;
     }
@@ -113,10 +122,14 @@ public final class WarriorUltimateService {
         // Grounded choreography: no teleporting through boss walls, keep gravity intact.
         p.setDeltaMovement(0,p.getDeltaMovement().y,0);
         p.setYRot(c.yaw());p.yBodyRot=c.yaw();
-        if(WarriorPolearmUltimates.tick(p,(int)age))return;
-        if(WarriorWeapons.family(p.getMainHandItem())==WarriorWeaponFamily.LONGSWORD){WarriorSwordUltimate.tick(p,(int)age);return;}
-        if(WarriorWeapons.family(p.getMainHandItem())==WarriorWeaponFamily.GREATSWORD){p.setDeltaMovement(0,0,0);p.fallDistance=0;WarriorSpecialUltimates.heavy(p,(int)age);return;}
-        if(c.elementalVolley()){WarriorSpecialUltimates.bow(p,(int)age);return;}
+        // Slot A keeps the established family-specific choreography. Slot B uses the
+        // authored dual-art strokes below so every T4/T5 weapon has an independent finisher.
+        if(c.ultimateSlot()==WarriorUltimates.ULTIMATE_SLOT_A){
+            if(WarriorPolearmUltimates.tick(p,(int)age))return;
+            if(WarriorWeapons.family(p.getMainHandItem())==WarriorWeaponFamily.LONGSWORD){WarriorSwordUltimate.tick(p,(int)age);return;}
+            if(WarriorWeapons.family(p.getMainHandItem())==WarriorWeaponFamily.GREATSWORD){p.setDeltaMovement(0,0,0);p.fallDistance=0;WarriorSpecialUltimates.heavy(p,(int)age);return;}
+            if(c.elementalVolley()){WarriorSpecialUltimates.bow(p,(int)age);return;}
+        }
         for(int i=0;i<c.art().strokes().size();i++){
             var s=c.art().strokes().get(i);if(age==s.tick())strike(p,c,s,i==c.art().strokes().size()-1);
         }

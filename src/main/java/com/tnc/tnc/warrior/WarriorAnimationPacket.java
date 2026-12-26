@@ -29,6 +29,9 @@ public record WarriorAnimationPacket(int entityId, byte animation, int durationT
     public static final int CANCEL = 0xFF;
 
     public static final int ELEMENTAL_VOLLEY = 63;
+    /** Reserved visual selectors for the two T4/T5 ultimate cinematics. */
+    public static final int ULTIMATE_SLOT_A = WarriorUltimates.ULTIMATE_SLOT_A;
+    public static final int ULTIMATE_SLOT_B = WarriorUltimates.ULTIMATE_SLOT_B;
     public static final int START = 0;
     public static final int HOLD = 1;
     public static final int RELEASE = 2;
@@ -63,7 +66,9 @@ public record WarriorAnimationPacket(int entityId, byte animation, int durationT
             WarriorAnimation action=WarriorAnimation.byId(animation & 255);
             WarriorActionCue cue=WarriorActionCue.of(slot);
             boolean elemental=slot==ELEMENTAL_VOLLEY && action==WarriorAnimation.ULTIMATE;
-            if (mode!=START || !elemental && (cue==null || !cue.accepts(action)))
+            boolean ultimateVariant=action==WarriorAnimation.ULTIMATE
+                    && (slot==ULTIMATE_SLOT_A || slot==ULTIMATE_SLOT_B);
+            if (mode!=START || !elemental && !ultimateVariant && (cue==null || !cue.accepts(action)))
                 throw new io.netty.handler.codec.DecoderException("unknown warrior animation cue " + slot);
         }
         return new WarriorAnimationPacket(entityId, animation, duration, (byte) mode, slot);

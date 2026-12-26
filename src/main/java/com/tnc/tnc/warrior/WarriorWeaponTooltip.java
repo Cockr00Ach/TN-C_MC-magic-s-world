@@ -55,6 +55,13 @@ public final class WarriorWeaponTooltip {
         event.getToolTip().add(Component.translatable("tooltip.tnc.weapon.combo_count", WarriorWeaponRanks.comboCount(rank))
                 .withStyle(ChatFormatting.GRAY));
 
+        var alternate=WarriorUltimates.secondary(stack);
+        if(alternate!=null) {
+            var art=WarriorUltimates.forId(id.toString());
+            event.getToolTip().add(Component.literal("双奥义 · "+art.name()+" / "+alternate.title).withStyle(ChatFormatting.AQUA));
+            if(family==WarriorWeaponFamily.LONGSWORD)
+                event.getToolTip().add(Component.literal("弯月剑气 · 燕返"+(rank>=5?"、掠风回锋":"")+"命中叠加毁伤，最多五层").withStyle(ChatFormatting.DARK_AQUA));
+        }
         if (event.getFlags().isAdvanced()) {
             event.getToolTip().add(Component.translatable("tooltip.tnc.weapon.keys")
                     .withStyle(ChatFormatting.DARK_GRAY));

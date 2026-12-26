@@ -73,4 +73,44 @@ class WarriorUltimateTest {
         WarriorBladeEcho.emit(points,64,100,8,0xffffff,sink);assertEquals(9,quads[0]);
         quads[0]=0;WarriorBladeEcho.emit(points,300,100,8,0xffffff,sink);assertEquals(0,quads[0]);
     }
+
+    @Test void bothUltimatesForkAfterNineTapsAcrossTheHighRankCatalogue(){
+        int count=0;
+        for(var e:WarriorWeaponRanks.catalogue()){
+            if(e.rank()<4)continue;
+            count++;
+            String id="tnc:"+e.id();
+            var a=WarriorUltimates.forId(id);
+            var b=WarriorUltimates.technique(id,e.branch()).art(a);
+            assertNotEquals(a.name(),b.name());
+            assertEquals(a.keys().substring(0,9),b.keys().substring(0,9));
+            assertNotEquals(a.keys(),b.keys());
+            for(int fork=0;fork<=1;fork++){
+                var input=new WarriorUltimateInput();
+                String seq=(fork==0?a:b).keys();
+                for(int i=0;i<10;i++)assertEquals(i<9?-1:fork,input.pushSlots(id,a.keys(),b.keys(),seq.charAt(i),i*3));
+            }
+            var lower=new WarriorUltimateInput();
+            for(int i=0;i<10;i++)assertEquals(-1,lower.pushSlots(id,a.keys(),null,b.keys().charAt(i),i*3));
+            var finale=b.strokes().get(4);
+            assertEquals(86,finale.tick());
+            assertTrue(WarriorUltimates.contains(finale,new Vec3(0,0,finale.radius()-.1),new Vec3(0,0,1)));
+        }
+        assertEquals(22,count);
+        assertEquals("一剑开天门",WarriorUltimates.technique("tnc:cloudridge_jian",WarriorWeaponRanks.Branch.LONGSWORD).title);
+        assertEquals("力劈华山",WarriorUltimates.technique("tnc:frost_katana",WarriorWeaponRanks.Branch.LONGSWORD).title);
+        assertEquals("力劈华山",WarriorUltimates.technique("tnc:crescent_guandao",WarriorWeaponRanks.Branch.GREATSWORD).title);
+    }
+
+    @Test void specialSlotsAreDistinctAndRoundTrip(){
+        for(int slot:new int[]{WarriorUltimates.ULTIMATE_SLOT_A,WarriorUltimates.ULTIMATE_SLOT_B}){
+            assertNull(WarriorActionCue.of(slot));
+            var buf=new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+            try{
+                var packet=new WarriorAnimationPacket(9,(byte)WarriorAnimation.ULTIMATE.id(),96,(byte)WarriorAnimationPacket.START,slot);
+                packet.encode(buf);
+                assertEquals(packet,WarriorAnimationPacket.decode(buf));
+            }finally{buf.release();}
+        }
+    }
 }

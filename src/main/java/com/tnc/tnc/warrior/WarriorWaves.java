@@ -34,6 +34,11 @@ import net.minecraft.world.phys.Vec3;
 @net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid="tnc")
 public final class WarriorWaves {
 
+    static final int WOUND_TICKS=240, MAX_STACKS=5;
+    private record WoundKey(UUID owner, UUID target) {}
+    private record Wound(int stacks,long until,long nextPulse) {}
+    private static final Map<ServerLevel,Map<WoundKey,Wound>> WOUNDS=new java.util.HashMap<>();
+
     private WarriorWaves() {
     }
 
@@ -73,7 +78,7 @@ public final class WarriorWaves {
             Map.entry("sword_combo_1", new Spec(Kind.AIR, 5.0, 0.95, 0.55f, 1.0, SWORD_CORE, SWORD_EDGE)),
             Map.entry("sword_combo_2", new Spec(Kind.AIR, 4.2, 1.05, 0.45f, 1.3, SWORD_CORE, SWORD_EDGE)),
             Map.entry("sword_combo_3", new Spec(Kind.AIR, 6.0, 1.10, 0.60f, 1.1, SWORD_CORE, SWORD_EDGE)),
-            Map.entry("sword_combo_6", new Spec(Kind.AIR, 7.0, 1.20, 0.70f, 1.2, SWORD_CORE, SWORD_EDGE)),
+            Map.entry("sword_combo_6", new Spec(Kind.AIR, 12.0, 1.10, 0.70f, 1.4, SWORD_CORE, SWORD_EDGE)),
             // 重剑：贴地剑波（例图那一张）
             Map.entry("greatsword_combo_1", new Spec(Kind.GROUND, 7.0, 0.55, 0.80f, 1.8, GREAT_CORE, GREAT_EDGE)),
             Map.entry("greatsword_combo_2", new Spec(Kind.GROUND, 7.0, 0.50, 0.90f, 1.9, GREAT_CORE, GREAT_EDGE)),
@@ -95,12 +100,13 @@ public final class WarriorWaves {
         final float damage;
         final UUID owner;
         final long startedAt;
+        final boolean crescent;
         /** 磨砺虚影倍率：飞得更远（与近战判定同步变长）。 */
         final double reach;
         final Set<Integer> hit = new HashSet<>();
 
         Wave(Kind kind, ResourceKey<Level> dimension, Vec3 origin, Vec3 dir, Spec spec, float damage,
-             UUID owner, long startedAt, double reach) {
+             UUID owner, long startedAt, double reach, boolean crescent) {
             this.kind = kind;
             this.dimension = dimension;
             this.origin = origin;
@@ -110,6 +116,7 @@ public final class WarriorWaves {
             this.owner = owner;
             this.startedAt = startedAt;
             this.reach = reach;
+            this.crescent = crescent;
         }
     }
 
@@ -128,8 +135,9 @@ public final class WarriorWaves {
         Vec3 origin = player.position().add(0, skill.family() == WarriorWeaponFamily.BOW ? 1.2 : 0.35, 0)
                 .add(dir.scale(0.8));
         float base = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        boolean crescent=isCrescent(skill);
         ACTIVE.add(new Wave(spec.kind(), player.level().dimension(), origin, dir, spec, base * spec.damage(),
-                player.getUUID(), player.level().getGameTime(), Math.max(1.0, reach)));
+                player.getUUID(), player.level().getGameTime(), Math.max(1.0, reach), crescent));
         var stack=player.getMainHandItem();
         var key=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
         String element=stack.hasTag()?stack.getTag().getString(WindInfusion.ELEMENT_KEY):"";
@@ -142,8 +150,8 @@ public final class WarriorWaves {
                         new net.minecraftforge.network.PacketDistributor.TargetPoint(origin.x, origin.y, origin.z,
                                 96, player.level().dimension())),
                 new WarriorWavePacket(player.level().dimension().location(), origin, dir,
-                        spec.kind() == Kind.GROUND, spec.speed(), spec.range() * Math.max(1.0, reach),
-                        spec.halfWidth(), appearance.core(), appearance.shell(), player.level().getGameTime()));
+                        spec.kind() == Kind.GROUND, crescent, spec.speed(), spec.range() * Math.max(1.0, reach),
+                        spec.halfWidth(), appearance.core(), appearance.shell(), player.level().getGameTime(), skill.animation()));
         player.serverLevel().playSound(null, player.blockPosition(),
                 spec.kind() == Kind.GROUND ? SoundEvents.GENERIC_EXPLODE : SoundEvents.PLAYER_ATTACK_SWEEP,
                 SoundSource.PLAYERS, spec.kind() == Kind.GROUND ? 0.45f : 0.8f,
@@ -153,16 +161,22 @@ public final class WarriorWaves {
     /** Own level hook: removing arrow particle code must never remove moving damage simulation. */
     @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void levelTick(net.minecraftforge.event.TickEvent.LevelTickEvent event) {
-        if(event.phase==net.minecraftforge.event.TickEvent.Phase.END && event.level instanceof ServerLevel level)
+        if(event.phase==net.minecraftforge.event.TickEvent.Phase.END && event.level instanceof ServerLevel level) {
             tick(level,level.getGameTime());
+            tickWounds(level);
+        }
     }
     @net.minecraftforge.eventbus.api.SubscribeEvent
-    public static void stopped(net.minecraftforge.event.server.ServerStoppedEvent event){ACTIVE.clear();warned=false;}
+    public static void stopped(net.minecraftforge.event.server.ServerStoppedEvent event){ACTIVE.clear();WOUNDS.clear();warned=false;}
     @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void unloaded(net.minecraftforge.event.level.LevelEvent.Unload event){
-        if(event.getLevel() instanceof ServerLevel level)ACTIVE.removeIf(w->w.dimension.equals(level.dimension()));
+        if(event.getLevel() instanceof ServerLevel level){
+            ACTIVE.removeIf(w->w.dimension.equals(level.dimension()));
+            WOUNDS.remove(level);
+        }
     }
     public static Spec specFor(WarriorSkill skill) {
+        if(isCrescent(skill))return SPECS.get("sword_combo_6");
         if(skill==null || skill.ranged() || !skill.family().melee() || skill.slot()==1 || skill.slot()==2 || skill.backsteps())return null;
         Spec original=SPECS.get(skill.id());if(original!=null)return original;
         return switch(skill.family()) {
@@ -172,6 +186,11 @@ public final class WarriorWaves {
             case SPEAR->SPECS.get("spear_combo_1");
             default->null;
         };
+    }
+    /** The late sword finishers throw a separate scimitar-shaped travelling edge. */
+    static boolean isCrescent(WarriorSkill skill) {
+        return skill != null && skill.family() == WarriorWeaponFamily.LONGSWORD
+                && ("sword_combo_6".equals(skill.id()) || "sword_combo_7".equals(skill.id()));
     }
     /** Advance exactly once per server level tick. */
     static void tick(ServerLevel level, long now) {
@@ -235,11 +254,59 @@ public final class WarriorWaves {
                 continue;
             }
             if (target.hurt(player.damageSources().playerAttack(player), wave.damage)) {
+                if (wave.crescent) applyCrescentWound(player,target);
                 Vec3 push = wave.dir.scale(wave.kind == Kind.GROUND ? 0.75 : 0.45).add(0, 0.18, 0);
                 target.push(push.x, push.y, push.z);
                 WarriorCombatEffects.hitSpark(player, target, false);
             }
         }
+    }
+
+    static int woundStacks(ServerPlayer player,LivingEntity target) {
+        var level=player.serverLevel();
+        var wound=WOUNDS.getOrDefault(level,Map.of()).get(new WoundKey(player.getUUID(),target.getUUID()));
+        return wound==null || level.getGameTime()>=wound.until()?0:wound.stacks();
+    }
+
+    private static void applyCrescentWound(ServerPlayer player,LivingEntity target) {
+        if(!target.isAlive())return;
+        var level=player.serverLevel();
+        long now=level.getGameTime();
+        var wounds=WOUNDS.computeIfAbsent(level,ignored->new java.util.HashMap<>());
+        var key=new WoundKey(player.getUUID(),target.getUUID());
+        var old=wounds.get(key);
+        boolean refresh=old!=null && old.until()>now;
+        int count=refresh?Math.min(MAX_STACKS,old.stacks()+1):1;
+        wounds.put(key,new Wound(count,now+WOUND_TICKS,refresh?old.nextPulse():now+20));
+        WarriorExecutionFx.send(player,target,0,WOUND_TICKS);
+        player.displayClientMessage(net.minecraft.network.chat.Component.literal("§b毁伤 × "+count+" §7· 12 秒"),true);
+    }
+
+    // Track only wounded pairs. Refreshing a cut never pushes its next pulse back.
+    private static void tickWounds(ServerLevel level) {
+        var wounds=WOUNDS.get(level);
+        if(wounds==null)return;
+        long now=level.getGameTime();
+        var it=wounds.entrySet().iterator();
+        while(it.hasNext()){
+            var entry=it.next();
+            var key=entry.getKey();
+            var wound=entry.getValue();
+            if(now<wound.nextPulse() && now<wound.until())continue;
+            if(now>wound.until() || !(level.getEntity(key.owner()) instanceof ServerPlayer player)
+                    || !player.isAlive() || player.isSpectator()
+                    || !(level.getEntity(key.target()) instanceof LivingEntity target)
+                    || !target.isAlive() || !WarriorComboService.validTarget(player,target)){
+                it.remove();continue;
+            }
+            if(now>=wound.nextPulse()){
+                float amount=Math.min(24f,target.getMaxHealth()*.006f*wound.stacks());
+                target.hurt(player.damageSources().playerAttack(player),amount);
+                entry.setValue(new Wound(wound.stacks(),wound.until(),now+20));
+            }
+            if(now>=wound.until())it.remove();
+        }
+        if(wounds.isEmpty())WOUNDS.remove(level);
     }
 
     /** 当前有多少道剑气在飞（GameTest/调试用）。 */

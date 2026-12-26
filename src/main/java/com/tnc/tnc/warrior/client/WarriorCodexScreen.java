@@ -350,16 +350,21 @@ public final class WarriorCodexScreen extends Screen {
     }
 
     /** Short lines keep the introduction readable even at the minimum panel width. */
-    private String ultimateGuide(){
-        if(heldBranch()==null)return "手持武器查看专属奥义";
+    private String ultimateGuide(boolean second){
+        if(heldBranch()==null)return second?"四级起，末键决定第二奥义":"手持武器查看专属奥义";
         int rank = WarriorComboClient.heldRank();
         var id=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(minecraft.player.getMainHandItem().getItem());
         if (id == null) return "手持武器查看专属奥义";
         var u=WarriorUltimates.forId(id.toString());
+        if(second){
+            var alternate=WarriorUltimates.secondary(minecraft.player.getMainHandItem());
+            if(alternate==null)return "四级及以上武器可用第二奥义";
+            u=alternate.art(u);
+        }
         if (!progress().enrolled() || !WarriorWeaponRanks.allowsUltimate(rank, progress().points())) {
             return "奥义锁定 · " + u.name();
         }
-        return "已开放奥义 · "+u.name()+" · "+WarriorComboClient.inputLabel(u.keys());
+        return (second?"副 · ":"主 · ")+u.name()+" · "+WarriorComboClient.inputLabel(u.keys());
     }
     private void drawGuide(GuiGraphics g,int left,int top,int panelW){
         var branch = heldBranch();
@@ -373,18 +378,18 @@ public final class WarriorCodexScreen extends Screen {
             "统一槽位：主攻 → 振刀 → 破振刀",
             "1 级可用前三招，武器每升一级多开一个槽位",
             "连续三次左键触发主攻，也可按 Q → 左键 → E",
-            "振刀：按住右键，成功无冷却，失败冷却5秒",
+            "右键振刀，前 0.3 秒完美反击，失手冷却 5 秒",
             "破振刀按 E → Q → 左键，命中打断架势",
-            "连招1起：查看各武器条目中的输入与效果",
+            "潜行点 E 挑飞，Q / E 追击，左键砸落",
             "近战轻点 Q 左斩、E 右斩、左键横斩",
-            "近战长按 Q 蓄力。弓长按 Q 贯风、E 散华、左键震荡",
+            "长按左键：轻兵冲斩、弓幻影步（无闪避）。弓 Q 贯风、E 散华",
             "近战蓄力逐渐放大，最大八倍，收招后缩回",
-            "剑竖起重劈；刀横断；枪突刺；锤震地",
             "Ctrl 闪避免伤0.4秒，冷却2秒；大招结束后7秒免冷却",
-            ultimateGuide(),
+            ultimateGuide(false),
+            ultimateGuide(true),
             Component.translatable("tooltip.tnc.weapon.ultimate_requirement").getString(),
-            "连招攒满七格后输入奥义十连，间隔≤0.9秒",
-            "领域共鸣改变收招效果；潜行跳过特写"
+            "攒满七格，6秒内十连，间隔0.1～0.9秒",
+            "检视 " + WarriorComboKeys.INSPECT.getTranslatedKeyMessage().getString() + " · 残血敌人可用连招处决"
         };
         for(int i=0;i<lines.length;i++)
             g.drawString(font,fitLabel(lines[i],panelW-24),left+12,top+84+i*11,i<2?COLOR_TITLE:COLOR_TEXT,false);

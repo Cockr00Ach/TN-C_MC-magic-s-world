@@ -39,6 +39,9 @@ public final class WarriorAnimationClient {
             double elapsed=WarriorAnimationClient.ticks-startTick+partial;
             var beat=IMPACTS.get(this);if(animation==WarriorAnimation.ULTIMATE&&beat!=null)elapsed-=WarriorImpactTiming.lag(ticks+partial-beat);
             double raw=elapsed/(double)playbackTicks();
+            // Stretch the contact pose, recover the time before the next input.
+            if(slot==-1 && (durationTicks==19 || durationTicks==14) && animation.finisher()
+                    && raw>0 && raw<1)raw+=.125*Math.sin(2*Math.PI*raw);
             // 长按架势不需要额外的式子：时间一直往前走，进度自然裁在 1
             // （也就是“停在最后一帧”）；差别只在于 hold 不会过期。
             return (float) Math.max(0, Math.min(1, raw));
@@ -177,7 +180,6 @@ public final class WarriorAnimationClient {
                 && (cue==null || current.animation()==WarriorAnimation.ULTIMATE) && current.animation().priority() > animation.priority()) {
             return;
         }
-        if(animation==WarriorAnimation.ULTIMATE)WarriorUltimateCamera.start(entityId);
         WarriorChargeVisual.accept(entityId,current,animation,hold,ticks);
         if(hold && current!=null && current.hold() && current.animation()==animation && current.slot()==slot){
             ACTIVE.put(entityId,new Active(animation,current.startTick(),current.durationTicks(),true,ticks,slot,current.entryWeight()));
@@ -195,6 +197,7 @@ public final class WarriorAnimationClient {
                     && item.equals(current.horizontalItem()) && !current.returnCut();
             ACTIVE.put(entityId, new Active(animation,ticks,durationTicks,hold,ticks,slot,entry,item,reverse));
         }
+        if(animation==WarriorAnimation.ULTIMATE)WarriorUltimateCamera.start(entityId);
         // 龙之剑的终结技：动作一到，客户端自己起一条龙（龙本体是真实几何体，不是粒子）。
         // 只入队一个实体 id，解析放到客户端 tick —— 网络包回调不保证在主线程。
         if (animation.finisher()) {

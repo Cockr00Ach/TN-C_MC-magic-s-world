@@ -42,8 +42,19 @@ public final class WarriorUltimateEffects {
             String polearm=WarriorPolearmUltimates.kind(p.getMainHandItem());
             if(family!=WarriorWeaponFamily.BOW)charge(frame,feet,forward,side,age,style);
 
+            // Slot B is the high-rank named cinematic. It has its own silhouette while
+            // slot A keeps the battle-tested family choreography below.
+            if(animation.slot()==WarriorUltimates.ULTIMATE_SLOT_B){
+                var technique=WarriorUltimates.secondary(p.getMainHandItem());
+                if(technique==null)continue;
+                Vec3 axis=WarriorUltimateCamera.castDirection(p);
+                Vec3 across=new Vec3(axis.z,0,-axis.x);
+                var art=technique.art(WarriorUltimates.forId(id.toString()));
+                float yaw=(float)Math.toDegrees(Math.atan2(-axis.x,axis.z));
+                strokes(frame,feet,axis,across,yaw,age,art,style,family);
+                secondary(frame,feet,axis,across,age,style,technique);
             // Polearm identity takes priority: the scythe belongs to the greatsword tag too.
-            if(!polearm.isEmpty()){
+            }else if(!polearm.isEmpty()){
                 polearm(frame,p,polearm,feet,forward,side,age,style);
             }else if(family==WarriorWeaponFamily.GREATSWORD){
                 greatsword(frame,feet,forward,side,age,style);
@@ -67,6 +78,53 @@ public final class WarriorUltimateEffects {
             }
         }
         BUFFER.endBatch(WarriorTrailRenderType.PLUME);BUFFER.endBatch(WarriorTrailRenderType.TYPE);BUFFER.endBatch(WarriorUltimateRadianceRenderType.TYPE);
+    }
+
+    private static void secondary(Frame f,Vec3 feet,Vec3 forward,Vec3 side,double age,
+                                  WarriorTrailAppearance.Style style,WarriorUltimates.Technique technique){
+        if(age<8)return;
+        double release=age-86;
+        float power=(float)(clamp((age-14)/22)*clamp((96-age)/7));
+        Vec3 core=feet.add(0,1.25,0);
+        switch(technique){
+            case GATE,MOUNTAIN -> {
+                Vec3 base=feet.subtract(f.camera);
+                WarriorQiMesh.Output sink=(glow,p,rgb,a)->{
+                    VertexConsumer out=glow?f.light:f.solid;
+                    out.vertex(base.x+side.x*p.x()+forward.x*p.z(),base.y+p.y(),base.z+side.z*p.x()+forward.z*p.z())
+                            .color((rgb>>16&255)/255f,(rgb>>8&255)/255f,(rgb&255)/255f,(float)(a*f.visibility)).endVertex();
+                };
+                var mesh=new WarriorHeavenMesh(sink,age,f.segments>=40);
+                if(technique==WarriorUltimates.Technique.GATE)mesh.gate();else mesh.mountain();
+            }
+            case HAMMER -> {
+                double drop=clamp((age-78)/8);
+                Vec3 anvil=feet.add(0,.16+8*(1-drop*drop),0);
+                for(int i=0;i<3;i++)lightRing(f,anvil.add(0,i*.46,0),forward,side,3.6-i*.74,.23,style,power*.68f);
+                if(release>=0)radiantImpact(f,feet,release,technique.reach,style,power,3);
+            }
+            case SPEAR,BOW -> {
+                int count=technique==WarriorUltimates.Technique.BOW?7:3;
+                for(int i=0;i<count;i++){
+                    double a=i*Math.PI*2/count+age*.09;
+                    Vec3 offset=side.scale(Math.cos(a)).add(UP.scale(Math.sin(a)));
+                    Vec3 root=core.add(offset.scale(1.62)).add(0,.66,0);
+                    Vec3 tip=core.add(forward.scale(2+(technique.reach-2)*clamp((age-80)/6)));
+                    blade(f,root,tip,offset,.15,style,power*.72f);
+                    glint(f,root,side,UP,.5,style,power*.55f);
+                }
+                lightRing(f,core.add(forward.scale(1.4)),side,UP,1.85,.08,style,power*.44f);
+            }
+            case HALBERD,SCYTHE -> {
+                boolean twin=technique==WarriorUltimates.Technique.SCYTHE;
+                double radius=(twin?5.5:6.8)+(technique.reach-(twin?5.5:6.8))*clamp((age-78)/8);
+                double angle=age*.18+clamp((age-72)/14)*Math.PI;
+                arc(f,core,forward,side,angle,2.75,radius,style,power,true);
+                if(twin)arc(f,core.add(0,.65,0),forward,side,angle+Math.PI,2.4,radius,style,power,true);
+                if(release>=0)lightRing(f,feet.add(0,.3,0),forward,side,radius,.42,style,power);
+            }
+        }
+        if(release>=0)glint(f,core.add(forward.scale(2.5)),side,UP,1.9,style,power);
     }
 
     private static void charge(Frame f,Vec3 feet,Vec3 forward,Vec3 side,double age,WarriorTrailAppearance.Style style){

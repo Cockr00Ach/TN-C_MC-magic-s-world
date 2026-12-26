@@ -6,12 +6,29 @@ public final class WarriorUltimateInput {
     private long last=Long.MIN_VALUE, first;
     public void clear(){buffer="";weapon="";last=Long.MIN_VALUE;}
     public boolean push(String id,String sequence,char key,long now){
-        if(!id.equals(weapon)||last==Long.MIN_VALUE||now-last>18||now-first>120){buffer="";first=now;}
-        if(last!=Long.MIN_VALUE && now-last<2)return false;
+        return pushSlots(id,sequence,null,key,now)==0;
+    }
+
+    /**
+     * Recognise one of two independent ultimate strings. The return value is the matched
+     * slot, or {@code -1} while the rolling prefix is still incomplete. Keeping this
+     * recogniser server-owned means the cinematic slot cannot be spoofed by a client packet.
+     */
+    public int pushSlots(String id,String primary,String secondary,char key,long now){
+        if(id==null||primary==null||primary.isEmpty())return -1;
+        if(!id.equals(weapon)||last==Long.MIN_VALUE||now-last>18||now-first>120){
+            buffer="";first=now;
+        }
+        if(last!=Long.MIN_VALUE && now-last<2)return -1;
         weapon=id;last=now;buffer+=key;
-        while(!sequence.startsWith(buffer)&&!buffer.isEmpty())buffer=buffer.substring(1);
+        while(!buffer.isEmpty()&&!matchesPrefix(buffer,primary,secondary))buffer=buffer.substring(1);
+        if(buffer.equals(primary)){clear();return 0;}
+        if(secondary!=null&&!secondary.isEmpty()&&buffer.equals(secondary)){clear();return 1;}
         if(buffer.length()==1)first=now;
-        if(buffer.equals(sequence)){buffer="";return true;}
-        return false;
+        return -1;
+    }
+
+    private static boolean matchesPrefix(String value,String primary,String secondary){
+        return primary.startsWith(value)||(secondary!=null&&!secondary.isEmpty()&&secondary.startsWith(value));
     }
 }

@@ -101,8 +101,12 @@ public final class WarriorComboHud {
         int energy=WarriorComboClient.ultimateEnergy();
         boolean unlocked=com.tnc.tnc.warrior.WarriorWeaponRanks.allowsUltimate(rank,TemperingClient.points());
         int textColor=unlocked?COLOR_TEXT:COLOR_DIM;
-        drawFitted(graphics,minecraft,art.name()+" · "+energy+"/7",x,y,width,textColor);
-        drawFitted(graphics,minecraft,"奥义 "+WarriorComboClient.inputLabel(art.keys()),x,y+11,width,textColor);
+        var alternate=com.tnc.tnc.warrior.WarriorUltimates.secondary(minecraft.player.getMainHandItem());
+        String title=art.name()+(alternate==null?"":" / "+alternate.title)+" · "+energy+"/7";
+        String input=WarriorComboClient.inputLabel(art.keys());
+        if(alternate!=null)input+=" / "+WarriorComboClient.inputLabel(alternate.art(art).keys().substring(9));
+        drawFitted(graphics,minecraft,title,x,y,width,textColor);
+        drawFitted(graphics,minecraft,"奥义 "+input,x,y+11,width,textColor);
         graphics.drawManaged(() -> com.tnc.tnc.client.Ironwork.meter(graphics,x,y+23,width,9,7,energy/7f,
                 unlocked?(energy==7?0xFFFFF4B7:0xFFFFCE73):0xFF958575,
                 unlocked?(energy==7?0xFFFFAB28:0xFFC57930):0xFF62534B,0xFF692D23));
