@@ -28,7 +28,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 /** Client-only. Travelling blades follow launch snapshots. Short strokes follow the weapon clip. */
 @Mod.EventBusSubscriber(modid=TNMod.MODID, value=Dist.CLIENT)
 public final class WarriorQiVisualRenderer {
-    private record Burst(Vec3 origin, Vec3 direction, Form form, long born, int core, int edge,
+    private record Burst(Vec3 origin, Vec3 direction, Form form, WarriorWaveStyle.Pattern style, long born, int core, int edge,
                          double scale, int sign, double speed, double duration, Ground floor) {}
     private static final List<Burst> BURSTS=new ArrayList<>();
     private static final Map<Player,WarriorAnimationClient.Active> RELEASED=new WeakHashMap<>();
@@ -64,12 +64,18 @@ public final class WarriorQiVisualRenderer {
 
     static boolean launch(ClientLevel level, WarriorWavePacket packet) {
         changeWorld(level);
+        var style=WarriorWaveStyle.unpack(packet.edge());
         Form shape=packet.crescent()?Form.CRESCENT:form(packet.animation());
-        if(shape==null)return false;
+        if(shape==null && style==null)return false;
+        if(shape==null)shape=Form.SWEEP;
         Vec3 dir=packet.direction(), start=packet.origin();
+        int shell=packet.edge() & 0xffffff;
         if(shape==Form.QUAKE) {
-            quake(start.add(dir.scale(.64)),dir,packet.core(),packet.edge(),1);
-            return false;
+            // Terrain debris stays anchored. Only the front travels with the damage volume.
+            if(style==null || style.style()==WarriorWaveStyle.HAMMER || style.style()==WarriorWaveStyle.GREAT)
+                quake(start.add(dir.scale(.64)),dir,packet.core(),shell,1);
+            if(style==null)return false;
+            shape=Form.SWEEP;
         }
         double range=packet.range();
         var hit=clip(start,start.add(dir.scale(range)));
@@ -78,7 +84,13 @@ public final class WarriorQiVisualRenderer {
         double scale=shape==Form.CRESCENT ? .82+.16*packet.halfWidth()
                 : shape==Form.VERTICAL ? .9+.12*packet.halfWidth()
                 : Math.min(1.24,.50+.43*packet.halfWidth());
-        emit(new Burst(start.add(0,-.31,0),dir,shape,level.getGameTime(),packet.core(),packet.edge(),
+        if(style!=null)scale=switch(style.style()){
+            case GREAT, GUANDAO, HAMMER, SCYTHE -> (.42 + packet.halfWidth()) / 2.36;
+            case HALBERD -> (.56 + packet.halfWidth()) / 1.77;
+            case SPEAR -> 1;
+            default -> scale;
+        };
+        emit(new Burst(start.add(0,-.31,0),dir,shape,style,level.getGameTime(),packet.core(),shell,
                 scale,1,packet.speed(),range/packet.speed(),null));
         return true;
     }
@@ -115,19 +127,21 @@ public final class WarriorQiVisualRenderer {
             var key=ForgeRegistries.ITEMS.getKey(stack.getItem());
             String element=WarriorDomainLink.activeElementId(player);
             if(element==null)element=stack.hasTag()?stack.getTag().getString(WindInfusion.ELEMENT_KEY):"";
-            var style=WarriorTrailAppearance.of(key==null?"":key.getPath(),family,element);
+            var appearance=WarriorTrailAppearance.of(key==null?"":key.getPath(),family,element);
+            var waveStyle=WarriorWaveStyle.select(key==null?"":key.getPath(),family.name());
             double yaw=Math.toRadians(player.getYRot());
             Vec3 dir=new Vec3(-Math.sin(yaw),0,Math.cos(yaw));
             Vec3 origin=player.position().add(dir.scale(1.5));
             if(shape==Form.QUAKE) {
-                quake(origin,dir,style.core(),style.shell(),.86);
-                continue;
+                if(waveStyle.style()==WarriorWaveStyle.HAMMER || waveStyle.style()==WarriorWaveStyle.GREAT)
+                    quake(origin,dir,appearance.core(),appearance.shell(),.86);
+                shape=Form.SWEEP;
             }
             int sign=(active.animation()==WarriorAnimation.SLASH_RIGHT || active.returnCut())?-1:1;
             if(player.getMainArm()==HumanoidArm.LEFT)sign=-sign;
             boolean basic=active.animation().priority()==0;
             double scale=basic?.78:1;
-            emit(new Burst(origin.add(0,1-scale,0),dir,shape,now,style.core(),style.shell(),scale,
+            emit(new Burst(origin.add(0,1-scale,0),dir,shape,waveStyle,now,appearance.core(),appearance.shell(),scale,
                     sign,0,basic?6:shape.ticks,null));
         }
     }
@@ -144,7 +158,7 @@ public final class WarriorQiVisualRenderer {
         var hit=clip(origin.add(0,.55,0),origin.add(0,-1.55,0));
         if(hit.getType()==HitResult.Type.MISS)return;
         var base=hit.getLocation();
-        emit(new Burst(base,dir,Form.QUAKE,world.getGameTime(),core,edge,scale,1,0,
+        emit(new Burst(base,dir,Form.QUAKE,null,world.getGameTime(),core,edge,scale,1,0,
                 Form.QUAKE.ticks,new Ground(base,dir,scale)));
     }
 
@@ -198,7 +212,7 @@ public final class WarriorQiVisualRenderer {
                         center.z+(p.z()*dir.z+p.x()*dir.x)*b.scale)
                         .color((color>>16&255)/255f,(color>>8&255)/255f,(color&255)/255f,(float)alpha).endVertex();
             };
-            new WarriorQiMesh(sink,b.floor,near,age,fade,b.core,b.edge).draw(b.form,b.sign);
+            new WarriorQiMesh(sink,b.floor,near,age,fade,b.core,b.edge).draw(b.form,b.sign,b.style);
         }
         BUFFERS.endBatch(WarriorTrailRenderType.TYPE);
         BUFFERS.endBatch(WarriorUltimateRadianceRenderType.TYPE);

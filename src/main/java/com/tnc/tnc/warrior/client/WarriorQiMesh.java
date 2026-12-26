@@ -1,6 +1,7 @@
 package com.tnc.tnc.warrior.client;
 
 import static java.lang.Math.*;
+import com.tnc.tnc.warrior.WarriorWaveStyle;
 
 /** Local axes are across, up and along the attack. The preview uses this same vertex stream. */
 final class WarriorQiMesh {
@@ -20,15 +21,25 @@ final class WarriorQiMesh {
     private final Floor floor;
     private final boolean detail;
     private final double age, fade;
-    private final int edge, jade, white;
+    private final int edge, jade, white, core, shell;
     private static final int GOLD=0xff9f31, HOT=0xffcf6f;
     private static final P X=new P(1,0,0), Y=new P(0,1,0);
 
     WarriorQiMesh(Output out,Floor floor,boolean detail,double age,double fade,int core,int shell) {
         this.out=out; this.floor=floor; this.detail=detail; this.age=age; this.fade=clamp(fade);
+        this.core=core; this.shell=shell;
         edge=mix(shell,0x134770,.34);
         jade=mix(mix(shell,core,.32),0x52e9ff,.42);
         white=mix(core,0xf2ffff,.76);
+    }
+    void draw(Form form,int sign,WarriorWaveStyle.Pattern pattern) {
+        if(fade<=0)return;
+        if(pattern==null || form==Form.QUAKE) {
+            draw(form,sign);
+            return;
+        }
+        if(pattern.style()==WarriorWaveStyle.SWORD)draw(form,sign);
+        new WarriorWeaponQi(this,detail,age,core,shell,pattern.variant()).draw(pattern.style(),form,sign);
     }
     void draw(Form form, int sign) {
         if(fade<=0)return;
@@ -41,22 +52,22 @@ final class WarriorQiMesh {
     }
     static double clamp(double v) {return max(0,min(1,v));}
     static double ease(double t) {return 1-pow(1-clamp(t),3);}
-    private static int mix(int a,int b,double f) {
+    static int mix(int a,int b,double f) {
         int rgb=0;
         for(int i=0;i<=16;i+=8)rgb|=(int)round(((a>>i)&255)*(1-f)+((b>>i)&255)*f)<<i;
         return rgb;
     }
     private void v(boolean light,P p,int c,double a) {out.vertex(light,p,c,clamp(a*fade));}
-    private void band(boolean light,P a,P b,P c,P d,int first,int last,
+    void band(boolean light,P a,P b,P c,P d,int first,int last,
                       double near,double far,double left,double right) {
         v(light,a,first,near*left); v(light,b,first,near*right);
         v(light,c,last,far*right); v(light,d,last,far*left);
     }
     /** Tapered line, with a separate soft skirt on each side of the cutting edge. */
-    private void stroke(P a,P b,P wa,P wb,int color,double power) {
+    void stroke(P a,P b,P wa,P wb,int color,double power) {
         band(true,a.add(wa),b.add(wb),b.add(wb.mul(-1)),a.add(wa.mul(-1)),color,color,power,power,1,1);
     }
-    private void shine(P p,double r,int c) {
+    void shine(P p,double r,int c) {
         for(int i=0;i<8;i++){
             double t=PI*i/4, u=t+PI/4;
             band(true,p,p,p.offset(r*cos(t),r*sin(t),0),p.offset(r*cos(u),r*sin(u),0),c,c,.42,0,1,1);

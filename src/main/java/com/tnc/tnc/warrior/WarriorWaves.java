@@ -144,14 +144,16 @@ public final class WarriorWaves {
         // ★ 2026-11-08 领域法术：剑波也跟着领域换色（雷＝紫电、暗＝近黑）✓
         String domain=com.tnc.tnc.magic.domain.DomainSpells.activeElementId(player);
         if(domain!=null)element=domain;
-        var appearance=WarriorTrailAppearance.of(key==null?"":key.getPath(),skill.family(),element);
+        String path=key==null?"":key.getPath();
+        var appearance=WarriorTrailAppearance.of(path,skill.family(),element);
+        var pattern=WarriorWaveStyle.select(path,skill.family().name());
         com.tnc.tnc.network.MagicStoneNetwork.CHANNEL.send(
                 net.minecraftforge.network.PacketDistributor.NEAR.with(() ->
                         new net.minecraftforge.network.PacketDistributor.TargetPoint(origin.x, origin.y, origin.z,
                                 96, player.level().dimension())),
                 new WarriorWavePacket(player.level().dimension().location(), origin, dir,
                         spec.kind() == Kind.GROUND, crescent, spec.speed(), spec.range() * Math.max(1.0, reach),
-                        spec.halfWidth(), appearance.core(), appearance.shell(), player.level().getGameTime(), skill.animation()));
+                        spec.halfWidth(), appearance.core(), pattern.pack(appearance.shell()), player.level().getGameTime(), skill.animation()));
         player.serverLevel().playSound(null, player.blockPosition(),
                 spec.kind() == Kind.GROUND ? SoundEvents.GENERIC_EXPLODE : SoundEvents.PLAYER_ATTACK_SWEEP,
                 SoundSource.PLAYERS, spec.kind() == Kind.GROUND ? 0.45f : 0.8f,
