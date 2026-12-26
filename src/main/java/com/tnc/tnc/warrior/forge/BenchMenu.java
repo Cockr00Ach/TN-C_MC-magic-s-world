@@ -150,6 +150,15 @@ public final class BenchMenu extends AbstractContainerMenu {
         var recipe = new java.util.StringJoiner(" + ");
         var shortage = new java.util.StringJoiner("、");
         int possible = quantity;
+        int blanks=0;
+        if(design.rank()==1 && material==ForgeMaterial.BASE){
+            var basic=WarriorForgeContent.CORES[1];
+            for(int i=0;i<MATERIAL_SLOTS;i++){
+                var stack=getSlot(i).getItem();
+                if(stack.is(basic))blanks+=stack.getCount();
+            }
+            if(last!=null)blanks=Math.max(0,blanks-last.reserved().getOrDefault(WarriorForgeContent.id("weapon_blank_1"),0));
+        }
         for (var ingredient : ForgeBenchOrders.requirements(design.id(),material).entrySet()) {
             var item = ingredient.getKey();
             int cost = ingredient.getValue(), inSlots = 0;
@@ -160,10 +169,12 @@ public final class BenchMenu extends AbstractContainerMenu {
             var id = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(item);
             int ahead = last == null ? 0 : last.reserved().getOrDefault(id,0);
             int available = Math.max(0,inSlots-ahead);
-            int shortBy = Math.max(0,quantity*cost+ahead-inSlots);
-            possible = Math.min(possible,available/cost);
+            boolean iron=item==net.minecraft.world.item.Items.IRON_INGOT && design.rank()==1;
+            int covered=iron?Math.min(blanks,quantity):0;
+            int shortBy = covered==quantity?0:Math.max(0,(quantity-covered)*cost+ahead-inSlots);
+            possible = Math.min(possible,covered+available/cost);
             String name = item.getDescription().getString();
-            recipe.add(cost+" "+name);
+            recipe.add(cost+" "+name+(iron?"或一级胚×1":""));
             if (shortBy>0) shortage.add(shortBy+" "+name);
         }
         return new Estimate(possible,recipe.toString(),shortage.toString());

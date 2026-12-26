@@ -12,4 +12,12 @@ final class InkShaderPass {
         catch(ReflectiveOperationException|LinkageError e){return null;}
     }
     static boolean shadow(){try{return SHADOW!=null&&(boolean)SHADOW.invokeExact();}catch(Throwable ignored){return false;}}
+    /** Detect an active Oculus/Iris pack without adding a hard client dependency. */
+    static boolean shaderPack(){
+        try{
+            Class<?> api=Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+            Object instance=api.getMethod("getInstance").invoke(null);
+            return Boolean.TRUE.equals(api.getMethod("isShaderPackInUse").invoke(instance));
+        }catch(ReflectiveOperationException|LinkageError absent){return false;}
+    }
 }

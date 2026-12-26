@@ -30,8 +30,8 @@ public final class WarriorForgeClient {
     private static final int BRASS = 0xffe4b462, AQUA = 0xff8bc8c3, WARNING = 0xffffac72;
     private static final WeakHashMap<WarriorForgeEntity, HammerStroke> STROKES = new WeakHashMap<>();
 
-    private static net.minecraft.resources.ResourceLocation personalDesign = WarriorForgeContent.id(ForgePattern.JIAN.item);
-    private static ForgeMaterial personalMaterial = ForgeMaterial.SPIRIT;
+    private static net.minecraft.resources.ResourceLocation personalDesign = WarriorForgeContent.id("yue_bronze_jian");
+    static ForgeMaterial personalMaterial = ForgeMaterial.SPIRIT;
 
     @SubscribeEvent
     public static void hideAnvilWireframe(net.minecraftforge.client.event.RenderHighlightEvent.Block event) {
@@ -325,12 +325,16 @@ public final class WarriorForgeClient {
             switch (be.kind()) {
                 case HEARTH -> {
                     var design = ForgeWeaponCatalog.find(personalDesign);
+                    if(design!=null && !ForgeDesignScreen.known(design)){
+                        hints(g,left,right,y,"尚未研习 · ???",com.tnc.tnc.warrior.forge.ForgeBlueprints.hint(design.rank()));
+                        break;
+                    }
                     ForgePattern selected = design == null ? ForgePattern.JIAN : design.pattern();
                     String name = design == null ? selected.title : design.title().getString();
                     boolean spirit = mc.player.getMainHandItem().is(net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(WarriorForgeContent.id("spirit_iron")));
                     boolean gold = spirit && personalMaterial == ForgeMaterial.RADIANT;
                     String cost = (spirit ? "灵纹铁 " : "铁锭 ") + selected.iron + (gold ? " + 曜纹金 2" : "");
-                    hints(g, left, right, y, name + "  /  持" + cost + "，" + use + "投炉",
+                    hints(g, left, right, y, name + "  /  持" + cost + (design == null ? "" : design.extraCost()) + "，" + use + "投炉",
                             spirit ? sneak + " + " + use + " 切换灵导 / 曜纹" : sneak + " + 空手" + use + " 打开武器名单");
                 }
                 case BELLOWS -> {

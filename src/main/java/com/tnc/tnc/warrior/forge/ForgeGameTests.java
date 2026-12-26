@@ -13,6 +13,34 @@ import net.minecraftforge.gametest.*;
 @PrefixGameTestTemplate(false)
 public final class ForgeGameTests {
     private ForgeGameTests(){}
+    @GameTest(template="building_test_empty",timeoutTicks=30)
+    public static void blankCostsRiseAndNeverSpendTheWrongWeapon(GameTestHelper h) {
+        var p=player(h);
+        var inv=p.getInventory();
+        for (int tier=1;tier<=5;tier++) {
+            final int rank=tier;
+            inv.clearContent();
+            h.assertTrue(BlankBenchBlock.metalCount(rank)>BlankBenchBlock.metalCount(rank-1),"Metal cost must rise");
+            inv.setItem(0,new ItemStack(BlankBenchBlock.metal(rank),BlankBenchBlock.metalCount(rank)-1));
+            if (rank>1) {
+                var donor=ForgeWeaponCatalog.ordered().stream().filter(e->e.rank()==rank-1).findFirst().orElseThrow();
+                inv.setItem(1,donor.newStack());
+                inv.setItem(2,donor.newStack());
+            }
+            h.assertTrue(BlankBenchBlock.plan(p,rank,1)==null,"Missing metal");
+            inv.setItem(3,new ItemStack(BlankBenchBlock.metal(rank)));
+            int slot=4;
+            for (var t:BlankBenchBlock.trophies(rank)) {
+                h.assertTrue(BlankBenchBlock.plan(p,rank,1)==null,"Every boss component required");
+                if (t.item()==null || t.item()==Items.AIR) {h.succeed();return;}
+                inv.setItem(slot++,new ItemStack(t.item(),t.count()));
+            }
+            var plan=BlankBenchBlock.plan(p,rank,1);
+            h.assertTrue(plan!=null && plan[2]==0 && plan[1]==(rank==1?0:1),"Only the selected weapon is charged");
+            h.assertTrue(inv.getItem(3).getCount()==1,"Planning never mutates inventory");
+        }
+        h.succeed();
+    }
     private static ServerPlayer player(GameTestHelper h){return com.tnc.tnc.adventure.AdventureGameTests.player(h);}
     private static WarriorForgeEntity place(GameTestHelper h,BlockPos relative,net.minecraft.world.level.block.Block block){
         h.setBlock(relative,block);return (WarriorForgeEntity)h.getLevel().getBlockEntity(h.absolutePos(relative));
@@ -249,8 +277,14 @@ public final class ForgeGameTests {
                      && WarriorForgeEntity.getCommissionMaterial(smith)==ForgeMaterial.SPIRIT,"Alloy choice belongs to the smith");
         smith.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(material("spirit_iron"),pattern.iron));
         hearth.interact(smith,hit(hearth));
+        h.assertTrue(hearth.work.isEmpty() && smith.getMainHandItem().getCount()==pattern.iron,"Missing blank keeps all metal");
+        smith.getInventory().setItem(1,new ItemStack(WarriorForgeContent.CORES[2]));
+        hearth.interact(smith,hit(hearth));
+        h.assertTrue(smith.getInventory().getItem(1).isEmpty(),"Consumed exactly one blank");
         h.assertTrue(id.equals(hearth.session.weaponId()) && hearth.session.material==ForgeMaterial.SPIRIT,
                      "Another player's public selection cannot change my billet or require their alloy payment");
+        h.assertTrue(!hearth.selectDesign(other,WarriorForgeContent.id("han_iron_jian")),"Unknown plans cannot be selected");
+        ForgeBlueprints.learn(other,ForgeWeaponCatalog.find(WarriorForgeContent.id("han_iron_jian")));
         h.assertTrue(hearth.selectDesign(other, WarriorForgeContent.id("han_iron_jian")) && hearth.session.weaponId().equals(id)
                 && WarriorForgeEntity.getCommissionDesign(other).equals(WarriorForgeContent.id("han_iron_jian")),
                 "Another owner may plan their next commission while a different billet heats");
@@ -290,11 +324,15 @@ public final class ForgeGameTests {
         h.assertTrue(smith.getMainHandItem().getCount()==design.pattern().iron && orders.isEmpty(),"No partial debit");
         smith.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(grip));
         ForgeCommission.orderAtWorkshop(smith,worker,ledger,orders);
+        h.assertTrue(orders.isEmpty() && smith.getOffhandItem().is(grip) && smith.getMainHandItem().getCount()==design.pattern().iron,"Missing blank cannot consume grip or metal");
+        smith.getInventory().setItem(1,new ItemStack(WarriorForgeContent.CORES[2]));
+        ForgeCommission.orderAtWorkshop(smith,worker,ledger,orders);
         h.assertTrue(orders.size()==1,"Paid order accepted after another player selected a different design");
         other.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.IRON_INGOT,secondDesign.pattern().iron));
         other.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(WarriorForgeContent.MACE_GRIP));
         var otherWorker = new net.minecraft.world.entity.decoration.ArmorStand(h.getLevel(),0,0,0);
         var otherOrders = ledger.queue(otherWorker.getUUID(),other.getUUID());
+        other.getInventory().setItem(1,new ItemStack(WarriorForgeContent.CORES[2]));
         ForgeCommission.orderAtWorkshop(other,otherWorker,ledger,otherOrders);
         h.assertTrue(ItemStack.of(otherOrders.getCompound(0).getCompound("Result")).is(secondDesign.item()),
                 "Second employer pays for and receives their own submitted design");

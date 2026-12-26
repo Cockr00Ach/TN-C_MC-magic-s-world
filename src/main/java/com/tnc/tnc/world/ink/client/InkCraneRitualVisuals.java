@@ -50,6 +50,10 @@ final class InkCraneRitualVisuals {
             }
             previous = local; i++;
         }
+        if(width>=.5 && path.size()>1){
+            var fx=new InkAttackLight(pose,buffers);
+            fx.trail(path,origin,width,age);
+        }
     }
 
     static void ritual(InkCranePhantomEntity entity, float partial, PoseStack pose, MultiBufferSource buffers) {
@@ -118,10 +122,12 @@ final class InkCraneRitualVisuals {
         }
         if (age < 16) bloom(out, pose.last(), age, size * 1.3, (float) (1 - age / 16));
         if (entity.finished()) bloom(out, pose.last(), age % 16, size * 2, .8F);
+        if(!entity.finished())new InkAttackLight(pose,buffers).orbit(new Vec3(0,size*.42,0),size*.58,age,formed);
     }
 
     static void caster(int move, double age, PoseStack pose, MultiBufferSource buffers) {
         if (move == 0) return;
+        new InkAttackLight(pose,buffers).orbit(new Vec3(0,.24,0),3.6,age,.86);
         VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucent(WHITE));
         for (int i = 0; i < 3; i++) ring(out, pose.last(), 2.2 + i * .7, .1,
                 .055 + i * .01, age * .035 * (i == 1 ? -1 : 1), .018F, .7F, true);

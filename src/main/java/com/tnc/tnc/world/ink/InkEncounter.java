@@ -23,20 +23,23 @@ public final class InkEncounter extends SavedData {
     private Vec3 anchor=Vec3.ZERO,lastBossPosition=Vec3.ZERO;
     private int phase, intro, pending, deserted, challengers=1;
     private ChunkPos ticket;
+    private final InkScroll scroll=new InkScroll();
     public int phase(){return phase;}
     public int introTicks(){return intro;}
     public UUID bossId(){return boss;}
     public boolean musicContains(Vec3 player){return player.distanceToSqr(anchor)<256*256;}
-    public int musicPhase(){return pending>0?Math.max(0,phase-1):phase;}
+    public int musicPhase(){return pending>0?0:phase;}
     public static InkEncounter get(ServerLevel level){return level.getDataStorage().computeIfAbsent(InkEncounter::load,InkEncounter::new,"tnc_ink_encounter");}
     private static InkEncounter load(CompoundTag n){
         var e=new InkEncounter();e.phase=n.getInt("phase");e.intro=n.getInt("intro");e.pending=n.getInt("pending");
         e.challengers=Math.max(1,n.getInt("challengers"));
+        e.scroll.load(n);
         if(n.hasUUID("boss"))e.boss=n.getUUID("boss");
         e.anchor=new Vec3(n.getDouble("x"),n.getDouble("y"),n.getDouble("z"));
         e.lastBossPosition=n.contains("bossX")?new Vec3(n.getDouble("bossX"),n.getDouble("bossY"),n.getDouble("bossZ")):e.anchor;return e;
     }
     @Override public CompoundTag save(CompoundTag n){
+        scroll.save(n);
         n.putInt("phase",phase);n.putInt("intro",intro);n.putInt("pending",pending);n.putInt("challengers",challengers);if(boss!=null)n.putUUID("boss",boss);
         n.putDouble("x",anchor.x);n.putDouble("y",anchor.y);n.putDouble("z",anchor.z);
         n.putDouble("bossX",lastBossPosition.x);n.putDouble("bossY",lastBossPosition.y);n.putDouble("bossZ",lastBossPosition.z);return n;
@@ -80,7 +83,9 @@ public final class InkEncounter extends SavedData {
     public static String name(int phase){return switch(phase){case 1->"玄翎墨鹤 · 起笔";case 2->"玄墨翼虎 · 破卷";default->"玄墨天龙 · 归墟";};}
     @SubscribeEvent public static void tick(TickEvent.LevelTickEvent event){
         if(event.phase!=TickEvent.Phase.END||!(event.level instanceof ServerLevel level)||!level.dimension().equals(InkRealmTravel.INK_REALM))return;
-        var e=get(level);if(e.phase==0)return;
+        var e=get(level);
+        e.scroll.tick(level,e.phase,e.pending,e.intro,e.anchor,e.boss==null?null:level.getEntity(e.boss),false);
+        if(e.phase==0)return;
         boolean present=level.players().stream().anyMatch(p->p.isAlive()&&!p.isSpectator()&&p.distanceToSqr(e.anchor)<256*256);
         if(!present){if(++e.deserted>=600)e.reset(level);return;}e.deserted=0;
         Entity loaded=e.boss==null?null:level.getEntity(e.boss);
@@ -100,12 +105,21 @@ public final class InkEncounter extends SavedData {
             if(e.intro==0){mob.setNoAi(false);mob.setInvulnerable(false);}e.setDirty();
         }
     }
+    @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.LOWEST) public static void stain(LivingDamageEvent event){
+        if(!(event.getEntity() instanceof ServerPlayer p)||!p.level().dimension().equals(InkRealmTravel.INK_REALM))return;
+        var e=get(p.serverLevel());
+        if(e.boss!=null&&e.intro==0&&event.getSource().getEntity() instanceof Mob owner
+                &&e.boss.equals(owner.getUUID())&&e.musicContains(p.position()))e.scroll.hit(p,event.getAmount());
+    }
     @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.LOWEST) public static void death(LivingDeathEvent event){
         if(!(event.getEntity().level() instanceof ServerLevel level)||!event.getEntity().getPersistentData().getBoolean(TAG))return;
         var e=get(level);if(!event.getEntity().getUUID().equals(e.boss))return;
         level.sendParticles(net.minecraft.core.particles.ParticleTypes.SQUID_INK,event.getEntity().getX(),event.getEntity().getY()+3,event.getEntity().getZ(),64,4,3,4,.08);
+        e.scroll.fallen(event.getEntity(),e.phase,e.anchor);
         e.boss=null;e.intro=0;
-        if(e.phase<3){e.phase++;e.pending=60;
+        if(e.phase<3){e.phase++;e.pending=InkScrollRules.transition(e.phase);
+            e.scroll.tick(level,e.phase,e.pending,0,e.anchor,null,true);
+            for(var p:level.players())if(e.musicContains(p.position()))InkEncounterNetwork.music(p,0);
             for(var p:level.players())if(p.distanceToSqr(e.anchor)<256*256)p.displayClientMessage(Component.literal("墨迹重聚……"+name(e.phase)),false);
         }else{
             for(var p:level.players())if(p.distanceToSqr(e.anchor)<256*256)p.displayClientMessage(Component.literal("三相归墨，画境重开。"),false);
@@ -122,7 +136,8 @@ public final class InkEncounter extends SavedData {
         for(var player:level.players())if(musicContains(player.position()))InkEncounterNetwork.music(player,0);
         if(boss!=null&&level.getEntity(boss) instanceof Mob mob)mob.discard();
         if(ticket!=null)level.getChunkSource().removeRegionTicket(TICKET,ticket,4,"encounter");
-        boss=null;ticket=null;phase=0;intro=0;pending=0;deserted=0;setDirty();
+        boss=null;ticket=null;phase=0;intro=0;pending=0;deserted=0;scroll.clear();
+        scroll.tick(level,0,0,0,anchor,null,true);setDirty();
     }
     @SubscribeEvent public static void preserveReturn(net.minecraftforge.event.entity.player.PlayerEvent.Clone event){
         var old=event.getOriginal().getPersistentData();if(old.contains("TncInkReturn"))event.getEntity().getPersistentData().put("TncInkReturn",old.getCompound("TncInkReturn").copy());

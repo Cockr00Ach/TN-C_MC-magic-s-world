@@ -97,6 +97,10 @@ public final class InkCraneBossEntity extends Monster implements GeoEntity {
     public void aiStep() {
         if(!level().isClientSide&&InkEncounter.introducing(this)){setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);return;}
         super.aiStep();
+        if(!level().isClientSide && tickCount%3==0 && level() instanceof net.minecraft.server.level.ServerLevel sl){
+            sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SQUID_INK,getX(),getY()+getBbHeight()*.65,getZ(),5,.55,.45,.55,.015);
+            if(inkMove()!=0) sl.sendParticles(net.minecraft.core.particles.ParticleTypes.WHITE_ASH,getX(),getY()+1.1,getZ(),3,.8,.5,.8,.01);
+        }
         if (level().isClientSide) {
             emitInkLight();
         } else {

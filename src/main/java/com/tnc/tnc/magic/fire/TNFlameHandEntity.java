@@ -3,6 +3,7 @@ package com.tnc.tnc.magic.fire;
 import com.tnc.tnc.magic.TNOrbEntities;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
+import static com.tnc.tnc.magic.fire.TitanTiming.*;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
@@ -126,8 +127,8 @@ public class TNFlameHandEntity extends Entity {
         hand.entityData.set(VISUAL_CASTER,java.util.Optional.of(caster.getUUID()));
         // 每一下捏的伤害：档位线性 + 目标热量的一部分（热越高压得越狠）
         hand.crushDamage = (5.0F + 3.2F * hand.tier()) + heat * 0.06F;
-        if(level.addFreshEntity(hand)&&hand.tier()==5&&!aerial)
-            PyreSeal.create(level,under.add(0,.095,0),PyreSeal.PALM,52);
+        if(tier==5)hand.setYRot((float)Math.toDegrees(Math.atan2(caster.getX()-under.x,caster.getZ()-under.z)));
+        level.addFreshEntity(hand);
         level.playSound(null, under.x, under.y, under.z, SoundEvents.BLAZE_SHOOT,
                 SoundSource.PLAYERS, 1.1F, 0.55F);
         return hand;
@@ -141,6 +142,7 @@ public class TNFlameHandEntity extends Entity {
         }
         var caster=caster();if(caster==null||!caster.isAlive()||caster.isSpectator()){discard();return;}
         entityData.set(VISUAL_CASTER,java.util.Optional.of(caster.getUUID()));
+        if(tier()==5){giantTick(caster);return;}
         float age = burstAt >= 0 ? PyreSeal.releasePhase(tier(),tickCount,burstAt) : tickCount;
         float p = Math.min(1.0F, age / LIFE);
         entityData.set(PHASE, p);
@@ -201,13 +203,65 @@ public class TNFlameHandEntity extends Entity {
         return gripHeight(tier());
     }
 
-    public static double gripHeight(int tier) { return tier >= 5 ? 5.4 : .9 + .42 * tier; }
+    public static double gripHeight(int tier) { return tier >= 5 ? HEIGHT : .9 + .42 * tier; }
+
+    private boolean accessible(ServerPlayer caster,LivingEntity v){
+        if(v==null||!v.isAlive()||!canDamage(caster,v)||v.distanceToSqr(this)>144&&!(tickCount>GIANT_GRAB&&v.distanceToSqr(position().add(0,grip(tickCount),0))<25)||v.getBbWidth()>5||v.getBbHeight()>7)return false;
+        return level().clip(new net.minecraft.world.level.ClipContext(position().add(0,1,0),v.getBoundingBox().getCenter(),
+            net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,this)).getType()==net.minecraft.world.phys.HitResult.Type.MISS;
+    }
+    private void giantTick(ServerPlayer caster){
+        int t=tickCount;
+        entityData.set(PHASE,t/(float)(GIANT_END+14));
+        if(t==25||t==43||t==56||t==GIANT_GRAB||t==GIANT_BREATH)
+            level().playSound(null,blockPosition(),t==GIANT_BREATH?SoundEvents.BLAZE_SHOOT:SoundEvents.GENERIC_EXPLODE,SoundSource.PLAYERS,1.4f,t==GIANT_BREATH?.52f:.72f);
+        if(t>=40&&t<GIANT_GRAB)attract(caster);
+        if(t==GIANT_PULL){
+            var candidate=target();
+            if(!accessible(caster,candidate))candidate=level().getEntitiesOfClass(LivingEntity.class,getBoundingBox().inflate(12),v->accessible(caster,v))
+                .stream().min(java.util.Comparator.comparingDouble(v->v.distanceToSqr(this))).orElse(null);
+            targetId=candidate==null?null:candidate.getUUID();
+        }
+        if(t>=GIANT_PULL&&t<GIANT_GRAB){
+                LivingEntity v=target();
+                if(accessible(caster,v)){
+                    Vec3 delta=position().add(0,grip(t),0).subtract(v.getBoundingBox().getCenter());
+                    v.setDeltaMovement(delta.scale(Math.min(.48,1.55/Math.max(.01,delta.length()))));
+                    v.hurtMarked=true;
+                    v.fallDistance=0;
+                }
+            }
+            if(t>=GIANT_GRAB&&t<GIANT_END){
+            LivingEntity v=target();
+            if(accessible(caster,v)){
+                Vec3 grip=position().add(0,grip(t),0);
+                Vec3 feet=grip.add(0,-v.getBbHeight()*.5,0);
+                Vec3 next=v.position().lerp(feet,Math.min(1,.2+(t-GIANT_GRAB)*.06));
+                if(level().noCollision(v,v.getBoundingBox().move(next.subtract(v.position())))){
+                    v.setDeltaMovement(Vec3.ZERO);
+                    v.teleportTo(next.x,next.y,next.z);
+                    v.fallDistance=0;v.hurtMarked=true;
+                }else targetId=null;
+            }else targetId=null;
+            if(t>=GIANT_BREATH&&(t-GIANT_BREATH)%10==0){
+                Vec3 palm=position().add(0,HEIGHT,0);
+                for(var victim:level().getEntitiesOfClass(LivingEntity.class,new AABB(palm,palm).inflate(2.35),a->accessible(caster,a))){
+                    TNFireRework.detonationDamage(caster,victim,crushDamage*.48f);
+                    victim.setSecondsOnFire(4);
+                    FireHeat.add(victim,caster,12);
+                    entityData.set(HEAT,Math.max(heat(),Math.min(FireHeat.MAX,FireHeat.of(victim))));
+                }
+            }
+        }
+        if(t==GIANT_END)burst(target());
+        if(t>=GIANT_END+14)discard();
+    }
 
     private void attract(ServerPlayer caster) {
         Vec3 center = position().add(0, Math.min(2.2, gripHeight() * .5), 0);
         LivingEntity held = target();
         for (var enemy : level().getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(12),
-                living -> living != held && canDamage(caster, living))) {
+                living -> (living != held || tier()==5 && tickCount<GIANT_PULL) && canDamage(caster, living))) {
             Vec3 inward = center.subtract(enemy.getBoundingBox().getCenter());
             double distance = inward.length();
             if (distance <= 1.6 || distance > 12 || !caster.hasLineOfSight(enemy)) continue;
@@ -258,7 +312,7 @@ public class TNFlameHandEntity extends Entity {
         }
         Vec3 at = new Vec3(getX(), getY() + gripHeight() * 0.6, getZ());
         float heat = this.heat();
-        double radius = (tier() == 5 ? 8.5 : 2.4 + 0.55 * tier()) + heat * .006;
+        double radius = (tier() == 5 ? 10.5 : 2.4 + 0.55 * tier()) + heat * .006;
         float damage = (8.0F + 5.0F * tier()) * (1.0F + heat / 110.0F);
         ServerPlayer caster = caster();
         for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class,

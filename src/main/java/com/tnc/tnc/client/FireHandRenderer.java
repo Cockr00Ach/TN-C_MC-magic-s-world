@@ -13,7 +13,33 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 /** Five-digit articulated plasma hand, on ordinary entity targets in vanilla and Oculus. */
+@net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid="tnc",value=net.minecraftforge.api.distmarker.Dist.CLIENT)
 public final class FireHandRenderer extends EntityRenderer<TNFlameHandEntity> {
+    private static final java.util.Set<TNFlameHandEntity> hands=
+        java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+    @net.minecraftforge.eventbus.api.SubscribeEvent
+    public static void joined(net.minecraftforge.event.entity.EntityJoinLevelEvent event){
+        if(event.getLevel().isClientSide()&&event.getEntity() instanceof TNFlameHandEntity hand)hands.add(hand);
+    }
+    @net.minecraftforge.eventbus.api.SubscribeEvent
+    public static void camera(net.minecraftforge.client.event.ViewportEvent.ComputeCameraAngles event){
+        var mc=net.minecraft.client.Minecraft.getInstance();
+        if(mc.level==null||mc.isPaused()||hands.isEmpty())return;
+        double peak=0,time=0;
+        var it=hands.iterator();
+        while(it.hasNext()){
+            var hand=it.next();
+            if(hand.isRemoved()||hand.level()!=mc.level){it.remove();continue;}
+            if(hand.tier()!=5)continue;
+            double t=hand.phase()*(com.tnc.tnc.magic.fire.TitanTiming.GIANT_END+14)+event.getPartialTick();
+            double strength=com.tnc.tnc.magic.fire.TitanTiming.shake(t,hand.position().distanceTo(event.getCamera().getPosition()));
+            if(strength>peak){peak=strength;time=t;}
+        }
+        if(peak<=0)return;
+        event.setPitch(event.getPitch()+(float)(peak*Math.cos(time*1.91)));
+        event.setYaw(event.getYaw()+(float)(.51*peak*Math.sin(time*1.57)));
+        event.setRoll(event.getRoll()+(float)(.39*peak*Math.cos(time*1.34)));
+    }
     private static final ResourceLocation WHITE=ResourceLocation.fromNamespaceAndPath("tnc","textures/entity/ink_crane_primitive.png");
     public FireHandRenderer(EntityRendererProvider.Context context){super(context);shadowRadius=0;}
     @Override public ResourceLocation getTextureLocation(TNFlameHandEntity entity){return WHITE;}
@@ -22,6 +48,10 @@ public final class FireHandRenderer extends EntityRenderer<TNFlameHandEntity> {
         return hand.distanceToSqr(x,y,z)<256*256 && frustum.isVisible(hand.getBoundingBox().inflate(125,200,125));
     }
     @Override public void render(TNFlameHandEntity entity,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light){
+        if(entity.tier()==5){
+            CinderTitan.render(pose,buffers,entity.getYRot(),entity.phase()*(com.tnc.tnc.magic.fire.TitanTiming.GIANT_END+14)+partial);
+            return;
+        }
         double age=Mth.clamp(entity.phase()*TNFlameHandEntity.LIFE+partial*(entity.tier()==5&&entity.phase()>=62F/76F?(entity.tickCount<135?.07:.32):1),0,TNFlameHandEntity.LIFE);
         double scale=FireHandPose.scale(entity.tier()),grip=entity.gripHeight(),rise=FireHandPose.emergence(age);
         boolean solid=entity.tier()==5 && age<=68;

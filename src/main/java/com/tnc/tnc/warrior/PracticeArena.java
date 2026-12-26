@@ -3,6 +3,7 @@ package com.tnc.tnc.warrior;
 import com.tnc.tnc.TNMod;
 import com.tnc.tnc.world.SkyIslandSavedData;
 import com.tnc.tnc.world.SkyIslandWorlds;
+import com.tnc.tnc.warrior.forge.IslandSmithy;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -41,6 +42,13 @@ public final class PracticeArena {
      * <p>台心和终端随存档的天空岛原点平移。
      */
     public static BlockPos site(MinecraftServer server) {
+        ServerLevel island = SkyIslandWorlds.island(server);
+        BlockPos smithy = IslandSmithy.floorCenter(island);
+        if (smithy != null) {
+            // The training deck now belongs to the smithy district. Keep a clear four-block
+            // approach from the guild annex and leave the old coordinate as migration fallback.
+            return smithy.offset(0, 0, 18);
+        }
         var origin = SkyIslandSavedData.get(server.overworld()).anchorPos("ORIGIN");
         return origin == null ? null : origin.offset(DECK_OFFSET);
     }
@@ -54,13 +62,16 @@ public final class PracticeArena {
             build(level, site.getX(), site.getZ(), site.getY());
             if (islandArena(server) == null) return false;
         }
-        retirePreviousArenas(server, level, site.subtract(DECK_OFFSET));
+        var origin = SkyIslandSavedData.get(server.overworld()).anchorPos("ORIGIN");
+        if (origin != null) retirePreviousArenas(server, level, origin);
+
         return true;
     }
 
     private static boolean previousCenter(BlockPos origin, int x, int z) {
         int dx = x - origin.getX(), dz = z - origin.getZ();
-        return dx == 285 && dz == 423 || dx == 84 && dz == 256;
+        return dx == 285 && dz == 423 || dx == 84 && dz == 256
+                || dx == DECK_OFFSET.getX() && dz == DECK_OFFSET.getZ();
     }
 
     /** Retire only the two former island sites, once the new arena can receive players. */

@@ -10,17 +10,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * 新武器的"接线"回归测试：id、武器线标签、配方、中英文名必须四件套齐全。
- *
- * <p>为什么用资源文件而不是跑注册表：这几样东西出错时的表现是<b>静默</b>的 ——
- * 少一条标签，武器会被当成默认长剑（连招照打，但动作不对）；少一条 lang，物品名显示成
- * {@code item.tnc.xxx}；少一份配方，创造模式里看着有、生存里永远合不出来。
- * 这三种错误在游戏里都不会报错，只会"看起来怪"，所以钉在单元测试里。
- *
- * <p>注册本身（{@code TNMod}）不在这里查：注册需要 Forge 的注册表，单元测试起不来；
- * 注册漏了的表现是物品根本不存在，比这些更容易发现。
- */
+/** 检查战士武器的分级制作途径、标签和本地化。 */
 class WarriorWeaponRegistryTest {
 
     /** 新增武器 → 它必须出现的武器线标签。长剑线多一个原版剑，这里只查我们自己这几把。 */
@@ -35,15 +25,6 @@ class WarriorWeaponRegistryTest {
         TAGS.put("earthshaker_hammer", "hammers");
         TAGS.put("sky_halberd", "spears");
     }
-
-    /**
-     * 有工作台配方的武器。`tnc:spear`（风遗物长枪）故意不在里面：它是风系遗物，
-     * 只能从创造模式/事件拿到，配方一栏留着空 —— 长枪这条线由 `tnc:sky_halberd` 供生存玩家。
-     */
-    private static final String[] CRAFTABLE = {
-            "greatsword", "hammer", "bow",
-            "dragon_sword", "frost_katana", "star_rapier",
-            "crimson_warblade", "doom_scythe", "earthshaker_hammer", "sky_halberd"};
 
     private JsonObject json(String path) throws Exception {
         try (var stream = getClass().getResourceAsStream(path)) {
@@ -89,25 +70,41 @@ class WarriorWeaponRegistryTest {
     }
 
     @Test
-    void everyWeaponHasACraftingRecipe() throws Exception {
-        for (String id : TAGS.keySet()) {
-            assertTrue(java.util.Arrays.asList(CRAFTABLE).contains(id), id + " 没有进 CRAFTABLE 清单");
-        }
-        for (String id : CRAFTABLE) {
-            JsonObject recipe = json("/data/tnc/recipes/" + id + ".json");
-            assertEquals("minecraft:crafting_shaped", recipe.get("type").getAsString(), id);
-            assertEquals("tnc:" + id, recipe.getAsJsonObject("result").get("item").getAsString(), id);
-            assertTrue(recipe.getAsJsonObject("result").get("count").getAsInt() >= 1, id);
-            assertEquals("tnc_weapons", recipe.get("group").getAsString(), id + " 的配方面板分组");
-            // 图案必须 1~3 行、每行等宽，否则 1.20.1 的配方解析器会静默丢弃这份配方
-            JsonArray pattern = recipe.getAsJsonArray("pattern");
-            assertEquals(3, pattern.size(), id + " 的图案行数");
-            int width = pattern.get(0).getAsString().length();
-            for (var row : pattern) {
-                assertEquals(width, row.getAsString().length(), id + " 的图案必须等宽");
+    void onlyFirstRankWeaponsHaveWorkbenchRecipes() throws Exception {
+        var craftable = new java.util.HashSet<String>();
+        try (var files = java.nio.file.Files.walk(java.nio.file.Path.of("src/main/resources/data"))) {
+            for (var file : files.filter(p -> p.toString().endsWith(".json")
+                    && p.toString().replace('\\','/').contains("/recipes/")
+                    && !p.toString().replace('\\','/').contains("/advancements/")).toList()) {
+                var obj = JsonParser.parseString(java.nio.file.Files.readString(file)).getAsJsonObject();
+                if (!obj.has("type") || !(obj.get("type").getAsString().startsWith("minecraft:crafting_")
+                        || obj.get("type").getAsString().equals("tnc:blueprint_shapeless"))
+                        || !obj.has("result") || !obj.get("result").isJsonObject()) continue;
+                var result = obj.getAsJsonObject("result");
+                if (result.has("item")) craftable.add(result.get("item").getAsString());
             }
-            assertFalse(recipe.getAsJsonObject("key").entrySet().isEmpty(), id);
         }
+        for (var weapon : WarriorWeaponRanks.catalogue()) {
+            assertEquals(weapon.rank()==1,craftable.contains("tnc:"+weapon.id()),weapon.id());
+        }
+    }
+
+    @Test
+    void firstRankBowKeepsItsShapedRecipe() throws Exception {
+        String id="bow";
+        JsonObject recipe = json("/data/tnc/recipes/" + id + ".json");
+        assertEquals("minecraft:crafting_shaped", recipe.get("type").getAsString(), id);
+        assertEquals("tnc:" + id, recipe.getAsJsonObject("result").get("item").getAsString(), id);
+        assertTrue(recipe.getAsJsonObject("result").get("count").getAsInt() >= 1, id);
+        assertEquals("tnc_weapons", recipe.get("group").getAsString(), id + " 的配方面板分组");
+        // 图案必须 1~3 行、每行等宽，否则 1.20.1 的配方解析器会静默丢弃这份配方
+        JsonArray pattern = recipe.getAsJsonArray("pattern");
+        assertEquals(3, pattern.size(), id + " 的图案行数");
+        int width = pattern.get(0).getAsString().length();
+        for (var row : pattern) {
+            assertEquals(width, row.getAsString().length(), id + " 的图案必须等宽");
+        }
+        assertFalse(recipe.getAsJsonObject("key").entrySet().isEmpty(), id);
     }
 
     @Test

@@ -36,6 +36,12 @@ public final class ForgeWeaponCatalog {
     }
 
     public record Entry(ResourceLocation id, Item item, Group group) {
+        public int rank() {
+            var entry = id.getNamespace().equals("tnc") ? WarriorWeaponRanks.entry(id.getPath()) : null;
+            return entry == null ? 0 : entry.rank();
+        }
+        public Item blank() { return rank()<2 ? null : WarriorForgeContent.CORES[rank()]; }
+        public String extraCost() { return rank() < 2 ? "" : " + " + rank() + "级武器胚 ×1"; }
         public ForgePattern pattern() { return group.pattern; }
         public Component title() { return item.getDescription(); }
         public ItemStack newStack() { return item.getDefaultInstance().copyWithCount(1); }

@@ -1,7 +1,7 @@
 {
-  "sourceCommit": "5b3ecc933f873a5339cabfbf8de6403d16e04b53",
+  "sourceCommit": "efbf4016bdd3aef710a35df0c7746dc313e88923",
   "sourceTrees": {
-    "src/main": "ddb5f162f8dc405bdb1ae9dd344281ac6379b932",
+    "src/main": "9622504e0b472d03d08840892f3672d05a448358",
     "build.gradle": "8ed8d2c7a01898e586d00e0018f2963239ca4348",
     "gradle.properties": "221940de3a996a25dde293417d320a6c184b2f36",
     "settings.gradle": "758df8b3aff684c767e6121a5549e4f0d934d2b4",
@@ -13,26 +13,26 @@
     "id": "tnc",
     "folder": "mods",
     "name": "tnc-1.0.0.jar",
-    "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-5b3ecc933f87/tnc-1.0.0.jar",
-    "size": 217792197,
-    "sha256": "be3397702bd6a6296c168ffe43b2a6f47823b8da6ecb12af197b2478d6cde94a"
+    "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-efbf4016bdd3/tnc-1.0.0.jar",
+    "size": 217842754,
+    "sha256": "379a203d66ac2f940e1cdcb4337f3a5f0bd93f61e74e7a126080a43e547a2e56"
   },
   "addons": [
     {
       "id": "tncwonders",
       "folder": "mods",
       "name": "tnc-wild-wonders-1.0.0.jar",
-      "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-5b3ecc933f87/tnc-wild-wonders-1.0.0.jar",
-      "size": 5853690,
-      "sha256": "482a8136487d74a61582673fde39b859fc9eed161d12c65958771655c3ca4eae"
+      "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-efbf4016bdd3/tnc-wild-wonders-1.0.0.jar",
+      "size": 5852638,
+      "sha256": "5023e8c27624f12af8d5e7394a65f8a30aed994fe1ecaa89ca587a62456bb092"
     },
     {
       "id": "tncanimals",
       "folder": "mods",
       "name": "tncanimals-1.0.0.jar",
-      "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-5b3ecc933f87/tncanimals-1.0.0.jar",
-      "size": 621875,
-      "sha256": "5dcdcfc91aa55736b9378173e6f923dfa93fa971e6fe32e9db6efb17d6a7378b"
+      "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-efbf4016bdd3/tncanimals-1.0.0.jar",
+      "size": 621865,
+      "sha256": "31c40ddda48cac712c9aa71b38ca26a16b3b33cde4c21c6aeaa153fcd7ca219e"
     }
   ]
 }

@@ -40,7 +40,8 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     private final WorkbenchButton[] rows = new WorkbenchButton[ROW_COUNT];
     private List<AbstractWidget> orderControls = List.of(), mounted = List.of();
     private WorkbenchButton choose, materialButton, minus, plus, submit, collect, cancel;
-    private WorkbenchButton back, previous, next, refresh;
+    private ForgeDesignScreen blueprints;
+    private WorkbenchButton previous, next, refresh;
     private EditBox search, amount;
     private int quantity = 1;
     private int page, matchCount;
@@ -49,7 +50,6 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     private View view;
     private ForgeMaterial material = ForgeMaterial.BASE;
     private ForgeWeaponCatalog.Entry design;
-    private List<ForgeWeaponCatalog.Entry> matches = List.of();
     private List<BenchNetwork.Worker> workers = List.of();
     private UUID priorBound;
     private String clippedHover;
@@ -84,9 +84,10 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
 
     @Override protected void init() {
         super.init();
+        blueprints=null;
         mounted = List.of();
         view = null;
-        if (design == null) design = ForgeWeaponCatalog.ordered().stream().findFirst().orElse(null);
+        if (design == null) design = ForgeWeaponCatalog.ordered().stream().filter(ForgeDesignScreen::known).findFirst().orElse(null);
 
         choose = button(8,26,102,17,"选择图样",ButtonStyle.NEUTRAL,() -> {
             picking = true;
@@ -125,10 +126,6 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         search.setResponder(value -> page = 0);
         previous = button(155,26,18,17,"‹",ButtonStyle.NEUTRAL,() -> page--);
         next = button(214,26,18,17,"›",ButtonStyle.NEUTRAL,() -> page++);
-        back = button(196,5,36,15,"返回",ButtonStyle.NEUTRAL,() -> {
-            picking = false;
-            resetPicker();
-        });
         refresh = button(196,5,36,15,"刷新",ButtonStyle.NEUTRAL,() ->
                 menu.request(BenchNetwork.Kind.REFRESH,null,null,material));
         for (int i=0; i<ROW_COUNT; i++) {
@@ -159,21 +156,16 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         view = nextView;
         // Some container overlays discover widgets from the screen. Register only controls on the current page.
         mounted = switch (view) {
-            case LOADING -> List.of();
+            case LOADING, DESIGNS -> List.of();
             case ORDERS -> orderControls;
-            case WORKERS, DESIGNS -> List.of(search,previous,next,rows[0],rows[1],rows[2],
-                    view == View.WORKERS ? refresh : back);
+            case WORKERS -> List.of(search,previous,next,rows[0],rows[1],rows[2],refresh);
         };
         mounted.forEach(this::addRenderableWidget);
     }
 
     private void select(int row) {
         int index = page*ROW_COUNT+row;
-        if (view == View.DESIGNS && index < matches.size()) {
-            design = matches.get(index);
-            picking = false;
-            resetPicker();
-        } else if (view == View.WORKERS && index < workers.size()) {
+        if (view == View.WORKERS && index < workers.size()) {
             menu.request(BenchNetwork.Kind.BIND,workers.get(index).id(),null,material);
         }
     }
@@ -189,20 +181,33 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     private void refreshLayout() {
         var state = menu.state();
         if (state == null) {
+            blueprints=null;
             mount(View.LOADING);
             return;
         }
         if (!Objects.equals(priorBound,state.bound())) {
             priorBound = state.bound();
-            picking = false;
+            picking = state.bound()!=null;
             resetPicker();
         }
         mount(state.bound() == null ? View.WORKERS : picking ? View.DESIGNS : View.ORDERS);
+        if (view==View.DESIGNS) {
+            if (blueprints==null) {
+                blueprints=new ForgeDesignScreen(design,material,entry->{
+                    if(entry!=null)design=entry;
+                    picking=false;
+                    resetPicker();
+                });
+                blueprints.init(minecraft,width,height);
+            }
+            return;
+        }
+        blueprints=null;
         if (view == View.ORDERS) {
             choose.setMessage(Component.literal(design == null ? "无可用图样" : design.title().getString()+" ›"));
             choose.active = design != null;
             materialButton.setMessage(Component.literal(material.title+" ›"));
-            submit.active = design != null && quantity >= 1 && quantity <= 64;
+            submit.active = design != null && ForgeDesignScreen.known(design) && quantity >= 1 && quantity <= 64;
             submit.setMessage(Component.literal(quantity < 1 ? "输入数量" : "排单 "+quantity+" 件"));
             minus.active = quantity > 1;
             plus.active = quantity < 64;
@@ -213,16 +218,9 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         }
 
         String query = search.getValue().strip().toLowerCase(Locale.ROOT);
-        boolean designs = view == View.DESIGNS;
-        if (designs) {
-            matches = ForgeWeaponCatalog.ordered().stream()
-                    .filter(entry -> includes(entry.title().getString(),query)
-                            || includes(entry.id().toString(),query) || includes(entry.group().title,query)).toList();
-        } else {
-            workers = state.candidates().stream().filter(worker -> includes(worker.name().getString(),query)
-                    || includes(worker.id().toString(),query)).toList();
-        }
-        matchCount = designs ? matches.size() : workers.size();
+        workers = state.candidates().stream().filter(worker -> includes(worker.name().getString(),query)
+                || includes(worker.id().toString(),query)).toList();
+        matchCount = workers.size();
         page = Math.max(0,Math.min(page,pageCount()-1));
         previous.active = page > 0;
         next.active = page+1 < pageCount();
@@ -230,8 +228,7 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
             int index = page*ROW_COUNT+i;
             rows[i].active = rows[i].visible = index < matchCount;
             if (rows[i].visible) {
-                String label = designs ? matches.get(index).title().getString()+"  ·  "+matches.get(index).group().title
-                        : workers.get(index).name().getString()+"  ·  "+workers.get(index).id().toString().substring(0,6);
+                String label = workers.get(index).name().getString()+"  ·  "+workers.get(index).id().toString().substring(0,6);
                 rows[i].setMessage(Component.literal(label));
             }
         }
@@ -242,7 +239,8 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     }
 
     @Override public boolean mouseScrolled(double x, double y, double scroll) {
-        if ((view == View.WORKERS || view == View.DESIGNS) && x >= leftPos+8 && x < leftPos+232
+        if (blueprints!=null) return blueprints.mouseScrolled(x,y,scroll);
+        if (view == View.WORKERS && x >= leftPos+8 && x < leftPos+232
                 && y >= topPos+26 && y < topPos+102 && scroll != 0) {
             page += scroll < 0 ? 1 : -1;
             refreshLayout();
@@ -251,7 +249,24 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         return super.mouseScrolled(x,y,scroll);
     }
 
+    // Keep the server container open while the blueprint picker owns input.
+    @Override public boolean mouseClicked(double x,double y,int button){
+        if(blueprints==null)return super.mouseClicked(x,y,button);
+        blueprints.mouseClicked(x,y,button);return true;
+    }
+    @Override public boolean mouseDragged(double x,double y,int button,double dx,double dy){
+        if(blueprints==null)return super.mouseDragged(x,y,button,dx,dy);
+        blueprints.mouseDragged(x,y,button,dx,dy);return true;
+    }
+    @Override public boolean mouseReleased(double x,double y,int button){
+        if(blueprints==null)return super.mouseReleased(x,y,button);
+        blueprints.mouseReleased(x,y,button);return true;
+    }
+    @Override public boolean charTyped(char c,int mods){
+        return blueprints!=null?blueprints.charTyped(c,mods):super.charTyped(c,mods);
+    }
     @Override public boolean keyPressed(int key, int scan, int mods) {
+        if(blueprints!=null){blueprints.keyPressed(key,scan,mods);return true;}
         if (getFocused() instanceof EditBox field && key != InputConstants.KEY_ESCAPE && key != InputConstants.KEY_TAB) {
             field.keyPressed(key,scan,mods);
             return true;
@@ -261,6 +276,7 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
 
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partial) {
         refreshLayout();
+        if(blueprints!=null){blueprints.render(graphics,mouseX,mouseY,partial);return;}
         overClippedText = false;
         renderBackground(graphics);
         super.render(graphics,mouseX,mouseY,partial);

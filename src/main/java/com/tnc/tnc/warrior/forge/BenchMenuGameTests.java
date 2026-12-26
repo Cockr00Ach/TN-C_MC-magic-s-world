@@ -78,7 +78,7 @@ public final class BenchMenuGameTests {
         h.assertTrue(smith.getUUID().equals(menu.state().bound()),"Menu binds the chosen employed worker");
         bench.setItem(0,new ItemStack(Items.IRON_INGOT,12));
         bench.setItem(1,new ItemStack(WarriorForgeContent.SWORD_GRIP,2));
-        var design=ForgeWeaponCatalog.find(WarriorForgeContent.id(ForgePattern.JIAN.item));
+        var design=ForgeWeaponCatalog.find(WarriorForgeContent.id("yue_bronze_jian"));
         var estimate=menu.estimate(design,ForgeMaterial.BASE,3);
         h.assertTrue(estimate.possible()==2 && estimate.shortage().startsWith("1 "),"Preview shows 2/3 and one missing grip");
         var submit=new BenchNetwork.Action(menu.containerId,menu.session,1,smith.getUUID(),BenchNetwork.Kind.ORDER,

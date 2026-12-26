@@ -21,6 +21,42 @@ import net.minecraftforge.registries.ForgeRegistries;
 @GameTestHolder("tncforge")
 @PrefixGameTestTemplate(false)
 public final class ForgeBenchOrderGameTests {
+    @GameTest(template="building_test_empty",timeoutTicks=60)
+    public static void blueprintGateAndBlankPayments(GameTestHelper h) {
+        var shop=shop(h);
+        var b=shop.bench;var p=shop.owner;var worker=shop.worker;
+        var locked=WarriorForgeContent.id("han_iron_jian");
+        ForgeBenchOrders.enqueue(p,b,locked,ForgeMaterial.BASE);
+        h.assertTrue(b.orders().isEmpty(),"Unlearned plans cannot be queued");
+        ForgeBenchOrders.enqueue(p,b,WarriorForgeContent.id("ring_pommel_dao"),ForgeMaterial.BASE);
+        var old=b.orders().getCompound(0);
+        old.remove("PlanChecked");
+        old.putString("Design",locked.toString());
+        b.setItem(0,new ItemStack(Items.IRON_INGOT,4));
+        b.setItem(1,new ItemStack(WarriorForgeContent.CORES[2]));
+        b.setItem(2,new ItemStack(WarriorForgeContent.SWORD_GRIP));
+        ticks(worker,1);
+        h.assertTrue(!old.getBoolean("Paid") && ForgeBenchOrders.view(b,p).product().getString().equals("???"),"Legacy unpaid order waits without revealing design");
+        ForgeBlueprints.learn(p,ForgeWeaponCatalog.find(locked));
+        ForgeBenchOrders.view(b,p);
+        ticks(worker,1);
+        h.assertTrue(old.getBoolean("Paid") && b.isEmpty(),"Learning enables exactly one full payment");
+        old.remove("PlanChecked");
+        ticks(worker,1199);
+        h.assertTrue(ForgeBenchOrders.view(b,p).ready()==1,"Already-paid order finishes without another charge");
+        ForgeBenchOrders.enqueue(p,b,WarriorForgeContent.id("yue_bronze_jian"),ForgeMaterial.BASE,2);
+        b.setItem(0,new ItemStack(Items.IRON_INGOT,4));
+        b.setItem(1,new ItemStack(WarriorForgeContent.CORES[1]));
+        b.setItem(2,new ItemStack(WarriorForgeContent.SWORD_GRIP,2));
+        var reserved=ForgeBenchOrders.reserved(b);
+        h.assertTrue(reserved.get(WarriorForgeContent.CORES[1])==1 && reserved.get(Items.IRON_INGOT)==4,"Mixed reservation");
+        ticks(worker,1);
+        h.assertTrue(b.countItem(Items.IRON_INGOT)==4 && b.countItem(WarriorForgeContent.CORES[1])==0,"Blank replaces base iron");
+        ticks(worker,1200);
+        h.assertTrue(b.isEmpty(),"Next job uses loose metal");
+        worker.discard();p.discard();h.succeed();
+    }
+
     private record Setup(DwarfWorkbenchEntity bench, ServerPlayer owner, LivingEntity worker) {}
 
     private static Setup shop(GameTestHelper h) {
@@ -63,7 +99,7 @@ public final class ForgeBenchOrderGameTests {
     public static void batchWaitsForMaterialsAndOnlyCountsStaffedTicks(GameTestHelper h) {
         var shop=shop(h);
         var bench=shop.bench; var p=shop.owner; var worker=shop.worker;
-        var id=WarriorForgeContent.id(ForgePattern.JIAN.item);
+        var id=WarriorForgeContent.id("yue_bronze_jian");
         int metal=ForgePattern.JIAN.iron;
         var stranger=AdventureGameTests.player(h);
         stranger.setPos(p.getX(),p.getY(),p.getZ());

@@ -107,7 +107,22 @@ public final class ForgeBenchOrders {
 
     public static boolean wantsWork(DwarfWorkbenchEntity b) {
         var o = firstWork(b);
-        return o != null && (o.getBoolean("Paid") || payment(b,requirements(o)) != null);
+        return o != null && (o.getBoolean("Paid") || authorized(b,o,null) && payment(b,requirements(o,b.countItem(WarriorForgeContent.CORES[1]))) != null);
+    }
+
+    // Pre-blueprint queues have no authorization stamp. Leave them intact until the owner learns the plan.
+    private static boolean authorized(DwarfWorkbenchEntity b,CompoundTag o,@Nullable ServerPlayer viewer) {
+        if (!o.hasUUID("Maker") || !o.getUUID("Maker").equals(b.ownerId())) return false;
+        if (o.getBoolean("PlanChecked")) return true;
+        var design=ForgeWeaponCatalog.find(ResourceLocation.tryParse(o.getString("Design")));
+        if (design==null) return false;
+        if (!ForgeBlueprints.basic(design)) {
+            var owner=viewer!=null ? viewer : ((ServerLevel)b.getLevel()).getServer().getPlayerList().getPlayer(b.ownerId());
+            if (owner==null || !owner.getUUID().equals(b.ownerId()) || !ForgeBlueprints.knows(owner,design)) return false;
+        }
+        o.putBoolean("PlanChecked",true);
+        b.setChanged();
+        return true;
     }
 
     private static boolean mayUse(ServerPlayer p,DwarfWorkbenchEntity b) {
@@ -124,6 +139,7 @@ public final class ForgeBenchOrders {
         if (worker == null) return Component.literal("请先分派一名工匠。");
         var design = ForgeWeaponCatalog.find(id);
         if (design == null || material == null) return Component.literal("图样或坯料不可用。");
+        if (!ForgeBlueprints.knows(p,design)) return Component.literal("图纸未学 · "+ForgeBlueprints.hint(design.rank()));
         reconcile(p,b);
         long seq = receipts(p).getLong(receiptKey(b));
         if (!b.orders().isEmpty()) seq = Math.max(seq,b.orders().getCompound(b.orders().size()-1).getLong("Sequence"));
@@ -135,6 +151,7 @@ public final class ForgeBenchOrders {
             o.putUUID("Maker",p.getUUID());
             o.putString("MakerName",p.getGameProfile().getName());
             o.putString("Design",id.toString());
+            o.putBoolean("PlanChecked",true);
             o.putString("Material",material.name());
             o.putLong("Seed",p.serverLevel().random.nextLong());
             b.orders().add(o);
@@ -156,17 +173,23 @@ public final class ForgeBenchOrders {
         return Component.literal("这件订单已开工或已撤回。");
     }
 
-    private static Map<Item,Integer> requirements(CompoundTag order) {
-        return requirements(ResourceLocation.tryParse(order.getString("Design")),ForgeMaterial.load(order.getString("Material")));
+    private static Map<Item,Integer> requirements(CompoundTag order,int blanks) {
+        return requirements(ResourceLocation.tryParse(order.getString("Design")),ForgeMaterial.load(order.getString("Material")),blanks>0);
     }
 
     public static Map<Item,Integer> requirements(ResourceLocation id, ForgeMaterial material) {
+        return requirements(id,material,false);
+    }
+
+    static Map<Item,Integer> requirements(ResourceLocation id, ForgeMaterial material,boolean useBasicBlank) {
         var design = ForgeWeaponCatalog.find(id);
         if (design==null || material==null) return Map.of();
         var costs = new LinkedHashMap<Item,Integer>();
         Item metal = material == ForgeMaterial.BASE ? Items.IRON_INGOT : ForgeRegistries.ITEMS.getValue(WarriorForgeContent.id("spirit_iron"));
         if (metal==null || metal==Items.AIR) return Map.of();
-        costs.put(metal, design.pattern().iron);
+        if (useBasicBlank && design.rank()==1 && material==ForgeMaterial.BASE) costs.put(WarriorForgeContent.CORES[1],1);
+        else costs.put(metal, design.pattern().iron);
+        if (design.blank()!=null) costs.put(design.blank(),1);
         costs.put(ForgeCommission.grip(design.pattern()),1);
         if (material == ForgeMaterial.RADIANT) {
             var gold = ForgeRegistries.ITEMS.getValue(WarriorForgeContent.id("radiant_gold"));
@@ -178,16 +201,21 @@ public final class ForgeBenchOrders {
 
     public static Map<Item,Integer> reserved(DwarfWorkbenchEntity b) {
         var pending = new LinkedHashMap<Item,Integer>();
+        var basic=WarriorForgeContent.CORES[1];
+        int blanks=b.countItem(basic);
         for (var t : b.orders()) {
             var o=(CompoundTag)t;
             if (!o.getBoolean("Paid") && !finished(o))
-                requirements(o).forEach((item,n)->pending.merge(item,n,Integer::sum));
+                requirements(o,blanks-pending.getOrDefault(basic,0)).forEach((item,n)->pending.merge(item,n,Integer::sum));
         }
         return pending;
     }
 
     public static Component missing(DwarfWorkbenchEntity b,ResourceLocation id,ForgeMaterial material,int quantity) {
-        var required=requirements(id,material);
+        return missing(b,requirements(id,material),quantity);
+    }
+
+    private static Component missing(DwarfWorkbenchEntity b,Map<Item,Integer> required,int quantity) {
         if (required.isEmpty()) return Component.literal("图样材料不可用");
         var text = Component.empty();
         required.forEach((item,n)->{
@@ -201,6 +229,8 @@ public final class ForgeBenchOrders {
     }
 
     private static String materialName(Item item) {
+        for (int rank=1; rank<WarriorForgeContent.CORES.length; rank++)
+            if (item==WarriorForgeContent.CORES[rank]) return rank+"级武器胚";
         if (item==Items.IRON_INGOT) return "铁锭";
         if (item==WarriorForgeContent.SWORD_GRIP) return "剑柄";
         if (item==WarriorForgeContent.LONG_GRIP) return "长柄";
@@ -282,8 +312,11 @@ public final class ForgeBenchOrders {
         String state;
         if (b.workerId()==null) state="未绑定";
         else if (active==null) state=ready>0 ? "成品待领" : "空闲";
-        else if (!active.getBoolean("Paid") && payment(b,requirements(active))==null) {
-            var deficit=missing(b,ResourceLocation.tryParse(active.getString("Design")),ForgeMaterial.load(active.getString("Material")),1);
+        else if (!active.getBoolean("Paid") && !authorized(b,active,owner)) {
+            return new View(Component.literal("???"),0,waiting,ready,"待研习图纸 · 可撤单",next,cancel);
+        }
+        else if (!active.getBoolean("Paid") && payment(b,requirements(active,b.countItem(WarriorForgeContent.CORES[1])))==null) {
+            var deficit=missing(b,requirements(active,b.countItem(WarriorForgeContent.CORES[1])),1);
             state="待料 · 缺"+deficit.getString();
         }
         else {
@@ -309,7 +342,7 @@ public final class ForgeBenchOrders {
         var level = (ServerLevel)worker.level();
         var data = worker.getPersistentData();
         if (!o.getBoolean("Paid")) {
-            var slots = payment(b,requirements(o));
+            var slots = authorized(b,o,null) ? payment(b,requirements(o,b.countItem(WarriorForgeContent.CORES[1]))) : null;
             if (slots==null) {
                 data.remove("TncForgeBusy");
                 data.remove("TncForgeStage");

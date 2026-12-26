@@ -13,14 +13,48 @@ class InkDragonMeshDataTest {
         }
     }
     @Test void distanceLodsHaveExplicitBoundaries(){assertEquals(0,InkDragonMeshData.lod(95));assertEquals(1,InkDragonMeshData.lod(96));assertEquals(2,InkDragonMeshData.lod(192));}
-    @Test void runtimePoseIsExtendedAndLowNotTheOldVerticalCoil()throws Exception{
+    @Test void everyRigRetainsTheRaisedLoopAndFitsTheFlightEnvelope()throws Exception{
         try(var in=Files.newInputStream(Path.of("src/main/resources/assets/tnc/meshes/ink_celestial_dragon.mesh"))){
-            var mesh=InkDragonMeshData.read(in);double minX=999,maxX=-999,minY=999,maxY=-999;
-            for(var g:mesh.groups()){
-                var b=java.nio.ByteBuffer.wrap(g.levels().get(0)).order(java.nio.ByteOrder.BIG_ENDIAN);
-                while(b.hasRemaining()){float x=b.getFloat(),y=b.getFloat();b.getFloat();b.getInt();minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
+            var mesh=InkDragonMeshData.read(in);
+            var envelope=InkDragonFlightRules.bounds(net.minecraft.world.phys.Vec3.ZERO,90);
+            double scale=InkDragonCombatRules.BODY_SCALE;
+            assertEquals("body",mesh.groups().get(0).name());
+            assertEquals(4,mesh.groups().stream().filter(g->g.name().contains("_leg_")).count());
+            for(int lod=0;lod<3;lod++){
+                int low=0,high=0,left=0,right=0;
+                for(var g:mesh.groups()){
+                    assertTrue(g.vertices(lod)>0,g.name()+" missing from LOD "+lod);
+                    var b=java.nio.ByteBuffer.wrap(g.levels().get(lod)).order(java.nio.ByteOrder.BIG_ENDIAN);
+                    while(b.hasRemaining()){
+                        float x=b.getFloat(),y=b.getFloat(),z=b.getFloat();b.getInt();
+                        assertTrue(envelope.contains(x*scale,(y+1)*scale,z*scale),g.name());
+                        if(!g.name().equals("body"))continue;
+                        if(x<0&&y<2)low++;
+                        if(y>13&&Math.abs(z)<4)high++;
+                        if(z< -6&&y>5)left++;
+                        if(z>6&&y>5)right++;
+                    }
+                }
+                assertTrue(low>200&&high>200&&left>200&&right>200,"Coil missing in LOD "+lod);
             }
-            assertTrue(maxX-minX>70);assertTrue(maxY-minY<12);assertTrue(mesh.triangles(2)<40000);
+            assertTrue(mesh.triangles(2)<34000);
+        }
+    }
+    @Test void compactSkinIsAContinuousSurfaceRatherThanSkippedTriangles()throws Exception{
+        try(var in=Files.newInputStream(Path.of("src/main/resources/assets/tnc/meshes/ink_celestial_dragon.mesh"))){
+            var data=InkDragonMeshData.read(in);
+            int corners=0,unique=0;
+            for(var g:data.groups()){
+                var topology=InkDragonTopology.build(g,2);
+                corners+=topology.corners().length;
+                unique+=topology.vertices();
+                if(g.name().equals("body")){
+                    assertTrue(topology.pairedQuads()*2>topology.originalTriangles()*.95);
+                }
+            }
+            assertTrue(corners<74000);
+            assertTrue(unique<24000);
+            System.out.println("Compact animated vertices="+unique+", submitted corners="+corners);
         }
     }
     @Test void rejectsWrongMagicTruncationAndMemoryBomb()throws Exception{

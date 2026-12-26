@@ -129,7 +129,7 @@ public final class WarriorForgeEntity extends BlockEntity {
     public static ResourceLocation getCommissionDesign(ServerPlayer player) {
         String saved = smithPreferences(player).getString("TncForgeDesign");
         var design = saved.isEmpty() ? null : ResourceLocation.tryParse(saved);
-        return design == null ? WarriorForgeContent.id(ForgePattern.JIAN.item) : design;
+        return design == null ? WarriorForgeContent.id("yue_bronze_jian") : design;
     }
 
     public static ForgeMaterial getCommissionMaterial(ServerPlayer player) {
@@ -137,19 +137,23 @@ public final class WarriorForgeEntity extends BlockEntity {
                 ? ForgeMaterial.RADIANT : ForgeMaterial.SPIRIT;
     }
 
+    static void remember(ServerPlayer smith, ForgeWeaponCatalog.Entry entry) {
+        smithPreferences(smith).putString("TncForgeDesign", entry.id().toString());
+        ForgeDesignNetwork.syncPreferences(smith);
+    }
+
     public boolean selectDesign(ServerPlayer smith, ResourceLocation id) {
         if (kind() != WarriorForgeBlock.Kind.HEARTH || !canReach(smith)) return false;
         var entry = ForgeWeaponCatalog.find(id);
-        if (entry == null) return false;
-        smithPreferences(smith).putString("TncForgeDesign", entry.id().toString());
-        ForgeDesignNetwork.syncPreferences(smith);
+        if (!ForgeBlueprints.require(smith,entry)) return false;
+        remember(smith,entry);
         if (work.isEmpty()) {
             selectedDesign = entry.id();
             selected = entry.pattern().ordinal();
             changed();
         }
         smith.displayClientMessage(net.minecraft.network.chat.Component.literal("已选 ")
-                .append(entry.title()).append(" · 投入 " + entry.pattern().iron + " 块铁料即可开炉"), true);
+                .append(entry.title()).append(" · 投入 " + entry.pattern().iron + " 块铁料" + entry.extraCost()), true);
         return true;
     }
 
@@ -273,17 +277,27 @@ public final class WarriorForgeEntity extends BlockEntity {
                 return;
             }
             var pattern = design.pattern();
-            if ((hand.is(Items.IRON_INGOT) || isSpiritIron(hand)) && hand.getCount() >= pattern.iron) {
-                ForgeMaterial material = hand.is(Items.IRON_INGOT) ? ForgeMaterial.BASE : getCommissionMaterial(p);
+            if (!ForgeBlueprints.require(p,design)) return;
+            boolean basicBlank = design.rank()==1 && hand.is(WarriorForgeContent.CORES[1]);
+            boolean advancedBlank = design.blank()!=null && hand.is(design.blank());
+            if (advancedBlank && !p.isCreative() && count(p,Items.IRON_INGOT)<pattern.iron) { tell(p,"开炉还需铁锭 ×"+pattern.iron); return; }
+            if (advancedBlank || basicBlank || ((hand.is(Items.IRON_INGOT) || isSpiritIron(hand)) && hand.getCount() >= pattern.iron)) {
+                ForgeMaterial material = advancedBlank || basicBlank || hand.is(Items.IRON_INGOT) ? ForgeMaterial.BASE : getCommissionMaterial(p);
                 Item gold = ForgeRegistries.ITEMS.getValue(WarriorForgeContent.id("radiant_gold"));
                 if (material == ForgeMaterial.RADIANT && !p.isCreative() && (gold == null || gold == Items.AIR || count(p, gold) < 2)) {
                     tell(p, "曜纹复合坯还需要曜纹金2份；本次未扣任何材料。潜行持灵纹铁右键可切回灵导"); return;
+                }
+                if (!p.isCreative() && design.blank() != null && count(p, design.blank()) < 1) {
+                    tell(p, "缺少" + design.rank() + "级武器胚。制胚台合成：任意" + (design.rank()-1) + "级战士武器 + 金属 + 首领专属材料");
+                    return;
                 }
                 var billet = new ItemStack(WarriorForgeContent.BILLET);
                 var tag = billet.getOrCreateTag(); tag.putUUID("Maker", p.getUUID()); tag.putString("MakerName", p.getGameProfile().getName());
                 tag.putUUID("WorkId", UUID.randomUUID());
                 if (!p.isCreative()) {
-                    hand.shrink(pattern.iron);
+                    if (design.blank() != null) consume(p, design.blank(), 1);
+                    if (advancedBlank) consume(p,Items.IRON_INGOT,pattern.iron);
+                    else hand.shrink(basicBlank ? 1 : pattern.iron);
                     if (material == ForgeMaterial.RADIANT) consume(p, gold, 2);
                 }
                 owner = p.getUUID();
@@ -300,7 +314,7 @@ public final class WarriorForgeEntity extends BlockEntity {
                 return;
             }
             p.displayClientMessage(net.minecraft.network.chat.Component.literal("当前 ").append(design.title())
-                    .append(" · 持 " + pattern.iron + " 块铁料右键开炉"),true);
+                    .append(" · 持 " + pattern.iron + " 块铁料" + design.extraCost() + " 右键开炉"),true);
         } else tell(p, kind() == WarriorForgeBlock.Kind.BATH ? "水桶添液，放入已定形工件；潜行持锤换姿态" : "放入热坯；锤子短按轻敲、按住再松开重锤");
     }
 
@@ -564,7 +578,7 @@ public final class WarriorForgeEntity extends BlockEntity {
         }
         return -1;
     }
-    private static boolean isSpiritIron(ItemStack stack) {
+    static boolean isSpiritIron(ItemStack stack) {
         var id = ForgeRegistries.ITEMS.getKey(stack.getItem());
         return id != null && id.equals(WarriorForgeContent.id("spirit_iron"));
     }

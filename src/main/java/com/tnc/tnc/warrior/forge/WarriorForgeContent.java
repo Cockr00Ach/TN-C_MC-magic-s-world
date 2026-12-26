@@ -16,13 +16,17 @@ import net.minecraftforge.registries.RegisterEvent;
 public final class WarriorForgeContent {
     public static SimpleParticleType HOT_SCALE, STEAM;
     public static SoundEvent LIGHT_STRIKE, HEAVY_STRIKE;
+    public static Block BLANK_BENCH;
     public static Block HEARTH, ANVIL, BATH, BELLOWS, PRESS;
     public static DwarfWorkbenchBlock DWARF_WORKBENCH;
     public static BlockEntityType<DwarfWorkbenchEntity> DWARF_WORKBENCH_ENTITY;
     /** 氏族道具（2026-11-25）：工坊周围的矿堆、煤堆、酒桶，纯装饰，没有方块实体。 */
     public static Block ORE_HEAP, COAL_HEAP, ALE_BARREL;
+    public static Block WARRIOR_GUILD_BOARD;
     /** 氏族旗：薄板 + 旗杆，可穿过（不挡路），只做识别与氛围。 */
     public static Block CLAN_BANNER;
+    public static final Item[] CORES = new Item[6];
+    public static Item BLUEPRINT;
     public static Item HAMMER, FINE_HAMMER, BILLET, SWORD_GRIP, LONG_GRIP, MACE_GRIP;
     public static BlockEntityType<WarriorForgeEntity> ENTITY;
     public static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath("tnc", path); }
@@ -37,6 +41,7 @@ public final class WarriorForgeContent {
             h.register(id("workshop.heavy_strike"), HEAVY_STRIKE = SoundEvent.createVariableRangeEvent(id("workshop.heavy_strike")));
         });
         e.register(Registries.BLOCK, h -> {
+            h.register(id("blank_bench"), BLANK_BENCH = new BlankBenchBlock());
             h.register(id("dwarf_workbench"), DWARF_WORKBENCH = new DwarfWorkbenchBlock());
             h.register(id("warrior_hearth"), HEARTH = new WarriorForgeBlock(WarriorForgeBlock.Kind.HEARTH));
             h.register(id("warrior_anvil"), ANVIL = new WarriorForgeBlock(WarriorForgeBlock.Kind.ANVIL));
@@ -47,8 +52,12 @@ public final class WarriorForgeContent {
             h.register(id("dwarf_coal_heap"), COAL_HEAP = heap(net.minecraft.world.level.block.SoundType.STONE, 1.6F, 8));
             h.register(id("dwarf_ale_barrel"), ALE_BARREL = barrel(net.minecraft.world.level.block.SoundType.WOOD, 1.4F));
             h.register(id("clan_banner"), CLAN_BANNER = banner());
+            h.register(id("warrior_guild_board"), WARRIOR_GUILD_BOARD = new WarriorGuildBoardBlock());
         });
+        e.register(Registries.RECIPE_SERIALIZER,h -> h.register(id("blueprint_shapeless"),BlueprintRecipe.SERIALIZER));
         e.register(Registries.ITEM, h -> {
+            h.register(id("weapon_blueprint"),BLUEPRINT=new WeaponBlueprintItem());
+            h.register(id("blank_bench"), new BlockItem(BLANK_BENCH, new Item.Properties()));
             h.register(id("dwarf_workbench"), new BlockItem(DWARF_WORKBENCH, new Item.Properties()));
             h.register(id("forge_bellows"), new BlockItem(BELLOWS, new Item.Properties()));
             h.register(id("forge_assembly_stand"), new BlockItem(PRESS, new Item.Properties()));
@@ -60,7 +69,12 @@ public final class WarriorForgeContent {
             h.register(id("dwarf_coal_heap"), new BlockItem(COAL_HEAP, new Item.Properties()));
             h.register(id("dwarf_ale_barrel"), new BlockItem(ALE_BARREL, new Item.Properties()));
             h.register(id("clan_banner"), new BlockItem(CLAN_BANNER, new Item.Properties()));
+            h.register(id("warrior_guild_board"), new BlockItem(WARRIOR_GUILD_BOARD, new Item.Properties()));
             h.register(id("warrior_forge_hammer"), HAMMER = new ForgeHammerItem());
+            for (int rank = 1; rank < CORES.length; rank++) {
+                CORES[rank] = new Item(new Item.Properties());
+                h.register(id("weapon_blank_" + rank), CORES[rank]);
+            }
             for (var spirit : ForgeSpirit.values()) {
                 h.register(id("spirit_shard_"+spirit.id), spirit.shard=new Item(new Item.Properties()));
                 h.register(id("spirit_pearl_"+spirit.id), spirit.pearl=new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));
@@ -105,10 +119,11 @@ public final class WarriorForgeContent {
 
     @SubscribeEvent public static void creative(net.minecraftforge.event.BuildCreativeModeTabContentsEvent e) {
         if (e.getTabKey().equals(com.tnc.tnc.TNMod.TNC_TAB.getKey())) {
-            e.accept(DWARF_WORKBENCH); e.accept(HEARTH); e.accept(ANVIL); e.accept(BATH); e.accept(HAMMER); e.accept(FINE_HAMMER); e.accept(BELLOWS); e.accept(PRESS);
+            e.accept(BLANK_BENCH); e.accept(DWARF_WORKBENCH); e.accept(HEARTH); e.accept(ANVIL); e.accept(BATH); e.accept(HAMMER); e.accept(FINE_HAMMER); e.accept(BELLOWS); e.accept(PRESS);
+            for (int rank = 1; rank < CORES.length; rank++) e.accept(CORES[rank]);
             for (var spirit : ForgeSpirit.values()) { e.accept(spirit.shard); e.accept(spirit.pearl); }
             e.accept(SWORD_GRIP); e.accept(LONG_GRIP); e.accept(MACE_GRIP);
-            e.accept(ORE_HEAP); e.accept(COAL_HEAP); e.accept(ALE_BARREL); e.accept(CLAN_BANNER);
+            e.accept(ORE_HEAP); e.accept(COAL_HEAP); e.accept(ALE_BARREL); e.accept(CLAN_BANNER); e.accept(WARRIOR_GUILD_BOARD);
         }
     }
 }

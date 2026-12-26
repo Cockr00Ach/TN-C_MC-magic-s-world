@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import com.mojang.math.Axis;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -38,13 +39,14 @@ public final class InkPaintingRenderer {
     private static RenderType material(){texture();return InkPaintingRenderTypes.paint();}
     @SubscribeEvent public static void renderFloor(RenderLevelStageEvent event) {
         var mc=Minecraft.getInstance();
-        if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || mc.level==null
+        if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS || mc.level==null || InkShaderPass.shadow()
                 || !mc.level.dimension().equals(InkRealmTravel.INK_REALM))return;
         var camera=event.getCamera().getPosition();
         var pose=event.getPoseStack();pose.pushPose();
         try {
             pose.translate(-camera.x,-camera.y,-camera.z);
             var buffers=FLOOR_BUFFERS;
+            InkScrollScene.begin(camera,event.getPartialTick());
             double range=Math.min(256,mc.options.getEffectiveRenderDistance()*16.0);
             int minX=(int)Math.floor((camera.x-range)/InkPaintingPattern.CELL);
             int maxX=(int)Math.floor((camera.x+range)/InkPaintingPattern.CELL);
@@ -62,21 +64,31 @@ public final class InkPaintingRenderer {
                             double z0=Math.max(z,top),z1=Math.min(z+16,top+stamp.height());
                             if(Math.abs((x0+x1)/2-camera.x)>range || Math.abs((z0+z1)/2-camera.z)>range)continue;
                             patch(buffers.getBuffer(material()),pose.last(),stamp,
-                                    x0,x1,z0,z1,mc.level.getMinBuildHeight()+5.015+layer*.003);
+                                    x0,x1,z0,z1,mc.level.getMinBuildHeight()+5.004+layer*.001,true);
                         }
                     layer++;
                 }
             }
             buffers.endBatch(material());
+            InkScrollScene.draw(pose,buffers,mc.level.getMinBuildHeight()+5.012);
+            buffers.endBatch();
         }finally {pose.popPose();}
     }
     private static void patch(VertexConsumer out,PoseStack.Pose pose,InkPaintingPattern.Stamp s,
                               double x0,double x1,double z0,double z1,double y) {
+        patch(out,pose,s,x0,x1,z0,z1,y,false);
+    }
+    private static void patch(VertexConsumer out,PoseStack.Pose pose,InkPaintingPattern.Stamp s,
+                              double x0,double x1,double z0,double z1,double y,boolean floor) {
         float u0=(float)((x0-s.x())/s.width()+.5),u1=(float)((x1-s.x())/s.width()+.5);
         if(s.mirror()){u0=1-u0;u1=1-u1;}
         float v0=(float)((z0-s.z())/s.height()+.5),v1=(float)((z1-s.z())/s.height()+.5);
         float a00=s.opacity()*InkPaintingPattern.edgeOpacity(u0,v0),a01=s.opacity()*InkPaintingPattern.edgeOpacity(u0,v1);
         float a10=s.opacity()*InkPaintingPattern.edgeOpacity(u1,v0),a11=s.opacity()*InkPaintingPattern.edgeOpacity(u1,v1);
+        if(floor){
+            a00*=InkScrollScene.density(x0,z0);a01*=InkScrollScene.density(x0,z1);
+            a10*=InkScrollScene.density(x1,z0);a11*=InkScrollScene.density(x1,z1);
+        }
         u0=(s.region()%2+u0)/2;u1=(s.region()%2+u1)/2;
         v0=(s.region()/2+v0)/2;v1=(s.region()/2+v1)/2;
         vertex(out,pose,x0,y,z0,u0,v0,a00);vertex(out,pose,x0,y,z1,u0,v1,a01);
@@ -96,7 +108,7 @@ public final class InkPaintingRenderer {
         for(int i=0;i<InkCraneAttackRules.PAINTING_FACES;i++) {
             double angle=i*Math.PI*2/InkCraneAttackRules.PAINTING_FACES+.25;
             pose.pushPose();
-            pose.translate(Math.cos(angle)*InkCraneAttackRules.PAINTING_RADIUS,1.5+Math.sin(age*.02+i)*.45,
+            pose.translate(Math.cos(angle)*InkCraneAttackRules.PAINTING_RADIUS+t*.065,1.5+Math.sin(age*.02+i)*.45+t*.022,
                     Math.sin(angle)*InkCraneAttackRules.PAINTING_RADIUS);
             pose.mulPose(com.mojang.math.Axis.YP.rotation((float)(-angle+Math.PI/2)));
             upright(out,pose.last(),i%2,InkCraneAttackRules.PAINTING_WIDTH,InkCraneAttackRules.PAINTING_HEIGHT,alpha*.52F);
@@ -106,9 +118,27 @@ public final class InkPaintingRenderer {
         }
         // A final painting imprinted on the ground under the fading cloud layers.
         var stamp=new InkPaintingPattern.Stamp(0,0,72,57,1,alpha*.65F,false);
-        patch(out,pose.last(),stamp,-36,36,-28.5,28.5,.035);
+        landscape(pose,buffers,stamp);
+        var trees=buffers.getBuffer(InkPaintingRenderTypes.INK);
+        for(int i=0;i<InkCraneAttackRules.PAINTING_FACES;i+=2){
+            double angle=i*Math.PI*2/InkCraneAttackRules.PAINTING_FACES+.25;
+            pose.pushPose();
+            pose.translate(Math.cos(angle)*(InkCraneAttackRules.PAINTING_RADIUS-2)+t*.065,
+                    2+t*.022,Math.sin(angle)*(InkCraneAttackRules.PAINTING_RADIUS-2));
+            pose.mulPose(Axis.YP.rotation((float)(-angle+Math.PI/2)));
+            pose.mulPose(Axis.XP.rotationDegrees(90));
+            new InkBestiary(trees,pose,alpha*.58F).pine();
+            pose.popPose();
+        }
     }
-    private static void upright(VertexConsumer out,PoseStack.Pose pose,int region,double width,double height,float alpha) {
+    static void landscape(PoseStack pose,MultiBufferSource buffers,InkPaintingPattern.Stamp stamp){
+        var out=buffers.getBuffer(material());
+        for(int i=0;i<12;i++)for(int j=0;j<8;j++){
+            double x=stamp.x()+stamp.width()*(i/12.-.5),z=stamp.z()+stamp.height()*(j/8.-.5);
+            patch(out,pose.last(),stamp,x,x+stamp.width()/12,z,z+stamp.height()/8,.008);
+        }
+    }
+    static void upright(VertexConsumer out,PoseStack.Pose pose,int region,double width,double height,float alpha) {
         float u=region%2*.5F,v=region/2*.5F;
         for(int x=0;x<8;x++)for(int y=0;y<8;y++) {
             float a=x/8F,b=(x+1)/8F,c=y/8F,d=(y+1)/8F;

@@ -22,17 +22,9 @@ public final class StoneStage {
     public static void add(StoneScene fx){
         var level=Minecraft.getInstance().level;
         if(level!=world){world=level;active.clear();}
-        if(fx.key().startsWith("duel_")&&level!=null){
-            var local=new StoneScene(fx.key(),fx.tier(),fx.anchor(),fx.point(),level.getGameTime(),fx.duration());
-            DuelDirector.receive(local);
-            if(fx.key().equals("duel_word")||fx.key().equals("duel_intro"))return;
-            if(fx.key().equals("duel_end")||fx.key().equals("duel_merge"))
-                active.removeIf(v->v.key().equals("duel_ray")||v.key().equals("duel_strike"));
-            active.removeIf(v->v.key().equals(local.key())&&v.anchor()==local.anchor());
-            active.add(local);
-            return;
-        }
         if(fx.anchor()>=0)active.removeIf(v->v.anchor()==fx.anchor()&&v.key().equals(fx.key()));
+        if(fx.key().equals("wind_bloom"))
+            active.removeIf(v->v.key().equals("wind_seed")&&v.point().equals(fx.point()));
         if(active.size()>=96)active.remove(0);
         active.add(fx);
     }
@@ -76,7 +68,6 @@ public final class StoneStage {
         active.removeIf(v->now>=v.start()+v.duration()||now<v.start()-20);
         var camera=e.getCamera().getPosition();PoseStack pose=new PoseStack();
         for(var fx:active){
-            if(DuelDirector.merging()&&!fx.key().equals("duel_merge")&&!fx.key().equals("duel_sky"))continue;
             var ent=fx.anchor()<0||fx.key().equals("cloud")?null:mc.level.getEntity(fx.anchor());
             if(fx.anchor()>=0&&(ent==null||!ent.isAlive())){
                 if(!fx.key().equals("cloud"))continue;
@@ -87,8 +78,8 @@ public final class StoneStage {
             if(camera.distanceToSqr(at)>128*128)continue;
             boolean self=ent!=null&&ent==mc.getCameraEntity()&&mc.options.getCameraType().isFirstPerson();
             Vec3 delta=at.subtract(camera);pose.pushPose();pose.translate(delta.x,delta.y,delta.z);
-            if(fx.key().startsWith("duel_")){
-                DuelArt.render(pose,batch,fx,age,fade,self,at,ent);
+            if(fx.key().equals("angel_cut")||fx.key().equals("angel_draw")||fx.key().equals("angel_hit")){
+                AngelStrike.draw(pose,batch,fx,ent,at,camera,age,e.getPartialTick());
                 pose.popPose();continue;
             }
             if(fx.key().equals("hunt")&&ent!=null){
@@ -124,6 +115,7 @@ public final class StoneStage {
     static void draw(PoseStack p,StoneScene fx,double t,double a,boolean self,double speed){
         int tier=fx.tier();var b=batch;
         switch(fx.key()){
+            case "maul_cut","maul_back","maul_slam","maul_hit","maul_spire","maul_reverse","maul_ridge" -> MaulArt.draw(p,b,fx,t);
             case "tear" -> {p.mulPose(Axis.XP.rotationDegrees(90));rift(p,b,19,.77*a,t);}
             case "grace" -> seal(p,b,holy,3.8,t,a);
             case "burnground","blueground" -> CinderField.render(p,b,fx,t,a);
@@ -134,6 +126,7 @@ public final class StoneStage {
             case "bloodfire" -> new CrimsonFont(TNWaterFieldRenderer.surface(p,b),Minecraft.getInstance().level.getGameTime()+Minecraft.getInstance().getFrameTime(),1).blood(self);
             case "chaos" -> {p.translate(0,2.1,0);seal(p,b,voids,1.2,t,a);}
             case "cloud" -> {} // Thunder field remains active without the storm canopy.
+            case "wind_seed","wind_bloom","wind_exposed" -> GaleArcade.draw(p,b,fx.key(),t,a);
             case "gale" -> TempestDraw.surface(p,b,tier,t,a).gale();
             case "breeze" -> {
                 double r=.6+tier*.13;
@@ -162,6 +155,20 @@ public final class StoneStage {
                     LithicDraw.surface(p,b,tier,t,a*(self?.25:.99)).shield();
                     p.popPose();
                 }
+                // The relic shield gets a restrained soul-like wake: a dark ring,
+                // three broken mineral arcs and a few ember motes.  It stays behind
+                // the shield instead of becoming a bright circular HUD effect.
+                double orbit=.78+.08*sin(t*.08), pulse=.5+.5*sin(t*.17);
+                for(int j=0;j<3;j++){
+                    double aa=t*.021+j*2*PI/3, bb=aa+.74+.18*sin(t*.13+j);
+                    line(p,b,polar(aa,orbit,-.015),polar(bb,orbit,-.015),.018,0x17131f,a*.42);
+                    line(p,b,polar(aa,orbit+.045,.005),polar(aa+.27,orbit+.045,.005),.009,
+                        j==1?0xc18b4c:0x6e5039,a*(.22+.18*pulse));
+                }
+                for(int j=0;j<tier+1;j++){
+                    double aa=t*.031+j*LithicMesh.GOLD, rr=1.05+.16*sin(t*.11+j*2.7);
+                    line(p,b,polar(aa,rr,.03),polar(aa+.09,rr+.08,.12),.012,0x9a6d42,a*.34);
+                }
             }
             case "phantom" -> {
                 double scale=.246*LithicMesh.ease(t/23)*(1-.18*(1-a));
@@ -171,10 +178,11 @@ public final class StoneStage {
             case "sun","thunder","mountain","tempest" -> {
                 int[] c=switch(fx.key()){case "sun"->fire;case "thunder"->storm;case "mountain"->rock;case "tempest"->air;default->voids;};
                 p.translate(0,0,-3.7);
-                mesh(p,b,StoneParts.avatar,c,.42*a,t,a*.84);
+                if(c==rock)LithicDraw.surface(p,b,tier,t,a*.86).sovereign();
+                else mesh(p,b,StoneParts.avatar,c,.42*a,t,a*.84);
                 if(c==air){p.pushPose();p.translate(0,5,0);p.scale(4,4,4);StoneArt.wings(p,b,t);p.popPose();}
                 else if(c==rock)for(int i=-1;i<=1;i+=2){
-                    p.pushPose();p.translate(i*4.5,3,2.5);mesh(p,b,StoneParts.aegis,c,.43*a,t,a);p.popPose();
+                    p.pushPose();p.translate(i*4.5,3,2.5);p.scale(4,4,4);LithicDraw.surface(p,b,tier,t,a).shield();p.popPose();
                 }
                 else if(c==fire)for(int i=0;i<13;i++){
                     double angle=2*PI*i/13;

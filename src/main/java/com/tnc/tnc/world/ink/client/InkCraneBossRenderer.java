@@ -37,6 +37,7 @@ public final class InkCraneBossRenderer extends GeoEntityRenderer<InkCraneBossEn
     @Override public void render(InkCraneBossEntity entity, float yaw, float partial, PoseStack pose,
                                   MultiBufferSource buffers, int light) {
         super.render(entity, yaw, partial, pose, buffers, light);
+        InkTraces.sample(entity,1,entity.inkMove(),entity.position());
         pose.pushPose();
         pose.scale(2, 2, 2);
         InkCraneRitualVisuals.caster(entity.inkMove(), entity.tickCount + partial, pose, buffers);

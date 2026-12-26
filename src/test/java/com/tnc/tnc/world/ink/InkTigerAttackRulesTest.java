@@ -2,6 +2,18 @@ package com.tnc.tnc.world.ink;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 class InkTigerAttackRulesTest {
+    @Test void splitIsARealTimedAttackAndCannotMultiply(){
+        assertTrue(InkTigerAttackRules.canSplit(false,false,0));
+        assertFalse(InkTigerAttackRules.canSplit(true,false,0));
+        assertFalse(InkTigerAttackRules.canSplit(false,true,0));
+        assertFalse(InkTigerAttackRules.canSplit(false,false,1));
+        assertTrue(InkTigerAttackRules.splitNext(2,1));
+        assertFalse(InkTigerAttackRules.splitNext(1,1));
+        assertTrue(InkTigerAttackRules.splitNext(1,.6f));
+        assertTrue(InkTigerAttackRules.SPLIT_RELEASE<InkTigerAttackRules.duration(5));
+        assertTrue(InkTigerAttackRules.DOUBLE_LIFE<InkTigerAttackRules.SPLIT_COOLDOWN);
+        assertTrue(InkTigerAttackRules.clawTick(true)>InkTigerAttackRules.clawTick(false));
+    }
     @Test void chargePrecedesShotAndReturn(){
         assertTrue(InkTigerAttackRules.RISE<InkTigerAttackRules.SPIT);
         assertTrue(InkTigerAttackRules.SPIT<InkTigerAttackRules.DESCEND);

@@ -85,26 +85,33 @@ public final class ForgeCommission {
             tell(player,"先在空炉前潜行、空手右键，选择要代工的兵器。");
             return InteractionResult.CONSUME;
         }
-        var material = held.is(Items.IRON_INGOT) ? ForgeMaterial.BASE : WarriorForgeEntity.getCommissionMaterial(player);
+        if (!ForgeBlueprints.require(player,design)) return InteractionResult.CONSUME;
+        boolean blank=BlankBenchBlock.isBlank(held);
+        if (blank && (design.rank()<1 || !held.is(WarriorForgeContent.CORES[design.rank()]))) {
+            tell(player,"武器胚等级与所选图样不符，未扣料。");
+            return InteractionResult.CONSUME;
+        }
+        var material = blank || held.is(Items.IRON_INGOT) ? ForgeMaterial.BASE : WarriorForgeEntity.getCommissionMaterial(player);
         var grip = grip(design.pattern());
         if (held.isEmpty()) {
             player.sendSystemMessage(Component.literal("你的委托图样 · ").append(design.title())
-                    .append(" · " + design.pattern().iron + " 铁锭 + 1 ").append(grip.getDescription()).append("。持铁锭右键下单。"));
+                    .append(" · " + design.pattern().iron + " 铁锭" + design.extraCost() + " + 1 ").append(grip.getDescription()).append("。持铁锭或同级胚下单，一级胚可替代基础铁锭。"));
             tell(player,"改用 " + design.pattern().iron + " 灵纹铁" + (material == ForgeMaterial.RADIANT ? " + 2 曜纹金" : "")
                     + " 可做" + material.title + "。柄件仍需一个。");
             tell(player,status(orders,worker.getPersistentData()));
             return InteractionResult.CONSUME;
         }
-        if (!held.is(Items.IRON_INGOT) && !held.is(ForgeRegistries.ITEMS.getValue(WarriorForgeContent.id("spirit_iron")))) {
+        if (!blank && !held.is(Items.IRON_INGOT) && !held.is(ForgeRegistries.ITEMS.getValue(WarriorForgeContent.id("spirit_iron")))) {
             tell(player,!orders.isEmpty() && finished(orders.getCompound(0))
                     ? "成品已保管好，腾出主手再右键领取。"
-                    : "空手看订单，持铁锭或灵纹铁下单。");
+                    : "空手看订单，持铁锭、同级武器胚或灵纹铁下单。");
             return InteractionResult.CONSUME;
         }
-        if (!placeOrder(player,worker,design,material,grip,ledger,orders)) {
-            player.sendSystemMessage(Component.literal("材料不足 · ").append(design.title())
-                    .append(" · " + design.pattern().iron + (material == ForgeMaterial.BASE ? " 铁锭" : " 灵纹铁")
-                            + (material == ForgeMaterial.RADIANT ? " + 2 曜纹金" : "") + " + 1 ").append(grip.getDescription()));
+        var needs=ForgeBenchOrders.requirements(design.id(),material,blank);
+        if (needs.isEmpty() || !placeOrder(player,worker,design,material,grip,ledger,orders,needs)) {
+            var msg=Component.literal("未扣料 · ").append(design.title()).append(" 需要 ");
+            needs.forEach((item,num)->msg.append(item.getDescription()).append(" ×"+num+" "));
+            player.sendSystemMessage(msg);
             return InteractionResult.CONSUME;
         }
         player.sendSystemMessage(Component.literal("已收料 · ").append(design.title()).append(" · " + status(orders,worker.getPersistentData())));
@@ -182,7 +189,7 @@ public final class ForgeCommission {
                 && level.getBlockState(press).is(WarriorForgeContent.PRESS);
     }
 
-    static Item grip(ForgePattern pattern) {
+    public static Item grip(ForgePattern pattern) {
         return switch (pattern) {
             case JIAN -> WarriorForgeContent.SWORD_GRIP;
             case MACE -> WarriorForgeContent.MACE_GRIP;
@@ -207,16 +214,16 @@ public final class ForgeCommission {
     }
 
     private static boolean placeOrder(ServerPlayer player, LivingEntity worker, ForgeWeaponCatalog.Entry design,
-                                      ForgeMaterial material, Item grip, ForgeCommissionLedger ledger, ListTag orders) {
+                                      ForgeMaterial material, Item grip, ForgeCommissionLedger ledger, ListTag orders,java.util.Map<Item,Integer> needs) {
         var account = ForgeCommissionLedger.account(player,worker.getUUID());
         ledger.reconcile(worker.getUUID(),player.getUUID(),orders,account);
         var payment = new InventoryTransaction(player.getInventory());
         var cost = new ArrayList<ContractCatalog.Material>();
-        cost.add(new ContractCatalog.Material(material == ForgeMaterial.BASE ? "minecraft:iron_ingot" : "tnc:spirit_iron",
-                false,design.pattern().iron));
-        if (material == ForgeMaterial.RADIANT) cost.add(new ContractCatalog.Material("tnc:radiant_gold",false,2));
         boolean offhandGrip = player.getOffhandItem().is(grip);
-        if (!offhandGrip) cost.add(new ContractCatalog.Material(ForgeRegistries.ITEMS.getKey(grip).toString(),false,1));
+        needs.forEach((item,num)->{
+            if (!offhandGrip || item!=grip)
+                cost.add(new ContractCatalog.Material(ForgeRegistries.ITEMS.getKey(item).toString(),false,num));
+        });
         if (!payment.take(cost,false)) return false;
 
         // Seal all chances and the native item's complete default data before consuming any input.
