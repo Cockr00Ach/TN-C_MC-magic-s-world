@@ -21,13 +21,13 @@ import net.minecraft.util.Mth;
  */
 public class FirePillarParticle extends TextureSheetParticle {
 
-    private static final float MIN_SIZE = 0.055F;
-    private static final float MAX_SIZE = 0.130F;
+    private static final float MIN_SIZE = 0.076F;
+    private static final float MAX_SIZE = 0.152F;
     private static final float TONGUE_CHANCE = 0.10F;
     private static final float TONGUE_MULTIPLIER = 1.35F;
     private static final float MAX_QUAD = 0.180F;
     private static final int MIN_LIFE = 34;
-    private static final int MAX_LIFE = 44;
+    private static final int MAX_LIFE = TortoiseFxBudget.FLAME_LIFE;
 
     /** 生成时由 FirePillarFx 写入的柱心与允许半径，用于把粒子约束在柱体内。 */
     private static double pendingCenterX;
@@ -96,22 +96,21 @@ public class FirePillarParticle extends TextureSheetParticle {
         }
 
         // 颜色：根部近白黄 → 金黄 → 橙 → 深橙红；顶部更透
-        float[] c = colorAt(t);
-        this.setColor(c[0], c[1], c[2]);
+        applyHeat(t);
         this.alpha = t < 0.55F ? 1.0F : Mth.clamp(1.0F - (t - 0.55F) / 0.45F, 0.0F, 1.0F);
     }
 
-    private static float[] colorAt(float t) {
+    private void applyHeat(float t) {
         if (t < 0.35F) {
             float k = t / 0.35F;
-            return new float[]{1.0F, Mth.lerp(k, 0.96F, 0.78F), Mth.lerp(k, 0.80F, 0.30F)};
+            setColor(1.0F, Mth.lerp(k, 0.96F, 0.78F), Mth.lerp(k, 0.80F, 0.30F)); return;
         }
         if (t < 0.70F) {
             float k = (t - 0.35F) / 0.35F;
-            return new float[]{Mth.lerp(k, 1.0F, 0.98F), Mth.lerp(k, 0.78F, 0.48F), Mth.lerp(k, 0.30F, 0.14F)};
+            setColor(Mth.lerp(k, 1.0F, 0.98F), Mth.lerp(k, 0.78F, 0.48F), Mth.lerp(k, 0.30F, 0.14F)); return;
         }
         float k = (t - 0.70F) / 0.30F;
-        return new float[]{Mth.lerp(k, 0.98F, 0.78F), Mth.lerp(k, 0.48F, 0.24F), Mth.lerp(k, 0.14F, 0.09F)};
+        setColor(Mth.lerp(k, 0.98F, 0.78F), Mth.lerp(k, 0.48F, 0.24F), Mth.lerp(k, 0.14F, 0.09F));
     }
 
     @Override

@@ -37,6 +37,17 @@ public final class MortarWarningFx {
     private static final MultiBufferSource.BufferSource BUFFERS =
             MultiBufferSource.immediate(new BufferBuilder(32768));
 
+    private static final int SEGMENTS = 48;
+    private static final float[] X = new float[SEGMENTS + 1];
+    private static final float[] Z = new float[SEGMENTS + 1];
+
+    static {
+        for (int i = 0; i <= SEGMENTS; i++) {
+            X[i] = (float) Math.cos(Math.PI * 2 * i / SEGMENTS);
+            Z[i] = (float) Math.sin(Math.PI * 2 * i / SEGMENTS);
+        }
+    }
+
     private MortarWarningFx() {
     }
 
@@ -54,7 +65,7 @@ public final class MortarWarningFx {
         Matrix4f matrix = new Matrix4f().translation((float) -camera.x, (float) -camera.y, (float) -camera.z);
 
         MultiBufferSource.BufferSource buffers = BUFFERS;
-        VertexConsumer buffer = buffers.getBuffer(RenderType.lightning());
+        VertexConsumer buffer = null;
         boolean any = false;
 
         for (VolcanicMortarEntity ball : level.getEntitiesOfClass(VolcanicMortarEntity.class,
@@ -64,17 +75,19 @@ public final class MortarWarningFx {
             if (flight <= 0 || remain <= 0) {
                 continue;
             }
+            if (buffer == null) buffer = buffers.getBuffer(RenderType.lightning());
             Vec3 land = ball.landing();
             float y = groundY(level, land);
-            float progress = Mth.clamp(1.0F - remain / (float) flight, 0.0F, 1.0F);
-            float pulse = 0.55F + 0.45F * Mth.sin((ball.tickCount + ball.getId()) * 0.55F);
+            float clock = ball.tickCount + event.getPartialTick();
+            float progress = Mth.clamp(clock / flight, 0.0F, 1.0F);
+            float pulse = 0.55F + 0.45F * Mth.sin(clock * 0.55F + Math.max(0, 12 - flight + clock) * 0.63F);
 
             // 外圈：固定爆炸半径；内圈：随剩余时间收缩，最后 12 tick 闪得更快。
             ring(matrix, buffer, (float) land.x, y + 0.03F, (float) land.z, RADIUS, 0.55F * pulse + 0.25F,
                     0.95F, 0.28F, 0.05F, 0.90F);
             float inner = RADIUS * (0.20F + 0.80F * (1.0F - progress));
             ring(matrix, buffer, (float) land.x, y + 0.04F, land.z, Math.max(0.25F, inner), 0.22F,
-                    0.62F, 0.03F, 0.03F, 0.95F);
+                    0.90F, 0.05F + 0.44F * progress, 0.03F, 0.95F);
 
             // 中心一点亮斑，落地前最后阶段明显一点。
             if (remain < 14) {
@@ -100,19 +113,15 @@ public final class MortarWarningFx {
 
     private static void ring(Matrix4f matrix, VertexConsumer buffer, double cx, float y, double cz,
                              float radius, float thickness, float r, float g, float b, float a) {
-        int segments = 48;
         float inner = Math.max(0.0F, radius - thickness);
-        for (int i = 0; i < segments; i++) {
-            double a0 = Math.PI * 2.0D * i / segments;
-            double a1 = Math.PI * 2.0D * (i + 1) / segments;
-            float x0 = (float) (cx + Math.cos(a0) * radius);
-            float z0 = (float) (cz + Math.sin(a0) * radius);
-            float x1 = (float) (cx + Math.cos(a1) * radius);
-            float z1 = (float) (cz + Math.sin(a1) * radius);
-            float ix0 = (float) (cx + Math.cos(a0) * inner);
-            float iz0 = (float) (cz + Math.sin(a0) * inner);
-            float ix1 = (float) (cx + Math.cos(a1) * inner);
-            float iz1 = (float) (cz + Math.sin(a1) * inner);
+        for (int i = 0; i < SEGMENTS; i++) {
+            // Four inward-pointing teeth distinguish the warning boundary from burning ground.
+            float inside = radius == RADIUS && (i % 12 == 0 || i % 12 == 11)
+                    ? Math.max(0, inner - 0.36F) : inner;
+            float x0 = (float) (cx + X[i] * radius), z0 = (float) (cz + Z[i] * radius);
+            float x1 = (float) (cx + X[i+1] * radius), z1 = (float) (cz + Z[i+1] * radius);
+            float ix0 = (float) (cx + X[i] * inside), iz0 = (float) (cz + Z[i] * inside);
+            float ix1 = (float) (cx + X[i+1] * inside), iz1 = (float) (cz + Z[i+1] * inside);
             quad(matrix, buffer, x0, y, z0, x1, y, z1, ix1, y, iz1, ix0, y, iz0, r, g, b, a);
         }
     }

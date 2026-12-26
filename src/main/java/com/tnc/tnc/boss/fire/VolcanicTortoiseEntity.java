@@ -192,6 +192,7 @@ public final class VolcanicTortoiseEntity extends Monster implements GeoEntity {
     /** 命中结算发生在动作的第几 tick —— 对应动画里"砸到地"的那一帧。 */
     /** 咬合落在动画 0.50s 的闭嘴帧上（1.0s 动画 = 20 tick）。 */
     private static final int BITE_HIT_TICK = 10;
+    private static final byte BITE_FX_EVENT = 91;
     /** 前脚砸地帧（1.2s），火环从这里开始扩散。 */
     private static final int SLAM_HIT_TICK = 24;
     /** 火环从中心推到 SLAM_RING_RADIUS 所需的 tick。 */
@@ -1347,7 +1348,7 @@ public final class VolcanicTortoiseEntity extends Monster implements GeoEntity {
     /** 咬合瞬间的橙色闪光 + 少量碎火星，位置跟随嘴部。 */
     private void biteFx(ServerLevel level) {
         Vec3 mouth = this.mouthPoint();
-        level.sendParticles(ParticleTypes.FLAME, mouth.x, mouth.y, mouth.z, 8, 0.16D, 0.10D, 0.16D, 0.01D);
+        level.broadcastEntityEvent(this, BITE_FX_EVENT);
         level.sendParticles(ParticleTypes.LAVA, mouth.x, mouth.y, mouth.z, 3, 0.08D, 0.06D, 0.08D, 0.0D);
         level.playSound(null, net.minecraft.core.BlockPos.containing(mouth), SoundEvents.RAVAGER_ATTACK,
                 SoundSource.HOSTILE, 2.0F, 1.30F);
@@ -2033,6 +2034,24 @@ public final class VolcanicTortoiseEntity extends Monster implements GeoEntity {
 
     @Override
     public void handleEntityEvent(byte event) {
+        if (event == BITE_FX_EVENT && this.level().isClientSide) {
+            if (isDyingAnimation() || isTransitioning()) return;
+            Vec3 forward = horizontalForward(getYRot());
+            Vec3 mouth = position().add(forward.scale(isPhaseTwo() ? MOUTH_FORWARD_P2 : MOUTH_FORWARD_P1))
+                    .add(0, isPhaseTwo() ? MOUTH_UP_P2 : MOUTH_UP_P1, 0);
+            // Two crescents snapping together at the beak. The server already resolved the bite.
+            for (int i = -4; i <= 4; i++) {
+                double side = i * (isPhaseTwo() ? 0.24D : 0.19D);
+                double arc = 1.0D - i * i / 20.0D;
+                Vec3 tip = mouth.add(forward.scale(0.45D * arc)).add(forward.z * side, 0, -forward.x * side);
+                for (int sign = -1; sign <= 1; sign += 2) {
+                    level().addParticle(sign > 0 ? ParticleTypes.FLAME : ParticleTypes.CRIT,
+                            tip.x, tip.y + sign * 0.46D * arc, tip.z,
+                            forward.x * 0.08D, -sign * 0.11D * arc, forward.z * 0.08D);
+                }
+            }
+            return;
+        }
         if (event == 60 && this.isDyingAnimation()) return; // The whole-body fade replaces the default central poof.
         super.handleEntityEvent(event);
         if (event == 3 && this.level().isClientSide) {

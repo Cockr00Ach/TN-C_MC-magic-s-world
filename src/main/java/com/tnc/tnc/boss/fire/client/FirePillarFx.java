@@ -36,18 +36,9 @@ import java.util.List;
 public final class FirePillarFx {
 
     /** 单根最大存活粒子数（含上升中的全部火舌）。 */
-    private static final int PER_PILLAR_ALIVE = 780;
+    private static final int PER_PILLAR_ALIVE = TortoiseFxBudget.PER_COLUMN;
     /** 同屏所有火柱的粒子上限，任务 7 的 5–7 根按这个预算设计。 */
-    private static final int GLOBAL_ALIVE = 4800;
-    /** 柱子总时长（tick）：蓄亮 + 冲起 + 停留 + 消散。 */
-    private static final int TOTAL_TICKS = 74;
-    /** 根部蓄亮时长。 */
-    private static final int IGNITE_TICKS = 8;
-    /** 向上冲起结束时刻。 */
-    private static final int SURGE_END = 24;
-    /** 喷流开始减弱的时刻。 */
-    private static final int HOLD_END = 50;
-    /** 单根高度（格）。 */
+    private static final int GLOBAL_ALIVE = TortoiseFxBudget.ALL_COLUMNS;
     private static final double HEIGHT_MIN = 15.0D;
     private static final double HEIGHT_MAX = 19.5D;
     /** 主体宽度（格）。 */
@@ -60,7 +51,7 @@ public final class FirePillarFx {
     /** 单根装饰粒子上限。 */
     private static final int PER_PILLAR_DECOR = 95;
     /** 全屏装饰粒子上限（多根/远处时优先削减装饰，保留主体柱体）。 */
-    private static final int GLOBAL_DECOR = 560;
+    private static final int GLOBAL_DECOR = 320;
 
     private static final List<Pillar> PILLARS = new ArrayList<>();
     private static int spawningOwner = -1;
@@ -80,11 +71,8 @@ public final class FirePillarFx {
         final long seed;
         final int ownerId;
         /** 最近 32 tick 每 tick 的生成数，用于估算存活量。 */
-        final int[] history = new int[32];
-        final int[] decorHistory = new int[32];
-        int cursor;
-        int decorCursor;
-        int spawnedTotal;
+        final TortoiseFxBudget.Window flames = new TortoiseFxBudget.Window(TortoiseFxBudget.FLAME_LIFE);
+        final TortoiseFxBudget.Window sparks = new TortoiseFxBudget.Window(26);
 
         Pillar(Vec3 base, long start, double height, double width, long seed) {
             this(base, start, height, width, seed, -1);
@@ -99,35 +87,9 @@ public final class FirePillarFx {
             this.ownerId = ownerId;
         }
 
-        int aliveEstimate() {
-            int sum = 0;
-            for (int v : history) {
-                sum += v;
-            }
-            return sum;
-        }
-
-        int decorAlive() {
-            int sum = 0;
-            for (int v : decorHistory) {
-                sum += v;
-            }
-            return sum;
-        }
-
-        void record(int spawned) {
-            history[cursor] = spawned;
-            cursor = (cursor + 1) % history.length;
-            spawnedTotal += spawned;
-        }
-
-        void recordDecor(int spawned) {
-            decorHistory[decorCursor] = spawned;
-            decorCursor = (decorCursor + 1) % decorHistory.length;
-        }
     }
 
-    // ---------------------------------------------------------------- tick
+    private static ClientLevel currentLevel;
 
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
@@ -135,17 +97,21 @@ public final class FirePillarFx {
             return;
         }
         ClientLevel level = Minecraft.getInstance().level;
-        if (level == null) {
+        if (level != currentLevel) {
             PILLARS.clear();
-            return;
+            currentLevel = level;
         }
+        if (level == null || PILLARS.isEmpty() || Minecraft.getInstance().isPaused()) return;
+        Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         long now = level.getGameTime();
 
         int alive = 0;
         int decorAlive = 0;
         for (Pillar p : PILLARS) {
-            alive += p.aliveEstimate();
-            decorAlive += p.decorAlive();
+            p.flames.advance();
+            p.sparks.advance();
+            alive += p.flames.alive();
+            decorAlive += p.sparks.alive();
         }
 
         Iterator<Pillar> it = PILLARS.iterator();
@@ -157,18 +123,24 @@ public final class FirePillarFx {
                 continue;
             }
             long age = now - p.start;
-            if (age > TOTAL_TICKS + 34L) {
+            if (age > TortoiseFxBudget.TOTAL_TICKS + TortoiseFxBudget.FLAME_LIFE) {
                 it.remove();
                 continue;
             }
             if (age < 0) {
                 continue;
             }
-            int want = spawnCountFor(age);
+            double dist = p.base.distanceToSqr(eye);
+            if (dist > 96 * 96) continue;
+            net.minecraft.client.ParticleStatus quality = Minecraft.getInstance().options.particles().get();
+            int detail = TortoiseFxBudget.detail(dist,
+                    quality == net.minecraft.client.ParticleStatus.MINIMAL,
+                    quality == net.minecraft.client.ParticleStatus.DECREASED);
+            int want = TortoiseFxBudget.pillarAt(age, detail);
             if (want <= 0) {
                 continue;
             }
-            int roomPerPillar = PER_PILLAR_ALIVE - p.aliveEstimate();
+            int roomPerPillar = PER_PILLAR_ALIVE - p.flames.alive();
             int roomGlobal = GLOBAL_ALIVE - alive;
             int count = Math.min(want, Math.min(roomPerPillar, roomGlobal));
             if (count <= 0) {
@@ -177,13 +149,13 @@ public final class FirePillarFx {
             spawningOwner = p.ownerId;
             try {
                 for (int i = 0; i < count; i++) spawnParticle(level, p, age);
-                p.record(count);
+                p.flames.add(count);
                 alive += count;
-                int decorWant = (int) Math.round(count * DECOR_RATIO);
-                int decorRoom = Math.min(PER_PILLAR_DECOR - p.decorAlive(), GLOBAL_DECOR - decorAlive);
+                int decorWant = detail == 0 ? 0 : (int) Math.round(count * DECOR_RATIO);
+                int decorRoom = Math.min(PER_PILLAR_DECOR - p.sparks.alive(), GLOBAL_DECOR - decorAlive);
                 int decorCount = Math.min(decorWant, decorRoom);
                 for (int i = 0; i < decorCount; i++) spawnDecor(level, p, age);
-                p.recordDecor(decorCount);
+                p.sparks.add(decorCount);
                 decorAlive += decorCount;
             } finally {
                 spawningOwner = -1;
@@ -219,48 +191,30 @@ public final class FirePillarFx {
         }
     }
 
-    /** 按阶段给出每 tick 生成数：蓄亮少、冲起多、停留稳、尾段线性减小。 */
-    private static int spawnCountFor(long age) {
-        if (age < IGNITE_TICKS) {
-            return 12;
-        }
-        if (age < SURGE_END) {
-            return 36;
-        }
-        if (age < HOLD_END) {
-            return 26;
-        }
-        if (age >= TOTAL_TICKS) {
-            return 0;
-        }
-        double k = 1.0D - (age - HOLD_END) / (double) (TOTAL_TICKS - HOLD_END);
-        return Math.max(0, (int) Math.round(16.0D * k));
-    }
-
     private static void spawnParticle(ClientLevel level, Pillar p, long age) {
         var random = level.random;
+        // A narrow incandescent core and two rotating, more slowly rising outer streams.
         int channel = random.nextInt(CHANNELS);
-        double channelAngle = (Math.PI * 2.0D / CHANNELS) * channel;
-
-        // 生成半径：收在主体半径的 0.18–0.60，中心更密，根部不铺开成火堆
-        double radius = p.width * 0.5D * (0.18D + 0.42D * Math.sqrt(random.nextDouble()));
-        double angle = channelAngle + (random.nextDouble() - 0.5D) * 0.45D;
+        boolean core = channel < 3;
+        double turn = (p.seed & 255) * 0.025D + age * 0.29D;
+        double radius = p.width * 0.5D * (core ? 0.24D * random.nextDouble() : 0.48D + 0.24D * random.nextDouble());
+        double angle = turn + (channel % 2) * Math.PI + (random.nextDouble() - 0.5D) * (core ? 3.2D : 0.72D);
         double x = p.base.x + Math.cos(angle) * radius;
         double z = p.base.z + Math.sin(angle) * radius;
         double y = p.base.y + 0.08D + random.nextDouble() * 0.12D;
 
         // 中心快、边缘慢：柱顶自然收束，而不是靠缩小生成半径
         double radial = radius / Math.max(0.001D, p.width * 0.5D);
-        double speed = (0.66D - 0.16D * radial) * (0.94D + 0.12D * random.nextDouble());
-        if (age < IGNITE_TICKS) {
+        double speed = (0.72D - 0.23D * radial) * (0.94D + 0.12D * random.nextDouble());
+        if (age < TortoiseFxBudget.IGNITE_TICKS) {
             speed *= 0.55D;      // 蓄亮阶段先压住，形成底部堆积的亮核
-        } else if (age > HOLD_END) {
+        } else if (age > TortoiseFxBudget.HOLD_END) {
             speed *= 0.88D;
         }
 
         // 径向一点点外扩 + 切向旋转，形成翻卷；幅度很小，不会越升越散
         double outward = 0.002D + random.nextDouble() * 0.003D;
-        double tangent = (random.nextDouble() - 0.5D) * 0.008D;
+        double tangent = core ? 0.002D : 0.013D;
         double vx = Math.cos(angle) * outward - Math.sin(angle) * tangent;
         double vz = Math.sin(angle) * outward + Math.cos(angle) * tangent;
 
@@ -347,7 +301,7 @@ public final class FirePillarFx {
     public static int aliveEstimate() {
         int sum = 0;
         for (Pillar p : PILLARS) {
-            sum += p.aliveEstimate();
+            sum += p.flames.alive();
         }
         return sum;
     }
