@@ -389,7 +389,7 @@ public final class WarriorCodexScreen extends Screen {
             ultimateGuide(true),
             Component.translatable("tooltip.tnc.weapon.ultimate_requirement").getString(),
             "攒满七格，6秒内十连，间隔0.1～0.9秒",
-            "检视 " + WarriorComboKeys.INSPECT.getTranslatedKeyMessage().getString() + " · 残血敌人可用连招处决"
+            "残血敌人可用连招处决"
         };
         for(int i=0;i<lines.length;i++)
             g.drawString(font,fitLabel(lines[i],panelW-24),left+12,top+84+i*11,i<2?COLOR_TITLE:COLOR_TEXT,false);
