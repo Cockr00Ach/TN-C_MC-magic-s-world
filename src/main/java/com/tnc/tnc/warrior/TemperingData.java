@@ -14,7 +14,11 @@ public final class TemperingData extends SavedData {
     private final Map<UUID, Integer> points = new HashMap<>();
     private final Map<UUID, Integer> talents = new HashMap<>();
     private final Map<UUID, Integer> halfPoints = new HashMap<>();
+    private final Map<UUID, Integer> ascensions = new HashMap<>();
     public int talent(UUID id) { return talents.getOrDefault(id, 0); }
+    public int ascension(UUID id) { return ascensions.getOrDefault(id, 0); }
+    public boolean completeAscension(UUID id, int stage) { if (stage != ascension(id)+1 || stage < 1 || stage > 4) return false; ascensions.put(id, stage); setDirty(); return true; }
+    public int stageCap(UUID id) { int a=ascension(id); return a>=4 ? cap(id) : new int[]{200,1000,3000,10000}[a]; }
     public int cap(UUID id) { return WarriorTalentRules.cap(talent(id)); }
     public void setTalent(UUID id, int talent) {
         int next=WarriorTalentRules.clamp(talent);
@@ -27,10 +31,10 @@ public final class TemperingData extends SavedData {
     }
     /** Half-point carry makes splitting a training reward equivalent to receiving it once. */
     public int award(UUID id,int base) {
-        if (!enrolled(id) || base<=0 || points(id)>=cap(id)) return 0;
+        if (!enrolled(id) || base<=0 || points(id)>=stageCap(id)) return 0;
         int old=points(id);
         long units=WarriorTalentRules.halfUnits(base,talent(id),halfPoints.getOrDefault(id,0));
-        int next=(int)Math.min(cap(id),(long)old+units/2);
+        int next=(int)Math.min(stageCap(id),(long)old+units/2);
         halfPoints.put(id,next==cap(id)?0:(int)(units%2));
         points.put(id,next);setDirty();return next-old;
     }
@@ -64,6 +68,7 @@ public final class TemperingData extends SavedData {
                 data.halfPoints.put(tag.getUUID("Id"),Math.max(0,Math.min(1,tag.getInt("HalfPoint"))));
                 if (tag.getBoolean("GuardGraduate")) data.guardGraduates.add(tag.getUUID("Id"));
                 data.windReady.put(tag.getUUID("Id"), Math.max(0, tag.getLong("WindReady")));
+                data.ascensions.put(tag.getUUID("Id"), Math.max(0, Math.min(4, tag.getInt("Ascension"))));
             }
         }
         return data;
@@ -76,6 +81,7 @@ public final class TemperingData extends SavedData {
             tag.putInt("HalfPoint",halfPoints.getOrDefault(id,0));
             tag.putBoolean("GuardGraduate", guardGraduates.contains(id)); list.add(tag);
             tag.putLong("WindReady", windReady.getOrDefault(id, 0L));
+            tag.putInt("Ascension", ascension(id));
         });
         root.put("Players", list); return root;
     }

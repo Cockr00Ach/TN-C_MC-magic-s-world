@@ -130,10 +130,18 @@ public final class ForgeWeaponData {
             e.addModifier(Attributes.ATTACK_DAMAGE,new AttributeModifier(modifier.getId(),modifier.getName(),modern ? modifier.getAmount()*physicalMultiplier(e.getItemStack())+data.getInt("LastBonus") : modifier.getAmount()*(1+extra),modifier.getOperation()));
         }
     }
+    private static void spiritHint(ItemTooltipEvent event, ForgeSpirit spirit) {
+        event.getToolTip().add(Component.literal(com.tnc.tnc.warrior.SpiritArt.description(spirit))
+                .withStyle(net.minecraft.ChatFormatting.GREEN));
+        event.getToolTip().add(Component.literal("幻兽命中非玩家目标时触发，自身增益每次召唤限一次")
+                .withStyle(net.minecraft.ChatFormatting.GRAY));
+    }
+
     @SubscribeEvent public static void tooltip(ItemTooltipEvent e) {
         var stack=e.getItemStack();
         for (var type:ForgeSpirit.values()) {
             if (stack.is(type.shard) || stack.is(type.pearl)) {
+                spiritHint(e,type);
                 e.getToolTip().add(Component.literal(stack.is(type.shard) ? "九枚同种碎片铺满工作台，合成一颗幻兽珠"
                         : "赤膛炉 · 铁坯首次达到"+ForgeSession.FULL_RED+"°前持珠右键，每坯限一颗").withStyle(net.minecraft.ChatFormatting.GOLD));
                 return;
@@ -143,6 +151,7 @@ public final class ForgeWeaponData {
         if (spirit==null && stack.is(WarriorForgeContent.BILLET) && stack.hasTag())
             spirit=ForgeSpirit.read(stack.getTag().getCompound(ForgeJobData.KEY));
         if (spirit!=null) e.getToolTip().add(Component.literal("幻兽 · "+spirit.title+"  /  连招召唤 · 共用冷却 10 秒").withStyle(net.minecraft.ChatFormatting.AQUA));
+        if (spirit!=null) spiritHint(e,spirit);
         var q=quality(e.getItemStack());if(q==null)return;
         var t=e.getItemStack().getTag().getCompound(KEY);
         String provenance = t.getBoolean("Commissioned") ? "工坊代工 · " + t.getString("ForgeWorkerName") : "手工锻造 · " + t.getString("MakerName");

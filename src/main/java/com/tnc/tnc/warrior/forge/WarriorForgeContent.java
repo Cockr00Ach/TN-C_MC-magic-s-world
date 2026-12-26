@@ -22,6 +22,7 @@ public final class WarriorForgeContent {
     public static BlockEntityType<DwarfWorkbenchEntity> DWARF_WORKBENCH_ENTITY;
     /** 氏族道具（2026-11-25）：工坊周围的矿堆、煤堆、酒桶，纯装饰，没有方块实体。 */
     public static Block ORE_HEAP, COAL_HEAP, ALE_BARREL;
+    public static Block WARRIOR_GUILD_BOARD;
     /** 氏族旗：薄板 + 旗杆，可穿过（不挡路），只做识别与氛围。 */
     public static Block CLAN_BANNER;
     public static final Item[] CORES = new Item[6];
@@ -51,6 +52,7 @@ public final class WarriorForgeContent {
             h.register(id("dwarf_coal_heap"), COAL_HEAP = heap(net.minecraft.world.level.block.SoundType.STONE, 1.6F, 8));
             h.register(id("dwarf_ale_barrel"), ALE_BARREL = barrel(net.minecraft.world.level.block.SoundType.WOOD, 1.4F));
             h.register(id("clan_banner"), CLAN_BANNER = banner());
+            h.register(id("warrior_guild_board"), WARRIOR_GUILD_BOARD = new WarriorGuildBoardBlock());
         });
         e.register(Registries.RECIPE_SERIALIZER,h -> h.register(id("blueprint_shapeless"),BlueprintRecipe.SERIALIZER));
         e.register(Registries.ITEM, h -> {
@@ -67,6 +69,7 @@ public final class WarriorForgeContent {
             h.register(id("dwarf_coal_heap"), new BlockItem(COAL_HEAP, new Item.Properties()));
             h.register(id("dwarf_ale_barrel"), new BlockItem(ALE_BARREL, new Item.Properties()));
             h.register(id("clan_banner"), new BlockItem(CLAN_BANNER, new Item.Properties()));
+            h.register(id("warrior_guild_board"), new BlockItem(WARRIOR_GUILD_BOARD, new Item.Properties()));
             h.register(id("warrior_forge_hammer"), HAMMER = new ForgeHammerItem());
             for (int rank = 1; rank < CORES.length; rank++) {
                 CORES[rank] = new Item(new Item.Properties());
@@ -120,7 +123,7 @@ public final class WarriorForgeContent {
             for (int rank = 1; rank < CORES.length; rank++) e.accept(CORES[rank]);
             for (var spirit : ForgeSpirit.values()) { e.accept(spirit.shard); e.accept(spirit.pearl); }
             e.accept(SWORD_GRIP); e.accept(LONG_GRIP); e.accept(MACE_GRIP);
-            e.accept(ORE_HEAP); e.accept(COAL_HEAP); e.accept(ALE_BARREL); e.accept(CLAN_BANNER);
+            e.accept(ORE_HEAP); e.accept(COAL_HEAP); e.accept(ALE_BARREL); e.accept(CLAN_BANNER); e.accept(WARRIOR_GUILD_BOARD);
         }
     }
 }

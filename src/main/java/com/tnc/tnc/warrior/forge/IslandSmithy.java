@@ -265,6 +265,10 @@ public final class IslandSmithy {
             state.fitted = state.bellows != null && state.press != null;
             state.setDirty();
         }
+        if (state.built && state.floor != null && server.getTickCount()%100 == 0) {
+            WarriorGuildService.ensure(level, state.floor);
+            com.tnc.tnc.warrior.PracticeArena.ensure(server);
+        }
         if (state.built || !SkyLandscapeUpgrade.complete(server) || !SkyAcademyWorld.ready(server)) return;
         if (search == null) {
             search = new Search(arrival, center);

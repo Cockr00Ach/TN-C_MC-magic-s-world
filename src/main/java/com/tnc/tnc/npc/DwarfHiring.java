@@ -78,6 +78,10 @@ public final class DwarfHiring {
 
     static void talk(ServerPlayer player,DwarfResident resident) {
         if (IslandMetalTrader.merchant(resident)) { IslandMetalTrader.open(player,resident); return; }
+        if (com.tnc.tnc.warrior.forge.WarriorGuildService.isGuildDwarf(resident)) {
+            com.tnc.tnc.warrior.forge.WarriorGuildService.talk(player,resident);
+            return;
+        }
         var store=AdventureSavedData.get(player.server);
         var data=resident.getPersistentData();
         DwarfTraits.discover(resident);

@@ -1,0 +1,26 @@
+{
+  "id": "ysjxmodel:main/warrior_guild_visit_forged",
+  "enabled": true,
+  "weight": 1,
+  "category": "main",
+  "repeatable": false,
+  "sync_with_team": false,
+  "title": "§6【石砧协会报到 · 坚韧战士】§r",
+  "short_description": "前往铁匠铺寻找矮人铁匠协会负责人",
+  "description": "你的磨砺值已达到 1000。\n\n任务书只给出报到指引，晋级试炼不会自动接取。请前往铁匠铺，找到‘石砧协会 · 晋级铁砧长’，与他对话后正式领取坚韧战士晋级试炼。\n\n完成晋级后，你会获得对应的矮人等级徽章。",
+  "icon": "whisperingquests:textures/gui/quest_icon.png",
+  "refresh_pool": "triggered",
+  "min_player_level": 0,
+  "objectives": [
+    {
+      "type": "dialogue",
+      "id": "talk_to_warrior_guild_dwarf",
+      "text": "与石砧协会负责人对话",
+      "amount": 1,
+      "consume": false,
+      "radius": 10,
+      "waypoint_requires_tracking": false
+    }
+  ],
+  "rewards": []
+}

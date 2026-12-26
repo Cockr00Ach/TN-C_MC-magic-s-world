@@ -1,0 +1,51 @@
+{
+  "id": "ysjxmodel:main/warrior_ascension_battle",
+  "enabled": true,
+  "weight": 1,
+  "category": "main",
+  "repeatable": false,
+  "sync_with_team": false,
+  "title": "§4【百炼战士·矮人铁砧试炼】§r",
+  "short_description": "晋升为百炼战士，解锁 3000→10000 磨砺区间",
+  "description": "酒馆协会已完成登记。酒馆老板 Self 会将你的战士资质转介给炉石铁匠铺的矮人铁砧师。\n\n发布人：铁匠铺的矮人铁砧师。\n\n这是战士升阶的极限试炼。必须先达到磨砺 3000，再完成两场高危首领战。死亡、撤退或使用创造模式都不计入挑战。完成后系统才会开放下一阶段磨砺。\n\n§6只有与铁匠铺矮人交谈并接受试炼后，任务才会正式发布。§r\n\n§e晋升待遇§r：解锁 3000→10000 磨砺区间。你的战士等级会影响磨砺上限、减伤成长和后续高难试炼资格。",
+  "icon": "whisperingquests:textures/gui/quest_icon.png",
+  "refresh_pool": "triggered",
+  "min_player_level": 0,
+  "objectives": [
+    {
+      "type": "kill",
+      "id": "boss1",
+      "text": "击败利维坦 ×1",
+      "amount": 1,
+      "consume": false,
+      "entity": "cataclysm:the_leviathan"
+    },
+    {
+      "type": "kill",
+      "id": "boss2",
+      "text": "击败末影龙 ×1",
+      "amount": 1,
+      "consume": false,
+      "entity": "minecraft:ender_dragon"
+    },
+    {
+      "type": "item",
+      "id": "hard_core",
+      "text": "提交远古核心 ×8",
+      "amount": 8,
+      "consume": true,
+      "item": "cataclysm:ancient_metal_ingot"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "item",
+      "amount": 0,
+      "count": 1,
+      "item": "ysjxspells:fashuhexin"
+    }
+  ],
+  "required_completed": [
+    "ysjxmodel:main/warrior_ascension_forged"
+  ]
+}
