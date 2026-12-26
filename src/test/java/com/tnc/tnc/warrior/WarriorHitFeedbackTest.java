@@ -52,4 +52,12 @@ class WarriorHitFeedbackTest {
             try{bad.encode(buf);assertThrows(io.netty.handler.codec.DecoderException.class,()->WarriorImpactPacket.decode(buf));}finally{buf.release();}
         }
     }
+    @Test void weaponHitPacketsKeepRgbWhileCarryingTheContactSilhouette() {
+        int rgb=0x12abef;
+        int packed=WarriorImpactPacket.packWeaponColor("crescent_guandao","GREATSWORD",rgb);
+        assertEquals(rgb,packed&0xffffff);
+        assertEquals(WarriorWaveStyle.GUANDAO,WarriorWaveStyle.unpack(packed).style());
+        assertEquals(WarriorWaveStyle.SABRE,
+                WarriorWaveStyle.unpack(WarriorImpactPacket.packWeaponColor("jade_katana","LONGSWORD",rgb)).style());
+    }
 }

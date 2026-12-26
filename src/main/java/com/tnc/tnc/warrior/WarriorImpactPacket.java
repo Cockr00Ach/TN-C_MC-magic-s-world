@@ -6,6 +6,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.*;
+import net.minecraftforge.registries.ForgeRegistries;
 
 /** Short, world-space mesh impacts: hit, parry contact, and counter sweep. */
 public record WarriorImpactPacket(ResourceLocation dimension, Vec3 at, int kind, int color, long started, int attacker, float targetSize, Vec3 normal, int seed, boolean metal) {
@@ -22,11 +23,17 @@ public record WarriorImpactPacket(ResourceLocation dimension, Vec3 at, int kind,
     }
     public void handle(Supplier<NetworkEvent.Context> supplier){var c=supplier.get();c.enqueueWork(()->ClientOnly.accept(this));c.setPacketHandled(true);}
     private static class ClientOnly{static void accept(WarriorImpactPacket p){com.tnc.tnc.warrior.client.WarriorImpactRenderer.accept(p);}}
+    static int packWeaponColor(String path,String family,int rgb){
+        return WarriorWaveStyle.select(path,family).pack(rgb);
+    }
     public static void hit(ServerPlayer p,net.minecraft.world.entity.LivingEntity target,boolean heavy,Vec3 source) {
         var box=target.getBoundingBox();var normal=WarriorHitFeedback.normal(box,source);
         var at=WarriorHitFeedback.contact(box,source);
+        var key=ForgeRegistries.ITEMS.getKey(p.getMainHandItem().getItem());
+        var family=WarriorWeapons.family(p.getMainHandItem());
+        int color=packWeaponColor(key==null?"":key.getPath(),family==null?"":family.name(),WarriorCombatEffects.style(p).color);
         var packet=new WarriorImpactPacket(p.level().dimension().location(),at,heavy?3:0,
-            WarriorCombatEffects.style(p).color,p.level().getGameTime(),p.getId(),
+            color,p.level().getGameTime(),p.getId(),
             (float)Math.min(128,Math.max(target.getBbHeight(),target.getBbWidth())),normal,p.getRandom().nextInt(),target.getArmorValue()>0);
         com.tnc.tnc.network.MagicStoneNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(()->p),packet);
     }
