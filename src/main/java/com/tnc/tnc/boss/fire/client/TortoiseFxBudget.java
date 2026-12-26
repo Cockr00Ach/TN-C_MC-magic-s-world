@@ -13,9 +13,16 @@ final class TortoiseFxBudget {
         return reduced || distanceSq > 32 * 32 ? 1 : 2;
     }
 
-    static int pillarCount(int requested, int detail) {
-        if (requested == 0) return 0;
-        return Math.max(1, (requested * (detail == 2 ? 6 : detail == 1 ? 4 : 2) + 17) / 18);
+    static final int IGNITE_TICKS = 8;
+    static final int HOLD_END = 50;
+    static final int TOTAL_TICKS = 74;
+
+    static int pillarAt(long age, int detail) {
+        if (age < 0 || age >= TOTAL_TICKS) return 0;
+        int requested = age < IGNITE_TICKS ? 12 : age < 24 ? 36 : age < HOLD_END ? 26
+                : (int) Math.round(16.0 * (TOTAL_TICKS - age) / (TOTAL_TICKS - HOLD_END));
+        // Leave room for seven overlapping 44-tick histories, even at maximum detail.
+        return (requested * (detail + 1) + 9) / 10;
     }
 
     /** Even on minimum settings retain a continuous, full-width row at the damage radius. */

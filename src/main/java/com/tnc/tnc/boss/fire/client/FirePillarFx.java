@@ -39,15 +39,6 @@ public final class FirePillarFx {
     private static final int PER_PILLAR_ALIVE = TortoiseFxBudget.PER_COLUMN;
     /** 同屏所有火柱的粒子上限，任务 7 的 5–7 根按这个预算设计。 */
     private static final int GLOBAL_ALIVE = TortoiseFxBudget.ALL_COLUMNS;
-    /** 柱子总时长（tick）：蓄亮 + 冲起 + 停留 + 消散。 */
-    private static final int TOTAL_TICKS = 74;
-    /** 根部蓄亮时长。 */
-    private static final int IGNITE_TICKS = 8;
-    /** 向上冲起结束时刻。 */
-    private static final int SURGE_END = 24;
-    /** 喷流开始减弱的时刻。 */
-    private static final int HOLD_END = 50;
-    /** 单根高度（格）。 */
     private static final double HEIGHT_MIN = 15.0D;
     private static final double HEIGHT_MAX = 19.5D;
     /** 主体宽度（格）。 */
@@ -132,7 +123,7 @@ public final class FirePillarFx {
                 continue;
             }
             long age = now - p.start;
-            if (age > TOTAL_TICKS + TortoiseFxBudget.FLAME_LIFE) {
+            if (age > TortoiseFxBudget.TOTAL_TICKS + TortoiseFxBudget.FLAME_LIFE) {
                 it.remove();
                 continue;
             }
@@ -145,7 +136,7 @@ public final class FirePillarFx {
             int detail = TortoiseFxBudget.detail(dist,
                     quality == net.minecraft.client.ParticleStatus.MINIMAL,
                     quality == net.minecraft.client.ParticleStatus.DECREASED);
-            int want = TortoiseFxBudget.pillarCount(spawnCountFor(age), detail);
+            int want = TortoiseFxBudget.pillarAt(age, detail);
             if (want <= 0) {
                 continue;
             }
@@ -200,24 +191,6 @@ public final class FirePillarFx {
         }
     }
 
-    /** 按阶段给出每 tick 生成数：蓄亮少、冲起多、停留稳、尾段线性减小。 */
-    private static int spawnCountFor(long age) {
-        if (age < IGNITE_TICKS) {
-            return 12;
-        }
-        if (age < SURGE_END) {
-            return 36;
-        }
-        if (age < HOLD_END) {
-            return 26;
-        }
-        if (age >= TOTAL_TICKS) {
-            return 0;
-        }
-        double k = 1.0D - (age - HOLD_END) / (double) (TOTAL_TICKS - HOLD_END);
-        return Math.max(0, (int) Math.round(16.0D * k));
-    }
-
     private static void spawnParticle(ClientLevel level, Pillar p, long age) {
         var random = level.random;
         // A narrow incandescent core and two rotating, more slowly rising outer streams.
@@ -233,9 +206,9 @@ public final class FirePillarFx {
         // 中心快、边缘慢：柱顶自然收束，而不是靠缩小生成半径
         double radial = radius / Math.max(0.001D, p.width * 0.5D);
         double speed = (0.72D - 0.23D * radial) * (0.94D + 0.12D * random.nextDouble());
-        if (age < IGNITE_TICKS) {
+        if (age < TortoiseFxBudget.IGNITE_TICKS) {
             speed *= 0.55D;      // 蓄亮阶段先压住，形成底部堆积的亮核
-        } else if (age > HOLD_END) {
+        } else if (age > TortoiseFxBudget.HOLD_END) {
             speed *= 0.88D;
         }
 

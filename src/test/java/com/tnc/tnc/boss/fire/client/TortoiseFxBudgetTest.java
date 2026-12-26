@@ -12,8 +12,8 @@ class TortoiseFxBudgetTest {
         assertEquals(0, TortoiseFxBudget.detail(61*61, false, false));
         for (int detail = 0; detail <= 2; detail++) {
             assertTrue(TortoiseFxBudget.ringLayer(1, detail));
-            assertEquals(0, TortoiseFxBudget.pillarCount(0, detail));
-            assertTrue(TortoiseFxBudget.pillarCount(36, detail) > 0);
+            assertEquals(0, TortoiseFxBudget.pillarAt(74, detail));
+            assertTrue(TortoiseFxBudget.pillarAt(8, detail) > 0);
         }
         assertFalse(TortoiseFxBudget.ringLayer(0, 0));
         assertFalse(TortoiseFxBudget.ringLayer(2, 0));
@@ -30,26 +30,24 @@ class TortoiseFxBudgetTest {
         assertEquals(0, window.alive());
     }
 
-    @Test void sevenSimultaneousColumnsShareTheBudgetAndExpire() {
-        var cols = new TortoiseFxBudget.Window[7];
-        for (int i = 0; i < cols.length; i++) cols[i] = new TortoiseFxBudget.Window(TortoiseFxBudget.FLAME_LIFE);
-        int peak = 0, total = 0;
-        for (int tick = 0; tick < 160; tick++) {
-            total = 0;
-            for (var col : cols) {
-                col.advance();
-                total += col.alive();
+    @Test void sevenSimultaneousColumnsStayVisibleThroughFadeAndExpire() {
+        for (int detail = 0; detail <= 2; detail++) {
+            var cols = new TortoiseFxBudget.Window[7];
+            for (int i = 0; i < cols.length; i++) cols[i] = new TortoiseFxBudget.Window(TortoiseFxBudget.FLAME_LIFE);
+            int total = 0;
+            for (int tick = 0; tick < 120; tick++) {
+                total = 0;
+                int requested = TortoiseFxBudget.pillarAt(tick, detail);
+                assertEquals(tick < TortoiseFxBudget.TOTAL_TICKS, requested > 0);
+                for (var col : cols) {
+                    col.advance();
+                    col.add(requested);
+                    assertTrue(col.alive() <= TortoiseFxBudget.PER_COLUMN);
+                    total += col.alive();
+                }
+                assertTrue(total <= TortoiseFxBudget.ALL_COLUMNS);
             }
-            for (var col : cols) {
-                int requested = tick < 74 ? TortoiseFxBudget.pillarCount(36, 2) : 0;
-                int emit = Math.min(requested, Math.min(TortoiseFxBudget.PER_COLUMN - col.alive(),
-                        TortoiseFxBudget.ALL_COLUMNS - total));
-                col.add(emit);
-                total += emit;
-            }
-            peak = Math.max(peak, total);
+            assertEquals(0, total);
         }
-        assertEquals(TortoiseFxBudget.ALL_COLUMNS, peak);
-        assertEquals(0, total);
     }
 }
