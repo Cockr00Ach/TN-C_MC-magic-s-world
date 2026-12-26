@@ -15,7 +15,8 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 
 /** The permanent public forge. The caller first reserves a clear plot with supported ground. */
 public final class IslandSmithyBuilding {
-    public static final int HALF_X = 5, HALF_Z = 4, HEIGHT = 6;
+    public static final int HALF_X = 9, HALF_Z = 7, HEIGHT = 8, VERSION = 2;
+    private static final int OLD_HALF_X = 5, OLD_HALF_Z = 4;
 
     private final ServerLevel level;
     private final BlockPos floor;
@@ -43,60 +44,58 @@ public final class IslandSmithyBuilding {
                     }
                 }
                 boolean rim = Math.abs(x) == HALF_X || Math.abs(z) == HALF_Z;
-                boolean hotBay = x <= -2 && z <= 0;
+                boolean hotBay = x <= -4 && z <= 1;
                 Block pavement = rim || hotBay ? Blocks.POLISHED_DEEPSLATE : Blocks.STONE_BRICKS;
-                if (z >= 2 && x >= -1 && x <= 1) pavement = Blocks.POLISHED_ANDESITE;
+                if (z >= 4 && x >= -1 && x <= 1) pavement = Blocks.POLISHED_ANDESITE;
                 put(x, 0, z, pavement);
             }
         }
     }
 
     private void buildShelter() {
+        // A broad open smithy with two side wings. The front remains open so the guild facade is visible.
         for (int x = -HALF_X; x <= HALF_X; x++) {
             for (int y = 1; y <= 3; y++) {
-                boolean flue = x >= -4 && x <= -2;
-                boolean window = x >= 0 && x <= 2 && y == 2;
-                Block wall = window ? Blocks.IRON_BARS : flue ? Blocks.DEEPSLATE_BRICKS : Blocks.STONE_BRICKS;
-                put(x, y, -4, wall);
+                boolean window = x >= -2 && x <= 2 && y == 2;
+                put(x, y, -HALF_Z, window ? Blocks.IRON_BARS : Blocks.DEEPSLATE_BRICKS);
             }
         }
-
+        for (int z = -HALF_Z; z <= HALF_Z - 2; z++) {
+            for (int y = 1; y <= 2; y++) {
+                if (Math.abs(z) <= 1 && y == 2) continue;
+                put(-HALF_X, y, z, Blocks.STONE_BRICKS);
+                put(HALF_X, y, z, Blocks.STONE_BRICKS);
+            }
+        }
         BlockState post = Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState();
         BlockState crossbeam = post.setValue(BlockStateProperties.AXIS, Direction.Axis.X);
         BlockState sideBeam = post.setValue(BlockStateProperties.AXIS, Direction.Axis.Z);
         for (int x : new int[]{-HALF_X, HALF_X}) {
-            for (int z : new int[]{-4, 2}) {
+            for (int z : new int[]{-HALF_Z, 4}) {
                 put(x, 1, z, Blocks.POLISHED_DEEPSLATE);
-                put(x, 2, z, post);
-                put(x, 3, z, post);
+                put(x, 2, z, post); put(x, 3, z, post); put(x, 4, z, post);
             }
-            for (int z = -4; z <= 2; z++) put(x, 4, z, sideBeam);
+            for (int z = -HALF_Z; z <= 4; z++) put(x, 5, z, sideBeam);
         }
         for (int x = -HALF_X; x <= HALF_X; x++) {
-            put(x, 4, -4, crossbeam);
-            put(x, 4, 2, crossbeam);
-            // Three slate courses step up to the ridge. The chimney projects through the west slope.
+            put(x, 5, -HALF_Z, crossbeam); put(x, 5, 4, crossbeam);
             int distance = Math.abs(x);
-            int roofY = distance <= 1 ? 6 : 5;
+            int roofY = distance <= 2 ? 8 : distance <= 5 ? 7 : 6;
             BlockState slate = Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState().setValue(
-                    BlockStateProperties.SLAB_TYPE, distance == 2 || distance == 3 ? SlabType.TOP : SlabType.BOTTOM);
-            for (int z = -4; z <= 2; z++) put(x, roofY, z, slate);
-            if (distance <= 1) {
-                put(x, 5, -4, Blocks.DARK_OAK_PLANKS);
-                put(x, 5, 2, Blocks.DARK_OAK_PLANKS);
+                    BlockStateProperties.SLAB_TYPE, distance == 3 || distance == 4 ? SlabType.TOP : SlabType.BOTTOM);
+            for (int z = -HALF_Z; z <= 4; z++) put(x, roofY, z, slate);
+            if (distance <= 2) { put(x, 6, -HALF_Z, Blocks.DARK_OAK_PLANKS); put(x, 6, 4, Blocks.DARK_OAK_PLANKS); }
+        }
+        for (int cx : new int[]{-6, -3}) {
+            for (int y = 1; y <= 5; y++) put(cx, y, -5, Blocks.DEEPSLATE_BRICKS);
+            put(cx, 6, -5, Blocks.CAMPFIRE.defaultBlockState());
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                put(cx + side.getStepX(), 6, -5 + side.getStepZ(), Blocks.POLISHED_DEEPSLATE);
+                put(cx + side.getStepX(), 7, -5 + side.getStepZ(), Blocks.DEEPSLATE_BRICK_SLAB);
             }
         }
-
-        // A recessed campfire vents smoke through an open chimney. The fire is above the work area.
-        for (int y = 1; y <= 4; y++) put(-3, y, -3, Blocks.DEEPSLATE_BRICKS);
-        put(-3, 5, -3, Blocks.CAMPFIRE.defaultBlockState());
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            put(-3 + side.getStepX(), 5, -3 + side.getStepZ(), Blocks.POLISHED_DEEPSLATE);
-            put(-3 + side.getStepX(), 6, -3 + side.getStepZ(), Blocks.DEEPSLATE_BRICK_SLAB);
-        }
         BlockState lamp = Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true);
-        put(-4, 3, 2, lamp);
-        put(4, 3, 2, lamp);
+        put(-8, 4, 4, lamp); put(8, 4, 4, lamp); put(-8, 4, -2, lamp); put(8, 4, -2, lamp);
     }
 
     private void installStations() {
@@ -108,8 +107,12 @@ public final class IslandSmithyBuilding {
             bath.changed();
         }
         put(4, 1, -3, Blocks.CRAFTING_TABLE);
+        put(6, 1, -3, Blocks.CRAFTING_TABLE);
+        put(-7, 1, 2, Blocks.BARREL); put(-7, 1, 3, Blocks.BARREL);
+        put(7, 1, 2, Blocks.BARREL); put(7, 1, 3, Blocks.BARREL);
         sign(4, 2, -3, "锻造锤", "□　铁　铁", "□　棍　铁", "□　棍　□");
-        sign(0, 4, 3, "卡瓦的工坊", "左炉　中砧　右槽", "持锤或坯问卡瓦", "");
+        sign(6, 2, -3, "材料库", "矮人金属", "右键协会", "");
+        sign(0, 4, 6, "石砧矮人铁匠协会", "左翼　锻造　右翼", "持锤或坯问卡瓦", "晋级请找铁砧长");
     }
 
     private void station(int x, int z, Block station) {
@@ -128,6 +131,27 @@ public final class IslandSmithyBuilding {
             sign.setChanged();
             level.sendBlockUpdated(pos, sign.getBlockState(), sign.getBlockState(), Block.UPDATE_CLIENTS);
         }
+    }
+
+    /** Returns true when only the empty outer ring must be claimed for an old 11x9 shop. */
+    public static boolean canExpand(ServerLevel level, BlockPos floorCenter) {
+        for (int x = -HALF_X; x <= HALF_X; x++) for (int z = -HALF_Z; z <= HALF_Z; z++) {
+            boolean old = Math.abs(x) <= OLD_HALF_X && Math.abs(z) <= OLD_HALF_Z;
+            if (old) continue;
+            for (int y = 0; y <= HEIGHT + 1; y++) {
+                BlockPos pos = floorCenter.offset(x, y, z);
+                if (level.getBlockEntity(pos) != null || !safeReplace(level.getBlockState(pos), y == 0)) return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean safeReplace(BlockState state, boolean floor) {
+        if (state.isAir() || state.is(Blocks.GRASS) || state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN)
+                || state.is(Blocks.LARGE_FERN) || state.is(BlockTags.FLOWERS) || state.is(Blocks.SNOW)) return true;
+        return floor && (state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.DIRT) || state.is(Blocks.COARSE_DIRT)
+                || state.is(Blocks.PODZOL) || state.is(Blocks.STONE) || state.is(Blocks.ANDESITE)
+                || state.is(Blocks.DIORITE) || state.is(Blocks.GRANITE));
     }
 
     private void put(int x, int y, int z, Block block) {

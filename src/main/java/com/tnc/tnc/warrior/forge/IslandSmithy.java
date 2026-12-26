@@ -63,6 +63,7 @@ public final class IslandSmithy {
     private static final class State extends SavedData {
         BlockPos floor;
         boolean built, fitted;
+        int buildingVersion;
         BlockPos bellows, press, blankBench;
         final Map<UUID, ArrayDeque<ItemStack>> recovered = new HashMap<>();
 
@@ -74,6 +75,7 @@ public final class IslandSmithy {
                 state.press = tag.contains("Press",4) ? BlockPos.of(tag.getLong("Press")) : null;
                 state.bellows = tag.contains("Bellows",4) ? BlockPos.of(tag.getLong("Bellows")) : null;
                 state.fitted = tag.getBoolean("FittedForge");
+                state.buildingVersion = tag.getInt("BuildingVersion");
                 state.built = state.floor != null && tag.getBoolean("Built");
                 ListTag queue = tag.getList("RecoveredWork", Tag.TAG_COMPOUND);
                 for (int i = 0; i < queue.size(); i++) {
@@ -93,6 +95,7 @@ public final class IslandSmithy {
             if (press != null) tag.putLong("Press",press.asLong());
             if (bellows != null) tag.putLong("Bellows",bellows.asLong());
             tag.putBoolean("Built", built); tag.putBoolean("FittedForge", fitted);
+            tag.putInt("BuildingVersion", buildingVersion);
             ListTag queue = new ListTag();
             recovered.forEach((owner,items) -> {
                 for (ItemStack stack : items) {
@@ -266,6 +269,14 @@ public final class IslandSmithy {
             state.setDirty();
         }
         if (state.built && state.floor != null && server.getTickCount()%100 == 0) {
+            if (state.buildingVersion < IslandSmithyBuilding.VERSION && IslandSmithyBuilding.canExpand(level, state.floor)) {
+                IslandSmithyBuilding.place(level, state.floor);
+                state.buildingVersion = IslandSmithyBuilding.VERSION;
+                state.setDirty();
+                level.getChunkSource().save(true);
+                level.players().forEach(player -> player.sendSystemMessage(Component.literal(
+                        "铁匠铺已扩建为矮人总工坊，材料库与协会前厅已经开放。")));
+            }
             WarriorGuildService.ensure(level, state.floor);
             com.tnc.tnc.warrior.PracticeArena.ensure(server);
         }
@@ -288,6 +299,7 @@ public final class IslandSmithy {
                 state.setDirty();
                 level.getDataStorage().save();
                 IslandSmithyBuilding.place(level, floor);
+                state.buildingVersion = IslandSmithyBuilding.VERSION;
                 level.getChunkSource().save(true);
                 finish(level, state, search);
                 return;

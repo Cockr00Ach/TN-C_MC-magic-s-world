@@ -97,34 +97,104 @@ public final class WarriorUltimateEffects {
                 var mesh=new WarriorHeavenMesh(sink,age,f.segments>=40);
                 if(technique==WarriorUltimates.Technique.GATE)mesh.gate();else mesh.mountain();
             }
-            case HAMMER -> {
-                double drop=clamp((age-78)/8);
-                Vec3 anvil=feet.add(0,.16+8*(1-drop*drop),0);
-                for(int i=0;i<3;i++)lightRing(f,anvil.add(0,i*.46,0),forward,side,3.6-i*.74,.23,style,power*.68f);
-                if(release>=0)radiantImpact(f,feet,release,technique.reach,style,power,3);
-            }
-            case SPEAR,BOW -> {
-                int count=technique==WarriorUltimates.Technique.BOW?7:3;
-                for(int i=0;i<count;i++){
-                    double a=i*Math.PI*2/count+age*.09;
-                    Vec3 offset=side.scale(Math.cos(a)).add(UP.scale(Math.sin(a)));
-                    Vec3 root=core.add(offset.scale(1.62)).add(0,.66,0);
-                    Vec3 tip=core.add(forward.scale(2+(technique.reach-2)*clamp((age-80)/6)));
-                    blade(f,root,tip,offset,.15,style,power*.72f);
-                    glint(f,root,side,UP,.5,style,power*.55f);
-                }
-                lightRing(f,core.add(forward.scale(1.4)),side,UP,1.85,.08,style,power*.44f);
-            }
-            case HALBERD,SCYTHE -> {
-                boolean twin=technique==WarriorUltimates.Technique.SCYTHE;
-                double radius=(twin?5.5:6.8)+(technique.reach-(twin?5.5:6.8))*clamp((age-78)/8);
-                double angle=age*.18+clamp((age-72)/14)*Math.PI;
-                arc(f,core,forward,side,angle,2.75,radius,style,power,true);
-                if(twin)arc(f,core.add(0,.65,0),forward,side,angle+Math.PI,2.4,radius,style,power,true);
-                if(release>=0)lightRing(f,feet.add(0,.3,0),forward,side,radius,.42,style,power);
-            }
+            case HAMMER -> hammerSecondary(f,feet,forward,side,age,style,power,release);
+            case SPEAR -> spearSecondary(f,feet,forward,side,age,style,power,release);
+            case HALBERD -> halberdSecondary(f,feet,forward,side,age,style,power,release);
+            case SCYTHE -> scytheSecondary(f,feet,forward,side,age,style,power,release);
+            case BOW -> bowSecondary(f,feet,forward,side,age,style,power,release);
         }
         if(release>=0)glint(f,core.add(forward.scale(2.5)),side,UP,1.9,style,power);
+    }
+
+    /** A descending celestial maul. The silhouette is deliberately vertical, heavy and asymmetrical. */
+    private static void hammerSecondary(Frame f,Vec3 feet,Vec3 forward,Vec3 side,double age,WarriorTrailAppearance.Style style,float power,double release){
+        Vec3 core=feet.add(0,1.2,0);
+        double prep=clamp((age-18)/55),drop=clamp((age-76)/10);
+        Vec3 head=feet.add(0,7.8-6.8*drop*drop,0).add(forward.scale(.15));
+        if(age<88){
+            lightRay(f,head.add(side.scale(-1.8)),head.add(side.scale(1.8)),UP,.24,style,power*.86f);
+            lightRay(f,head.add(forward.scale(-.7)),head.add(forward.scale(.7)),side,.28,style,power*.78f);
+            lightRing(f,head,forward,side,1.75+.5*prep,.16,style,power*.52f);
+            ribbon(f,t->{double r=1.2*(1-t)+.24,a=t*8+age*.08;return head.add(side.scale(Math.cos(a)*r)).add(forward.scale(Math.sin(a)*r)).add(0,t*2.8,0);},UP,.11,style,power*.42f);
+            lightRay(f,head.add(0,1.1,0),head.add(0,4.4,0),side,.08,style,power*.25f);
+        }
+        if(release>=0){
+            impact(f,feet,release,10.5,style,.96f);
+            for(int i=0;i<4;i++)lightRing(f,feet.add(0,.18+i*.28,0),forward,side,1.2+i*1.7+release*.55,.13,style,(float)(power*(.8-i*.12)));
+            for(int i=0;i<10;i++){
+                double a=i*Math.PI*2/10+release*.05;Vec3 d=forward.scale(Math.cos(a)).add(side.scale(Math.sin(a)));
+                lightRay(f,feet.add(d.scale(1.0)),feet.add(d.scale(4.5+(i%3)*1.4)).add(0,.3*Math.sin(release),0),d.cross(UP),.09,style,(float)(power*.65));
+            }
+        }
+    }
+
+    /** A returning spear dragon. A single line remains legible through the spiral. */
+    private static void spearSecondary(Frame f,Vec3 feet,Vec3 forward,Vec3 side,double age,WarriorTrailAppearance.Style style,float power,double release){
+        Vec3 origin=feet.add(0,1.25,0),tip=origin.add(forward.scale(2.2+13.8*clamp((age-22)/62)));
+        double thrust=clamp((age-28)/48);
+        lightRay(f,origin,tip,side,.095,style,power*.82f);
+        ribbon(f,t->{double a=t*Math.PI*5-age*.12,r=.18+1.1*t;return origin.lerp(tip,t).add(side.scale(Math.cos(a)*r)).add(UP.scale(Math.sin(a)*r*.72));},side,.11,style,power*.70f);
+        for(int i=0;i<4;i++){
+            double lag=i*.72;Vec3 root=origin.subtract(forward.scale(lag)).add(side.scale((i-1.5)*.28));
+            blade(f,root,tip.subtract(forward.scale(i*1.5)),UP,.075+i*.012,style,power*(.52f-i*.08f));
+        }
+        glint(f,tip,side,UP,.9+thrust*1.1,style,power*.86f);
+        if(age>66&&age<88)lightRing(f,tip,side,UP,.42+(age-66)*.11,.08,style,power*.48f);
+        if(release>=0){
+            lightRay(f,origin,origin.add(forward.scale(17)),side,.18,style,power);
+            for(int i=0;i<6;i++){double y=(i-2.5)*.35;lightRay(f,origin.add(0,y,0),origin.add(forward.scale(13)).add(side.scale((i-2.5)*.6)),UP,.045,style,power*.55f);}
+            impact(f,origin.add(forward.scale(13)),release,8.5,style,.8f);
+        }
+    }
+
+    /** A broad halberd formation, with the blade edge sweeping across the whole arena. */
+    private static void halberdSecondary(Frame f,Vec3 feet,Vec3 forward,Vec3 side,double age,WarriorTrailAppearance.Style style,float power,double release){
+        Vec3 center=feet.add(0,1.35,0);double radius=2.2+8.5*clamp((age-18)/65),angle=-1.85+clamp((age-22)/64)*3.7;
+        arc(f,center,forward,side,angle,2.5,radius,style,power,true);
+        arc(f,center.add(0,.65,0),forward,side,angle+.16,2.25,radius*.82,style,power*.66f,true);
+        Vec3 edge=center.add(forward.scale(Math.cos(angle)*radius)).add(side.scale(Math.sin(angle)*radius));
+        glint(f,edge,UP,side,1.3,style,power*.88f);
+        for(int i=0;i<5;i++){double t=i/4.0;Vec3 p=center.lerp(edge,t);lightRay(f,p.subtract(UP.scale(1.5)),p.add(UP.scale(1.7)),side,.06,style,power*.45f);}
+        if(release>=0){
+            lightRing(f,feet.add(0,.25,0),UP,side,8.8,.25,style,power*.75f);
+            for(int i=0;i<8;i++){double a=i*Math.PI/7-Math.PI/2;Vec3 d=forward.scale(Math.cos(a)).add(side.scale(Math.sin(a)));lightRay(f,feet.add(d.scale(1.0)),feet.add(d.scale(8.2)).add(0,.45,0),d.cross(UP),.07,style,power*.5f);}
+            impact(f,feet,release,9.5,style,.85f);
+        }
+    }
+
+    /** A dark scissor of twin reaping arcs. The crossed edges close on the final hit. */
+    private static void scytheSecondary(Frame f,Vec3 feet,Vec3 forward,Vec3 side,double age,WarriorTrailAppearance.Style style,float power,double release){
+        Vec3 center=feet.add(0,1.35,0);double spin=(age-10)*.16,radius=2.8+5.7*clamp((age-18)/68);
+        arc(f,center,forward,UP,spin,Math.PI*1.35,radius,style,power,true);
+        arc(f,center,forward,UP,spin+Math.PI,Math.PI*1.35,radius,style,power*.86f,true);
+        Vec3 a=center.add(forward.scale(Math.cos(spin)*radius)).add(UP.scale(Math.sin(spin)*radius));
+        Vec3 b=center.add(forward.scale(Math.cos(spin+Math.PI)*radius)).add(UP.scale(Math.sin(spin+Math.PI)*radius));
+        lightRay(f,a,b,side,.12,style,power*.72f);
+        ribbon(f,t->{double q=t*Math.PI*2+spin;return center.add(forward.scale(Math.cos(q)*radius*.72)).add(UP.scale(Math.sin(q)*radius*.72));},side,.085,style,power*.48f);
+        if(release>=0){
+            lightRing(f,feet.add(0,.2,0),forward,side,8.2,.23,style,power*.65f);
+            lightRay(f,center.add(forward.scale(-7)),center.add(forward.scale(7)),UP,.12,style,power*.72f);
+            impact(f,feet,release,8.4,style,.9f);
+        }
+    }
+
+    /** A giant bow wheel that fires one sun-arrow and then a fan of tracking feathers. */
+    private static void bowSecondary(Frame f,Vec3 feet,Vec3 forward,Vec3 side,double age,WarriorTrailAppearance.Style style,float power,double release){
+        Vec3 center=feet.add(0,1.5,0),back=center.subtract(forward.scale(1.2));double draw=clamp((age-12)/58);
+        lightArc(f,back,side,UP,Math.PI*.5,Math.PI,3.2+draw*1.8,.16,style,power*.82f);
+        lightRay(f,back.add(side.scale(-3.2)),back.add(side.scale(3.2)),UP,.045,style,power*.48f);
+        Vec3 arrow=center.add(forward.scale(1.0));Vec3 arrowTip=arrow.add(forward.scale(3+14*draw));
+        lightRay(f,arrow,arrowTip,side,.11,style,power*.94f);blade(f,arrow.subtract(forward.scale(.8)),arrowTip,UP,.10,style,power*.85f);
+        for(int i=0;i<7;i++){
+            double spread=(i-3)*.24, lift=Math.abs(i-3)*.13;Vec3 root=arrow.add(side.scale(spread*.35)).add(UP.scale(lift));
+            Vec3 end=arrowTip.add(side.scale(spread*4.5)).add(UP.scale(lift*3.0));
+            ribbon(f,t->{double s=Math.sin(t*Math.PI);return root.lerp(end,t).add(UP.scale(s*.35));},side,.055,style,power*.44f);
+            glint(f,end,side,UP,.42,style,power*.45f);
+        }
+        if(release>=0){
+            for(int i=0;i<11;i++){double spread=(i-5)*.32;lightRay(f,arrowTip,arrowTip.add(forward.scale(3)).add(side.scale(spread*2.2)).add(UP.scale(Math.abs(spread)*.28)),side,.045,style,power*.48f);}
+            impact(f,arrowTip,release,11,style,.86f);
+        }
     }
 
     private static void charge(Frame f,Vec3 feet,Vec3 forward,Vec3 side,double age,WarriorTrailAppearance.Style style){
