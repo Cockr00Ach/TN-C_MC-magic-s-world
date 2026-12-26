@@ -1,0 +1,10 @@
+{
+  "type": "tnc:flame_titan_sanctum",
+  "generator": {
+    "type": "tnc:flame_titan_sanctum",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "tnc:flame_titan_sanctum"
+    }
+  }
+}

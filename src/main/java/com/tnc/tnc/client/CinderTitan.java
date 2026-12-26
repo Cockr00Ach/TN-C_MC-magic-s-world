@@ -8,26 +8,41 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import static com.tnc.tnc.magic.fire.TitanTiming.*;
 import static java.lang.Math.*;
+import com.tnc.tnc.boss.fire.FlameTitanMotion;
+import com.tnc.tnc.magic.fire.TitanTiming;
+import static com.tnc.tnc.boss.fire.FlameTitanMotion.*;
 
 /** One skeletal pose for basalt plates, incandescent fissures and fire jets. */
 final class CinderTitan {
     interface Sink {void face(Vec3 a,Vec3 b,Vec3 c,Vec3 d,int color,float opacity);}
     private static final int COAL=0x32141a, RUST=0x74211b, HOT=0xff480a, GOLD=0xffac22, WHITE=0xffed95;
     private static final Vec3 UP=new Vec3(0,1,0);
-    private final double t;
+    private final double t,clock,age;
+    private final int move;
     private final Sink sink;
-    CinderTitan(double t,Sink sink){this.t=t;this.sink=sink;}
+    CinderTitan(double t,Sink sink){this(-1,t,t,sink);}
+    CinderTitan(int move,double age,double clock,Sink sink){
+        this.t=move<0?age:FlameTitanMotion.pose(move,age);
+        this.move=move;
+        this.age=age;
+        this.clock=clock;
+        this.sink=sink;
+    }
     static void render(PoseStack pose,MultiBufferSource buffers,float yaw,double age){
+        render(pose,buffers,yaw,-1,age,age);
+    }
+    static void render(PoseStack pose,MultiBufferSource buffers,float yaw,int move,double age,double clock){
         pose.pushPose();
         try{
             pose.mulPose(Axis.YP.rotationDegrees(yaw));
             pose.scale(SCALE,SCALE,SCALE);
+            if(move>=0)pose.translate(0,0,OFFSET);
             Matrix4f m=pose.last().pose();
             var rock=buffers.getBuffer(StoneParts.SCORIA);
-            CinderTitan titan=new CinderTitan(age,skin(rock,m,pose.last().normal()));
+            CinderTitan titan=new CinderTitan(move,age,clock,skin(rock,m,pose.last().normal()));
             titan.body();
             var glow=buffers.getBuffer(WaterRenderTypes.glow());
-            new CinderTitan(age,output(glow,m)).fire();
+            new CinderTitan(move,age,clock,output(glow,m)).fire();
             titan.radiance((p,w,h,c,a)->{
                 var pos=m.transformPosition((float)p.x,(float)p.y,(float)p.z,new org.joml.Vector3f());
                 if(pos.z>-.55)return;
@@ -116,21 +131,27 @@ final class CinderTitan {
         draw(id,a,side.scale(s),axis,side.cross(axis).normalize());
     }
     private double rise(){return ease(39,30);}
-    private Vec3 head(){return v(0,8.4-11.8*(1-rise())+.12*sin(t*.14),-3.52+ease(70,22)*.47);}
+    private double jaw(){return ease(92,11)*(move==GRAB?1-smooth(age,90,13):1);}
+    private Vec3 head(){
+        double reach=move==GRAB?1-smooth(age,90,16):1;
+        return v(0,8.4-11.8*(1-rise())+.12*sin(clock*.14)+.32*FlameTitanMotion.lift(move,age),-3.52+ease(70,22)*.47*reach);
+    }
     private Vec3 face(double x,double y,double z){
-        float pitch=(float)(.54*ease(60,13)-.23*lift(t)+.08*ease(92,11));
+        float pitch=(float)(.54*ease(60,13)-.23*TitanTiming.lift(t)+.08*jaw());
+        if(move>=0 && move!=GRAB)pitch=(float)(.48*rise()-.42*FlameTitanMotion.lift(move,age)+.03*sin(clock*.1));
         return head().add(v(x,y,z).xRot(-pitch));
     }
     private Vec3 mouth(){return face(0,-.47,.99);}
     private Vec3 palm(int sign){
         double start=sign<0?8:26,up=ease(start,9),plant=ease(start+9,9);
         Vec3 p=v(sign*(2.2+2.2*plant),-1.3+4.6*up-2.64*plant,-3+4*plant);
+        if(move>=0)return move==RISE?p:hand(move,age,sign);
         if(sign>0)return p;
         return p.lerp(v(0,grip(t)/SCALE-.43,-.51),ease(53,9));
     }
     void body(){
         if(t>=GIANT_END)return;
-        double g=rise(),jaw=ease(92,11);
+        double g=rise(),jaw=jaw();
         Vec3 x=v(1,0,0),z=v(0,0,1);
         for(int s=-1;s<=1;s+=2){
             if(t<(s<0?8:26))continue;
@@ -139,6 +160,8 @@ final class CinderTitan {
             if(g>.18)limb(10,s,shoulder,elbow);
             limb(11,s,elbow,hand);
             double close=s<0?ease(66,8):0;
+            if(move>=0)close=s<0&&move==GRAB?close*(1-smooth(age,90,10)):
+                    move==SLAM?.86*smooth(age,0,18)*(1-smooth(age,IMPACT,11)):0;
             Vec3 end=z.xRot((float)(.43*close));
             draw(12,hand,x.scale(s),UP.xRot((float)(.43*close)),end);
             float curl=(float)(1.48*close);
@@ -148,7 +171,7 @@ final class CinderTitan {
         Vec3 base=v(0,-11.8*(1-g),-4);
         draw(0,base,x,UP,z);
         for(int i=3;i<10;i++){
-            double f=i==3?0:.075*sin(t*.21+i)+.26*jaw;
+            double f=i==3?0:.075*sin(clock*.21+i)+.26*jaw;
             draw(i,base.add(0,-4.55*f,.1*jaw),x.scale(1+f),UP.scale(1+f),z);
         }
         Vec3 up=face(0,1,0).subtract(head()),front=face(0,0,1).subtract(head());
@@ -168,21 +191,21 @@ final class CinderTitan {
             glow.dab(eye,.75,.085,WHITE,.79);
             glow.dab(eye,.8,.64,HOT,.69);
             for(int j=0;j<4;j++){
-                double f=sin(t*.26+j*4+s);
+                double f=sin(clock*.26+j*4+s);
                 glow.dab(face(s*(1.14+.28*j),.41+.59*j+.16*f,.11),.9,1.4+.26*f,HOT,.33);
             }
         }
         if(rise()>.5){
-            glow.dab(v(0,4.55-11.8*(1-rise()),-.94),1.8,1.75,HOT,.51+.21*sin(t*.28));
-            if(t>=92)glow.dab(mouth().add(0,-.21,.48),1.92,1.6,GOLD,.82*ease(92,11));
+            glow.dab(v(0,4.55-11.8*(1-rise()),-.94),1.8,1.75,HOT,.51+.21*sin(clock*.28));
+            if(t>=92)glow.dab(mouth().add(0,-.21,.48),1.92,1.6,GOLD,.82*jaw());
         }
     }
     private void flame(Vec3 base,double h,double seed){
         Vec3 prev=base;
         int segments=h>1.8?8:3;
         for(int j=1;j<=segments;j++){
-            double f=(double)j/segments,a=seed-t*.24+f*5;
-            Vec3 p=base.add(h*f*(.18*sin(a)+.19*sin(seed)+.08*sin(t*.2)),h*f,h*.085*f*cos(a));
+            double f=(double)j/segments,a=seed-clock*.24+f*5;
+            Vec3 p=base.add(h*f*(.18*sin(a)+.19*sin(seed)+.08*sin(clock*.2)),h*f,h*.085*f*cos(a));
             double w=h*(1+1./segments-f);
             tube(prev,p,w*.19,(1-f)*h*.19,HOT,.24,3);
             tube(prev,p,w*.068,(1-f)*h*.068,f<.55?WHITE:GOLD,.73,3);
@@ -216,28 +239,28 @@ final class CinderTitan {
                 sink.face(prev,p,p.add(edge),prev.add(edge),0xf51b02,.68f);
             }
             tube(prev,p,.088,.089,GOLD,.98,4);
-            if(i%3==0)flame(p,w*(1.2+.53*sin(i+t*.27)),i);
+            if(i%3==0)flame(p,w*(1.2+.53*sin(i+clock*.27)),i);
             prev=p;
         }
         if(rise()>.1){
             for(int i=-7;i<=7;i++){
-                double h=1.54+.76*sin(t*.23+i*8)+.59*cos(i*1.86)+.42*ease(90,13);
+                double h=1.54+.76*sin(clock*.23+i*8)+.59*cos(i*1.86)+.42*ease(90,13);
                 if(abs(i)<4)h+=1.74-.27*abs(i);
                 if(abs(i)>=2&&abs(i)<=4)flame(face(i*.55,.08,.55),h*.87,i+3);
                 flame(head().add(i*.53,.43-abs(i)*.31,-.97+.32*cos(i*4)),h,i);
                 
             }
-            flame(v(0,4.31-11.8*(1-rise()),-1.22),2.55+.3*sin(t*.26),4);
+            flame(v(0,4.31-11.8*(1-rise()),-1.22),2.55+.3*sin(clock*.26),4);
         }
         for(int s=-1;s<=1;s+=2)if(t>(s<0?10:28))
-            for(int i=-2;i<=2;i++)flame(palm(s).add(i*.32,.38,.35),.89+.29*sin(t*.3+i),i+3*s);
-        if(t>=GIANT_PULL-2&&t<GIANT_GRAB+7){
+            for(int i=-2;i<=2;i++)flame(palm(s).add(i*.32,.38,.35),.89+.29*sin(clock*.3+i),i+3*s);
+        if((move<0||move==GRAB)&&t>=GIANT_PULL-2&&t<GIANT_GRAB+7){
             Vec3 core=v(0,grip(t)/SCALE,0);
             double pull=ease(GIANT_PULL-2,4)*(1-ease(GIANT_GRAB,7));
             for(int i=0;i<7;i++){
                 Vec3 last=core;
                 for(int j=1;j<=12;j++){
-                    double u=j/12.,angle=i*2*PI/7+u*2.7+t*.31;
+                    double u=j/12.,angle=i*2*PI/7+u*2.7+clock*.31;
                     double r=u*(2.3+.77*cos(i*1.3))*pull;
                     Vec3 next=core.add(r*cos(angle),-u*(.68+.51*cos(i)),r*sin(angle));
                     tube(last,next,.04*(1-u),.026*(1-u),i%2==0?GOLD:HOT,pull*(1-u),3);
@@ -245,8 +268,8 @@ final class CinderTitan {
                 }
             }
         }
-        if(t>=92){
-            double f=ease(92,11);
+        if(t>=92 && (move<0||age<=90)){
+            double f=jaw();
             Vec3 a=mouth().add(0,-.27,0),b=v(0,HEIGHT/SCALE,0);
             tube(a,a.add(0,.21,0),.57*f,.39*f,WHITE,.89,9);
             if(t<GIANT_BREATH)return;
@@ -255,7 +278,7 @@ final class CinderTitan {
             for(int i=0;i<6;i++){
                 Vec3 start=a;
                 for(int j=1;j<=7;j++){
-                    double u=j/7.,angle=i*PI/3+u*5-t*.38,r=.28+.67*u;
+                    double u=j/7.,angle=i*PI/3+u*5-clock*.38,r=.28+.67*u;
                     Vec3 next=a.lerp(b,u).add(r*cos(angle),r*sin(angle)*.61,r*sin(angle)*.68);
                     tube(start,next,.084,.115,i%2==0?GOLD:HOT,.64,3);
                     start=next;

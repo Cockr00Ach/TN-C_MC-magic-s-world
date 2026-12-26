@@ -355,6 +355,12 @@ minecraft {
                 workingDirectory project.file('work/echo-mirror-server-tests')
             }
             jvmArgs '-Xmx6G'
+            if (project.hasProperty('flameTitanTests')) {
+                property 'forge.enabledGameTestNamespaces', 'tncfirerefine'
+                property 'mixin.env.remapRefMap', 'true'
+                property 'mixin.env.refMapRemappingFile', file('build/createSrgToMcp/output.srg').absolutePath
+                workingDirectory project.file('work/flame-boss/isolated-game')
+            }
             // Recovery fixtures intentionally change blocks; never reuse a previous run's world.
             args '--world', "building-tests-${System.currentTimeMillis()}".toString()
         }
@@ -446,7 +452,7 @@ dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testImplementation fg.deobf('geckolib:geckolib:4.8.4')
     testImplementation files(zipTree('libs/geckolib-4.8.4.jar').matching { include 'META-INF/jarjar/mclib-20.jar' })
-    if (project.hasProperty('leviathanTests') || project.hasProperty('inkCraneTests') || project.hasProperty('inkCraneVisualAudit')) {
+    if (project.hasProperty('leviathanTests') || project.hasProperty('inkCraneTests') || project.hasProperty('inkCraneVisualAudit') || project.hasProperty('flameTitanTests')) {
         runtimeOnly fg.deobf('geckolib:geckolib:4.8.4')
     }
     if (project.hasProperty('heroskandRealmTests')) {

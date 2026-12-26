@@ -1,0 +1,18 @@
+{
+  "has_precipitation": false,
+  "temperature": 2,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 8463120,
+    "fog_color": 7939351,
+    "water_color": 4727595,
+    "water_fog_color": 3151911,
+    "ambient_sound": {
+      "sound_id": "minecraft:ambient.basalt_deltas.loop"
+    }
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": []
+}

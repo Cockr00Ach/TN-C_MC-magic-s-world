@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "tnc:flame_titan",
     "minecraft:ender_dragon",
     "minecraft:wither",
     "minecraft:warden",
