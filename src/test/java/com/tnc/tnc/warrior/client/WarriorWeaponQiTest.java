@@ -48,6 +48,14 @@ class WarriorWeaponQiTest {
         assertEquals(WarriorWaveStyle.SABRE,WarriorWaveStyle.select("frost_katana","LONGSWORD").style());
         assertEquals(WarriorWaveStyle.SPEAR,WarriorWaveStyle.select("unknown","SPEAR").style());
     }
+    @Test void lateAddedModWeaponsGetARecognizableSilhouetteFromTheirId(){
+        assertEquals(WarriorWaveStyle.SABRE,WarriorWaveStyle.select("jade_saber_of_moon","LONGSWORD").style());
+        assertEquals(WarriorWaveStyle.GUANDAO,WarriorWaveStyle.select("ancient_guan_dao","LONGSWORD").style());
+        assertEquals(WarriorWaveStyle.HALBERD,WarriorWaveStyle.select("silver_fangtian_ji","SPEAR").style());
+        assertEquals(WarriorWaveStyle.SCYTHE,WarriorWaveStyle.select("ashen_sickle","LONGSWORD").style());
+        assertEquals(WarriorWaveStyle.HAMMER,WarriorWaveStyle.select("obsidian_maul","LONGSWORD").style());
+        assertEquals(WarriorWaveStyle.BOW,WarriorWaveStyle.select("crystal_longbow","LONGSWORD").style());
+    }
     @Test void differentWeaponsProduceDistinctGeometryEvenWithAllColoursRemoved(){
         var streams=new HashSet<Long>();
         for(var entry:WarriorWeaponRanks.catalogue()){

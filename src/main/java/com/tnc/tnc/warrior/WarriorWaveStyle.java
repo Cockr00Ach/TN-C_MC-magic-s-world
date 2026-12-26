@@ -2,6 +2,7 @@ package com.tnc.tnc.warrior;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Locale;
 
 /** Stable visual IDs. The existing edge colour has 24 RGB bits and an unused high byte.
  * Older clients already mask each colour component. No change to packet length or trajectory. */
@@ -51,15 +52,28 @@ public enum WarriorWaveStyle {
 
     public static Pattern unpack(int edge) { return BY_CODE[edge >>> 24]; }
     public static Pattern select(String path, String family) {
-        var known = WEAPONS.get(path);
+        String id = path == null ? "" : path.toLowerCase(Locale.ROOT);
+        var known = WEAPONS.get(id);
         if (known != null) return known;
-        if (path.contains("scythe") || path.contains("sickle")) return SCYTHE.plain;
-        if (path.contains("halberd")) return HALBERD.plain;
-        return switch (family) {
-            case "GREATSWORD" -> GREAT.plain;
+        // Modded weapons are often added after the catalogue. Keep their silhouette
+        // recognizable from the item id before falling back to the combo family.
+        if (id.contains("scythe") || id.contains("sickle")) return SCYTHE.plain;
+        if (id.contains("halberd") || id.contains("fangtian") || id.endsWith("_ji")) return HALBERD.plain;
+        if (id.contains("guandao") || id.contains("guan_dao") || id.contains("yanyuedao")) return GUANDAO.plain;
+        if (id.contains("dao") || id.contains("sabre") || id.contains("saber") || id.contains("katana")) return SABRE.plain;
+        if (id.contains("hammer") || id.contains("mace") || id.contains("maul")) return HAMMER.plain;
+        if (id.contains("spear") || id.contains("lance") || id.contains("qiang")) return SPEAR.plain;
+        if (id.contains("bow") || id.contains("longbow")) return BOW.plain;
+        String branch = family == null ? "" : family.toUpperCase(Locale.ROOT);
+        return switch (branch) {
+            case "GREATSWORD", "GREAT" -> GREAT.plain;
             case "HAMMER" -> HAMMER.plain;
             case "SPEAR" -> SPEAR.plain;
             case "BOW" -> BOW.plain;
+            case "SABRE", "SABER", "DAO" -> SABRE.plain;
+            case "GUANDAO" -> GUANDAO.plain;
+            case "HALBERD" -> HALBERD.plain;
+            case "SCYTHE" -> SCYTHE.plain;
             default -> SWORD.plain;
         };
     }
