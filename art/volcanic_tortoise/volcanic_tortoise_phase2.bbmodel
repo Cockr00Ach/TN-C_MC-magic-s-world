@@ -2783,9 +2783,9 @@
    "type": "cube",
    "uuid": "357eaae94a6050f795e1bf49b53da7c3",
    "rotation": [
+    -0.0,
     0.0,
-    0.0,
-    17.0
+    -17.0
    ]
   },
   {
@@ -2872,9 +2872,9 @@
    "type": "cube",
    "uuid": "31deefc675ad5c6ea8a5c38ef3a571c6",
    "rotation": [
+    -0.0,
     0.0,
-    0.0,
-    -13.0
+    13.0
    ]
   },
   {
@@ -2961,9 +2961,9 @@
    "type": "cube",
    "uuid": "ef280b37ef7950ed97aad93caf8e6677",
    "rotation": [
-    11.0,
+    -11.0,
     0.0,
-    0.0
+    -0.0
    ]
   },
   {
@@ -3050,9 +3050,9 @@
    "type": "cube",
    "uuid": "51661f391f5a5c5ea018f10048ecf768",
    "rotation": [
-    -9.0,
+    9.0,
     0.0,
-    0.0
+    -0.0
    ]
   },
   {
@@ -3139,9 +3139,9 @@
    "type": "cube",
    "uuid": "4452b8b5eb4d56f7a36f5ad301950f20",
    "rotation": [
+    -0.0,
     0.0,
-    0.0,
-    -9.0
+    9.0
    ]
   },
   {
@@ -3228,9 +3228,9 @@
    "type": "cube",
    "uuid": "4e035b39255758c7a2a86c524623bdf7",
    "rotation": [
-    38.0,
+    -38.0,
     0.0,
-    0.0
+    -0.0
    ]
   },
   {
@@ -3317,9 +3317,9 @@
    "type": "cube",
    "uuid": "51b0a63e75245f5cb29fbb92e0ada5f4",
    "rotation": [
-    46.0,
+    -46.0,
     0.0,
-    0.0
+    -0.0
    ]
   },
   {
@@ -3406,9 +3406,9 @@
    "type": "cube",
    "uuid": "79e83e8dd10258579f2c4409624c0bfa",
    "rotation": [
-    -34.0,
+    34.0,
     0.0,
-    0.0
+    -0.0
    ]
   },
   {
@@ -3495,9 +3495,9 @@
    "type": "cube",
    "uuid": "6ca29c9e15d35d0f98b81e96705a147e",
    "rotation": [
+    -0.0,
     0.0,
-    0.0,
-    40.0
+    -40.0
    ]
   },
   {
@@ -3584,9 +3584,9 @@
    "type": "cube",
    "uuid": "34b6eb818be7577fbd58949aa34fcaa7",
    "rotation": [
+    -0.0,
     0.0,
-    0.0,
-    -40.0
+    40.0
    ]
   },
   {
@@ -3673,9 +3673,9 @@
    "type": "cube",
    "uuid": "0f971c404088524b9ba66f5e1e2f02b3",
    "rotation": [
+    -0.0,
     0.0,
-    0.0,
-    34.0
+    -34.0
    ]
   },
   {
@@ -3762,9 +3762,9 @@
    "type": "cube",
    "uuid": "95d6ed9edbfd596d9811259a2919144c",
    "rotation": [
+    -0.0,
     0.0,
-    0.0,
-    -34.0
+    34.0
    ]
   },
   {
@@ -6287,9 +6287,9 @@
    "type": "cube",
    "uuid": "7d1257cb3df250c79dda2e15c8f9400c",
    "rotation": [
-    -12.0,
+    12.0,
     0.0,
-    0.0
+    -0.0
    ]
   },
   {
@@ -6376,9 +6376,9 @@
    "type": "cube",
    "uuid": "47863ae2d9b5504eba9b66362bff4ab3",
    "rotation": [
-    -12.0,
+    12.0,
     0.0,
-    0.0
+    -0.0
    ]
   },
   {
@@ -7147,9 +7147,9 @@
    "type": "cube",
    "uuid": "d2915c0a65665b059e72120c931cab52",
    "rotation": [
-    8.0,
+    -8.0,
     0.0,
-    0.0
+    -0.0
    ]
   },
   {
@@ -7582,9 +7582,9 @@
    "type": "cube",
    "uuid": "2fa837917b54501e96eb95e635bb604f",
    "rotation": [
+    -0.0,
     0.0,
-    0.0,
-    0.0
+    -0.0
    ]
   },
   {
@@ -10275,9 +10275,9 @@
    "type": "cube",
    "uuid": "24627eaa8e8853a2966a77a97323e473",
    "rotation": [
+    -0.0,
     0.0,
-    0.0,
-    -34.0
+    34.0
    ]
   },
   {
@@ -10364,9 +10364,9 @@
    "type": "cube",
    "uuid": "97ecb51b9e36565b8a201c1cb1bfc489",
    "rotation": [
+    -0.0,
     0.0,
-    0.0,
-    -26.0
+    26.0
    ]
   },
   {
@@ -10453,9 +10453,9 @@
    "type": "cube",
    "uuid": "a348012c1bd657e09c9ffeed4c185fe0",
    "rotation": [
+    -0.0,
     0.0,
-    0.0,
-    34.0
+    -34.0
    ]
   },
   {
@@ -10542,9 +10542,9 @@
    "type": "cube",
    "uuid": "fdb1dc71b0fe59f69031300431151fc0",
    "rotation": [
+    -0.0,
     0.0,
-    0.0,
-    26.0
+    -26.0
    ]
   },
   {
@@ -12493,12 +12493,7 @@
     }
    },
    "type": "cube",
-   "uuid": "d5d8b5f52bd356f8a2b19c18371df7b6",
-   "rotation": [
-    0,
-    0,
-    -19
-   ]
+   "uuid": "d5d8b5f52bd356f8a2b19c18371df7b6"
   },
   {
    "name": "fspall_l",
@@ -12582,12 +12577,7 @@
     }
    },
    "type": "cube",
-   "uuid": "8e30ba3c06e05627a425257ef8080619",
-   "rotation": [
-    5,
-    0,
-    -26
-   ]
+   "uuid": "8e30ba3c06e05627a425257ef8080619"
   },
   {
    "name": "bgreave_l",
@@ -12671,12 +12661,7 @@
     }
    },
    "type": "cube",
-   "uuid": "f98a2ae7c0165b2b9ea024ca757db5ce",
-   "rotation": [
-    0,
-    0,
-    -19
-   ]
+   "uuid": "f98a2ae7c0165b2b9ea024ca757db5ce"
   },
   {
    "name": "bspall_l",
@@ -12760,12 +12745,7 @@
     }
    },
    "type": "cube",
-   "uuid": "38e7b0b2d7fa5b77ab1be632a7006dc6",
-   "rotation": [
-    5,
-    0,
-    -26
-   ]
+   "uuid": "38e7b0b2d7fa5b77ab1be632a7006dc6"
   },
   {
    "name": "visor_r",
@@ -14095,12 +14075,7 @@
     }
    },
    "type": "cube",
-   "uuid": "f5095ba73e8f58a49bb688b9cbb9ac9c",
-   "rotation": [
-    0,
-    0,
-    19
-   ]
+   "uuid": "f5095ba73e8f58a49bb688b9cbb9ac9c"
   },
   {
    "name": "fspall_r",
@@ -14184,12 +14159,7 @@
     }
    },
    "type": "cube",
-   "uuid": "23c269bc7a595fd1bd7fbeeb9e4154cf",
-   "rotation": [
-    5,
-    0,
-    26
-   ]
+   "uuid": "23c269bc7a595fd1bd7fbeeb9e4154cf"
   },
   {
    "name": "bgreave_r",
@@ -14273,12 +14243,7 @@
     }
    },
    "type": "cube",
-   "uuid": "2ab329530146566b82d615ca544884f7",
-   "rotation": [
-    0,
-    0,
-    19
-   ]
+   "uuid": "2ab329530146566b82d615ca544884f7"
   },
   {
    "name": "bspall_r",
@@ -14362,12 +14327,7 @@
     }
    },
    "type": "cube",
-   "uuid": "c77659dbcdb55b8091ceeb5718e584e9",
-   "rotation": [
-    5,
-    0,
-    26
-   ]
+   "uuid": "c77659dbcdb55b8091ceeb5718e584e9"
   }
  ],
  "outliner": [

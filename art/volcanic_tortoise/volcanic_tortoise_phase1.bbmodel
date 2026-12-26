@@ -7595,12 +7595,7 @@
     }
    },
    "type": "cube",
-   "uuid": "001eda285cbc5d3ba06780137273f724",
-   "rotation": [
-    0,
-    0,
-    -8
-   ]
+   "uuid": "001eda285cbc5d3ba06780137273f724"
   },
   {
    "name": "ftalon0_l",
@@ -7684,12 +7679,7 @@
     }
    },
    "type": "cube",
-   "uuid": "1778913312715559871c7d02aed8b9fc",
-   "rotation": [
-    -7,
-    0,
-    0
-   ]
+   "uuid": "1778913312715559871c7d02aed8b9fc"
   },
   {
    "name": "ftalon1_l",
@@ -7773,12 +7763,7 @@
     }
    },
    "type": "cube",
-   "uuid": "64566a40e8b85a79971e28d270de8f0c",
-   "rotation": [
-    -7,
-    0,
-    0
-   ]
+   "uuid": "64566a40e8b85a79971e28d270de8f0c"
   },
   {
    "name": "ftalon2_l",
@@ -7862,12 +7847,7 @@
     }
    },
    "type": "cube",
-   "uuid": "0bda5593fb295bb4be2d31caa91dce54",
-   "rotation": [
-    -7,
-    0,
-    0
-   ]
+   "uuid": "0bda5593fb295bb4be2d31caa91dce54"
   },
   {
    "name": "bgreave_l",
@@ -7951,12 +7931,7 @@
     }
    },
    "type": "cube",
-   "uuid": "af033873815651e98dcd7de0c70cb0e8",
-   "rotation": [
-    0,
-    0,
-    -8
-   ]
+   "uuid": "af033873815651e98dcd7de0c70cb0e8"
   },
   {
    "name": "btalon0_l",
@@ -8040,12 +8015,7 @@
     }
    },
    "type": "cube",
-   "uuid": "31e263f3064a5f3290606da8a11875d4",
-   "rotation": [
-    -7,
-    0,
-    0
-   ]
+   "uuid": "31e263f3064a5f3290606da8a11875d4"
   },
   {
    "name": "btalon1_l",
@@ -8129,12 +8099,7 @@
     }
    },
    "type": "cube",
-   "uuid": "113c19837c5a554c8dbcc6c80b51ab29",
-   "rotation": [
-    -7,
-    0,
-    0
-   ]
+   "uuid": "113c19837c5a554c8dbcc6c80b51ab29"
   },
   {
    "name": "socket_r",
@@ -9375,12 +9340,7 @@
     }
    },
    "type": "cube",
-   "uuid": "1e2271b1c89653628bee73fb7892bc0c",
-   "rotation": [
-    0,
-    0,
-    8
-   ]
+   "uuid": "1e2271b1c89653628bee73fb7892bc0c"
   },
   {
    "name": "ftalon0_r",
@@ -9464,12 +9424,7 @@
     }
    },
    "type": "cube",
-   "uuid": "3116939dffef536aaf208abd56e398ed",
-   "rotation": [
-    -7,
-    0,
-    0
-   ]
+   "uuid": "3116939dffef536aaf208abd56e398ed"
   },
   {
    "name": "ftalon1_r",
@@ -9553,12 +9508,7 @@
     }
    },
    "type": "cube",
-   "uuid": "c5d1573996695e07b77652b10d14e7e7",
-   "rotation": [
-    -7,
-    0,
-    0
-   ]
+   "uuid": "c5d1573996695e07b77652b10d14e7e7"
   },
   {
    "name": "ftalon2_r",
@@ -9642,12 +9592,7 @@
     }
    },
    "type": "cube",
-   "uuid": "db228d9f812852929cb9fb4b3b4ca72d",
-   "rotation": [
-    -7,
-    0,
-    0
-   ]
+   "uuid": "db228d9f812852929cb9fb4b3b4ca72d"
   },
   {
    "name": "bgreave_r",
@@ -9731,12 +9676,7 @@
     }
    },
    "type": "cube",
-   "uuid": "608e5beb2afa5516af35ea0baee8fc4d",
-   "rotation": [
-    0,
-    0,
-    8
-   ]
+   "uuid": "608e5beb2afa5516af35ea0baee8fc4d"
   },
   {
    "name": "btalon0_r",
@@ -9820,12 +9760,7 @@
     }
    },
    "type": "cube",
-   "uuid": "dee30f4d66a35a1b9aead78d6965fed8",
-   "rotation": [
-    -7,
-    0,
-    0
-   ]
+   "uuid": "dee30f4d66a35a1b9aead78d6965fed8"
   },
   {
    "name": "btalon1_r",
@@ -9909,12 +9844,7 @@
     }
    },
    "type": "cube",
-   "uuid": "5c0d208e76fc5a0d805bd39e01a87d05",
-   "rotation": [
-    -7,
-    0,
-    0
-   ]
+   "uuid": "5c0d208e76fc5a0d805bd39e01a87d05"
   }
  ],
  "outliner": [
