@@ -22,6 +22,16 @@ public final class StoneStage {
     public static void add(StoneScene fx){
         var level=Minecraft.getInstance().level;
         if(level!=world){world=level;active.clear();}
+        if(fx.key().startsWith("duel_")&&level!=null){
+            var local=new StoneScene(fx.key(),fx.tier(),fx.anchor(),fx.point(),level.getGameTime(),fx.duration());
+            DuelDirector.receive(local);
+            if(fx.key().equals("duel_word")||fx.key().equals("duel_intro"))return;
+            if(fx.key().equals("duel_end")||fx.key().equals("duel_merge"))
+                active.removeIf(v->v.key().equals("duel_ray")||v.key().equals("duel_strike"));
+            active.removeIf(v->v.key().equals(local.key())&&v.anchor()==local.anchor());
+            active.add(local);
+            return;
+        }
         if(fx.anchor()>=0)active.removeIf(v->v.anchor()==fx.anchor()&&v.key().equals(fx.key()));
         if(fx.key().equals("wind_bloom"))
             active.removeIf(v->v.key().equals("wind_seed")&&v.point().equals(fx.point()));
@@ -68,6 +78,7 @@ public final class StoneStage {
         active.removeIf(v->now>=v.start()+v.duration()||now<v.start()-20);
         var camera=e.getCamera().getPosition();PoseStack pose=new PoseStack();
         for(var fx:active){
+            if(DuelDirector.merging()&&!fx.key().equals("duel_merge")&&!fx.key().equals("duel_sky"))continue;
             var ent=fx.anchor()<0||fx.key().equals("cloud")?null:mc.level.getEntity(fx.anchor());
             if(fx.anchor()>=0&&(ent==null||!ent.isAlive())){
                 if(!fx.key().equals("cloud"))continue;
@@ -78,8 +89,12 @@ public final class StoneStage {
             if(camera.distanceToSqr(at)>128*128)continue;
             boolean self=ent!=null&&ent==mc.getCameraEntity()&&mc.options.getCameraType().isFirstPerson();
             Vec3 delta=at.subtract(camera);pose.pushPose();pose.translate(delta.x,delta.y,delta.z);
+            if(fx.key().startsWith("duel_")){
+                DuelArt.render(pose,batch,fx,age,fade,self,at,ent);
+                pose.popPose();continue;
+            }
             if(fx.key().equals("angel_cut")||fx.key().equals("angel_draw")||fx.key().equals("angel_hit")){
-                AngelStrike.draw(pose,batch,fx,ent,at,camera,age,e.getPartialTick());
+                seal(pose,batch,holy,1.2,age,fade);
                 pose.popPose();continue;
             }
             if(fx.key().equals("hunt")&&ent!=null){
@@ -115,7 +130,7 @@ public final class StoneStage {
     static void draw(PoseStack p,StoneScene fx,double t,double a,boolean self,double speed){
         int tier=fx.tier();var b=batch;
         switch(fx.key()){
-            case "maul_cut","maul_back","maul_slam","maul_hit","maul_spire","maul_reverse","maul_ridge" -> MaulArt.draw(p,b,fx,t);
+            case "maul_cut","maul_back","maul_slam","maul_hit","maul_spire","maul_reverse","maul_ridge" -> seal(p,b,rock,1.5,t,a);
             case "tear" -> {p.mulPose(Axis.XP.rotationDegrees(90));rift(p,b,19,.77*a,t);}
             case "grace" -> seal(p,b,holy,3.8,t,a);
             case "burnground","blueground" -> CinderField.render(p,b,fx,t,a);
@@ -126,7 +141,7 @@ public final class StoneStage {
             case "bloodfire" -> new CrimsonFont(TNWaterFieldRenderer.surface(p,b),Minecraft.getInstance().level.getGameTime()+Minecraft.getInstance().getFrameTime(),1).blood(self);
             case "chaos" -> {p.translate(0,2.1,0);seal(p,b,voids,1.2,t,a);}
             case "cloud" -> {} // Thunder field remains active without the storm canopy.
-            case "wind_seed","wind_bloom","wind_exposed" -> GaleArcade.draw(p,b,fx.key(),t,a);
+            case "wind_seed","wind_bloom","wind_exposed" -> TempestDraw.surface(p,b,tier,t,a).gale();
             case "gale" -> TempestDraw.surface(p,b,tier,t,a).gale();
             case "breeze" -> {
                 double r=.6+tier*.13;
