@@ -1,7 +1,7 @@
 {
-  "sourceCommit": "8c0a5966a40d9ea013d88a25c82620edf9b7a318",
+  "sourceCommit": "2dc5082d4b73f287e72b949cbd3ca0210cb51e6c",
   "sourceTrees": {
-    "src/main": "7efa4006a98d7b44520edf5723b0c223c6ef227f",
+    "src/main": "caa9b21ead17448df89696a690270a5c1118f908",
     "build.gradle": "b599821d24e28e1eefb68c1d9687e0335c2217a8",
     "gradle.properties": "221940de3a996a25dde293417d320a6c184b2f36",
     "settings.gradle": "758df8b3aff684c767e6121a5549e4f0d934d2b4",
@@ -13,26 +13,26 @@
     "id": "tnc",
     "folder": "mods",
     "name": "tnc-1.0.0.jar",
-    "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-8c0a5966a40d/tnc-1.0.0.jar",
-    "size": 219155114,
-    "sha256": "1fb05e8d9a6df70c751b72c244d6e713c1f09d123e21f5e21c693847346e1e00"
+    "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-2dc5082d4b73/tnc-1.0.0.jar",
+    "size": 219508908,
+    "sha256": "389d7aba2f46c0a1839297e7b1e4dcbdc5bd543eaa11eab63e76a662dbdba657"
   },
   "addons": [
     {
       "id": "tncwonders",
       "folder": "mods",
       "name": "tnc-wild-wonders-1.0.0.jar",
-      "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-8c0a5966a40d/tnc-wild-wonders-1.0.0.jar",
+      "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-2dc5082d4b73/tnc-wild-wonders-1.0.0.jar",
       "size": 5853690,
-      "sha256": "7ed9edec3341f622523059194139024a205014209c42b0f5074fed533a4071bb"
+      "sha256": "26eff01f041d89c42cfc9fabae6c7490e77f8a19e3268d7c2de6850864aa4601"
     },
     {
       "id": "tncanimals",
       "folder": "mods",
       "name": "tncanimals-1.0.0.jar",
-      "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-8c0a5966a40d/tncanimals-1.0.0.jar",
+      "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-2dc5082d4b73/tncanimals-1.0.0.jar",
       "size": 621875,
-      "sha256": "447c00bd78b9c2aebb78d24e91ae4c1fe4bc3c5aa616f572f2498667d986ef29"
+      "sha256": "6c5981d2fd90ea698cf152c1bcc446752e576fa8683ee10275349ded0cef5527"
     }
   ]
 }

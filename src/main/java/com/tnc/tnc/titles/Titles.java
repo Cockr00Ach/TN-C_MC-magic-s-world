@@ -45,6 +45,10 @@ public final class Titles {
             p.sendSystemMessage(Component.literal("§6称号解锁  §f"+t.label+"   §7在称号册中佩戴"));
         }
     }
+    public static boolean earned(ServerPlayer p,Title t){return owned(p,t);}
+    public static void tribal(ServerPlayer p,Title t,int amount){
+        if(t.tribe()&&amount>0&&!owned(p,t))progress(p,t,count(p,t)+amount);
+    }
     static void add(ServerPlayer p,Title t) { progress(p,t,count(p,t)+1); }
     static void unique(ServerPlayer p,Title t,String id) {
         if(owned(p,t))return;
@@ -118,7 +122,7 @@ public final class Titles {
         if(!List.of("open","hide","show","active","refresh","track").contains(op)||!ready(p,"request_"+op,op.equals("refresh")?10:1))return;
         if(op.equals("track")){
             var t=Title.of(id);
-            if(id.isEmpty()||t!=null&&!t.tribe()&&!owned(p,t))n.putString("track",id);
+            if(id.isEmpty()||t!=null&&!owned(p,t))n.putString("track",id);
         }
         var old=slots(p);
         var next=old.change(op,id,t->owned(p,t),fighting(p));
