@@ -1,19 +1,19 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "BCB",
-    "ABA"
+    " H ",
+    "MBM",
+    " H "
   ],
   "key": {
-    "A": {
-      "item": "minecraft:phantom_membrane"
+    "M": {
+      "item": "minecraft:netherite_scrap"
+    },
+    "H": {
+      "item": "tnc:relic_wind_heart"
     },
     "B": {
       "item": "tnc:elemental_wind_head_t4"
-    },
-    "C": {
-      "item": "minecraft:netherite_scrap"
     }
   },
   "result": {

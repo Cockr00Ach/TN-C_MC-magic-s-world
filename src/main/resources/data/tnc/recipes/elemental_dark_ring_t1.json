@@ -1,19 +1,16 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "BCB",
-    "ABA"
+    " B ",
+    "M M",
+    " M "
   ],
   "key": {
-    "A": {
-      "item": "minecraft:echo_shard"
-    },
     "B": {
-      "item": "minecraft:iron_nugget"
+      "item": "tnc:relic_dark_grain"
     },
-    "C": {
-      "item": "minecraft:amethyst_shard"
+    "M": {
+      "item": "minecraft:iron_ingot"
     }
   },
   "result": {

@@ -1,19 +1,19 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "BCB",
-    "ABA"
+    " H ",
+    "MBM",
+    " H "
   ],
   "key": {
-    "A": {
-      "item": "minecraft:glowstone_dust"
+    "M": {
+      "item": "minecraft:netherite_scrap"
+    },
+    "H": {
+      "item": "tnc:relic_light_heart"
     },
     "B": {
       "item": "tnc:elemental_light_ring_t4"
-    },
-    "C": {
-      "item": "minecraft:netherite_scrap"
     }
   },
   "result": {

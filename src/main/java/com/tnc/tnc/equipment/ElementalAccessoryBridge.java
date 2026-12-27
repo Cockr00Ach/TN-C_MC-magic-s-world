@@ -25,25 +25,30 @@ public final class ElementalAccessoryBridge {
         }
     }
 
-    public static List<ElementalAccessoryContent.Definition> equipped(LivingEntity entity) {
-        if (API == null) return List.of();
+    private static final java.util.concurrent.atomic.AtomicBoolean WARNED=new java.util.concurrent.atomic.AtomicBoolean();
+    public static void visit(LivingEntity entity, java.util.function.BiConsumer<String,SimpleContainer> visitor) {
+        if (API == null) return;
         try {
             Object cap = API.get.invoke(null, entity);
-            if (cap == null) return List.of();
+            if (cap == null) return;
             Map<?, ?> groups = (Map<?, ?>) API.containers.invoke(cap);
-            var result = new ArrayList<ElementalAccessoryContent.Definition>();
-            for (var entry : groups.entrySet()) {
-                String key = String.valueOf(entry.getKey());
-                var container = (SimpleContainer) API.accessories.invoke(entry.getValue());
-                for (int i = 0; i < container.getContainerSize(); i++) {
-                    ItemStack stack = container.getItem(i);
-                    if (stack.getItem() instanceof ElementalAccessoryItem item && item.definition.slot().key().equals(key)) result.add(item.definition);
-                }
-            }
-            return result;
-        } catch (ReflectiveOperationException | RuntimeException ignored) {
-            return List.of();
+            for (var entry : groups.entrySet())
+                visitor.accept(String.valueOf(entry.getKey()),(SimpleContainer) API.accessories.invoke(entry.getValue()));
+        } catch (ReflectiveOperationException | ClassCastException ex) {
+            if(WARNED.compareAndSet(false,true))LogUtils.getLogger().error("Unable to access equipped slots",ex);
         }
+    }
+
+    public static List<ElementalAccessoryContent.Definition> equipped(LivingEntity entity) {
+        if (!(entity instanceof net.minecraft.world.entity.player.Player)||API==null)return List.of();
+        var result = new ArrayList<ElementalAccessoryContent.Definition>();
+        visit(entity,(key,container)->{
+            for(int i=0;i<container.getContainerSize();i++){
+                if(container.getItem(i).getItem() instanceof ElementalAccessoryItem item &&
+                        item.definition.slot().container().equals(key))result.add(item.definition);
+            }
+        });
+        return result;
     }
 
     public static boolean has(LivingEntity entity, String id) {

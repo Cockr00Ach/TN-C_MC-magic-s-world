@@ -2063,6 +2063,6 @@ public final class TnSpellMechanics {
 
     /** 造成一次魔法伤害（归属给施法者，好让击杀统计/掉落正常）。 */
     private static void zap(ServerLevel level, ServerPlayer player, LivingEntity target, float amount) {
-        target.hurt(level.damageSources().indirectMagic(player, player), amount);
+        target.hurt(new com.tnc.tnc.equipment.ElementalAccessoryRules.Typed(level.damageSources().indirectMagic(player, player),com.tnc.tnc.magic.Element.WIND), amount);
     }
 }

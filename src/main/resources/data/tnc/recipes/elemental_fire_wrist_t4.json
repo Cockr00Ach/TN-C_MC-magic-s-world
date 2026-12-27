@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " G ",
+    "MBM",
+    " H "
+  ],
+  "key": {
+    "G": {
+      "item": "tnc:relic_fire_grain"
+    },
+    "M": {
+      "item": "minecraft:diamond"
+    },
+    "H": {
+      "item": "tnc:relic_fire_heart"
+    },
+    "B": {
+      "item": "tnc:elemental_fire_wrist_t3"
+    }
+  },
+  "result": {
+    "item": "tnc:elemental_fire_wrist_t4",
+    "count": 1
+  }
+}

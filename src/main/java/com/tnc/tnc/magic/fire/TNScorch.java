@@ -211,7 +211,7 @@ public final class TNScorch {
         // ⚠️ 必须先清无敌帧：原版受伤后 invulnerableTime = 20，正好等于我们的跳动间隔，
         //    不清理的话第二跳起就可能被吞掉（DOT 的老坑）
         victim.invulnerableTime = 0;
-        victim.hurt(new com.tnc.tnc.magic.wind.WindPulse.Hit(damageSourceFor(victim, state),false,false), state.perSecond());
+        victim.hurt(new com.tnc.tnc.magic.wind.WindPulse.Hit(damageSourceFor(victim, state),com.tnc.tnc.magic.Element.FIRE,false), state.perSecond());
     }
 
     /** 尽量把伤害算在施法者头上（击杀提示/统计），取不到就用无主魔法伤害。 */

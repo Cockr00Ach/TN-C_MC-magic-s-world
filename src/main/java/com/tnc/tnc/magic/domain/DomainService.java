@@ -201,7 +201,7 @@ public final class DomainService {
                     if (pulse) {
                         FireHeat.add(target, owner, DomainSpells.HEAT);
                         target.setSecondsOnFire(1);
-                        target.hurt(owner.damageSources().indirectMagic(owner, owner), 1);
+                        target.hurt(new com.tnc.tnc.equipment.ElementalAccessoryRules.Typed(owner.damageSources().indirectMagic(owner, owner),com.tnc.tnc.magic.Element.FIRE), 1);
                     }
                 }
                 case LIGHTNING -> {

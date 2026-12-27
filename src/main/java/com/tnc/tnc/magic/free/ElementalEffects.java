@@ -37,7 +37,7 @@ final class ElementalEffects {
         List<LivingEntity> enemies(double radius){return ElementalTargets.area(owner,at,radius);}
         boolean hit(LivingEntity target,float amount){return ElementalTargets.enemy(owner,target) && target.hurt(
             ability().element()==Element.LIGHTNING?new com.tnc.tnc.magic.ElementPassives.CastDamage(com.tnc.tnc.magic.StaticCharge.source(owner),passive):
-            ability().element()==Element.DARK?new com.tnc.tnc.magic.ElementPassives.CastDamage(com.tnc.tnc.dark.SoulPact.dark(owner),passive):new com.tnc.tnc.magic.wind.WindPulse.Hit(level.damageSources().indirectMagic(owner,owner),ability().element()==Element.WIND,passive),amount*boost);}
+            ability().element()==Element.DARK?new com.tnc.tnc.magic.ElementPassives.CastDamage(com.tnc.tnc.dark.SoulPact.dark(owner),passive):new com.tnc.tnc.magic.wind.WindPulse.Hit(level.damageSources().indirectMagic(owner,owner),ability().element(),passive),amount*boost);}
         void damage(LivingEntity target,float amount){hit(target,amount);}
         void damage(LivingEntity target){damage(target,intent.damage());}
         void push(LivingEntity target,Vec3 direction,double force,double lift){ElementalStates.force(owner,target,direction,force*(intent.has(SHOCK)?3:1),lift*(intent.has(SHOCK)?2:1));}

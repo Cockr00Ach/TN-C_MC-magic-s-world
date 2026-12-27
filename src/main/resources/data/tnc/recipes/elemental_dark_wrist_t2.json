@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " G ",
+    "MBM",
+    " G "
+  ],
+  "key": {
+    "G": {
+      "item": "tnc:relic_dark_grain"
+    },
+    "M": {
+      "item": "minecraft:gold_ingot"
+    },
+    "B": {
+      "item": "tnc:elemental_dark_wrist_t1"
+    }
+  },
+  "result": {
+    "item": "tnc:elemental_dark_wrist_t2",
+    "count": 1
+  }
+}

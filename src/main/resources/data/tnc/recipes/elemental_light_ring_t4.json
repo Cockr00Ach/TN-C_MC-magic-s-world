@@ -1,19 +1,22 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "BCB",
-    "ABA"
+    " G ",
+    "MBM",
+    " H "
   ],
   "key": {
-    "A": {
-      "item": "minecraft:glowstone_dust"
+    "G": {
+      "item": "tnc:relic_light_grain"
+    },
+    "M": {
+      "item": "minecraft:diamond"
+    },
+    "H": {
+      "item": "tnc:relic_light_heart"
     },
     "B": {
       "item": "tnc:elemental_light_ring_t3"
-    },
-    "C": {
-      "item": "minecraft:diamond"
     }
   },
   "result": {

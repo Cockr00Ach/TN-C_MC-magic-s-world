@@ -1,19 +1,22 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "BCB",
-    "ABA"
+    " G ",
+    "MBM",
+    " H "
   ],
   "key": {
-    "A": {
-      "item": "minecraft:amethyst_shard"
+    "G": {
+      "item": "tnc:relic_lightning_grain"
+    },
+    "M": {
+      "item": "minecraft:diamond"
+    },
+    "H": {
+      "item": "tnc:relic_lightning_heart"
     },
     "B": {
       "item": "tnc:elemental_lightning_head_t3"
-    },
-    "C": {
-      "item": "minecraft:diamond"
     }
   },
   "result": {

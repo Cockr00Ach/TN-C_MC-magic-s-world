@@ -503,7 +503,7 @@ public class TNLightBeamEntity extends Entity {
             if (!this.hit.add(target.getUUID())) {
                 continue;
             }
-            target.hurt(new com.tnc.tnc.magic.wind.WindPulse.Hit(this.level().damageSources().indirectMagic(owner, owner),false,false), this.damage);
+            target.hurt(new com.tnc.tnc.magic.wind.WindPulse.Hit(this.level().damageSources().indirectMagic(owner, owner),com.tnc.tnc.magic.Element.LIGHT,false), this.damage);
             // 火系形态：命中挂焚身 ✓（作者 2026-10-05：t1~t3 = I 级，t4~t5 = II 级 ✓）
             // ⚠️ TNScorch 只接受玩家施法者（它要按玩家火法强算基数 ✓）⇒ 非玩家就跳过 ✓
             if (this.style() == STYLE_FIRE && this.fireScorch > 0
@@ -525,7 +525,7 @@ public class TNLightBeamEntity extends Entity {
                     if (!com.tnc.tnc.magic.fire.FireSpellRules.hittable(owner, victim)) {
                         continue;
                     }
-                    victim.hurt(new com.tnc.tnc.magic.wind.WindPulse.Hit(this.level().damageSources().indirectMagic(owner, owner),false,false), blast);
+                    victim.hurt(new com.tnc.tnc.magic.wind.WindPulse.Hit(this.level().damageSources().indirectMagic(owner, owner),com.tnc.tnc.magic.Element.LIGHT,false), blast);
                 }
                 server2.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION,
                         target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(),

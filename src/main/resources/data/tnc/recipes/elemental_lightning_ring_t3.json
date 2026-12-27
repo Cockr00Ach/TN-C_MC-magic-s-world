@@ -1,19 +1,19 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "BCB",
-    "ABA"
+    " G ",
+    "MBM",
+    " G "
   ],
   "key": {
-    "A": {
+    "G": {
+      "item": "tnc:relic_lightning_grain"
+    },
+    "M": {
       "item": "minecraft:amethyst_shard"
     },
     "B": {
       "item": "tnc:elemental_lightning_ring_t2"
-    },
-    "C": {
-      "item": "minecraft:gold_ingot"
     }
   },
   "result": {

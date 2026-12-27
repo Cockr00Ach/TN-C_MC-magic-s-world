@@ -1,19 +1,19 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "BCB",
-    "ABA"
+    "M M",
+    "A A",
+    " B "
   ],
   "key": {
     "A": {
-      "item": "minecraft:quartz"
+      "item": "minecraft:copper_ingot"
     },
     "B": {
-      "item": "minecraft:iron_nugget"
+      "item": "tnc:relic_earth_grain"
     },
-    "C": {
-      "item": "minecraft:amethyst_shard"
+    "M": {
+      "item": "minecraft:iron_ingot"
     }
   },
   "result": {

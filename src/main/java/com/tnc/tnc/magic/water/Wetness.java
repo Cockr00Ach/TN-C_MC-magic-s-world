@@ -16,7 +16,8 @@ public final class Wetness {
     static void stamp(Entity spell,LivingEntity caster){ElementPassives.stamp(spell,caster,Element.WATER);}
     static void inherit(Entity child,Entity parent){if(child!=null)ElementPassives.inherit(child,parent);}
 
-    public static final class Hit extends DamageSource {
+    public static final class Hit extends DamageSource implements com.tnc.tnc.equipment.ElementalAccessoryRules.Source {
+        @Override public Element school(){return Element.WATER;}
         private final boolean enabled;
         public Hit(DamageSource src,boolean enabled){
             super(src.typeHolder(),src.getDirectEntity(),src.getEntity());

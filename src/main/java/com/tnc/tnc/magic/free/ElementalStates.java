@@ -126,7 +126,7 @@ public final class ElementalStates {
             if(m.ability!=Ability.THUNDER_RETURN&&m.ability!=Ability.SHADOW_SWAP)m.anchor=m.target.position();if(now%10==0)m.show(ElementalNetwork.STATUS);
             if(m.ability==Ability.EROSION && now>=m.nextPulse){
                 m.nextPulse=now+20;
-                if(ElementalTargets.enemy(m.owner,m.target) && m.target.hurt(m.level.damageSources().indirectMagic(m.owner,m.owner),(float)m.value*m.stacks))
+                if(ElementalTargets.enemy(m.owner,m.target) && m.target.hurt(new com.tnc.tnc.equipment.ElementalAccessoryRules.Typed(m.level.damageSources().indirectMagic(m.owner,m.owner),m.ability.element()),(float)m.value*m.stacks))
                     pulse(m);
             }
             if(m.ability==Ability.PARALYZE||m.ability==Ability.SHADOW_BIND||m.ability==Ability.ROCK_GRASP){var v=m.target.getDeltaMovement();m.target.setDeltaMovement(v.multiply(.15,1,.15));m.target.hurtMarked=true;if(m.target instanceof Mob mob)mob.getNavigation().stop();}
@@ -136,7 +136,7 @@ public final class ElementalStates {
             if(m.ability==Ability.BLIND&&m.target instanceof Player)m.target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS,15,0,false,false));
             if(m.ability==Ability.SHADOW_HIDE){if(m.level.getMaxLocalRawBrightness(m.target.blockPosition())>=13){m.end=now;continue;}m.target.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY,12,0,false,false));}
             if(m.ability==Ability.GUARD_LINK&&m.linked!=null){var partner=m.level.getEntity(m.linked);if(partner==null||!partner.isAlive()||partner.distanceToSqr(m.target)>18*18||!(partner instanceof LivingEntity living)||get(m.owner,living,Ability.GUARD_LINK)==null||!m.target.getUUID().equals(get(m.owner,living,Ability.GUARD_LINK).linked))m.end=now;}
-            if(m.ability==Ability.ELECTRIC_BIND&&m.linked!=null){var partner=m.level.getEntity(m.linked);if(!(partner instanceof LivingEntity living)||!partner.isAlive()||partner.distanceToSqr(m.target)>8*8||get(m.owner,living,Ability.ELECTRIC_BIND)==null){m.target.hurt(m.level.damageSources().indirectMagic(m.owner,m.owner),4);m.end=now;m.show(ElementalNetwork.IMPACT);}}
+            if(m.ability==Ability.ELECTRIC_BIND&&m.linked!=null){var partner=m.level.getEntity(m.linked);if(!(partner instanceof LivingEntity living)||!partner.isAlive()||partner.distanceToSqr(m.target)>8*8||get(m.owner,living,Ability.ELECTRIC_BIND)==null){m.target.hurt(new com.tnc.tnc.equipment.ElementalAccessoryRules.Typed(m.level.damageSources().indirectMagic(m.owner,m.owner),m.ability.element()),4);m.end=now;m.show(ElementalNetwork.IMPACT);}}
 
         }
         if(!MARKS.isEmpty()&&MARKS.values().iterator().next().level.getGameTime()%200==0)CONTROLS.entrySet().removeIf(e->MARKS.values().stream().noneMatch(m->m.target.getUUID().equals(e.getKey())));
@@ -144,7 +144,7 @@ public final class ElementalStates {
     private static void explode(Mark m,float scale){
         Vec3 center=m.target.getBoundingBox().getCenter();
         for(var t:ElementalTargets.area(m.owner,center,2.5))
-            t.hurt(m.level.damageSources().indirectMagic(m.owner,m.owner),(float)m.value*scale);
+            t.hurt(new com.tnc.tnc.equipment.ElementalAccessoryRules.Typed(m.level.damageSources().indirectMagic(m.owner,m.owner),m.ability.element()),(float)m.value*scale);
         m.anchor=center;m.show(ElementalNetwork.IMPACT);
     }
     private static boolean canSharePain(Mark m,LivingEntity other){
@@ -226,7 +226,7 @@ public final class ElementalStates {
                     Vec3 center=target.getBoundingBox().getCenter(),source=event.getSource().getSourcePosition();
                     if(source!=null)m.contact(center,center.add(source.subtract(center).normalize().scale(target.getBbWidth())),255);
                 }}
-                case THUNDER_ARMOR->{if(hostile&&attacker instanceof LivingEntity l&&event.getSource().getDirectEntity()==attacker&&target.distanceToSqr(l)<25&&m.level.getGameTime()>=m.stacks){m.stacks=(int)m.level.getGameTime()+20;propagating=true;try{if(l.hurt(m.level.damageSources().indirectMagic(m.owner,m.owner),(float)m.value))m.contact(target.getBoundingBox().getCenter(),l.getBoundingBox().getCenter());}finally{propagating=false;}}}
+                case THUNDER_ARMOR->{if(hostile&&attacker instanceof LivingEntity l&&event.getSource().getDirectEntity()==attacker&&target.distanceToSqr(l)<25&&m.level.getGameTime()>=m.stacks){m.stacks=(int)m.level.getGameTime()+20;propagating=true;try{if(l.hurt(new com.tnc.tnc.equipment.ElementalAccessoryRules.Typed(m.level.damageSources().indirectMagic(m.owner,m.owner),m.ability.element()),(float)m.value))m.contact(target.getBoundingBox().getCenter(),l.getBoundingBox().getCenter());}finally{propagating=false;}}}
                 case ROCK_GRASP->m.end=Math.min(m.end,m.level.getGameTime()+10);default->{}
             }
         }
@@ -245,7 +245,7 @@ public final class ElementalStates {
                 for(var peer:group){
                     if(!canSharePain(root,peer.target))continue;
                     float before=peer.target.getHealth()+peer.target.getAbsorptionAmount();
-                    peer.target.hurt(root.level.damageSources().indirectMagic(root.owner,root.owner),Math.min(8,event.getAmount()*.25f));
+                    peer.target.hurt(new com.tnc.tnc.equipment.ElementalAccessoryRules.Typed(root.level.damageSources().indirectMagic(root.owner,root.owner),root.ability.element()),Math.min(8,event.getAmount()*.25f));
                     if(peer.target.getHealth()+peer.target.getAbsorptionAmount()<before)
                         root.contact(struck.getBoundingBox().getCenter(),peer.target.getBoundingBox().getCenter());
                 }

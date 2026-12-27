@@ -1,19 +1,19 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "BCB",
-    "ABA"
+    " G ",
+    "MBM",
+    " G "
   ],
   "key": {
-    "A": {
-      "item": "minecraft:glowstone_dust"
+    "G": {
+      "item": "tnc:relic_light_grain"
+    },
+    "M": {
+      "item": "minecraft:amethyst_shard"
     },
     "B": {
       "item": "tnc:elemental_light_head_t2"
-    },
-    "C": {
-      "item": "minecraft:gold_ingot"
     }
   },
   "result": {

@@ -1,19 +1,19 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "BCB",
-    "ABA"
+    " G ",
+    "MBM",
+    " G "
   ],
   "key": {
-    "A": {
-      "item": "minecraft:quartz"
+    "G": {
+      "item": "tnc:relic_earth_grain"
+    },
+    "M": {
+      "item": "minecraft:gold_ingot"
     },
     "B": {
       "item": "tnc:elemental_earth_necklace_t1"
-    },
-    "C": {
-      "item": "minecraft:copper_ingot"
     }
   },
   "result": {

@@ -1,19 +1,22 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "BCB",
-    "ABA"
+    " G ",
+    "MBM",
+    " H "
   ],
   "key": {
-    "A": {
-      "item": "minecraft:prismarine_shard"
+    "G": {
+      "item": "tnc:relic_water_grain"
+    },
+    "M": {
+      "item": "minecraft:diamond"
+    },
+    "H": {
+      "item": "tnc:relic_water_heart"
     },
     "B": {
       "item": "tnc:elemental_water_head_t3"
-    },
-    "C": {
-      "item": "minecraft:diamond"
     }
   },
   "result": {

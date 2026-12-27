@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " H ",
+    "MBM",
+    " H "
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:netherite_scrap"
+    },
+    "H": {
+      "item": "tnc:relic_fire_heart"
+    },
+    "B": {
+      "item": "tnc:elemental_fire_wrist_t4"
+    }
+  },
+  "result": {
+    "item": "tnc:elemental_fire_wrist_t5",
+    "count": 1
+  }
+}

@@ -1,38 +1,54 @@
 package com.tnc.tnc.equipment;
 
-import com.tnc.tnc.TNMod;
-import com.tnc.tnc.magic.Element;
+import com.tnc.tnc.magic.*;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraftforge.event.entity.living.*;
 import net.minecraftforge.eventbus.api.*;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = TNMod.MODID)
+@Mod.EventBusSubscriber(modid="tnc")
 public final class ElementalAccessoryEvents {
-    @SubscribeEvent(priority = EventPriority.HIGH)
-    public static void incoming(LivingAttackEvent event) {
-        Element element = ElementalAccessoryRules.infer(event.getSource());
-        if (element != null && ElementalAccessoryRules.immune(event.getEntity(), element)) event.setCanceled(true);
-    }
-
-    @SubscribeEvent(priority = EventPriority.LOW)
-    public static void hurt(LivingHurtEvent event) {
-        Element element = ElementalAccessoryRules.infer(event.getSource());
-        if (element == null) return;
-        if (event.getSource().getEntity() instanceof ServerPlayer attacker) {
-            float multiplier = ElementalAccessoryRules.damageMultiplier(attacker, element);
-            if (multiplier > 1f) event.setAmount(event.getAmount() * multiplier);
-            float penetration = ElementalAccessoryRules.penetration(attacker, element);
-            if (penetration > 0f) event.setAmount(event.getAmount() * (1f + penetration * .4f));
-        }
-        float incoming = ElementalAccessoryRules.incomingMultiplier(event.getEntity(), element);
-        if (incoming < 1f) event.setAmount(event.getAmount() * incoming);
-    }
-
     @SubscribeEvent
-    public static void knockback(LivingKnockBackEvent event) {
-        float resilience = ElementalAccessoryRules.maxToughness(event.getEntity());
-        if (resilience > 0) event.setStrength(event.getStrength() * (1f - resilience));
+    public static void prevent(MobEffectEvent.Applicable event){
+        if(!(event.getEntity() instanceof ServerPlayer p))return;
+        var effect=event.getEffectInstance().getEffect();
+        var id=net.minecraftforge.registries.ForgeRegistries.MOB_EFFECTS.getKey(effect);
+        Element school=effect==MobEffects.MOVEMENT_SLOWDOWN?Element.EARTH:
+            effect==MobEffects.LEVITATION?Element.WIND:effect==MobEffects.BLINDNESS?Element.LIGHT:
+            effect==MobEffects.DARKNESS||effect==MobEffects.WITHER?Element.DARK:
+            "tnc:static_charge".equals(String.valueOf(id))?Element.LIGHTNING:"tnc:wetness".equals(String.valueOf(id))?Element.WATER:
+            "tnc:burning_body".equals(String.valueOf(id))?Element.FIRE:null;
+        if(school!=null&&ElementalAccessoryRules.totals(p,school).immunity())event.setResult(Event.Result.DENY);
     }
-    private ElementalAccessoryEvents() {}
+    @SubscribeEvent
+    public static void burn(LivingAttackEvent event){
+        var src=event.getSource();
+        if(event.getEntity() instanceof ServerPlayer p && src.is(DamageTypes.ON_FIRE)&&src.getEntity()==null
+            && ElementalAccessoryRules.totals(p,Element.FIRE).immunity()){
+            p.clearFire(); event.setCanceled(true);
+        }
+    }
+    @SubscribeEvent(priority=EventPriority.LOW)
+    public static void hurt(LivingHurtEvent event){
+        var src=event.getSource();
+        var victim=event.getEntity();
+        if(!(victim instanceof ServerPlayer)&&!(src.getEntity() instanceof ServerPlayer))return;
+        if(src.is(DamageTypeTags.BYPASSES_INVULNERABILITY))return;
+        var school=ElementalAccessoryRules.infer(src);
+        if(school==null)return;
+        var attack=src.getEntity() instanceof ServerPlayer caster&&caster!=victim?ElementalAccessoryRules.totals(caster,school):null;
+        int res=victim instanceof ServerPlayer?ElementalAccessoryRules.totals(victim,school).resistance():0;
+        var effect=victim.getEffect(MobEffects.DAMAGE_RESISTANCE);
+        int vanilla=effect==null||src.is(DamageTypeTags.BYPASSES_RESISTANCE)||src.is(DamageTypeTags.BYPASSES_EFFECTS)?0:20*(1+effect.getAmplifier());
+        event.setAmount(event.getAmount()*ElementalAccessoryRules.multiplier(attack==null?0:attack.damage(),
+            attack==null?0:attack.penetration(),res,vanilla));
+    }
+    @SubscribeEvent
+    public static void knockback(LivingKnockBackEvent event){
+        if(event.getEntity() instanceof ServerPlayer p)
+            event.setStrength(event.getStrength()*(1-ElementalAccessoryRules.totals(p,null).toughness()));
+    }
 }

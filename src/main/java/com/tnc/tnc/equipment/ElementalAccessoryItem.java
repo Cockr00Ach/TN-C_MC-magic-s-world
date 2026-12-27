@@ -9,15 +9,20 @@ import java.util.List;
 public final class ElementalAccessoryItem extends Item {
     public final ElementalAccessoryContent.Definition definition;
     public ElementalAccessoryItem(ElementalAccessoryContent.Definition definition) {
-        super(new Properties().stacksTo(1).rarity(definition.tier() >= 4 ? Rarity.EPIC : definition.tier() >= 2 ? Rarity.RARE : Rarity.UNCOMMON));
+        super(new Properties().stacksTo(1).rarity(definition.adventure() || definition.tier() >= 4 ? Rarity.EPIC : definition.tier() >= 2 ? Rarity.RARE : Rarity.UNCOMMON));
         this.definition = definition;
     }
     @Override public Component getName(ItemStack stack) { return Component.literal(definition.name()); }
-    @Override public boolean isFoil(ItemStack stack) { return definition.tier() == 5; }
+    @Override public boolean isFoil(ItemStack stack) { return definition.tier() == 5 || definition.adventure(); }
     @Override public void appendHoverText(ItemStack stack, Level level, List<Component> lines, TooltipFlag flag) {
-        lines.add(Component.literal(definition.slot().cn() + " · " + ElementalAccessoryContent.Slot.values()[definition.slot().ordinal()].key()));
-        lines.add(Component.literal(definition.detail()));
-        lines.add(Component.literal("可在铸器台用材料合成 · 仅占用对应 Accessories 槽位"));
-        if (definition.tier() == 5) lines.add(Component.literal("神级效果：穿透、免疫与韧性不会因旧元素强度系统改变"));
+        var d=definition;
+        var title=d.adventure()?"奇遇 · "+d.fate().cn:"T"+d.tier()+" · "+ElementalAccessoryContent.epithet(d.element());
+        lines.add(Component.literal(title+"  /  "+d.slot().cn()).withStyle(s->s.withColor(d.colour())));
+        for(String line:d.detail().split(" · "))lines.add(Component.literal(line).withStyle(
+            line.contains(" -")?net.minecraft.ChatFormatting.RED:net.minecraft.ChatFormatting.AQUA));
+        if(d.fate()==ElementalAccessoryContent.Fate.GAMBIT)
+            lines.add(Component.literal("生命不高于一半时，本件的伤害加成翻倍").withStyle(net.minecraft.ChatFormatting.GOLD));
+        if(d.adventure())lines.add(Component.literal(d.lore()).withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+        lines.add(Component.literal(d.adventure()?"奇遇 · 首领与探索宝箱限定":"工作台合成 · 同系首领掉落").withStyle(net.minecraft.ChatFormatting.GRAY));
     }
 }

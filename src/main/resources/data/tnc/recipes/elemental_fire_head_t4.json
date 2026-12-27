@@ -1,19 +1,22 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "BCB",
-    "ABA"
+    " G ",
+    "MBM",
+    " H "
   ],
   "key": {
-    "A": {
-      "item": "minecraft:blaze_powder"
+    "G": {
+      "item": "tnc:relic_fire_grain"
+    },
+    "M": {
+      "item": "minecraft:diamond"
+    },
+    "H": {
+      "item": "tnc:relic_fire_heart"
     },
     "B": {
       "item": "tnc:elemental_fire_head_t3"
-    },
-    "C": {
-      "item": "minecraft:diamond"
     }
   },
   "result": {

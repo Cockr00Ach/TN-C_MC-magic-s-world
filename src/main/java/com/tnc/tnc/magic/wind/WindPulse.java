@@ -46,11 +46,16 @@ public final class WindPulse {
         level.playSound(null,at.x,at.y,at.z,net.minecraft.sounds.SoundEvents.ELYTRA_FLYING,
             net.minecraft.sounds.SoundSource.PLAYERS,.8f,1.35f);
     }
-    public static final class Hit extends DamageSource {
+    public static final class Hit extends DamageSource implements com.tnc.tnc.equipment.ElementalAccessoryRules.Source {
+        @Override public Element school(){return element;}
         final boolean wind,enabled;
+        public final Element element;
         public Hit(DamageSource src,boolean wind,boolean enabled){
+            this(src,wind?Element.WIND:Element.EARTH,enabled);
+        }
+        public Hit(DamageSource src,Element element,boolean enabled){
             super(src.typeHolder(),src.getDirectEntity(),src.getEntity());
-            this.wind=wind;this.enabled=enabled;
+            this.element=element;this.wind=element==Element.WIND;this.enabled=enabled;
         }
     }
     private static boolean wind(DamageSource s){
@@ -119,7 +124,7 @@ public final class WindPulse {
                 }
                 if(remaining%20==0){
                     int cooldown=mob.invulnerableTime;
-                    try {mob.hurt(z.level.damageSources().indirectMagic(p,p),.25f);}
+                    try {mob.hurt(new com.tnc.tnc.equipment.ElementalAccessoryRules.Typed(z.level.damageSources().indirectMagic(p,p),Element.WIND),.25f);}
                     finally {mob.invulnerableTime=cooldown;}
                     StoneScene.follow(mob,"wind_exposed",1,22);
                 }

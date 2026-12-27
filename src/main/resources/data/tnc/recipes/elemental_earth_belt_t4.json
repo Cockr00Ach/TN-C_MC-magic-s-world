@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " G ",
+    "MBM",
+    " H "
+  ],
+  "key": {
+    "G": {
+      "item": "tnc:relic_earth_grain"
+    },
+    "M": {
+      "item": "minecraft:diamond"
+    },
+    "H": {
+      "item": "tnc:relic_earth_heart"
+    },
+    "B": {
+      "item": "tnc:elemental_earth_belt_t3"
+    }
+  },
+  "result": {
+    "item": "tnc:elemental_earth_belt_t4",
+    "count": 1
+  }
+}

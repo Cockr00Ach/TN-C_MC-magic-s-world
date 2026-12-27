@@ -1,4 +1,6 @@
 {
   "replace": false,
-  "values": ["#tnc:elemental_accessories_ring"]
+  "values": [
+    "#tnc:elemental_accessories_ring"
+  ]
 }

@@ -1,19 +1,19 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "BCB",
-    "ABA"
+    " G ",
+    "MBM",
+    " G "
   ],
   "key": {
-    "A": {
-      "item": "minecraft:prismarine_shard"
+    "G": {
+      "item": "tnc:relic_water_grain"
+    },
+    "M": {
+      "item": "minecraft:gold_ingot"
     },
     "B": {
       "item": "tnc:elemental_water_ring_t1"
-    },
-    "C": {
-      "item": "minecraft:copper_ingot"
     }
   },
   "result": {
