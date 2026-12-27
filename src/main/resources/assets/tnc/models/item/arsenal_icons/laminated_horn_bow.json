@@ -8,21 +8,21 @@
     {
       "predicate": {
         "pulling": 1,
-        "pull": 0
+        "pull": 0.0
       },
       "model": "tnc:item/arsenal_icons/laminated_horn_bow_pulling_0"
     },
     {
       "predicate": {
         "pulling": 1,
-        "pull": 0.65
+        "pull": 0.3333333333333333
       },
       "model": "tnc:item/arsenal_icons/laminated_horn_bow_pulling_1"
     },
     {
       "predicate": {
         "pulling": 1,
-        "pull": 0.9
+        "pull": 0.6666666666666666
       },
       "model": "tnc:item/arsenal_icons/laminated_horn_bow_pulling_2"
     }

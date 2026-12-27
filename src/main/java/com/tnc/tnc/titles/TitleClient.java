@@ -4,6 +4,9 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.*;
@@ -17,7 +20,21 @@ import java.util.*;
 public final class TitleClient {
     private static final KeyMapping OPEN=new KeyMapping("key.tnc.titles",InputConstants.Type.KEYSYM,
         GLFW.GLFW_KEY_SEMICOLON,"key.categories.misc");
-    private static final Map<UUID,Title> NAMES=new HashMap<>();
+    private record Plate(Component text,TitleStyle style){}
+    private static final Map<UUID,Plate> NAMES=new HashMap<>();
+    private static final ResourceLocation BRUSH=ResourceLocation.parse("tnc:chant_brush");
+
+    static Component lettering(String label,TitleStyle style) {
+        Style face=Style.EMPTY.withBold(style.has(TitleStyle.BOLD)).withItalic(style.has(TitleStyle.ITALIC));
+        if(style.has(TitleStyle.BRUSH)) face=face.withFont(BRUSH);
+        return Component.literal(style.left()).append(Component.literal(label).setStyle(face)).append(style.right());
+    }
+
+    static int backdrop(TitleStyle style) {
+        if (!style.has(TitleStyle.PLATE)) return 0;
+        int c=style.rgb();
+        return ((c>>16)*3+((c>>8)&255)*6+(c&255))<1100 ? 0xcff6e4bf : 0x99111d27;
+    }
 
     @Mod.EventBusSubscriber(modid="tnc",value=Dist.CLIENT,bus=Mod.EventBusSubscriber.Bus.MOD)
     public static final class Keys {
@@ -34,11 +51,15 @@ public final class TitleClient {
         if(mc.screen instanceof TitleScreen s)s.update(n);
         else if(mc.screen==null&&n.getBoolean("open"))mc.setScreen(new TitleScreen(n));
     }
-    static void name(UUID player,String id,String passive){
+    static void name(UUID player,String id,String passive,long bits){
         var self=Minecraft.getInstance().player;
         if(self!=null&&player.equals(self.getUUID()))self.getPersistentData().putString("tnc.clientPassive",passive);
         var t=Title.of(id);
-        if(t==null)NAMES.remove(player);else NAMES.put(player,t);
+        if(t==null) NAMES.remove(player);
+        else {
+            TitleStyle style=TitleStyle.resolve(t,bits);
+            NAMES.put(player,new Plate(lettering(t.label,style),style));
+        }
     }
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){NAMES.clear();}
 
@@ -61,12 +82,15 @@ public final class TitleClient {
         }
         var stack=e.getPoseStack();
         stack.pushPose();
-        stack.translate(0,p.getBbHeight()+0.82,0);
+        var style=title.style();
+        float scale=0.023f*style.percent()/100f;
+        // Anchor the baseline so larger lettering grows away from the vanilla name tag.
+        stack.translate(0,p.getBbHeight()+0.82+(scale-0.023f)*mc.font.lineHeight,0);
         stack.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
-        stack.scale(-0.023f,-0.023f,0.023f);
-        String text="「"+title.label+"」";
-        mc.font.drawInBatch(text,-mc.font.width(text)/2f,0,0xFFFFDA91,false,stack.last().pose(),
-            e.getMultiBufferSource(),Font.DisplayMode.NORMAL,0x660E191E,LightTexture.FULL_BRIGHT);
+        stack.scale(-scale,-scale,scale);
+        Component text=title.text();
+        mc.font.drawInBatch(text,-mc.font.width(text)/2f,0,0xff000000|style.rgb(),style.has(TitleStyle.SHADOW),
+            stack.last().pose(),e.getMultiBufferSource(),Font.DisplayMode.NORMAL,backdrop(style),LightTexture.FULL_BRIGHT);
         stack.popPose();
     }
 }

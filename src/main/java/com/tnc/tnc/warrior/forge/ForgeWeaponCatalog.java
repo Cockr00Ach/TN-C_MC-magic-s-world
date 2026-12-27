@@ -65,6 +65,9 @@ public final class ForgeWeaponCatalog {
     private static Index build() {
         var designs = new HashMap<ResourceLocation, Entry>();
         for (var rank : WarriorWeaponRanks.catalogue()) {
+            // Boss relics deliberately never enter the smithy catalogue. Their only
+            // acquisition route is the named boss death roll.
+            if (com.tnc.tnc.warrior.BossRelicWeapons.isBossOnly(rank.id())) continue;
             var group = switch (rank.branch()) {
                 case LONGSWORD -> Group.JIAN;
                 case GREATSWORD, SCYTHE -> Group.HEAVY;

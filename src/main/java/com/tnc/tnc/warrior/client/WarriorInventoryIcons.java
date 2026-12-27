@@ -37,6 +37,11 @@ public final class WarriorInventoryIcons {
             "silver_hook_spear", "coiled_dragon_spear", "bronze_ge_halberd", "single_crescent_halberd",
             "black_iron_halberd");
         add(true, "bow", "moon_bow", "storm_bow", "ember_bow", "laminated_horn_bow");
+        // Keep every authored progression weapon on the same icon language. The old
+        // hand-maintained list predates the mythic weapons and the stone-anvil maul.
+        for (var entry : com.tnc.tnc.warrior.WarriorWeaponRanks.catalogue())
+            add(entry.branch() == com.tnc.tnc.warrior.WarriorWeaponRanks.Branch.BOW, entry.id());
+        add(false, "stone_anvil_maul", "wind_relic_sword", "wind_relic_spear");
     }
 
     private WarriorInventoryIcons() {}

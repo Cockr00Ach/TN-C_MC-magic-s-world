@@ -168,6 +168,24 @@ public class TNMod
     public static final RegistryObject<Item> MYTHIC_SOLAR_BOW = ITEMS.register("mythic_solar_bow",
             () -> new com.tnc.tnc.warrior.WarriorOrnateBowItem(2, 800));
 
+    // 首领遗物武器：没有配方、没有图纸商店入口，只由对应首领的死亡掉落判定生成。
+    public static final RegistryObject<Item> SKYFALL_EXECUTIONER = ITEMS.register("skyfall_executioner",
+            () -> com.tnc.tnc.warrior.BossRelicWeapons.create("skyfall_executioner"));
+    public static final RegistryObject<Item> LEVIATHAN_TIDE_SPEAR = ITEMS.register("leviathan_tide_spear",
+            () -> com.tnc.tnc.warrior.BossRelicWeapons.create("leviathan_tide_spear"));
+    public static final RegistryObject<Item> IGNIS_SOLAR_MAUL = ITEMS.register("ignis_solar_maul",
+            () -> com.tnc.tnc.warrior.BossRelicWeapons.create("ignis_solar_maul"));
+    public static final RegistryObject<Item> NETHERITE_CORE_HAMMER = ITEMS.register("netherite_core_hammer",
+            () -> com.tnc.tnc.warrior.BossRelicWeapons.create("netherite_core_hammer"));
+    public static final RegistryObject<Item> MALEDICTUS_BLOOD_DAO = ITEMS.register("maledictus_blood_dao",
+            () -> com.tnc.tnc.warrior.BossRelicWeapons.create("maledictus_blood_dao"));
+    public static final RegistryObject<Item> ANCIENT_REMNANT_BONE_SCYTHE = ITEMS.register("ancient_remnant_bone_scythe",
+            () -> com.tnc.tnc.warrior.BossRelicWeapons.create("ancient_remnant_bone_scythe"));
+    public static final RegistryObject<Item> ENDER_GUARDIAN_VOID_HALBERD = ITEMS.register("ender_guardian_void_halberd",
+            () -> com.tnc.tnc.warrior.BossRelicWeapons.create("ender_guardian_void_halberd"));
+    public static final RegistryObject<Item> FROSTGRAVE_WITHER_JIAN = ITEMS.register("frostgrave_wither_jian",
+            () -> com.tnc.tnc.warrior.BossRelicWeapons.create("frostgrave_wither_jian"));
+
     private static RegistryObject<Item> warriorBlade(String id, net.minecraft.world.item.Tier material,
             int damage, float speed, int durability) {
         return ITEMS.register(id, () -> new SwordItem(material, damage, speed, new Item.Properties().durability(durability)));
@@ -256,6 +274,7 @@ public class TNMod
             .icon(() -> GREATSWORD.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
                 for (var weapon : com.tnc.tnc.warrior.WarriorWeaponRanks.catalogue()) {
+                    if (com.tnc.tnc.warrior.BossRelicWeapons.isBossOnly(weapon.id())) continue;
                     var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MODID, weapon.id());
                     var item = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(id);
                     if (item != null) output.accept(item);

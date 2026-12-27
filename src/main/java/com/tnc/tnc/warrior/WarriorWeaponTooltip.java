@@ -55,6 +55,12 @@ public final class WarriorWeaponTooltip {
         event.getToolTip().add(Component.translatable("tooltip.tnc.weapon.combo_count", WarriorWeaponRanks.comboCount(rank))
                 .withStyle(ChatFormatting.GRAY));
 
+        var relic = BossRelicWeapons.profile(id.getPath());
+        if (relic != null) {
+            event.getToolTip().add(Component.literal("首领遗物 · " + (relic.cursed() ? "诅咒" : "祝福"))
+                    .withStyle(relic.cursed() ? ChatFormatting.DARK_RED : ChatFormatting.LIGHT_PURPLE));
+        }
+
         var alternate=WarriorUltimates.secondary(stack);
         if(alternate!=null) {
             var art=WarriorUltimates.forId(id.toString());
