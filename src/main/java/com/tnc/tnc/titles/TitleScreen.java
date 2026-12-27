@@ -15,6 +15,7 @@ import static com.tnc.tnc.titles.TitleStyle.*;
 /** The server owns both slots. Style edits are local until the server confirms a save. */
 final class TitleScreen extends Screen {
     private static final ResourceLocation PAPER=ResourceLocation.parse("tnc:textures/gui/commission_parchment.png");
+    private static final ResourceLocation SCROLL=ResourceLocation.parse("tnc:textures/gui/title_ink.png");
     private static final ResourceLocation RIDGE=ResourceLocation.parse("tnc:textures/gui/title_landscape.png");
     private static final int GOLD=0xffffd990, MINT=0xff99ebd4, WHITE=0xfffff3d7, DIM=0xffa6b9be;
     private static final int INK=0xff33261f, BROWN=0xff71432c, JADE=0xff175752, RED=0xff983929;
@@ -29,6 +30,7 @@ final class TitleScreen extends Screen {
     private EditBox hex;
     private TitleStyle draft;
     private int pending;
+    private boolean sizing;
     private final Map<Integer,Button> switches=new HashMap<>();
 
     TitleScreen(CompoundTag n){
@@ -217,7 +219,7 @@ final class TitleScreen extends Screen {
     private static String code(int color){return String.format(Locale.ROOT,"%06X",color);}
     private void alter(TitleStyle style){draft=style;editorButtons();}
     private void chooseColor(TitleStyle style){draft=style;hex.setValue(code(style.rgb()));editorButtons();}
-    private void finish(){pending=0;draft=null;hex=null;rebuildWidgets();}
+    private void finish(){pending=0;sizing=false;draft=null;hex=null;rebuildWidgets();}
     private boolean validColor(){return hex.getValue().replace("#","").length()==6;}
     private void editorButtons(){
         smaller.active=draft.percent()>MIN;larger.active=draft.percent()<MAX;
@@ -232,7 +234,23 @@ final class TitleScreen extends Screen {
     private boolean over(int a,int b){
         return a>=box.x()+box.rail()+3&&a<box.left()-3&&b>=box.top()&&b<box.top()+box.row()*box.rows();
     }
+    private void sizeAt(double x){
+        int start=box.left()+60, end=box.right()-67;
+        int target=MIN+STEP*(int)Math.round((MAX-MIN)/STEP*Mth.clamp((x-start)/(end-start),0.0,1.0));
+        alter(draft.resize(target-draft.percent()));
+    }
+    @Override public boolean mouseDragged(double x,double y,int key,double dx,double dy){
+        if(sizing&&draft!=null&&key==0){sizeAt(x);return true;}
+        return super.mouseDragged(x,y,key,dx,dy);
+    }
+    @Override public boolean mouseReleased(double x,double y,int key){
+        if(key==0)sizing=false;
+        return super.mouseReleased(x,y,key);
+    }
     @Override public boolean mouseClicked(double a,double b,int key){
+        if(draft!=null&&key==0&&a>=box.left()+58&&a<=box.right()-65&&Math.abs(b-box.control(1)-7)<8){
+            sizing=true;sizeAt(a);return true;
+        }
         if(draft==null&&key==0&&over((int)a,(int)b)){
             int i=first+((int)b-box.top())/box.row();
             if(i<list.size()){choice=list.get(i);scroll=0;buttons();}
@@ -334,13 +352,13 @@ final class TitleScreen extends Screen {
         String[] labels={"字形","大小","笔画","选色","色码"};
         for(int i=0;i<labels.length;i++)line(g,labels[i],x,b.control(i)+4,BROWN);
         int y=b.control(1)+7;
-        g.fill(a+24,y,r-24,y+2,0xffa6895d);
-        int sizeX=a+24+(r-a-48)*(draft.percent()-MIN)/(MAX-MIN);
+        int end=r-57;
+        g.fill(a+24,y,end,y+2,0xffa6895d);
+        int sizeX=a+24+(end-a-24)*(draft.percent()-MIN)/(MAX-MIN);
         g.fill(a+24,y,sizeX,y+2,JADE);
-        g.fill(sizeX-1,y-2,sizeX+2,y+4,JADE);
-        int mid=(a+r)/2;
-        g.fill(mid-15,y-6,mid+15,y+7,0xfff2dbac);
-        center(g,draft.percent()+"%",mid,y-3,INK);
+        g.fill(sizeX-2,y-4,sizeX+3,y+6,JADE);
+        g.fill(sizeX,y-2,sizeX+1,y+4,GOLD);
+        center(g,draft.percent()+"%",r-38,y-3,INK);
         y=b.control(4);
         g.fill(a,y,a+65,y+15,0xff1a3137);
         if(!hex.getValue().startsWith("#"))line(g,"#",a+3,y+4,MINT);
@@ -365,6 +383,9 @@ final class TitleScreen extends Screen {
     private void details(GuiGraphics g){
         var b=box;
         int top=b.paper()+5,bottom=b.footer()-5;
+        if(b.right()-b.left()>=240&&bottom-top>=123){
+            g.blit(SCROLL,b.left(),bottom-43,b.right()-b.left(),43,0,0,360,52,360,52);
+        }
         g.enableScissor(b.left(),top,b.right(),bottom);
         int y=paragraph(g,"获得条件",choice.condition,top+2-scroll,BROWN);
         y=paragraph(g,"称号效果",choice.effect,y,JADE);
