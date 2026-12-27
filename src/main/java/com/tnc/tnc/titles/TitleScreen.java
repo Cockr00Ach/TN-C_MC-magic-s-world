@@ -44,7 +44,7 @@ final class TitleScreen extends Screen {
     private boolean owned(Title t){return data.getInt(t.id)>=t.goal;}
     private boolean selected(String slot,Title t){return data.getString(slot).equals(t.id);}
     private String label(String k){
-        var t=Title.of(data.getString(k));return t==null?"无":t.label;
+        var t=Title.of(data.getString(k));return t==null?"无":t.labelFor(data.getInt(t.id));
     }
     private TitleStyle saved(Title t){
         var n=data.getCompound("styles");
@@ -165,7 +165,7 @@ final class TitleScreen extends Screen {
         if(choice==null)return;
         if(draft!=null){editorButtons();return;}
         display.visible=skill.visible=owned(choice);
-        track.visible=!display.visible;
+        track.visible=choice.canTrack(data.getInt(choice.id));
         track.setMessage(Component.literal(selected("track",choice)?"取消追踪":"追踪进度"));
         skill.active=choice.usable()&&wait<=0;
         display.setMessage(Component.literal(selected("show",choice)?"取消展示":"设为展示"));
@@ -308,14 +308,23 @@ final class TitleScreen extends Screen {
                 g.fill(left,y,r,y+b.row()-1,0xff305456);
                 g.fill(left,y,left+2,y+b.row()-1,GOLD);
             }else if(draft==null&&over(mx,my)&&my>=y&&my<y+b.row())g.fill(left,y,r,y+b.row()-1,0xff273f4a);
-            line(g,t.label,left+6,cy-4,sel?GOLD:owned(t)?WHITE:DIM);
+            int progress=data.getInt(t.id);
+            line(g,t.labelFor(progress),left+6,cy-4,sel?GOLD:owned(t)?WHITE:DIM);
+            if(t.concealed(progress)){
+                // A closed clasp replaces the counter without revealing the real name length.
+                int ink=sel?GOLD:0xffbca272;
+                g.renderOutline(r-13,cy-5,6,6,ink);
+                g.fill(r-14,cy-1,r-6,cy+5,ink);
+                g.fill(r-11,cy+1,r-9,cy+3,0xff172936);
+                continue;
+            }
             String status=(selected("show",t)?"显":"")+(selected("active",t)?"效":"");
             if(selected("track",t))status="追踪";
             if(!status.isEmpty())line(g,status,r-font.width(status)-5,cy-4,MINT);
             else if(owned(t))g.fill(r-11,cy-2,r-7,cy+2,MINT);
             else {
                 g.fill(r-20,cy-1,r-6,cy+1,0xff3c4b52);
-                g.fill(r-20,cy-1,r-20+14*data.getInt(t.id)/t.goal,cy+1,0xffbe9658);
+                g.fill(r-20,cy-1,r-20+14*progress/t.goal,cy+1,0xffbe9658);
             }
         }
         if(list.size()>b.rows()){
@@ -331,7 +340,8 @@ final class TitleScreen extends Screen {
         g.fill(l,b.paper()-21,r,b.paper(),0xb30d1b27);
         if(choice==null){center(g,"去「全部」查看获得条件",(l+r)/2,y+15,WHITE);return;}
         TitleStyle style=draft==null?saved(choice):draft;
-        Component text=TitleClient.lettering(choice.label,style);
+        int progress=data.getInt(choice.id);
+        Component text=TitleClient.lettering(choice.labelFor(progress),style);
         int w=font.width(text);
         float scale=Math.min((r-l-12f)/(w+5),Math.min(2.05f,(b.hero()-23)/21f)*style.percent()/100f);
         g.pose().pushPose();
@@ -340,12 +350,15 @@ final class TitleScreen extends Screen {
         if(style.has(PLATE))g.fill(-w/2-3,-7,w/2+3,7,TitleClient.backdrop(style));
         g.drawString(font,text,-w/2,-4,0xff000000|style.rgb(),style.has(SHADOW));
         g.pose().popPose();
-        String status=owned(choice)?"已获得":data.getInt(choice.id)+" / "+choice.goal;
+        boolean concealed=choice.concealed(progress);
+        String status=owned(choice)?"已获得":concealed?"神秘称号":progress+" / "+choice.goal;
         line(g,choice.group,l+9,b.paper()-14,GOLD);
         line(g,status,l+36,b.paper()-14,owned(choice)?MINT:WHITE);
         if(draft!=null)line(g,"外观试戴",r-47,b.paper()-14,WHITE);
-        g.fill(l,b.paper()-2,r,b.paper(),0xff79654a);
-        g.fill(l,b.paper()-2,l+(r-l)*data.getInt(choice.id)/choice.goal,b.paper(),owned(choice)?MINT:GOLD);
+        if(!concealed){
+            g.fill(l,b.paper()-2,r,b.paper(),0xff79654a);
+            g.fill(l,b.paper()-2,l+(r-l)*progress/choice.goal,b.paper(),owned(choice)?MINT:GOLD);
+        }
     }
     private void tools(GuiGraphics g){
         var b=box;int x=b.left()+10,r=b.right()-10,a=x+26;
@@ -387,7 +400,7 @@ final class TitleScreen extends Screen {
             g.blit(SCROLL,b.left(),bottom-43,b.right()-b.left(),43,0,0,360,52,360,52);
         }
         g.enableScissor(b.left(),top,b.right(),bottom);
-        int y=paragraph(g,"获得条件",choice.condition,top+2-scroll,BROWN);
+        int y=paragraph(g,"获得条件",choice.conditionFor(data.getInt(choice.id)),top+2-scroll,BROWN);
         y=paragraph(g,"称号效果",choice.effect,y,JADE);
         if(choice==Title.CROWN||choice==Title.FORMER){
             String best=choice==Title.CROWN?"全服纪录  "+data.getFloat("record"):data.getString("best");

@@ -37,12 +37,13 @@ public final class Titles {
     static void progress(ServerPlayer p,Title t,int n) {
         if(owned(p,t)||p.isSpectator())return;
         boolean tracking=t.id.equals(data(p).getString("track"));
-        if(tracking&&n>count(p,t)&&n<t.goal)TitleCombat.hint(p,t.label+"  "+n+" / "+t.goal);
+        if(tracking&&t.canTrack(n)&&n>count(p,t))TitleCombat.hint(p,t.label+"  "+n+" / "+t.goal);
         data(p).putInt(t.id,Math.min(t.goal,Math.max(0,n)));
         if(n>=t.goal) {
             data(p).remove("seen_"+t.id);
             if(tracking)data(p).remove("track");
             p.sendSystemMessage(Component.literal("§6称号解锁  §f"+t.label+"   §7在称号册中佩戴"));
+            if(t.surprise())TitleNet.view(p,false);
         }
     }
     public static boolean earned(ServerPlayer p,Title t){return owned(p,t);}
@@ -99,13 +100,17 @@ public final class Titles {
     static CompoundTag snapshot(ServerPlayer p) {
         var n=data(p);
         var out=new CompoundTag();
-        for(Title t:values())out.putInt(t.id,n.getInt(t.id));
+        for(Title t:values()){
+            int value=n.getInt(t.id);
+            if(!t.concealed(value))out.putInt(t.id,value);
+        }
         var styles=new CompoundTag();
         var saved=n.getCompound("styles");
         for (Title t:values()) if(saved.contains(t.id,4) && owned(p,t)) styles.putLong(t.id,saved.getLong(t.id));
         out.put("styles",styles);
         out.putString("show",n.getString("show"));
-        out.putString("track",n.getString("track"));
+        Title tracked=Title.of(n.getString("track"));
+        if(tracked!=null&&tracked.canTrack(n.getInt(tracked.id)))out.putString("track",tracked.id);
         out.putString("active",n.getString("active"));
         out.putBoolean("hidden",n.getBoolean("hidden"));
         out.putFloat("record",recordFor(p).score);
@@ -122,7 +127,7 @@ public final class Titles {
         if(!List.of("open","hide","show","active","refresh","track").contains(op)||!ready(p,"request_"+op,op.equals("refresh")?10:1))return;
         if(op.equals("track")){
             var t=Title.of(id);
-            if(id.isEmpty()||t!=null&&!owned(p,t))n.putString("track",id);
+            if(id.isEmpty()||t!=null&&t.canTrack(count(p,t)))n.putString("track",id);
         }
         var old=slots(p);
         var next=old.change(op,id,t->owned(p,t),fighting(p));
@@ -175,9 +180,13 @@ public final class Titles {
         n.remove(t.id);n.remove("seen_"+t.id);
         for(String k:List.of("show","active"))if(n.getString(k).equals(t.id))n.remove(k);
         TitleEffects.refresh(p);TitleNet.broadcast(p);
+        if(t.surprise())TitleNet.view(p,false);
     }
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent e){
         if(e.getEntity() instanceof ServerPlayer p){
+            // A pre-update save can still be tracking a now-hidden title.
+            var tracked=Title.of(data(p).getString("track"));
+            if(tracked!=null&&tracked.surprise())data(p).remove("track");
             reconcile(p);TitleEffects.refresh(p);TitleNet.broadcast(p);
         }
     }
@@ -202,7 +211,7 @@ public final class Titles {
                 var t=Title.of(StringArgumentType.getString(c,"title"));
                 if(t==null||t==CROWN){c.getSource().sendFailure(Component.literal("称号不存在或由全服纪录决定"));return 0;}
                 if(op.equals("grant"))reward(p,t);else clear(p,t);
-                c.getSource().sendSuccess(()->Component.literal(p.getScoreboardName()+" · "+t.label+" · "+op),false);
+                c.getSource().sendSuccess(()->Component.literal(p.getScoreboardName()+" · "+t.labelFor(count(p,t))+" · "+op),false);
                 return 1;
               }))));
         e.getDispatcher().register(root);
