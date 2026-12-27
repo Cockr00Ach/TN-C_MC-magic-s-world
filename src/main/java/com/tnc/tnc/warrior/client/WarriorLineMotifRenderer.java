@@ -53,12 +53,47 @@ public final class WarriorLineMotifRenderer {
 
     private WarriorLineMotifRenderer() {}
 
+    private record Return(Vec3 start,int owner,int tint,long tick) {}
+    private static final java.util.ArrayDeque<Return> returns=new java.util.ArrayDeque<>();
+    static void recall(Vec3 start,int owner,int tint) {
+        syncWorld();
+        if(world==null)return;
+        long now=world.getGameTime();
+        for(var r:returns)if(r.owner==owner && now-r.tick<5)return;
+        if(returns.size()>=4)returns.removeFirst();
+        returns.addLast(new Return(start,owner,tint,now));
+    }
+    private static void trails(VertexConsumer out,Vec3 camera,float partial) {
+        for(var r:returns){
+            var wielder=world.getEntity(r.owner);
+            if(wielder==null || camera.distanceToSqr(r.start)>900)continue;
+            double age=(world.getGameTime()+partial-r.tick)/13.;
+            var dir=wielder.getLookAngle();
+            var side=new Vec3(dir.z,0,-dir.x).normalize();
+            double hand=wielder instanceof net.minecraft.world.entity.LivingEntity l &&
+                l.getMainArm()==net.minecraft.world.entity.HumanoidArm.LEFT?-.36:.36;
+            var end=wielder.getEyePosition(partial).add(dir.scale(.82)).add(side.scale(-hand)).add(0,-.34,0);
+            Vec3 prev=null;
+            for(int i=0;i<=8;i++){
+                double t=WarriorLineMotifs.smooth(age-i*.038);
+                double lift=Math.sin(Math.PI*t);
+                var at=r.start.lerp(end,t).add(0,.95*lift,0).add(side.scale(.65*lift*Math.sin(t*6))).subtract(camera);
+                if(prev!=null && at.distanceToSqr(prev)>1e-7) {
+                    strip(out,prev,at,.056*(1-i/10.),r.tint,.34f);
+                    strip(out,prev,at,.016*(1-i/10.),0xfff9db,.6f);
+                }
+                prev=at;
+            }
+        }
+    }
+
     private static void syncWorld() {
         var level = Minecraft.getInstance().level;
         if (world != level) {
             CUES.clear();
             flights.clear();
             champions.clear();
+            returns.clear();
             world = level;
         }
     }
@@ -122,10 +157,12 @@ public final class WarriorLineMotifRenderer {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER) return;
         syncWorld();
         if (world == null) return;
-        if (flights.isEmpty() && champions.isEmpty() && CUES.isEmpty()) return;
+        returns.removeIf(r -> world.getGameTime() - r.tick >= 17);
+        if (flights.isEmpty() && champions.isEmpty() && CUES.isEmpty() && returns.isEmpty()) return;
         Vec3 camera = event.getCamera().getPosition();
         var mc = Minecraft.getInstance();
         VertexConsumer body = new WarriorEffectVertexConsumer(BUFFER.getBuffer(BODY));
+        trails(body, camera, event.getPartialTick());
         int drawn = 0;
         for (var entity : flights) {
             if (drawn >= MAX_DRAWN) break;
