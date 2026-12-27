@@ -69,10 +69,37 @@ public final class Titles {
     static String publicId(ServerPlayer p) {
         return slots(p).visible();
     }
+    static long appearance(ServerPlayer p, String visible) {
+        Title t=Title.of(visible);
+        if (t==null) return 0L;
+        var saved=data(p).getCompound("styles");
+        return (saved.contains(t.id,4) ? TitleStyle.resolve(t,saved.getLong(t.id)) : TitleStyle.preset(t)).packed();
+    }
+
+    static void style(ServerPlayer p, String id, long bits) {
+        Title t=Title.of(id);
+        TitleStyle style=TitleStyle.unpack(bits);
+        if (t==null || style==null || !ready(p,"request_style",2)) return;
+        if (!owned(p,t)) {
+            TitleNet.view(p,false);
+            return;
+        }
+        long before=appearance(p,id);
+        var saved=child(data(p),"styles");
+        if (style.equals(TitleStyle.preset(t))) saved.remove(id);
+        else saved.putLong(id,bits);
+        if (before!=bits && id.equals(publicId(p))) TitleNet.broadcast(p);
+        TitleNet.view(p,false);
+    }
+
     static CompoundTag snapshot(ServerPlayer p) {
         var n=data(p);
         var out=new CompoundTag();
         for(Title t:values())out.putInt(t.id,n.getInt(t.id));
+        var styles=new CompoundTag();
+        var saved=n.getCompound("styles");
+        for (Title t:values()) if(saved.contains(t.id,4) && owned(p,t)) styles.putLong(t.id,saved.getLong(t.id));
+        out.put("styles",styles);
         out.putString("show",n.getString("show"));
         out.putString("track",n.getString("track"));
         out.putString("active",n.getString("active"));
