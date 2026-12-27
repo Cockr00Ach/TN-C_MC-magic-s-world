@@ -61,7 +61,7 @@ public final class WaterSpellRules {
         return Math.sin(.58 * Math.PI) * lotusRadius * .40 * open + .40 - .32 * lotusRadius * .55 * open;
     }
     public static double radius(int tier) { return tier == 5 ? DRAGON_RUIN_RADIUS : .8; }
-    public static double range(int tier) { return tier == 5 ? 96 : tier == 1 ? 40 : 48; }
+    public static double range(int tier) { return tier == 5 ? 112 : tier == 1 ? 52 : 64; }
     public static double circleRadius(int tier) { return tier == 5 ? DRAGON_RUIN_SIGIL_RADIUS : tier == 4 ? 3.5 : 4; }
     public static double fieldRadius(int kind,int tier) {
         return kind==1?(tier==5?OceanWaveRules.RADIUS:tier==4?8:tier==3?4:tier==1?12:3):kind==2?new double[]{5,7,12,18,26}[tier-1]:new double[]{8,12,16,22,32}[tier-1];

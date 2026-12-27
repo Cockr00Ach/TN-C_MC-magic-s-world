@@ -60,6 +60,22 @@ public class TNLightningArcRenderer extends EntityRenderer<TNLightningArcEntity>
 
         Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         Vec3 at = entity.getPosition(partialTick);
+        if(entity.staffOwner()>=0 && entity.level().getEntity(entity.staffOwner()) instanceof net.minecraft.world.entity.LivingEntity owner) {
+            var origin=com.tnc.tnc.client.lightning.WandTerminal.start(owner,poseStack,partialTick);
+            var end=entity.end().subtract(origin);
+            var eye=cam.subtract(origin);
+            var shift=origin.subtract(at);
+            var matrix=new org.joml.Matrix4f(poseStack.last().pose()).translate((float)shift.x,(float)shift.y,(float)shift.z);
+            var vc=buffer.getBuffer(LightningRenderTypes.BOLT);
+            int tint=LightningTheme.clamp(entity.theme());
+            float width=entity.width()*(eye.lengthSqr()<4?.48f:1f);
+            LightningBoltGeometry.bolt(vc,matrix,0,0,0,end.x,end.y,end.z,entity.getId()*7919L+age/2,width,alpha,tint,2,eye.x,eye.y,eye.z);
+            if(entity.impact()) {
+                LightningBoltGeometry.point(vc,matrix,0,0,0,.095f,alpha,tint,eye.x,eye.y,eye.z);
+                LightningBoltGeometry.point(vc,matrix,end.x,end.y,end.z,entity.width()*3,alpha,tint,eye.x,eye.y,eye.z);
+            }
+            return;
+        }
         double cx = cam.x - at.x;
         double cy = cam.y - at.y;
         double cz = cam.z - at.z;

@@ -83,7 +83,7 @@ public final class ThunderSealRenderer extends EntityRenderer<ThunderSealEntity>
             case 2 -> LightningTheme.BLUE;
             case 3 -> LightningTheme.VIOLET;
             case 4 -> LightningTheme.BLUE;
-            default -> LightningTheme.DARK;
+            default -> LightningTheme.VIOLET;
         };
     }
 
@@ -130,77 +130,9 @@ public final class ThunderSealRenderer extends EntityRenderer<ThunderSealEntity>
         long flick = (long) (age / 3.0D);
 
         float a = fade * pulse;
-        float ground = (float) (radius * growth);
-
-        // ---------------- 1. 地面：反向双蛛网 ＋ 雷光 ----------------
-        LightningBoltGeometry.groundWeb(vc, m, 0.0D, 0.06D, 0.0D, ground, baseSeed + 1L, theme,
-                0.55F * a, (float) (age * 0.055D), camX, camY, camZ, true);
-        LightningBoltGeometry.groundWeb(vc, m, 0.0D, 0.10D, 0.0D, ground * 0.58F, baseSeed + 2L, theme,
-                0.40F * a * pulse, -(float) (age * 0.085D), camX, camY, camZ, true);
-        LightningBoltGeometry.groundFlash(vc, m, 0.0D, 0.03D, 0.0D, ground * 0.92F, theme,
-                0.30F * a * (0.5F + 0.5F * pulse));
-
-        // ---------------- 2. 雷牢：竖雷（从地面环收拢到顶） ----------------
-        if (growth > 0.02D) {
-            int bars = Math.min(18, Math.max(6, count * 2 + 4));
-            double topRadius = radius * 0.40D * growth;
-            double topY = height * growth;
-            for (int i = 0; i < bars; i++) {
-                double ang = i * (Math.PI * 2.0D / bars) + Math.toRadians(age * 0.9D);
-                double bx = Math.cos(ang) * ground;
-                double bz = Math.sin(ang) * ground;
-                // 顶上收拢并扭半个身位 ⇒ 看着像"往中间拧"的笼子，不是一圈平行柱子 ✓
-                double tx = Math.cos(ang + 0.55D) * topRadius;
-                double tz = Math.sin(ang + 0.55D) * topRadius;
-                float w = (float) (0.085D + 0.02D * count / 9.0D);
-                LightningBoltGeometry.bolt(vc, m, bx, 0.06D, bz, tx, topY, tz,
-                        baseSeed + 11L * i + flick, w, 0.62F * a, theme, i % 3 == 0 ? 2 : 1,
-                        camX, camY, camZ);
-            }
-        }
-
-        // ---------------- 3. 横箍：两道，正反转动 ----------------
-        if (age > charge * 0.65D) {
-            float ringIn = (float) Mth.clamp((age - charge * 0.65D) / Math.max(4.0D, charge * 0.35D), 0.0D, 1.0D);
-            for (int r = 0; r < 2; r++) {
-                double ry = height * (0.36D + 0.36D * r) * growth;
-                double rr = radius * (1.0D - 0.18D * r) * growth;
-                int segments = 12;
-                double spin = Math.toRadians(age * (r == 0 ? 2.2D : -2.8D));
-                for (int s = 0; s < segments; s++) {
-                    double a0 = spin + s * (Math.PI * 2.0D / segments);
-                    double a1 = a0 + Math.PI * 2.0D / segments;
-                    LightningBoltGeometry.bolt(vc, m,
-                            Math.cos(a0) * rr, ry, Math.sin(a0) * rr,
-                            Math.cos(a1) * rr, ry, Math.sin(a1) * rr,
-                            baseSeed + 101L * r + s + flick * 7L, 0.055F, 0.55F * a * ringIn,
-                            theme, 0, camX, camY, camZ);
-                }
-            }
-        }
-
-        // ---------------- 4. 顶冠：向中心汇聚 ＋ 白闪 ----------------
-        if (growth > 0.35D) {
-            double crownR = radius * 0.42D * growth;
-            double crownY = height * growth;
-            for (int i = 0; i < 8; i++) {
-                double ang = i * (Math.PI / 4.0D) - Math.toRadians(age * 1.4D);
-                LightningBoltGeometry.bolt(vc, m,
-                        Math.cos(ang) * crownR, crownY, Math.sin(ang) * crownR,
-                        0.0D, crownY + 0.9D * growth, 0.0D,
-                        baseSeed + 200L + i + flick, 0.07F, 0.6F * a, theme, 1, camX, camY, camZ);
-            }
-            LightningBoltGeometry.billboardFlash(vc, m, 0.0D, crownY + 0.55D, 0.0D,
-                    (float) (radius * 0.42D), theme, 0.40F * a, camX, camY, camZ);
-        }
-
-        // ---------------- 5. 雷楔节点：天雷砸下，楔子**直接闪出** ----------------
-        // ★ 2026-11-08 作者："雷锲的出现直接闪出就行，你不要雷劈了之后还从地里长出来"
-        //   ⇒ 把"长"的痕迹全删掉：
-        //     ✗ 模型不再从 0.02 缩放到 1（整根一起变大 = 从土里顶出来 ✗）
-        //     ✗ 不再有从地面往楔轴上收的 6 道短雷（那就是"从地里长出来"的读法 ✗）
-        //   ✓ 天雷落地那一 tick，楔子**满尺寸**已经在那儿，雷环是**向外**炸的：
-        //     30 格天雷砸下 → 落点白闪 → 雷环向外炸开 → 楔子直接闪出（1 楔 1 道雷 ✓）
+        SealLattice.draw(entity,vc,m,age,theme,a,camX,camY,camZ);
+        StormEye.draw(entity,vc,m,age,theme,fade,camX,camY,camZ);
+        LightningBoltGeometry.groundFlash(vc,m,0,.035,0,(float)radius*.55f,theme,.17f*a);
         var model = mc.getModelManager().getModel(
                 new net.minecraft.client.resources.model.ModelResourceLocation(MODEL, "inventory"));
         double birthTicks = ThunderSealRules.birthTicks();
@@ -241,15 +173,16 @@ public final class ThunderSealRenderer extends EntityRenderer<ThunderSealEntity>
             }
 
             // ④ 楔子立起来的那根竖雷（骨架）：落地即满亮度
-            double nodeTop = Math.max(node.y, 0.0D) + height * 0.88D;
-            LightningBoltGeometry.bolt(vc, m, node.x, 0.05D, node.z, node.x, nodeTop, node.z,
-                    baseSeed + 300L + slot * 71L + flick, 0.10F, 0.66F * a, theme, 2,
-                    camX, camY, camZ);
-            LightningBoltGeometry.groundWeb(vc, m, node.x, node.y + 0.07D, node.z,
-                    1.7F, baseSeed + 400L + slot, theme, 0.34F * a * pulse,
-                    (float) (age * 0.09D), camX, camY, camZ, false);
-
-            // ⑤ 楔子本体：**落地即满尺寸**（不缩放、不过冲 ⇒ 直接闪出来 ✓）
+            double nodeTop=node.y+height*.73;
+            if (pulseOn || impact) {
+                LightningBoltGeometry.arc(vc,m,node.x,nodeTop,node.z,node.x,node.y+height,node.z,
+                        baseSeed+slot*37L+flick,.055f,a,theme,camX,camY,camZ);
+            }
+        }
+        // Batch the solid meshes after the lattice so a buffer switch never invalidates the next arc.
+        for(int slot=0;slot<count;slot++) {
+            if(age<ThunderSealRules.strikeTick(slot))break;
+            Vec3 node=entity.node(slot,age);
             float scale = (float) (height / 1.9D);
             poseStack.pushPose();
             poseStack.translate(node.x, node.y, node.z);
@@ -264,25 +197,45 @@ public final class ThunderSealRenderer extends EntityRenderer<ThunderSealEntity>
         }
 
         // ---------------- 6. 立顶：中心大雷 ＋ 节点天雷 ＋ 径向爆雷 ＋ 冲击环 ----------------
+        if(tier==5&&impact){
+            int wave=(int)(sinceImpact/10);
+            double dt=sinceImpact-wave*10;
+            if(wave<=2&&dt<4){
+                vc=buffers.getBuffer(LightningRenderTypes.BOLT);
+                float flash=(float)(1-dt/4);
+                for(int j=0;j<3;j++){
+                    int slot=(wave+3*j)%9;
+                    Vec3 anchor=entity.node(slot,age);
+                    long seed=baseSeed+1709L*wave+93L*j+(int)dt;
+                    LightningBoltGeometry.bolt(vc,m,anchor.x*3,39,anchor.z*3,anchor.x,anchor.y,anchor.z,
+                            seed,.87F,flash,theme,2,camX,camY,camZ);
+                    LightningBoltGeometry.bolt(vc,m,anchor.x,anchor.y,anchor.z,anchor.x*.44,.14,anchor.z*.44,
+                            seed+21,1.32F,flash,theme,3,camX,camY,camZ);
+                }
+            }
+        }
         if (impact && burst > 0.004F) {
+            vc = buffers.getBuffer(LightningRenderTypes.BOLT);
             long hitSeed = baseSeed + 500L + (long) (sinceImpact / 2.0D);
             // 中心一根 40 格大雷（t5 更粗、分叉更多）
-            float mainWidth = tier >= 5 ? 0.62F : (tier >= 4 ? 0.44F : 0.30F);
+            float mainWidth = (.36f+.13f*tier)*(float)(1+.68*Math.exp(-sinceImpact*.48));
             LightningBoltGeometry.bolt(vc, m, 0.0D, 40.0D, 0.0D, 0.0D, 0.10D, 0.0D,
                     hitSeed, mainWidth, 0.95F * fade * burst, theme, tier >= 4 ? 4 : 2,
                     camX, camY, camZ);
             // 每个节点一根天雷（"九霄"就是九根 ✓）
             for (int slot = 0; slot < count; slot++) {
                 Vec3 node = entity.node(slot, age);
-                double from = 26.0D + slot * 1.5D;
-                LightningBoltGeometry.bolt(vc, m, node.x, from, node.z, node.x, node.y + 0.1D, node.z,
-                        hitSeed + 21L * slot, tier >= 4 ? 0.30F : 0.20F, 0.80F * fade * burst, theme, 2,
+                double delay=sinceImpact-(slot%3)*1.6;
+                if(delay<0 || delay>10)continue;
+                double from = StormEye.height(tier);
+                LightningBoltGeometry.bolt(vc, m, 0, from, 0, node.x, node.y + 0.1D, node.z,
+                        hitSeed + 21L * slot, tier >= 4 ? 0.43F : 0.24F, fade*(float)(1-delay/10), theme, 2,
                         camX, camY, camZ);
             }
             // 12 道径向爆雷（从封印中心往外炸）
             for (int i = 0; i < 12; i++) {
                 double ang = i * (Math.PI / 6.0D) + sinceImpact * 0.01D;
-                double len = radius * 1.45D;
+                double len = radius + 2;
                 LightningBoltGeometry.bolt(vc, m,
                         0.0D, 0.25D, 0.0D,
                         Math.cos(ang) * len, 0.35D + 0.55D * Math.sin(i * 1.7D), Math.sin(ang) * len,

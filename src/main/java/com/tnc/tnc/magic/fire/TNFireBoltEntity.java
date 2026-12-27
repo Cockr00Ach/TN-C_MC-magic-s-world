@@ -71,7 +71,7 @@ public final class TNFireBoltEntity extends Projectile {
     /** 这一发的伤害（服务端算好；客户端不用）。 */
     private float damage;
     /** 还能飞多远（格）。 */
-    private double remaining = 40.0D;
+    private double remaining = 52.0D;
     /** 命中挂的焚身是不是 II 级。 */
     private boolean heavyScorch;
     /** 命中后是否在落点留下熔岩地（t3 熔岩火球起才有）。 */
@@ -197,9 +197,11 @@ public final class TNFireBoltEntity extends Projectile {
     }
 
     /** 由法术入口调用：定好法术、伤害、初速。 */
+    private boolean passive;
     public void configure(LivingEntity owner, FireSpellRules.Bolt bolt, String spellPath,
                           Vec3 at, Vec3 velocity) {
         setOwner(owner);
+        passive=TNScorch.eligible(owner);
         entityData.set(SPELL, spellPath);
         entityData.set(RADIUS, bolt.radius()*com.tnc.tnc.arcana.ArcanaBeacon.scale(owner));
         entityData.set(RANGE, bolt.range());
@@ -223,9 +225,14 @@ public final class TNFireBoltEntity extends Projectile {
 
     static void launchIgnition(ServerPlayer caster, int tier, Vec3 origin, Vec3 axis, float range, float radius,
                                LivingEntity target) {
+        launchIgnition(caster,tier,origin,axis,range,radius,target,TNScorch.eligible(caster));
+    }
+    static void launchIgnition(ServerPlayer caster,int tier,Vec3 origin,Vec3 axis,float range,float radius,
+                               LivingEntity target,boolean passive) {
         var level = caster.serverLevel();
         var bolt = new TNFireBoltEntity(com.tnc.tnc.magic.TNOrbEntities.FIRE_BOLT.get(), level);
         bolt.setOwner(caster);
+        bolt.passive=passive;
         bolt.entityData.set(SPELL, "ignition_" + tier);
         bolt.entityData.set(RADIUS, radius);
         bolt.entityData.set(RANGE, range);
@@ -406,7 +413,7 @@ public final class TNFireBoltEntity extends Projectile {
     protected void defineSynchedData() {
         entityData.define(SPELL, "");
         entityData.define(RADIUS, 0.35F);
-        entityData.define(RANGE, 40.0F);
+        entityData.define(RANGE, 52.0F);
         entityData.define(TARGET, -1);
     }
 
@@ -586,9 +593,23 @@ public final class TNFireBoltEntity extends Projectile {
             }
         }
 
+        if (owner instanceof ServerPlayer caster) {
+            var objective = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(
+                    this, from, limit, new AABB(from, limit).inflate(padding + 1),
+                    e -> e instanceof com.tnc.tnc.boss.TNThunderNailEntity
+                            || e instanceof com.tnc.tnc.boss.earth.TNEarthPillarEntity
+                            || e instanceof com.tnc.tnc.boss.wind.WindShadowTrial.Shadow, closest);
+            if (objective != null && objective.getLocation().distanceToSqr(from) < closest) {
+                float power = ignitionTier > 0 ? TNFireRework.ignitionImpact(caster, ignitionTier) : damage;
+                objective.getEntity().hurt(server.damageSources().indirectMagic(this, caster), power);
+                discard();
+                return;
+            }
+        }
+
         if (ignitionTier > 0) {
             if (hit != null && owner instanceof ServerPlayer caster) {
-                TNFireRework.burnOnHit(caster, hit, ignitionTier);
+                TNFireRework.burnOnHit(caster, hit, ignitionTier,passive);
                 TNFireRework.impactZone(caster,hit.position(),ignitionTier);
                 discard();
                 return;
@@ -624,7 +645,7 @@ public final class TNFireBoltEntity extends Projectile {
                 boolean piercedHurt = pierced.hurt(
                         server.damageSources().indirectMagic(this, owner), damage);
                 if (piercedHurt && damage > 0.0F && owner instanceof ServerPlayer pCaster) {
-                    TNScorch.apply(pierced, pCaster, damage, heavyScorch);
+                    TNScorch.apply(pierced, pCaster, damage, heavyScorch,passive);
                 }
                 // ★ t2「爆炸射线」：命中时来一发**小范围爆炸** ✓
                 //   ⚠️ 作者 2026-10-05：「t2 中射线命中时会产生爆炸没有实现」✗
@@ -679,7 +700,7 @@ public final class TNFireBoltEntity extends Projectile {
                 // ⚠️ `damage > 0` 这道门是给**装饰小陨石**留的：它的伤害是 0，
                 //    不拦的话会"挂上焚身但每秒掉 0 血"—— 看着就是白白多了个图标 ✗
                 if (hurt && damage > 0.0F && owner instanceof ServerPlayer caster) {
-                    TNScorch.apply(hit, caster, damage, heavyScorch);
+                    TNScorch.apply(hit, caster, damage, heavyScorch,passive);
                 }
                 // 陨星坠：直击之后**再按目标最大生命扣一次**（作者 2026-10-05 要求 10%）。
                 // ⚠️ 一定要先把无敌帧清掉 —— 上面那次直击刚把它设成 20，
@@ -738,7 +759,7 @@ public final class TNFireBoltEntity extends Projectile {
                     // 判据就用 maxHealthPercent > 0 —— 目前"按最大生命扣血 + 范围焚身"
                     // 是陨星坠这一档独有的组合；将来真有第二个法术只要其中之一，再拆独立字段
                     if (maxHealthPercent > 0.0F && owner instanceof ServerPlayer caster) {
-                        TNScorch.apply(victim, caster, damage, true);
+                        TNScorch.apply(victim, caster, damage, true,passive);
                     }
                 }
                 server.sendParticles(ParticleTypes.EXPLOSION, impact.x, impact.y, impact.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);

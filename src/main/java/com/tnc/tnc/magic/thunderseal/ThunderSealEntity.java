@@ -19,11 +19,11 @@ public final class ThunderSealEntity extends Entity {
  protected void defineSynchedData(){entityData.define(TIER,1);entityData.define(START,0L);}
  public int tier(){return entityData.get(TIER);}public LivingEntity owner(){return caster;}public int hits(){return hits;}
  public double age(float partial){return Math.max(0,level().getGameTime()-entityData.get(START)+partial);}
- public void configure(LivingEntity owner,int tier,Vec3 at,LivingEntity target){caster=owner;marked=target;entityData.set(TIER,ThunderSealRules.tier(tier));entityData.set(START,level().getGameTime());setPos(at);
+ public void configure(LivingEntity owner,int tier,Vec3 at,LivingEntity target){caster=owner;marked=target;com.tnc.tnc.magic.ElementPassives.stamp(this,owner,com.tnc.tnc.magic.Element.LIGHTNING);entityData.set(TIER,ThunderSealRules.tier(tier));entityData.set(START,level().getGameTime());setPos(at);
   var attribute=net.minecraftforge.registries.ForgeRegistries.ATTRIBUTES.getValue(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("spell_power","lightning"));
   if(attribute!=null&&owner.getAttribute(attribute)!=null)power=(float)Math.min(4,1+Math.max(0,owner.getAttributeValue(attribute))*.25);
  }
- public Vec3 node(int slot,double age){int t=tier();double a=2*Math.PI*slot/ThunderSealRules.count(t)-Math.PI/2,r=ThunderSealRules.radius(t);
+ public Vec3 node(int slot,double age){int t=tier();double a=ThunderSealRules.angle(t,slot),r=ThunderSealRules.nodeRadius(t,slot);
   double flight=t==5?net.minecraft.util.Mth.clamp((age-ThunderSealRules.finish(t)+12)/12,0,1):0;
   return new Vec3(Math.cos(a)*r*(1-flight*.75),Math.min(1,age/16)*.1+flight*16,Math.sin(a)*r*(1-flight*.75));
  }
@@ -35,13 +35,19 @@ public final class ThunderSealEntity extends Entity {
   if(caster==null||!caster.isAlive()||caster.level()!=level()||caster.distanceToSqr(this)>160*160||age>ThunderSealRules.lifetime(t)){discard();return;}
    tickRooted();
   if(age==1)level().playSound(null,blockPosition(),SoundEvents.BEACON_ACTIVATE,SoundSource.PLAYERS,1.3F,.65F);
+  if(age==finish-11)level().playSound(null,blockPosition(),SoundEvents.TRIDENT_THUNDER,SoundSource.PLAYERS,.65F,.58F);
+  if(age==finish+5)level().playSound(null,blockPosition(),SoundEvents.GENERIC_EXPLODE,SoundSource.PLAYERS,.85F,.56F);
   if(age>=ThunderSealRules.charge(t)&&age<finish&&(age-ThunderSealRules.charge(t))%12==0)pulse(false);
+  if(t==5&&(age==finish+10||age==finish+20)){
+   pulse(false);
+   level().playSound(null,blockPosition(),SoundEvents.LIGHTNING_BOLT_IMPACT,SoundSource.PLAYERS,1.65F,age==finish+10?.92F:.62F);
+  }
   if(age==finish){pulse(true);level().playSound(null,blockPosition(),SoundEvents.LIGHTNING_BOLT_THUNDER,SoundSource.PLAYERS,t>=4?2:1.2F,.8F);}
  }
  private void pulse(boolean last){int t=tier();double radius=ThunderSealRules.radius(t)+(last?2:0);int count=0;
   var candidates=level().getEntitiesOfClass(LivingEntity.class,getBoundingBox().inflate(radius,12,radius),this::enemy);candidates.sort(java.util.Comparator.comparingDouble(e->e.distanceToSqr(this)));
   for(var e:candidates){if(e.getBoundingBox().distanceToSqr(position())>radius*radius||!level().clip(new net.minecraft.world.level.ClipContext(position().add(0,.5,0),e.getBoundingBox().getCenter(),net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,this)).getType().equals(HitResult.Type.MISS))continue;if(++count>24)break;
-   float damage=(last?(6+t*4):(1.5F+t*.65F))*power;
+   float damage=(t==5&&age(0)>ThunderSealRules.finish(t)?12F:last?(6+t*4):(1.5F+t*.65F))*power;
    // ★ 2026-11-05 第三批：4 格内一律钉住（不依赖 hurt —— 免疫伤害的怪也得站住 ✓）
    double rootR=Math.min(4.0D,radius);
    if(e.getBoundingBox().distanceToSqr(position())<=rootR*rootR){root(e,last?40:28);if(count<=3)tether(e);}

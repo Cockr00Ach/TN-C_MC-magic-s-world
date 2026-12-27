@@ -136,7 +136,7 @@ public final class TNFireHands {
     }
 
     private static void spawnHand(ServerLevel level, ServerPlayer caster, LivingEntity target, Vec3 at, int tier) {
-        boolean aerial = target != null && !target.onGround() && target.getY() > caster.getY() + 2;
+        boolean aerial = tier!=5 && target != null && !target.onGround() && target.getY() > caster.getY() + 2;
         Vec3 under = aerial ? at.add(0, target.getBbHeight() * .5 - TNFlameHandEntity.gripHeight(tier), 0)
                 : groundUnder(level, at);
         float heat = FireHeat.of(target);

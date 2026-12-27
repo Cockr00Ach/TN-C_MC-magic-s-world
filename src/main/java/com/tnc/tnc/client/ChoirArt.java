@@ -48,24 +48,6 @@ public final class ChoirArt extends RenderType {
         p.mulPose(Axis.XP.rotation((float)(action*(tier<=2?.37:-.17))));
         p.mulPose(Axis.YP.rotation((float)(action*(tier==5?.87:tier==1?.65:.12))));
         draw(p,b,(statue?"choir":"cathedral")+tier,scale,age,1,.6+.7*power,action);
-        if(power>.02&&!statue){
-            var m=LithicDraw.surface(p,b,tier,age,min(1,power));
-            for(int i=0;i<5;i++){
-                double a=i*1.256+age*.12;
-                Vec3 base=new Vec3(0,14*scale,5*scale);
-                if(tier==3||tier==4){
-                    Vec3 orb=base.add(LithicMesh.pol(a,scale*(6-3*power),scale*(tier==4?4:9)));
-                    Hollow.cord(m,base,base.add(LithicMesh.pol(a,scale*8,0)),orb,orb.add(0,scale*4,0),.31*scale,0,0xffe697,8);
-                }else if(tier==2){
-                    Vec3 rim=new Vec3(cos(a),sin(a),0).scale(scale*6).add(base);
-                    m.chip(rim,.5*scale,scale,scale,a,0xffda67);
-                }else{
-                    double r=scale*(tier==5?19:12);
-                    Vec3 mid=base.add(0,(i-2)*scale*.52,0);
-                    Hollow.cord(m,mid.add(-r,0,0),mid.add(-r,r*.3,r),mid.add(r,0,r),mid.add(r,-r*.24,0),scale*.36,0,0xffedb2,9);
-                }
-            }
-        }
         if(statue||tier==5){
             p.translate(0,18*scale,-10*scale);
             p.mulPose(Axis.XP.rotationDegrees(90));

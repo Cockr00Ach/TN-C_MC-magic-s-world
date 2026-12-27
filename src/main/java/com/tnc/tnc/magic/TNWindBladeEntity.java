@@ -164,6 +164,7 @@ public class TNWindBladeEntity extends Entity {
             return null;
         }
         Vec3 unit = dir.normalize();
+        ElementPassives.stamp(blade,owner,Element.WIND);
         blade.ownerId = owner == null ? null : owner.getUUID();
         blade.setPos(pos.x, pos.y, pos.z);
         blade.setDeltaMovement(unit.scale(speed));

@@ -81,6 +81,7 @@ public class TNDarkDrainEntity extends Entity implements SpellSpawnedEntity {
     }
     public void configureSiphon(LivingEntity caster,LivingEntity victim,int tier,double range) {
         this.siphonRange=range;
+        ElementPassives.stamp(this,caster,Element.DARK);
         this.casterId=caster.getId();this.victimId=victim.getId();this.tier=Math.max(1,Math.min(5,tier));
         entityData.set(VICTIM,victimId);entityData.set(CASTER,casterId);entityData.set(TIER,this.tier);
         setPos(victim.position());
@@ -459,7 +460,8 @@ public class TNDarkDrainEntity extends Entity implements SpellSpawnedEntity {
         // 抽血是"魔法伤害"（能穿过护甲，符合"从体内抽走"的手感）✓。
         // 先把对方的受伤窗口清零，保证这一下一定生效 ✓（和燃血那条修法同一个道理）。
         victim.invulnerableTime = 0;
-        victim.hurt(victim.damageSources().magic(), dealt);
+        var owner=resolve(casterId);
+        victim.hurt(owner==null?victim.damageSources().magic():ElementPassives.delayed(com.tnc.tnc.dark.SoulPact.dark(owner),this), dealt);
         float actual = health - victim.getHealth();
         return Math.max(0.0F, actual);
     }

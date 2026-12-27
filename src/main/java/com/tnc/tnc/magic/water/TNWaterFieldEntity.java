@@ -76,7 +76,6 @@ public final class TNWaterFieldEntity extends Entity {
                     else at=block.getType()==HitResult.Type.MISS?player.position().add(player.getLookAngle().scale(12)):surface;
                 } else at=block.getType()==HitResult.Type.MISS?player.position():surface.add(0,.05,0);
             }
-            if(k==2 && t==2)at=com.tnc.tnc.world.yan.YanPrologue.hailCenter(player,at);
             boolean slash=k==0&&(t==2||t==3);
             if(slash) {
                 at=player.getEyePosition();
@@ -84,7 +83,7 @@ public final class TNWaterFieldEntity extends Entity {
                     if(player.getUUID().equals(old.owner)&&old.kind()==1&&old.tier()==t+1)old.discard();
                 var emitter=TNOrbEntities.WATER_FIELD.get().create(player.level());
                 if(emitter!=null) {
-                    emitter.entityData.set(SCALE,com.tnc.tnc.arcana.ArcanaBeacon.scale(player));emitter.owner=player.getUUID();emitter.setPos(at);emitter.entityData.set(TIER,t+1);
+                    emitter.entityData.set(SCALE,com.tnc.tnc.arcana.ArcanaBeacon.scale(player));Wetness.stamp(emitter,player);emitter.owner=player.getUUID();emitter.setPos(at);emitter.entityData.set(TIER,t+1);
                     emitter.entityData.set(EMITTER,true);emitter.entityData.set(YAW,player.getYRot());emitter.entityData.set(PITCH,player.getXRot());player.level().addFreshEntity(emitter);
                     emitter.emitSlash(player,0);
                 }
@@ -97,7 +96,7 @@ public final class TNWaterFieldEntity extends Entity {
             int count=directions.size();
             for(int i=0;i<count;i++) {
                 var e=TNOrbEntities.WATER_FIELD.get().create(player.level());if(e==null)continue;
-                e.entityData.set(SCALE,com.tnc.tnc.arcana.ArcanaBeacon.scale(player));e.owner=player.getUUID();e.anchor=target==null?null:target.getUUID();e.setPos(at);
+                e.entityData.set(SCALE,com.tnc.tnc.arcana.ArcanaBeacon.scale(player));Wetness.stamp(e,player);e.owner=player.getUUID();e.anchor=target==null?null:target.getUUID();e.setPos(at);
                 Vec3 direction=directions.get(i);
                 e.entityData.set(KIND,k+1);e.entityData.set(TIER,t+1);
                 e.entityData.set(YAW,(float)Math.toDegrees(Math.atan2(-direction.x,direction.z)));
@@ -136,7 +135,7 @@ public final class TNWaterFieldEntity extends Entity {
         if (!level.hasChunkAt(BlockPos.containing(at))) return false;
         var field = TNOrbEntities.WATER_FIELD.get().create(level);
         if (field==null) return false;
-        field.owner=caster.getUUID(); field.setPos(at);
+        Wetness.stamp(field,caster);field.owner=caster.getUUID(); field.setPos(at);
         field.entityData.set(BOSS_CAST,true);
         // Sword and sky seals keep their authored world layout, independent of the caster's size.
         field.entityData.set(SKY_HEIGHT,116F);
@@ -159,7 +158,7 @@ public final class TNWaterFieldEntity extends Entity {
                                          LivingEntity target,TNWaterSpellEntity beam) {
         var field=TNOrbEntities.WATER_FIELD.get().create(caster.level());
         if(field==null)return null;
-        field.owner=caster.getUUID();field.anchor=target.getUUID();field.bindingBeam=beam;
+        Wetness.stamp(field,caster);field.owner=caster.getUUID();field.anchor=target.getUUID();field.bindingBeam=beam;
         field.setPos(target.position());field.entityData.set(KIND,2);field.entityData.set(TIER,2);
         field.entityData.set(BOSS_CAST,true);
         if(!caster.level().addFreshEntity(field))return null;
@@ -246,7 +245,7 @@ public final class TNWaterFieldEntity extends Entity {
         if(index>=(playerTide()?TideRhythm.VOLLEY:WaterSpellRules.SLASH_COUNT))return;
         Vec3 direction=playerTide()?Vec3.directionFromRotation(TideRhythm.pitch(index),TideRhythm.yaw(player.getYRot(),index)):player.getLookAngle().normalize();
         var front=TNOrbEntities.WATER_FIELD.get().create(level());if(front==null)return;
-        front.entityData.set(SCALE,entityData.get(SCALE));if(entityData.get(SCALE)>1)front.getPersistentData().putFloat("BeaconScale",entityData.get(SCALE));front.owner=owner;front.setPos(player.getEyePosition().add(direction.scale(.65)));
+        front.entityData.set(SCALE,entityData.get(SCALE));if(entityData.get(SCALE)>1)front.getPersistentData().putFloat("BeaconScale",entityData.get(SCALE));Wetness.inherit(front,this);front.owner=owner;front.setPos(player.getEyePosition().add(direction.scale(.65)));
         front.entityData.set(TIER,tier());
         front.entityData.set(YAW,(float)Math.toDegrees(Math.atan2(-direction.x,direction.z)));
         front.entityData.set(PITCH,(float)-Math.toDegrees(Math.asin(direction.y)));
@@ -302,6 +301,7 @@ public final class TNWaterFieldEntity extends Entity {
                         if(move>0 && level.noCollision(enemy,enemy.getBoundingBox().expandTowards(step)))dest=dest.add(step);
                         WaterRestraints.holdAt(this,enemy,dest);
                     }else WaterRestraints.hold(this,enemy);
+                    if(tickCount%20==1 || !enemy.hasEffect(com.tnc.tnc.magic.TNEffects.WETNESS.get()))Wetness.contact(this,player,enemy);
                     enemy.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,2,4,false,false));
                 }
                 if(tier()==4&&playerPrison()){
@@ -359,6 +359,7 @@ public final class TNWaterFieldEntity extends Entity {
             level.sendParticles(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE,getX(),getY()+3,getZ(),tier()*9,r*.52,1.6,r*.52,.03);
             if(tickCount%20==0)for(var victim:level.getEntitiesOfClass(LivingEntity.class,WaterSpellRules.uprightArea(position(),r,height()),e->WaterSpellRules.enemy(player,e))){
                 if(victim.position().subtract(position()).horizontalDistance()>r)continue;
+                Wetness.contact(this,player,victim);
                 victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,36,tier()>=4?2:0,false,false));
                 if(tier()>=3){
                     level.sendParticles(net.minecraft.core.particles.ParticleTypes.ITEM_SNOWBALL,victim.getX(),victim.getY()+2,victim.getZ(),6,.4,.6,.4,.12);
@@ -392,7 +393,7 @@ public final class TNWaterFieldEntity extends Entity {
             if(!friend || !target.isAlive() || target.position().subtract(position()).horizontalDistanceSqr()>r*r
                     || !clearSight(level,position().add(0,1,0),target.getBoundingBox().getCenter()))continue;
             if(tickCount%20==0) {
-                com.tnc.tnc.titles.TitleCombat.healSpell(player,target,switch(tier()){case 1 -> 1F;case 2 -> 1.5F;case 3 -> 2F;case 4 -> 3F;default -> 4F;});
+                target.heal(switch(tier()){case 1 -> 1F;case 2 -> 1.5F;case 3 -> 2F;case 4 -> 3F;default -> 4F;});
                 // 被雨治好那一下：目标身上冒水光 ✓（每目标每 20 tick 一次 ✗，很省 ✓）
                 WaterFx.heal(level,target.position().add(0,target.getBbHeight()*.5,0));
             }
@@ -421,3 +422,4 @@ public final class TNWaterFieldEntity extends Entity {
     @Override protected void addAdditionalSaveData(CompoundTag t){}
     @Override public boolean isPickable(){return false;}
 }
+

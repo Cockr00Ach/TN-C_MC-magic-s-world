@@ -121,6 +121,19 @@ public final class FireDetonationGameTests {
         }
     }
 
+    @GameTest(template = TEMPLATE, timeoutTicks = 40, batch = "fire_detonation")
+    public static void heatedNearMissResolvesDamageAndHeat(GameTestHelper helper) {
+        var at=Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2,3,2)));
+        var caster=player(helper,at);
+        var victim=enemy(helper,at.add(.95,0,4));
+        try {
+            FireHeat.add(victim,caster,80);
+            cast(caster,"fireball");
+            helper.assertTrue(victim.getHealth()<900 && FireHeat.of(victim)<80,"heated near miss");
+            helper.succeed();
+        } finally {cleanup(caster,victim);}
+    }
+
     @GameTest(template = TEMPLATE, timeoutTicks = 85, batch = "fire_detonation")
     public static void seedExplosionSurvivesTheLastBurnTicksDamageWindow(GameTestHelper helper) {
         var at = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 3, 2)));

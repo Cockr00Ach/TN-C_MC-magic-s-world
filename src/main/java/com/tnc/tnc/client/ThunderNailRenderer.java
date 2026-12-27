@@ -35,6 +35,17 @@ public final class ThunderNailRenderer extends EntityRenderer<TNThunderNailEntit
         float health = Mth.clamp(entity.health() / TNThunderNailEntity.NAIL_HEALTH, 0.0F, 1.0F);
         float hurt = 1.0F - health;                       // 0 = 满血，1 = 快碎
         float time = (entity.tickCount + partialTick) * 0.12F;
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        var model = mc.getModelManager().getModel(new net.minecraft.client.resources.model.ModelResourceLocation(
+                ResourceLocation.fromNamespaceAndPath("tnc", "thunder_seal_pylon"), "inventory"));
+        pose.pushPose();
+        pose.scale(1.32F, 1.32F, 1.32F);
+        pose.translate(-.25, 0, -.25);
+        mc.getItemRenderer().renderModelLists(model, net.minecraft.world.item.ItemStack.EMPTY,
+                net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
+                net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, pose,
+                buffers.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS)));
+        pose.popPose();
         VertexConsumer vc = buffers.getBuffer(RenderType.lightning());
 
         pose.pushPose();
@@ -47,12 +58,6 @@ public final class ThunderNailRenderer extends EntityRenderer<TNThunderNailEntit
         // 契身：四棱锥（底宽 0.34，高 1.55）
         double base = 0.34;
         double top = 1.55;
-        double[][] square = {{-base, 0.02, -base}, {base, 0.02, -base}, {base, 0.02, base}, {-base, 0.02, base}};
-        for (int i = 0; i < 4; i++) {
-            double[] a = square[i];
-            double[] b = square[(i + 1) % 4];
-            tri(vc, m, a, b, new double[]{0.0, top, 0.0}, 1.0F, 0.72F + 0.28F * hurt, 0.22F);
-        }
         // 裂纹：血量越低越亮越多
         int cracks = 2 + (int) (hurt * 5);
         for (int i = 0; i < cracks; i++) {

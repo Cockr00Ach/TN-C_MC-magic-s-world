@@ -252,6 +252,7 @@ public final class TNLightChainMechanics {
                 //   （原来是不分档位地给 ✗）。t1~t3 的队友只吃回血 + 减伤 buff，不飞 ✓。
                 if (spell.tier() >= ALLY_FLIGHT_FROM_TIER && ally instanceof ServerPlayer mate) {
                     grantGraceFlight(mate, spell.buffSeconds());
+                    WingWard.grant(mate,spell.tier(),spell.buffSeconds());
                 }
                 healed++;
             }
@@ -596,7 +597,7 @@ public final class TNLightChainMechanics {
      * @param seconds 这一次的 buff 时长（飞行也跟着它走 ✓）
      */
     private static void grantGraceFlight(ServerPlayer player, int seconds) {
-        FLIGHT_UNTIL.put(player.getUUID(), player.serverLevel().getGameTime() + seconds * 20L);
+        FLIGHT_UNTIL.merge(player.getUUID(), player.serverLevel().getGameTime() + seconds * 20L,Math::max);
         if (TNEffects.LIGHT_WINGS.isPresent()) {
             // 光翼标记（客户端拿它画翅膀 ✓）：比 buff 多留 1 秒，避免"buff 还在、翅膀先掉"✗
             player.addEffect(new MobEffectInstance(TNEffects.LIGHT_WINGS.get(),
@@ -643,6 +644,7 @@ public final class TNLightChainMechanics {
     }
 
     public static void endGraceFlight(ServerPlayer player) {
+        WingWard.clear(player);
         if (FLIGHT_UNTIL.remove(player.getUUID()) != null) giveFlight(player, false);
     }
 

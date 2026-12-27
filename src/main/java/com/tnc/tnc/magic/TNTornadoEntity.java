@@ -194,6 +194,7 @@ public class TNTornadoEntity extends Entity {
             return null;
         }
         tornado.setTier(tier);
+        ElementPassives.stamp(tornado,owner,Element.WIND);
         tornado.ownerId = owner == null ? null : owner.getUUID();
         tornado.moveTo(pos.x, pos.y, pos.z, 0.0F, 0.0F);
         level.addFreshEntity(tornado);
@@ -354,6 +355,7 @@ public class TNTornadoEntity extends Entity {
                 // ★ 2026-11-10 作者：「发射出的风刃不要一直旋转，就顺着龙卷风的风向直射出去就行」
                 //   ⇒ 自转速率给 0（以前是 18~28°/tick，飞出去在"打转" ✗）。
                 //   朝向仍是发射时的 yaw/pitch ⇒ 刃口始终顺着风向 ✓。
+                ElementPassives.inherit(blade,this);
                 blade.setSpinRate(0.0F);
             }
         }

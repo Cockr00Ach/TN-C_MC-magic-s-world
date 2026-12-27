@@ -76,6 +76,7 @@ public class TNSolarJudgmentField extends Entity {
     /** 破坏方块还剩几层没删（>0 表示正在塌 ✓）。 */
     private int layersLeft;
 
+    private boolean passive;
     public TNSolarJudgmentField(EntityType<? extends TNSolarJudgmentField> type, Level level) {
         super(type, level);
         this.setNoGravity(true);
@@ -154,7 +155,7 @@ public class TNSolarJudgmentField extends Entity {
                 victim.invulnerableTime = 0;
                 victim.hurt(server.damageSources().indirectMagic(this, caster), this.beamDamage);
                 if (caster instanceof ServerPlayer player) {
-                    TNScorch.apply(victim, player, this.beamDamage, true);   // 焚身 II ✓
+                    TNScorch.apply(victim, player, this.beamDamage, true,passive);   // 焚身 II ✓
                 }
             }
         }
@@ -385,6 +386,7 @@ public class TNSolarJudgmentField extends Entity {
         TNSolarJudgmentField field = new TNSolarJudgmentField(TNOrbEntities.SOLAR_JUDGMENT.get(), level);
         field.setPos(at);
         field.configure(caster, radius, lifeTicks, beamDamage, explodeDamage, shake);
+        field.passive=TNScorch.eligible(caster);
         level.addFreshEntity(field);
         return field;
     }

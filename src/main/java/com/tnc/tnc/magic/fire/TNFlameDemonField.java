@@ -112,6 +112,7 @@ public class TNFlameDemonField extends Entity {
         return 1.0F + 0.5F * this.beamCharge[i] / (float) this.beamRampTicks();
     }
 
+    private boolean passive;
     public TNFlameDemonField(EntityType<? extends TNFlameDemonField> type, Level level) {
         super(type, level);
         this.setNoGravity(true);
@@ -373,7 +374,7 @@ public class TNFlameDemonField extends Entity {
         target.hurt(server.damageSources().indirectMagic(this, caster), dmg);
         // 焚身 II 级（作者定 t4~t5 都是 II 级 ✓）——只有玩家施法才算得出基数 ✓
         if (caster instanceof ServerPlayer player) {
-            TNScorch.apply(target, player, dmg, true);
+            TNScorch.apply(target, player, dmg, true,passive);
         }
     }
 
@@ -459,6 +460,7 @@ public class TNFlameDemonField extends Entity {
         TNFlameDemonField field = new TNFlameDemonField(TNOrbEntities.FLAME_DEMON_FIELD.get(), level);
         field.setPos(at);
         field.configure(caster, radius, lifeTicks, beamDamage, shake);
+        field.passive=TNScorch.eligible(caster);
         level.addFreshEntity(field);
         return field;
     }

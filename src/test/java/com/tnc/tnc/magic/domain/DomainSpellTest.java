@@ -145,18 +145,11 @@ class DomainSpellTest {
             assertEquals(element, DomainSpells.elementOf(domain.path()), "元素反查不一致 ✗");
             assertEquals(domain.path(), DomainSpells.pathOf(element), "path 反查不一致 ✗");
             assertNotNull(entry(domain.path()), "目录里没有 " + domain.path() + " ✗");
-            // 作者原话「间隔要很久」：4 秒以下就不叫"很久"了 ✓
-            assertTrue(domain.interval() >= 80,
-                    domain.path() + " 每 " + domain.interval() + " tick 就出手一次，太密 ✗");
-            assertTrue(domain.telegraph() > 0, domain.path() + " 没有落点预警 ✗");
-            assertTrue(domain.telegraph() < domain.interval(),
-                    domain.path() + " 的预警比出手间隔还长 ✗");
-            assertTrue(domain.damage() > 0.0F || DomainSpells.KIND_GRIP.equals(domain.kind()),
-                    domain.path() + " 既没有伤害也不是控制型 ✗");
+            assertFalse(domain.seal().isBlank());
+            assertTrue(domain.colour() > 0);
         }
-        // 七个领域的阵样式不该全都一样（火/水暂时共用通用阵，属于已知待办）✓
-        long styles = DomainSpells.domains().stream().map(DomainSpells.Domain::style).distinct().count();
-        assertTrue(styles >= 5, "领域的地面预警长得都一模一样，玩家分不出是哪一系 ✗");
+        assertEquals(7, DomainSpells.domains().stream().map(DomainSpells.Domain::seal).distinct().count());
+        assertEquals(7, DomainSpells.domains().stream().map(DomainSpells.Domain::colour).distinct().count());
     }
 
     @Test
@@ -192,54 +185,31 @@ class DomainSpellTest {
     }
 
     @Test
-    void serviceActuallyDoesWhatTheAuthorAskedFor() throws Exception {
-        String source = Files.readString(Path.of("src/main/java/com/tnc/tnc/magic/domain/DomainService.java"));
-        String table = Files.readString(Path.of("src/main/java/com/tnc/tnc/magic/domain/DomainSpells.java"));
-        // 雷：落点预警 + 真雷 + 只打「玩家和队友正在打的目标」
-        assertTrue(table.contains("11, 14.0F"), "雷霆领域的预警样式/伤害不在数值表里 ✗");
-        assertTrue(table.contains("13, 0.0F"), "暗黑领域的预警样式/伤害不在数值表里 ✗");
-        assertTrue(source.contains("setVisualOnly(true)"), "雷的视觉没有走 visualOnly（会双重结算伤害）✗");
-        assertTrue(source.contains("TARGET_MEMORY"), "没有「刚被打过」的时间窗 ⇒ 会乱劈 ✗");
-        assertTrue(source.contains("isAlliedTo"), "没有排除友军 ⇒ 会把队友也劈了 ✗");
-        assertTrue(source.contains("sceneryBolt"),
-                "没人在打的时候天上就彻底安静了 ✗（作者：周围会时不时遭雷劈）");
-        // 暗：黑雾 + 手 + 一直控制
-        assertTrue(source.contains("ParticleTypes.SQUID_INK"), "暗领域脚下没有黑雾 ✗");
-        assertTrue(source.contains("launchFrom("), "暗领域没有从脚下伸出手 ✗");
-        assertTrue(source.contains("MOVEMENT_SLOWDOWN"), "暗领域抓住了却没控制 ✗");
-        // 战士附伤
-        assertTrue(source.contains("MELEE_BONUS"), "战士攻击没有附带元素伤害 ✗");
-        assertTrue(source.contains("indirectMagic"), "附伤没有走法术伤害 ✗");
-        // 状态必须挂在效果上（自动同步 + 自动到期）
-        String effects = Files.readString(Path.of("src/main/java/com/tnc/tnc/magic/TNEffects.java"));
-        assertTrue(effects.contains("DOMAIN_LIGHTNING") && effects.contains("DOMAIN_DARK"),
-                "领域状态没有走状态效果 ✗ —— 那样客户端看不到，刀光也不会变色");
+    void effectIsACylinderNotAnInflatedSearchBox() {
+        double radius = DomainSpells.RADIUS;
+        assertTrue(DomainSpells.contains(radius, DomainSpells.HEIGHT, 0));
+        assertTrue(DomainSpells.contains(-3, -1, 4));
+        assertFalse(DomainSpells.contains(radius, 0, radius));
+        assertFalse(DomainSpells.contains(0, DomainSpells.HEIGHT + .01, 0));
+        assertFalse(DomainSpells.contains(0, 0, -radius - .01));
+        assertTrue(DomainSpells.REFRESH < DomainSpells.BUFF_TICKS);
+        assertTrue(DomainSpells.BUFF_TICKS < 20);
     }
 
     @Test
-    void domainsHaveAnAreaNotJustSinglePointHits() throws Exception {
-        String source = Files.readString(Path.of("src/main/java/com/tnc/tnc/magic/domain/DomainService.java"));
-        // 作者 2026-11-08：「领域我希望来点范围的那种效果」
-        assertTrue(source.contains("AURA_RADIUS"), "领域没有常驻光环半径 ✗ —— 站在领域里跟站外面一样");
-        assertTrue(source.contains("aura(player, domain)"), "光环根本没被每 tick 调用 ✗");
-        assertTrue(source.contains("AURA_INTERVAL"), "光环没有固定节拍 ✗");
-        assertTrue(source.contains("AURA_DAMAGE"), "光环不掉血 ⇒ 还是「点名」不是「范围」✗");
-        assertTrue(source.contains("MAX_TARGETS"), "一次只点一个落点 ⇒ 打起来不够「一片」✗");
-        assertTrue(source.contains("TARGET_SPACING"), "多个落点会叠成一个圈 ✗");
-        // 数值上：光环必须比单次打击更大，单次打击本身也得是"一片"而不是一个点 ✓
-        assertTrue(DomainSpells.AURA_RADIUS >= 6.0D, "光环半径太小，罩不住人 ✗");
-        assertTrue(DomainSpells.AURA_DAMAGE > 0.0F, "光环伤害必须为正 ✗");
-        assertTrue(DomainSpells.AURA_INTERVAL >= 10, "光环跳得太快会变成挂机神器 ✗");
-        assertTrue(DomainSpells.MAX_TARGETS >= 2, "至少要点两个落点才算范围 ✗");
-        assertTrue(DomainSpells.TARGET_SPACING > 0.0D, "落点间距必须为正 ✗");
-        assertTrue(source.contains("invulnerableTime = 0"),
-                "领域伤害没清无敌帧 ⇒ 每秒 1 点的光环会把玩家的一刀吞掉 ✗");
-        for (DomainSpells.Domain domain : DomainSpells.domains()) {
-            assertTrue(domain.radius() >= 3.0D,
-                    domain.path() + " 的单次范围只有 " + domain.radius() + " 格，太小 ✗");
-            assertTrue(domain.radius() < DomainSpells.AURA_RADIUS,
-                    domain.path() + " 的单次范围比光环还大，光环就没意义了 ✗");
-        }
+    void shieldGrowsWithTeammatesButNeverReplacesAStrongerShield() {
+        assertEquals(8, DomainSpells.shieldLimit(0));
+        assertEquals(16, DomainSpells.shieldLimit(2));
+        assertEquals(24, DomainSpells.shieldLimit(15));
+        assertEquals(32, DomainSpells.renewShield(32, 1));
+        assertEquals(12, DomainSpells.renewShield(11.5f, 1));
+        assertTrue(DomainSpells.renewShield(0, 2) > DomainSpells.renewShield(0, 0));
+    }
+
+    @Test
+    void fireBrandsReachIgnitionWithinThreeSecondsAndStormIsIntermittent() {
+        assertTrue(60 / DomainSpells.FIRE_INTERVAL * DomainSpells.HEAT >= com.tnc.tnc.magic.fire.FireHeat.IGNITE_AT);
+        assertEquals(40, DomainSpells.CHARGE_INTERVAL);
     }
 
     /**

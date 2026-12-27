@@ -60,6 +60,84 @@ public class TNDarkSummonEntity extends Monster implements GeoEntity {
             SynchedEntityData.defineId(TNDarkSummonEntity.class, EntityDataSerializers.INT);
 
     private static final double HOVER_DISTANCE = 2.2D;
+    private static final EntityDataAccessor<String> SOUL=SynchedEntityData.defineId(TNDarkSummonEntity.class,EntityDataSerializers.STRING);
+    private int soulAttack;
+    public EntityType<?> soul(){
+        String key=entityData.get(SOUL);
+        return key.isEmpty()?null:net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation.parse(key));
+    }
+    public void soul(String id){
+        entityData.set(SOUL,id);
+        setNoAi(true);
+        refreshDimensions();
+    }
+    private net.minecraft.world.level.pathfinder.Path soulRoute;
+    private int nextRoute;
+    private boolean soulEnemy(LivingEntity e,Player p){
+        if(e==this || e instanceof Player || e instanceof TNDarkSummonEntity
+                || e instanceof com.tnc.tnc.light.TNAngelEntity || e instanceof com.tnc.tnc.light.TNFightingAngelEntity
+                || e instanceof net.minecraft.world.entity.TamableAnimal pet && pet.isTame()
+                || !e.isAlive() || e.level()!=level() || e.isSpectator() || !e.isAttackable()
+                || e.isAlliedTo(p) || p.isAlliedTo(e) || e.distanceToSqr(p)>32*32)return false;
+        return e instanceof net.minecraft.world.entity.monster.Enemy
+            || e instanceof net.minecraft.world.entity.Mob mob && mob.getTarget()==p || e==p.getLastHurtMob();
+    }
+
+    private void soulStep(ServerLevel w,net.minecraft.server.level.ServerPlayer p) {
+        if(!SoulPact.bound(p,this)){discard();return;}
+        if(distanceToSqr(p)>40*40){
+            teleportTo(p.getX(),p.getY()+.5,p.getZ());
+            prey=null;
+            soulRoute=null;
+        }
+        if(prey!=null && !soulEnemy(prey,p)){
+            prey=null;
+            soulRoute=null;
+        }
+        if(tickCount==1 || (tickCount+getId())%8==0){
+            var nearest=w.getEntitiesOfClass(LivingEntity.class,getBoundingBox().inflate(22),
+                e->soulEnemy(e,p) && hasLineOfSight(e)).stream()
+                .min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+            if(nearest!=null && nearest!=prey){
+                prey=nearest;
+                soulRoute=null;
+            }
+        }
+        LivingEntity to=prey==null?p:prey;
+        var delta=to.position().subtract(position());
+        double range=prey==null?3+getBbWidth()*.5:1.45+(getBbWidth()+to.getBbWidth())*.5;
+        double speed=Math.min(.7,Math.max(.12,getAttributeValue(Attributes.MOVEMENT_SPEED)));
+        boolean visible=hasLineOfSight(to);
+        boolean approach=delta.lengthSqr()>range*range || !visible;
+        // NoAI prevents vanilla melee from double-hitting, but also skips vanilla travel.
+        // Move once on the server, with block collision, and use flight paths only for detours.
+        Vec3 motion=Vec3.ZERO;
+        if(approach){
+            if(tickCount>=nextRoute && (horizontalCollision || !visible)){
+                nextRoute=tickCount+15;
+                soulRoute=getNavigation().createPath(to,0);
+            }
+            if(soulRoute!=null){
+                while(!soulRoute.isDone() && distanceToSqr(soulRoute.getNextEntityPos(this))<.16)
+                    soulRoute.advance();
+                if(soulRoute.isDone())soulRoute=null;
+                else delta=soulRoute.getNextEntityPos(this).subtract(position());
+            }
+            motion=delta.normalize().scale(Math.min(speed,delta.length()));
+        }else soulRoute=null;
+        setDeltaMovement(motion);
+        if(motion.lengthSqr()>0)move(net.minecraft.world.entity.MoverType.SELF,motion);
+        if(delta.horizontalDistanceSqr()>.01) {
+            setYRot((float)Math.toDegrees(Math.atan2(-delta.x,delta.z)));
+            yBodyRot=yHeadRot=getYRot();
+        }
+        if(prey!=null && !approach && tickCount>=soulAttack){
+            soulAttack=tickCount+Math.max(8,(int)(20/Math.max(.5,getAttributeValue(Attributes.ATTACK_SPEED))));
+            swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            float attack=(float)getAttributeValue(Attributes.ATTACK_DAMAGE);
+            prey.hurt(damageSources().mobAttack(this),attack>0?attack:1.6f);
+        }
+    }
     private static final double HOVER_HEIGHT = 1.4D;
     private static final double TELEPORT_DISTANCE = 20.0D;
 
@@ -149,6 +227,7 @@ public class TNDarkSummonEntity extends Monster implements GeoEntity {
         return Monster.createMonsterAttributes()
                 .add(Attributes.MAX_HEALTH, hp)
                 .add(Attributes.ATTACK_DAMAGE, dmg)
+                .add(Attributes.ATTACK_SPEED,1)
                 .add(Attributes.MOVEMENT_SPEED, 0.30D)
                 .add(Attributes.FLYING_SPEED, 0.6D)
                 .add(Attributes.FOLLOW_RANGE, 32.0D)
@@ -201,6 +280,7 @@ public class TNDarkSummonEntity extends Monster implements GeoEntity {
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(DATA_SCALE, 100);
+        this.entityData.define(SOUL,"");
     }
 
     public double scale() {
@@ -213,12 +293,14 @@ public class TNDarkSummonEntity extends Monster implements GeoEntity {
 
     @Override
     public net.minecraft.world.entity.EntityDimensions getDimensions(net.minecraft.world.entity.Pose pose){
+        var original=soul();
+        if(original!=null)return original.getDimensions();
         return getType().getDimensions().scale((float)scale());
     }
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key){
         super.onSyncedDataUpdated(key);
-        if(DATA_SCALE.equals(key))refreshDimensions();
+        if(DATA_SCALE.equals(key)||SOUL.equals(key))refreshDimensions();
     }
 
     @Override
@@ -283,6 +365,7 @@ public class TNDarkSummonEntity extends Monster implements GeoEntity {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        if(soul()!=null)tag.putString("SoulModel",entityData.get(SOUL));
         if (this.ownerId != null) {
             tag.putUUID("Owner", this.ownerId);
         }
@@ -293,6 +376,7 @@ public class TNDarkSummonEntity extends Monster implements GeoEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        if(tag.contains("SoulModel"))soul(tag.getString("SoulModel"));
         if (tag.hasUUID("Owner")) {
             this.ownerId = tag.getUUID("Owner");
         }
@@ -346,6 +430,16 @@ public class TNDarkSummonEntity extends Monster implements GeoEntity {
         Entity ownerEntity = level.getEntity(this.ownerId);
         if (!(ownerEntity instanceof LivingEntity owner) || !owner.isAlive() || owner.level() != this.level()) {
             this.discard();
+            return;
+        }
+        if(getPersistentData().getBoolean("TncPactCompanion")
+                && (!(owner instanceof net.minecraft.server.level.ServerPlayer summoner)
+                || !SoulPact.companionBound(summoner,this))){
+            discard();
+            return;
+        }
+        if(soul()!=null && owner instanceof net.minecraft.server.level.ServerPlayer master){
+            soulStep(level,master);
             return;
         }
         if(owner instanceof Player){

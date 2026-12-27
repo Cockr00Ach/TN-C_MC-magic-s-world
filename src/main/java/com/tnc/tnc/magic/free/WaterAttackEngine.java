@@ -54,6 +54,7 @@ final class WaterAttackEngine {
     private WaterAttackEngine() {}
 
     private static final class Attack {
+        final boolean wet;
         final long id = ++nextAttack;
         final long started;
         final ServerPlayer owner;
@@ -72,6 +73,7 @@ final class WaterAttackEngine {
 
         Attack(ServerPlayer owner, Intent intent, Vec3 eye, Vec3 aim) {
             this.owner = owner;
+            this.wet=com.tnc.tnc.magic.ElementPassives.owns(owner,com.tnc.tnc.magic.Element.WATER);
             this.level = owner.serverLevel();
             this.started = level.getGameTime();
             this.blocks = new LoadedBlocks(level);
@@ -242,7 +244,7 @@ final class WaterAttackEngine {
     }
 
     private static boolean hurt(Attack attack, LivingEntity target) {
-        return target.hurt(attack.level.damageSources().indirectMagic(attack.owner, attack.owner), (float) attack.intent.damage());
+        return target.hurt(new com.tnc.tnc.magic.water.Wetness.Hit(attack.level.damageSources().indirectMagic(attack.owner, attack.owner),attack.wet), (float) attack.intent.damage());
     }
 
     private static void strike(Attack attack, LivingEntity target, Vec3 at) {
@@ -439,7 +441,7 @@ final class WaterAttackEngine {
         for(var target:nearby(attack,residue.at(),new AABB(residue.at(),residue.at()).inflate(radius))){
             var center=target.getBoundingBox().getCenter();
             if(center.distanceToSqr(residue.at())>radius*radius||!visible(attack,residue.at(),center))continue;
-            target.hurt(attack.level.damageSources().indirectMagic(attack.owner,attack.owner),attack.intent.damage()*.3f);
+            target.hurt(new com.tnc.tnc.magic.water.Wetness.Hit(attack.level.damageSources().indirectMagic(attack.owner,attack.owner),attack.wet),attack.intent.damage()*.3f);
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,30,0,false,true),attack.owner);
             if(++hits>=AREA_LIMIT)break;
         }

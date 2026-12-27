@@ -85,8 +85,6 @@ public class MagicStoneScreen extends Screen {
     private int listX() { return Math.min(LIST_X, (int)(panelWidth()*.35)); }
     private java.util.List<SpellCatalog.Chain> displayChains(){
         var list=new java.util.ArrayList<>(SpellCatalog.chainsOf(shownElement));
-        if(shownElement==Element.EARTH&&!list.contains(SpellCatalog.Chain.EARTH_MOVE))
-            list.add(1,SpellCatalog.Chain.EARTH_MOVE);
         return list;
     }
     private int chainsPerPage() { return Math.max(1,(panelWidth()-listX()-12)/80); }
@@ -386,7 +384,7 @@ public class MagicStoneScreen extends Screen {
         int chainIndex = 0;
         for (SpellCatalog.Chain chain : chains) {
             int colX = left + listX() + chainIndex * colW;
-            graphics.drawString(this.font, fitLabel(chain==SpellCatalog.Chain.EARTH_MOVE&&SpellCatalog.of(shownElement,chain).isEmpty()?"预留":chain.cn(), colW - 8), colX, top + LIST_Y, COLOR_TITLE, false);
+            graphics.drawString(this.font, fitLabel(chain.cn(), colW - 8), colX, top + LIST_Y, COLOR_TITLE, false);
             chainIndex++;
         }
 
@@ -499,7 +497,7 @@ public class MagicStoneScreen extends Screen {
     private static String effectSummary(SpellCatalog.Entry entry) {
         String key = "spell.tnc." + entry.id().getPath() + ".description";
         String written = Component.translatable(key).getString();
-        if (!written.equals(key)) return written;
+        if (!written.equals(key)) return written + com.tnc.tnc.magic.ElementPassives.hint(clientData(),entry.element());
         // ★ 2026-11-08 作者报「学领域就报错了」：独立/领域法术的 element 是 null
         //   （它们只出现在「独立」页、不进七元素 NBT 数组），以前这里直接 entry.element().cn()
         //   ⇒ 鼠标一划过领域法术就 NPE 崩客户端 ✗。现在按"有没有元素"分三支 ✓
@@ -513,7 +511,7 @@ public class MagicStoneScreen extends Screen {
             own = "独立魔法";
         }
         return own + " · " + entry.chain().cn() + "链 · 第 " + entry.tier() + " 级 · "
-                + entry.chain().desc();
+                + entry.chain().desc() + com.tnc.tnc.magic.ElementPassives.hint(clientData(),entry.element());
     }
 
     private static boolean isHovering(int x, int y, int w, int h, int mouseX, int mouseY) {

@@ -51,7 +51,7 @@ public final class TNDarkAimMechanics {
     private static final String SACRIFICE_GROUP = "dark_sacrifice";
 
     /** 准星射线长度（和雷击的 STRIKE_RANGE 一个量级 ✓）。 */
-    private static final double AIM_RANGE = 32.0D;
+    private static final double AIM_RANGE = 48.0D;
 
     /** 还在瞄准时，高亮每 tick 续这么久 ⇒ 一直瞄就一直亮，松手约半秒后灭 ✓。 */
     private static final int HIGHLIGHT_TICKS = 10;

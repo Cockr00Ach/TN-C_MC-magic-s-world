@@ -35,7 +35,7 @@ public final class WindVolleyEntity extends Entity {
     private void aimAt(Vec3 at){var delta=at.subtract(position());entityData.set(TX,(float)delta.x);entityData.set(TY,(float)delta.y);entityData.set(TZ,(float)delta.z);}
     public void configure(LivingEntity caster,int tier,LivingEntity target){
         entityData.set(COMPACT_FORMATION, tier == 4 && caster instanceof com.tnc.tnc.world.wind.CanglanWarlordEntity);
-        owner=caster;this.target=target;entityData.set(TIER,WindChainRules.tier(tier));setPos(caster.position());entityData.set(START,level().getGameTime());
+        com.tnc.tnc.magic.ElementPassives.stamp(this,caster,com.tnc.tnc.magic.Element.WIND);owner=caster;this.target=target;entityData.set(TIER,WindChainRules.tier(tier));setPos(caster.position());entityData.set(START,level().getGameTime());
         aimAt(target==null?caster.getEyePosition().add(caster.getLookAngle().scale(40)):target.position());
         if(target!=null)entityData.set(SPAN,Math.min(48,Math.max(5,target.getBbWidth()*.7F)));
     }

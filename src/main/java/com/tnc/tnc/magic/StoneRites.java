@@ -20,7 +20,7 @@ public final class StoneRites {
         var e=event.getSource().getEntity();
         if(e instanceof net.minecraft.world.entity.monster.Monster && (nights.containsKey(e.level())||e.getPersistentData().getLong("tncStoneDaze")>e.level().getGameTime()))event.setCanceled(true);
     }
-    private record Rite(ServerLevel world,UUID owner,String key,Vec3 at,int tier,long start,int length,UUID target,Map<UUID,Vec3> anchors){}
+    private record Rite(ServerLevel world,UUID owner,String key,Vec3 at,int tier,long start,int length,UUID target,Map<UUID,Vec3> anchors,boolean passive){}
     private static final Map<ServerLevel,Long> nights=new HashMap<>();
     public static void eclipse(ServerLevel level){nights.put(level,level.getGameTime()+16);}
     private static final List<Rite> pending=new ArrayList<>();
@@ -45,7 +45,7 @@ public final class StoneRites {
         if(spell==null||p instanceof com.tnc.tnc.dungeon.mirror.MirrorSpellHand)return;
         var w=p.serverLevel();int t=spell.tier();String key=spell.id().getPath();
         switch(spell.chain()){
-            case CORE -> {if(t==2||t==4)show(w,"cloud",t,p,p.position(),t==2?100:200);}
+            case CORE -> {if(t==4)show(w,"cloud",t,p,p.position(),200);}
             case SPEED -> {if(t>=3)follow(p,t==5?"thunder":"mantle",t,t==3?300:240);}
             case LIGHT_GRACE -> {
                 for(var mirror:w.getEntitiesOfClass(com.tnc.tnc.light.TNLightMirrorEntity.class,p.getBoundingBox().inflate(32),m->m.belongsTo(p))){
@@ -57,12 +57,20 @@ public final class StoneRites {
             case FLIGHT -> {follow(p,"breeze",t,200);if(t==5)follow(p,"tempest",t,200);}
             case BURN -> {if(t==5)follow(p,"sun",t,200);}
             // Fire detonation owns its terrain seal, including casts outside StoneRites.
+            case EARTH_SOUL -> {
+                var soul=WindEarthVisualRules.find(key);
+                buff(p,TNEffects.MOUNTAIN_SOUL.get(),soul.life(),t-1);
+                p.getPersistentData().putBoolean("TncMountainPassive",ElementPassives.owns(p,Element.EARTH));
+                RockMaul.pulse(p,p.position(),soul.radius());
+                String resonance=ElementPassives.owns(p,Element.EARTH)?"  §e岩铠共鸣已就绪":"  §7学习土系 T3 并用土杖施放可共鸣";
+                p.displayClientMessage(net.minecraft.network.chat.Component.literal("§6山魂 · 护甲 +"+t+"  抗击退 +"+(12*t)+"%"+resonance),true);
+            }
             case EARTH_RING -> {
                 int duration=100+80*t;
+                RockMaul.begin(p,t,duration);
                 for(var ally:w.players()){
                     if(ally!=p&&(t<4||!p.isAlliedTo(ally)||p.distanceToSqr(ally)>32*32))continue;
                     buff(ally,MobEffects.ABSORPTION,duration,t==5?7:t-1);
-                    com.tnc.tnc.titles.TitleCombat.shield(p,ally,t==5?7:t-1);
                     buff(ally,MobEffects.DAMAGE_RESISTANCE,duration,t==5?2:t>=3?1:0);
                     if(t==5)buff(ally,TNEffects.EARTH_AEGIS.get(),duration,0);
                     follow(ally,"shield",t,duration);
@@ -90,7 +98,7 @@ public final class StoneRites {
     }
     private static void schedule(ServerPlayer p,String key,Vec3 at,int t,int length,LivingEntity target){
         pending.removeIf(r->p.getUUID().equals(r.owner)&&r.key.equals(key));
-        pending.add(new Rite(p.serverLevel(),p.getUUID(),key,at,t,p.level().getGameTime(),length,target==null?null:target.getUUID(),new HashMap<>()));
+        pending.add(new Rite(p.serverLevel(),p.getUUID(),key,at,t,p.level().getGameTime(),length,target==null?null:target.getUUID(),new HashMap<>(),ElementPassives.owns(p,key.equals("gale")||key.equals("great_gale")?Element.WIND:Element.DARK)));
     }
     private static boolean advance(Rite r){
         ServerLevel w=r.world;ServerPlayer p=w.getServer().getPlayerList().getPlayer(r.owner);
@@ -101,7 +109,7 @@ public final class StoneRites {
             if(age<r.length)return false;
             if(!(w.getEntity(r.target) instanceof LivingEntity v)||!WaterSpellRules.enemy(p,v)||boss(v)||p.distanceToSqr(v)>625||!p.hasLineOfSight(v))return true;
             double[] values=traits.stream().mapToDouble(a->v.getAttribute(a)==null?0:v.getAttributeValue(a)).toArray();
-            v.hurt(w.damageSources().indirectMagic(p,p),v.getMaxHealth()*4);
+            v.hurt(new ElementPassives.CastDamage(com.tnc.tnc.dark.SoulPact.dark(p),r.passive),v.getMaxHealth()*4);
             if(v.isAlive())return true;
             reset(p);
             for(int i=0;i<traits.size();i++){
@@ -127,10 +135,11 @@ public final class StoneRites {
                 v.getNavigation().stop();v.setDeltaMovement(Vec3.ZERO);
                 if(v.distanceToSqr(pin)>.0004)v.teleportTo(pin.x,pin.y,pin.z);
                 if(age%5==0)buff(v,MobEffects.MOVEMENT_SLOWDOWN,8,9);
-                if(age>0&&age%18==0&&boss(v))v.hurt(w.damageSources().indirectMagic(p,p),8);
+                if(age>0&&age%18==0&&boss(v))v.hurt(new ElementPassives.CastDamage(com.tnc.tnc.dark.SoulPact.dark(p),r.passive),8);
                 if(age==90&&!boss(v)){
                     w.sendParticles(ParticleTypes.SQUID_INK,v.getX(),v.getY(.6),v.getZ(),34,.34,.62,.34,.04);
-                    v.kill();
+                    v.invulnerableTime=0;
+                    v.hurt(new ElementPassives.CastDamage(com.tnc.tnc.dark.SoulPact.dark(p),r.passive),v.getMaxHealth()*8);
                     if(!v.isAlive())v.discard();
                 }
             }
@@ -141,7 +150,7 @@ public final class StoneRites {
         for(var v:w.getEntitiesOfClass(LivingEntity.class,new AABB(r.at,r.at).inflate(radius,4,radius),e->WaterSpellRules.enemy(p,e))){
             var delta=v.position().subtract(r.at);if(delta.horizontalDistance()>radius)continue;
             Vec3 dir=delta.normalize();v.push(-dir.z*.32,.05,dir.x*.32);
-            if(age%12==0)v.hurt(w.damageSources().indirectMagic(p,p),4+2*r.tier);
+            if(age%12==0)v.hurt(new com.tnc.tnc.magic.wind.WindPulse.Hit(w.damageSources().indirectMagic(p,p),true,r.passive),4+2*r.tier);
         }
         return age>=r.length;
     }

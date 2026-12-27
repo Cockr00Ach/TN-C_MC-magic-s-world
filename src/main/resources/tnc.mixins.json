@@ -4,7 +4,7 @@
   "package": "com.tnc.tnc.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
-    "TitleHorseMixin", "TitleAnvilMixin", "TitleToolMixin",
+    "RockMaulLockMixin",
     "SkySunMixin", "BronzeRepairMixin",
     "ConquestBushMixin",
     "SpellHelperManaGateMixin",
@@ -15,6 +15,10 @@
     "StatusBarBarsMixin", "SkyFlightTravelMixin", "MachDriveCompatibilityMixin"
   ],
   "client": [
+    "SoulTintMixin",
+    "StormMeteorMixin",
+    "RockMaulHandMixin",
+    "QuestJournalHudMixin",
     "SkySeasonMixin", "BronzeHandInvoker",
     "MountCameraInvoker", "MountChargeAccessor",
     "VoiceSpellHotbarMixin",

@@ -17,8 +17,10 @@ class WindEarthVisualRulesTest {
                 int kind=switch(entry.chain()) {
                     case FLIGHT -> WindEarthVisualRules.WIND_FLIGHT;
                     case GALE -> WindEarthVisualRules.WIND_GALE;
+                    case EARTH_MOVE -> WindEarthVisualRules.EARTH_MOVE;
                     case EARTH_MUD -> WindEarthVisualRules.EARTH_MUD;
                     case EARTH_RING -> WindEarthVisualRules.EARTH_RING;
+                    case EARTH_SOUL -> WindEarthVisualRules.EARTH_SOUL;
                     default -> throw new AssertionError("Unexpected chain: " + entry.chain());
                 };
                 assertEquals(kind,spec.kind());
@@ -26,7 +28,7 @@ class WindEarthVisualRulesTest {
             assertTrue(spec.radius()>0 && spec.life()>0);
             count++;
         }
-        assertEquals(25,count);assertEquals(count,WindEarthVisualRules.all().size());
+        assertEquals(35,count);assertEquals(count,WindEarthVisualRules.all().size());
         assertNull(WindEarthVisualRules.find("night_hand"));
     }
     @Test void allTierCloudsKeepTheirActualGameplayFootprintAndLifetime() {

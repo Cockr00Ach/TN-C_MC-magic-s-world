@@ -132,6 +132,7 @@ public class TNLightBeamEntity extends Entity {
      * （法术 json 的 SPAWN 动作带不了参数 ✗，所以火系那几档走 Java 派发 ✓）。
      */
     private int fireScorch;
+    private boolean firePassive;
 
     /** 火系形态：已经撞到方块几 tick 了（到 {@link #FIRE_DISSOLVE_TICKS} 就散 ✓）。 */
     private int fireBlockedTicks;
@@ -183,6 +184,7 @@ public class TNLightBeamEntity extends Entity {
         this.entityData.set(DATA_LENGTH, (int) Math.round(length * 100.0D));
         this.entityData.set(DATA_LIFE, Math.max(1, lifeTicks));
         this.entityData.set(DATA_STYLE, style);
+        firePassive=com.tnc.tnc.magic.fire.TNScorch.eligible(caster);
         this.entityData.set(DATA_CASTER, caster == null ? -1 : caster.getId());
         this.entityData.set(DATA_TARGET, target == null ? -1 : target.getId());
         this.damage = damage;
@@ -501,13 +503,13 @@ public class TNLightBeamEntity extends Entity {
             if (!this.hit.add(target.getUUID())) {
                 continue;
             }
-            target.hurt(this.level().damageSources().indirectMagic(owner, owner), this.damage);
+            target.hurt(new com.tnc.tnc.magic.wind.WindPulse.Hit(this.level().damageSources().indirectMagic(owner, owner),false,false), this.damage);
             // 火系形态：命中挂焚身 ✓（作者 2026-10-05：t1~t3 = I 级，t4~t5 = II 级 ✓）
             // ⚠️ TNScorch 只接受玩家施法者（它要按玩家火法强算基数 ✓）⇒ 非玩家就跳过 ✓
             if (this.style() == STYLE_FIRE && this.fireScorch > 0
                     && owner instanceof net.minecraft.server.level.ServerPlayer player) {
                 com.tnc.tnc.magic.fire.TNScorch.apply(target, player, this.damage,
-                        this.fireScorch >= 2);
+                        this.fireScorch >= 2,firePassive);
             }
             // t2 爆炸射线：命中时额外来一发**小范围爆炸** ✓
             // ⚠️ 作者要求"该处爆炸没有震动效果" ✗ ⇒ 只做伤害 + 粒子，**不 spawn 冲击波** ✓
@@ -523,7 +525,7 @@ public class TNLightBeamEntity extends Entity {
                     if (!com.tnc.tnc.magic.fire.FireSpellRules.hittable(owner, victim)) {
                         continue;
                     }
-                    victim.hurt(this.level().damageSources().indirectMagic(owner, owner), blast);
+                    victim.hurt(new com.tnc.tnc.magic.wind.WindPulse.Hit(this.level().damageSources().indirectMagic(owner, owner),false,false), blast);
                 }
                 server2.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION,
                         target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(),

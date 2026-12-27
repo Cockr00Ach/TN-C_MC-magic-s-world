@@ -122,7 +122,7 @@ public final class TnSpellMechanics {
     // ------------------------------------------------------------------
 
     /** 雷击（t3）的准星射线长度（格）。 */
-    private static final double STRIKE_RANGE = 32.0D;
+    private static final double STRIKE_RANGE = 48.0D;
     /** 闪电从多高的天上劈下来（视觉）✓ */
     private static final double STRIKE_HEIGHT = 12.0D;
 
@@ -277,7 +277,7 @@ public final class TnSpellMechanics {
     private static void strikeEnemy(ServerLevel level, ServerPlayer player, LivingEntity target, float damage) {
         Vec3 at = target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D);
         strikeVisual(level, at, 16, 1.5D);
-        zap(level, player, target, damage);
+        target.hurt(new ElementPassives.CastDamage(StaticCharge.source(player),player.getPersistentData().getBoolean("TncStormPassive")),damage);
         level.playSound(null, at.x, at.y, at.z,
                 net.minecraft.sounds.SoundEvents.LIGHTNING_BOLT_IMPACT,
                 net.minecraft.sounds.SoundSource.PLAYERS, 0.7F, 1.2F);
@@ -338,16 +338,14 @@ public final class TnSpellMechanics {
     }
 
     /** 雷击（t3）：在**准星落点**劈一道"超级大雷"（更大更粗 ✗ 视觉；伤害由法术 JSON 给 ✓）。 */
-    private static void bigStrike(ServerPlayer player) {
+    static void staffStrike(ServerPlayer player,java.util.List<net.minecraft.world.entity.Entity> targets,boolean spark) {
         ServerLevel level = player.serverLevel();
-        net.minecraft.world.phys.HitResult hit = player.pick(STRIKE_RANGE, 0.0F, false);
-        Vec3 at = hit.getLocation();
-        // ★ 2026-11-05：对准天空/远处放的时候，落点会**悬在半空** ⇒ 大雷挂在云里、地上什么也没有 ✗。
-        //   按到地面上（最多往下 26 格）再劈 ✓
-        at = new Vec3(at.x, groundBelow(level, at, 26).y, at.z);
-        strikeVisual(level, at, 30, 4.8D);   // x2 again (author 2026-09-27) -> 14.4x bolt
-        // ★ 2026-11-05 作者："t1 和 t3 怎么没特效一样" —— 补上"雷从手上出去"的那一截 ✓
-        castArc(player, at.add(0.0D, 0.6D, 0.0D), 0.30F, 12, false, 4);
+        Vec3 at=player.pick(spark?8:16,1,false).getLocation();
+        if(targets!=null)for(var target:targets) {
+            if(target instanceof LivingEntity && target!=player) {at=target.getBoundingBox().getCenter();break;}
+        }
+        castArc(player,at,spark?.10f:.24f,spark?8:12,true,spark?0:2);
+        if(spark)return;
         level.playSound(null, at.x, at.y, at.z,
                 net.minecraft.sounds.SoundEvents.LIGHTNING_BOLT_THUNDER,
                 net.minecraft.sounds.SoundSource.PLAYERS, 1.2F, 1.0F);
@@ -383,6 +381,7 @@ public final class TnSpellMechanics {
                         level.random.nextGaussian() * spread * 0.6D,
                         level.random.nextGaussian() * spread);
             }
+            arc.staffOwner(player.getId());
             arc.configure(from, end, theme, life + (i > 0 ? 1 : 0),
                     width * (i == 0 ? 1.0F : 0.55F), impact && i == 0);
             level.addFreshEntity(arc);
@@ -413,7 +412,8 @@ public final class TnSpellMechanics {
             for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
                     player.getBoundingBox().inflate(FIELD_RADIUS))) {
                 if (isEnemy(player, target) && target.distanceTo(player) <= FIELD_RADIUS) {
-                    strikeEnemy(level, player, target, FIELD_DAMAGE);
+                    castArc(player,target.getBoundingBox().getCenter(),.13f,8,true,0);
+                    target.hurt(new ElementPassives.CastDamage(StaticCharge.source(player),player.getPersistentData().getBoolean("TncFieldPassive")),FIELD_DAMAGE);
                 }
             }
         }
@@ -503,6 +503,7 @@ public final class TnSpellMechanics {
             ball.asBall();
             ball.setFallSpeed(DIVINE_BALL_FALL);
             ball.configure(DIVINE_BALL_SCALE*beacon, DIVINE_BALL_LIFE, anchor.y + ballRadius, 12.0D);
+            ElementPassives.stamp(ball,player.getPersistentData().getBoolean("TncOrbPassive"));
             ball.setLandImpact(player, DIVINE_BALL_DAMAGE, DIVINE_BALL_BLAST*beacon);
             if(beacon>1)ball.getPersistentData().putFloat("BeaconScale",beacon);
             ball.moveTo(anchor.x, anchor.y + ballRadius, anchor.z, 0.0F, 0.0F);
@@ -701,6 +702,9 @@ public final class TnSpellMechanics {
         if (!(player instanceof com.tnc.tnc.dungeon.mirror.MirrorSpellHand) && (com.tnc.tnc.combat.DownedCombat.isDowned(player)
                 || com.tnc.tnc.dungeon.DungeonService.recovering(player) || com.tnc.tnc.dungeon.mirror.MirrorSilence.active(player))) return;
         String path = spellId.getPath();
+        var passiveEntry=SpellCatalog.byId(spellId);
+        if(passiveEntry!=null && passiveEntry.chain()==SpellCatalog.Chain.ORB)
+            player.getPersistentData().putBoolean("TncOrbPassive",ElementPassives.owns(player,Element.LIGHTNING));
 
         com.tnc.tnc.light.LightMirrorSpells.cast(player, path);
 
@@ -802,24 +806,16 @@ public final class TnSpellMechanics {
         //       —— 所以这里**就是"放出去"的那一 tick** ✓，不用再加延迟。
         // 尺寸/时长按档位递增：越高级的雷法，阵越大、留得越久 ✓（数值都在这一张表里，好调）
         //   阵的出场是**瞬时满亮度**、随后**平滑淡出**（渲染器负责，见 TNMagicCircleRenderer）✓
-        else if (path.equals("spark")) {
-            // (无魔法阵：t1 不做 -- 作者 2026-09-27：低档也铺 = "随便哪个魔法都有了" ✗)          // t1 电花
-            // ★ 2026-11-05 作者："t1 怎么没特效一样" —— t1 的 JSON 是 CURSOR 瞬间结算，
-            //   除了几颗粒子什么都没有 ✗。补一道手 → 落点的电弧 ＋ 落点小雷网 ✓
-            castArc(player, aimPoint(player).add(0.0D, 0.35D, 0.0D), 0.10F, 8, true, 2);
-        } else if (path.equals("lightning_field")) {
-            // (无魔法阵：t2 不做 ✗)         // t2 电场
-            // 雷场：开一个 100 tick 的窗口，第 20 / 60 tick 各劈一轮 ⇒ 场内敌人各挨两下 ✓
+        else if (path.equals("lightning_field")) {
+            player.getPersistentData().putBoolean("TncFieldPassive",ElementPassives.owns(player,Element.LIGHTNING));
             FIELD_UNTIL.put(player.getUUID(), player.level().getGameTime() + FIELD_WINDOW);
             // ★ 2026-11-05：电场也要"围着自己"的雷笼（作者："丰富…自身周围的特效"✓）
             
-        } else if (path.equals("lightning_strike")) {
-            // (无魔法阵：t3 不做 ✗)         // t3 雷击
-            bigStrike(player);                            // 准星落点劈一道"超级大雷" ✓
         } else if (path.equals("lightning_storm")) {
             spawnMagicCircle(player, 10.5D, 170);        // t4 雷暴
             circleOwn = true;
             // 雷暴：窗口 200 tick，期间每 15 tick 劈一轮，一直劈到结束 ✓
+            player.getPersistentData().putBoolean("TncStormPassive",ElementPassives.owns(player,Element.LIGHTNING));
             STORM_UNTIL.put(player.getUUID(), player.level().getGameTime() + STORM_WINDOW);
             STORM_BOOST.put(player.getUUID(),com.tnc.tnc.arcana.ArcanaBeacon.scale(player));
             // ★ 2026-11-05：雷暴 = 一圈持续"炸"的雷笼（比电场大、会脉冲 ✓）
@@ -1314,6 +1310,8 @@ public final class TnSpellMechanics {
         List<TNThunderOrbEntity> near = level.getEntitiesOfClass(TNThunderOrbEntity.class,
                 player.getBoundingBox().inflate(12.0D));
         int tier=TNThunderOrbEntity.grade(player);
+        for(var existing:near)if(player.getUUID().equals(existing.ownerId()))
+            ElementPassives.stamp(existing,player.getPersistentData().getBoolean("TncOrbPassive"));
         boolean[] taken = new boolean[TNThunderOrbEntity.orbitCount(tier)];
         for (TNThunderOrbEntity orb : near) {
             if (!player.getUUID().equals(orb.ownerId())) {
@@ -1335,6 +1333,7 @@ public final class TnSpellMechanics {
                 continue;
             }
             orb.bind(player.getUUID(), slot);
+            ElementPassives.stamp(orb,player.getPersistentData().getBoolean("TncOrbPassive"));
             orb.setPos(player.getX(), player.getY() + TNThunderOrbEntity.HEIGHT, player.getZ());
             level.addFreshEntity(orb);
         }

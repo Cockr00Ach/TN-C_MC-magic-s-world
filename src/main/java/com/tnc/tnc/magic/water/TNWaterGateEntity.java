@@ -117,6 +117,7 @@ public final class TNWaterGateEntity extends Entity {
         if (gate == null) {
             return null;
         }
+        Wetness.stamp(gate,player);
         gate.owner = player.getUUID();
         gate.entityData.set(TIER, Math.max(1, Math.min(5,tier)));
         gate.entityData.set(PHASE, IDLE);
@@ -265,7 +266,7 @@ public final class TNWaterGateEntity extends Entity {
         for (int i = 0; i < count; i++) {
             // ★ 用**实体自己的位置**（= 开阵那一刻的锚点 ✓）而不是玩家现在的脚下 ✗
             Vec3 from = WaterGateRules.portalPos(position(), tier(), i, count, awayYaw());
-            TNWaterLanceEntity.fire(level, ownerEntity, tier(), false, from, aim);
+            Wetness.inherit(TNWaterLanceEntity.fire(level, ownerEntity, tier(), false, from, aim),this);
             WaterFx.muzzle(level, from, WaterGateRules.facing(from, aim), tier());
         }
     }
@@ -274,7 +275,7 @@ public final class TNWaterGateEntity extends Entity {
     private void fireGiant(ServerLevel level, LivingEntity ownerEntity) {
         Vec3 from = WaterGateRules.convergePos(position(), awayYaw());
         Vec3 aim = aimPoint(level, ownerEntity);
-        TNWaterLanceEntity.fire(level, ownerEntity, tier(), true, from, aim);
+        Wetness.inherit(TNWaterLanceEntity.fire(level, ownerEntity, tier(), true, from, aim),this);
         WaterFx.aperture(level, from, WaterGateRules.facing(from, aim), WaterGateRules.giantRadius(tier()));
         level.playSound(null, ownerEntity.blockPosition(), SoundEvents.CONDUIT_ACTIVATE,
                 SoundSource.PLAYERS, 1.4F, 0.5F);

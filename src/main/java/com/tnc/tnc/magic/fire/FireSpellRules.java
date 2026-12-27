@@ -168,8 +168,8 @@ public final class FireSpellRules {
      * 的循环里，将来真要加同档选项时可以直接用。）
      */
     private static final Map<String, Bolt> BOLTS = Map.of(
-            "fireball",       new Bolt(1.0F, 40.0F, 0.35F, 1, false, false, 0.0D, 0.0F),  // t1 冒险者
-            "great_fireball", new Bolt(2.4F, 40.0F, 0.62F, 1, false, false, 0.0D, 0.0F),  // t2 精英
+            "fireball",       new Bolt(1.0F, 52.0F, 0.35F, 1, false, false, 0.0D, 0.0F),  // t1 冒险者
+            "great_fireball", new Bolt(2.4F, 52.0F, 0.62F, 1, false, false, 0.0D, 0.0F),  // t2 精英
             "lava_fireball",  new Bolt(3.2F, 44.0F, 0.70F, 1, false, true,  0.0D, 0.0F)   // t3 王：落点留熔岩地（作者要求体积增大）
     );
 

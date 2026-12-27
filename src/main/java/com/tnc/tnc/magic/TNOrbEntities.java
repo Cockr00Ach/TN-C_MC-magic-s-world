@@ -90,16 +90,16 @@ public final class TNOrbEntities {
     /** 风将交互玩法：五个虚影里只有一个是真身（2026-11-15）。 */
     public static final RegistryObject<EntityType<com.tnc.tnc.boss.wind.WindShadowTrial.Shadow>> WIND_SHADOW =
             ENTITY_TYPES.register("wind_shadow", () -> EntityType.Builder.of(com.tnc.tnc.boss.wind.WindShadowTrial.Shadow::new, MobCategory.MISC)
-                    .sized(0.9F, 1.9F).clientTrackingRange(10).updateInterval(2).build("tnc:wind_shadow"));
+                    .sized(1.35F, 2.25F).clientTrackingRange(10).updateInterval(2).build("tnc:wind_shadow"));
 
     /** 土系 Boss 交互玩法：场地中心那根有血量的土柱（2026-11-15）。 */
     public static final RegistryObject<EntityType<com.tnc.tnc.boss.earth.TNEarthPillarEntity>> EARTH_PILLAR =
             ENTITY_TYPES.register("earth_pillar", () -> EntityType.Builder.of(com.tnc.tnc.boss.earth.TNEarthPillarEntity::new, MobCategory.MISC)
-                    .sized(2.4F, 4.0F).clientTrackingRange(10).updateInterval(2).build("tnc:earth_pillar"));
+                    .sized(2.8F, 4.2F).clientTrackingRange(10).updateInterval(2).build("tnc:earth_pillar"));
 
     public static final RegistryObject<EntityType<com.tnc.tnc.boss.TNThunderNailEntity>> THUNDER_NAIL =
             ENTITY_TYPES.register("thunder_nail", () -> EntityType.Builder.of(com.tnc.tnc.boss.TNThunderNailEntity::new, MobCategory.MISC)
-                    .sized(0.6F, 1.9F).clientTrackingRange(10).updateInterval(2).build("tnc:thunder_nail"));
+                    .sized(1.45F, 2.6F).clientTrackingRange(10).updateInterval(2).build("tnc:thunder_nail"));
 
     public static final RegistryObject<EntityType<com.tnc.tnc.magic.fire.TNFlameHandEntity>> FLAME_HAND =
             ENTITY_TYPES.register("flame_hand", () -> EntityType.Builder.of(com.tnc.tnc.magic.fire.TNFlameHandEntity::new, MobCategory.MISC)

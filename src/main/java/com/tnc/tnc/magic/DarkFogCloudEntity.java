@@ -510,6 +510,11 @@ public class DarkFogCloudEntity extends SpellCloud {
         return isOwnedBy((Entity) caster);
     }
 
+    @Override public void onAddedToWorld(){
+        super.onAddedToWorld();
+        if(!level().isClientSide && !getPersistentData().contains("TncCastPassive"))
+            ElementPassives.stamp(this,resolveOwner(),Element.DARK);
+    }
     private LivingEntity resolveOwner() {
         Entity owner = this.m_19749_();
         return owner instanceof LivingEntity living ? living : null;

@@ -3,7 +3,7 @@
   "group": "earth_shot",
   "range": 36.0,
   "learn": {
-    "tier": 2
+    "tier": 4
   },
   "cast": {
     "duration": 0.9,

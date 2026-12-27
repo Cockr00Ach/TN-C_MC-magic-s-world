@@ -144,7 +144,7 @@ public final class FireHandSafetyGameTests {
     }
 
     @GameTest(template=ARENA, timeoutTicks=40, batch="fire_hand_tiers")
-    public static void giantHandPullsHostilesAndBurstsAtFortyHeatAfterFirstCrush(GameTestHelper h) {
+    public static void giantEmergesLiftsRoastsAndDetonates(GameTestHelper h) {
         Vec3 at = arena(h);
         ServerPlayer player = caster(h, at.add(0, 0, -6));
         player.setNoGravity(true);
@@ -155,17 +155,23 @@ public final class FireHandSafetyGameTests {
             h.assertTrue(player.hasLineOfSight(pulled), "The pulled enemy is visible in the arena");
             h.assertTrue(hand.gripHeight() > 5 && com.tnc.tnc.client.FireHandPose.scale(5) >= 4,
                     "The giant hand's model and grip height both increase");
-            tickAt(hand, 20);
+            tickAt(hand, 45);
             h.assertTrue(pulled.getDeltaMovement().x < 0, "T5 pulls nearby hostile enemies toward its palm: "
                     + pulled.getDeltaMovement() + ", hand at " + hand.position() + ", victim at " + pulled.position());
             FireHeat.add(held, player, 12);
             held.invulnerableTime = 20;
-            tickAt(hand, 36);
-            h.assertTrue(held.getHealth() < 1000, "Crush damage lands even while burn damage's immunity window is active");
-            h.assertTrue(FireHeat.of(held) >= 40 && hand.phase() >= 62F / TNFlameHandEntity.LIFE,
-                    "T5 begins its explosion at forty heat after the first crush");
-            h.assertTrue(!h.getLevel().getEntitiesOfClass(TNLavaFieldEntity.class, new AABB(at, at).inflate(16)).isEmpty(),
-                    "An early giant-hand burst creates its actual aftermath");
+            tickAt(hand, 52);
+            h.assertTrue(held.getHealth()==1000,"High heat must not skip emergence");
+            tickAt(hand,TitanTiming.GIANT_PULL);
+            h.assertTrue(held.getDeltaMovement().y>0,"Open palm draws enemy upwards before closure");
+            for(int tick=61;tick<=104;tick++)tickAt(hand,tick);
+            h.assertTrue(Math.abs(held.getBoundingBox().getCenter().y-at.y-TitanTiming.HEIGHT)<.1,"Palm raises the victim");
+            float initial=held.getHealth();
+            h.assertTrue(initial<1000,"First jet applies damage");
+            for(int tick=105;tick<=164;tick++)tickAt(hand,tick);
+            h.assertTrue(held.getHealth()<initial,"Sustained damage");
+            tickAt(hand,TitanTiming.GIANT_END);
+            h.assertTrue(!h.getLevel().getEntitiesOfClass(TNLavaFieldEntity.class,new AABB(at,at).inflate(16)).isEmpty(),"Aftermath");
             h.succeed();
         } finally { cleanup(h, at, hand, held, pulled, player); }
     }

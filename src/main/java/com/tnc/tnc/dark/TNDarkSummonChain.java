@@ -86,6 +86,11 @@ public final class TNDarkSummonChain {
             return;
         }
         // ① 先把超过上限的（最早召唤的）送走 ✓
+        if(caster instanceof ServerPlayer p && !(p instanceof net.minecraftforge.common.util.FakePlayer)
+                && !com.tnc.tnc.world.yan.YanPrologue.active(p)) {
+            SoulPact.cast(p,summon.tier(),summon.seconds());
+            return;
+        }
         List<TNDarkSummonEntity> mine = level.getEntitiesOfClass(TNDarkSummonEntity.class,
                 new AABB(caster.position(), caster.position()).inflate(64.0D),
                 s -> caster.getUUID().equals(s.owner()));
@@ -137,15 +142,23 @@ public final class TNDarkSummonChain {
                     + Math.PI * 2.0D * (offset + i) / Math.max(1, CAP);
             double x = caster.getX() + Math.cos(angle) * (tier==5?23:RING);
             double z = caster.getZ() + Math.sin(angle) * (tier==5?23:RING);
-            if (spawnOne(level, caster, tier, scale, seconds, x, caster.getY() + 0.9D, z)) {
+            if (spawnOne(level, caster, tier, scale, seconds, x, caster.getY() + 0.9D, z, false)!=null) {
                 spawned++;
             }
         }
         return spawned;
     }
 
-    private static boolean spawnOne(ServerLevel level, LivingEntity caster, int tier, double scale,
-                                    int seconds, double x, double y, double z) {
+    static TNDarkSummonEntity companion(ServerPlayer p,int tier,int seconds) {
+        var spec=SUMMONS[tier-1];
+        double angle=Math.toRadians(p.getYRot())+Math.PI/SoulRules.count(tier);
+        double radius=tier==5?23:RING;
+        return spawnOne(p.serverLevel(),p,tier,spec.scale(),seconds,
+            p.getX()+Math.cos(angle)*radius,p.getY()+.9,p.getZ()+Math.sin(angle)*radius,true);
+    }
+
+    private static TNDarkSummonEntity spawnOne(ServerLevel level, LivingEntity caster, int tier, double scale,
+                                    int seconds, double x, double y, double z,boolean companion) {
         var type = switch (tier) {
             case 1 -> TNOrbEntities.DARK_IMP.get();
             case 2 -> TNOrbEntities.DARK_GUARD.get();
@@ -155,14 +168,14 @@ public final class TNDarkSummonChain {
         };
         Mob mob = type.create(level);
         if (!(mob instanceof TNDarkSummonEntity entity)) {
-            return false;
+            return null;
         }
         entity.setScale(scale);
         entity.setOwner(caster.getUUID());
         entity.setLifetime(seconds * 20);
         entity.moveTo(x, y, z, caster.getYRot(), 0.0F);
-        level.addFreshEntity(entity);
-        return true;
+        if(companion)entity.getPersistentData().putBoolean("TncPactCompanion",true);
+        return level.addFreshEntity(entity)?entity:null;
     }
 
     /** 供命令/自检看的摘要 ✓。 */
@@ -170,10 +183,7 @@ public final class TNDarkSummonChain {
         StringBuilder sb = new StringBuilder("暗系召唤链：");
         for (Summon s : SUMMONS) {
             sb.append("\n  t").append(s.tier()).append(' ').append(s.name())
-                    .append(" ×").append(s.main());
-            if (s.adds() > 0) {
-                sb.append(" + t").append(s.addTier()).append(" ×").append(s.adds());
-            }
+                    .append(" · 魂库 ×").append(SoulRules.count(s.tier())).append(" + 同阶邪物 ×1");
             sb.append("  个头 ").append(s.scale()).append(' ').append(s.seconds()).append("秒");
         }
         return sb.toString();

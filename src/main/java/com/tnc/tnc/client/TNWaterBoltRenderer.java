@@ -14,6 +14,7 @@ public final class TNWaterBoltRenderer extends EntityRenderer<TNWaterBoltEntity>
     @Override public boolean shouldRender(TNWaterBoltEntity e,net.minecraft.client.renderer.culling.Frustum f,double x,double y,double z){return e.distanceToSqr(x,y,z)<128*128 && f.isVisible(e.getBoundingBox().inflate(4*e.spellScale()));}
     @Override public ResourceLocation getTextureLocation(TNWaterBoltEntity e){return ResourceLocation.fromNamespaceAndPath("minecraft","textures/block/water_still.png");}
     @Override public void render(TNWaterBoltEntity e,float yaw,float partial,PoseStack stack,MultiBufferSource buffers,int light) {
+        if (e.shouldShowName() && e.hasCustomName()) super.render(e, yaw, partial, stack, buffers, light);
         buffers=WaterTransparencyPass.route(buffers);
         stack.pushPose();
         stack.scale(e.spellScale(),e.spellScale(),e.spellScale());

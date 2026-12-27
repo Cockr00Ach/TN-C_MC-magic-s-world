@@ -38,6 +38,7 @@ public final class TNFireballChain {
         final float range;
         final float radius;
         final long ends;
+        final boolean passive;
         long next;
         int shots;
         com.tnc.tnc.magic.TNMagicCircleEntity seal;
@@ -45,6 +46,7 @@ public final class TNFireballChain {
         Rain(ServerPlayer owner, LivingEntity focus, Vec3 center, float range, float radius) {
             this.level = owner.serverLevel();
             this.owner = owner.getUUID();
+            this.passive=TNScorch.eligible(owner);
             this.focus = focus == null ? null : focus.getUUID();
             this.center = center;
             this.range = range;
@@ -148,7 +150,7 @@ public final class TNFireballChain {
                 Vec3 axis = at.subtract(source).normalize();
                 float path = Math.min(rain.range, 26);
                 if (target != null && !visible(rain.level, source, at, caster)) target = null;
-                TNFireBoltEntity.launchIgnition(caster, 5, source, axis, path, rain.radius, target);
+                TNFireBoltEntity.launchIgnition(caster, 5, source, axis, path, rain.radius, target,rain.passive);
             }
         }
         rain.shots++;

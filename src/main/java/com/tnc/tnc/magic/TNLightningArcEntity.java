@@ -34,6 +34,9 @@ import net.minecraftforge.network.NetworkHooks;
  */
 public final class TNLightningArcEntity extends Entity {
 
+    private static final EntityDataAccessor<Integer> STAFF=SynchedEntityData.defineId(TNLightningArcEntity.class,EntityDataSerializers.INT);
+    public int staffOwner(){return entityData.get(STAFF);}
+    public void staffOwner(int id){entityData.set(STAFF,id);}
     private static final EntityDataAccessor<Float> DATA_DX =
             SynchedEntityData.defineId(TNLightningArcEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_DY =
@@ -58,6 +61,7 @@ public final class TNLightningArcEntity extends Entity {
     @Override
     protected void defineSynchedData() {
         this.entityData.define(DATA_DX, 0.0F);
+        this.entityData.define(STAFF,-1);
         this.entityData.define(DATA_DY, 0.0F);
         this.entityData.define(DATA_DZ, 0.0F);
         this.entityData.define(DATA_WIDTH, 0.08F);

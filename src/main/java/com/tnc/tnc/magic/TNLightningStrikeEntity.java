@@ -658,6 +658,7 @@ public class TNLightningStrikeEntity extends Entity {
         TNShockwaveEntity wave = TNOrbEntities.SHOCKWAVE.get().create(level);
         if (wave != null) {
             wave.configure(this.landRadius, 40);            // 环半径 = 伤害半径 ✓
+            if (owner instanceof YanDarkBossEntity) wave.configurePush(false);
             wave.exemptFromPush(owner);                     // 作者 2026-09-29："爆炸不要把我击飞" ✓
             wave.moveTo(cx, cy + 0.05D, cz, 0.0F, 0.0F);
             level.addFreshEntity(wave);

@@ -117,16 +117,24 @@ public class TNFightingAngelEntity extends Monster implements GeoEntity {
         else super.handleEntityEvent(event);
     }
     public double choirMotion(float partial){
-        double t=(tickCount-gestureStart+partial)/(casting?27:17);
+        double t=(tickCount-gestureStart+partial)/(casting?19:14);
         if(t<0||t>=1)return 0;
         double amplitude=casting?-.74:tier()==5?1.37:tier()==2?1.16:-.52;
         if(tier()==4)amplitude=-.81;
-        return amplitude*Math.sin(Math.PI*t);
+        // Fast reach on contact, slower return; casters lift their wings before release.
+        double peak=casting?.32:.17;
+        double phase=t<peak?t/peak:(1-t)/(1-peak);
+        return amplitude*Math.sin(.5*Math.PI*phase);
     }
     @Override public boolean doHurtTarget(Entity victim){
         boolean hit=super.doHurtTarget(victim);
         if(hit){
             level().broadcastEntityEvent(this,(byte)84);
+            if(level() instanceof ServerLevel world){
+                this.triggerAnim("action","attack");
+                com.tnc.tnc.magic.StoneScene.show(world,"angel_cut",tier(),this,
+                    victim.getBoundingBox().getCenter(),10);
+            }
             if(tier()==2&&victim instanceof LivingEntity enemy)
                 enemy.knockback(.55,getX()-enemy.getX(),getZ()-enemy.getZ());
             if(tier()==5&&level() instanceof ServerLevel world){
@@ -134,12 +142,12 @@ public class TNFightingAngelEntity extends Monster implements GeoEntity {
                     if(other==victim||other==this||!hasLineOfSight(other)||other.position().subtract(position()).dot(getLookAngle())<=0)continue;
                     other.hurt(damageSources().mobAttack(this),(float)getAttributeValue(Attributes.ATTACK_DAMAGE)*.5f);
                 }
-                world.sendParticles(net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK,victim.getX(),victim.getY(.55),victim.getZ(),3,1,.35,1,.01);
             }
         }
         return hit;
     }
     private boolean ranged(){return tier()==3||tier()==4;}
+    private int aimedAt=-1, releaseTick=-1;
     private void channel(ServerLevel level,LivingEntity enemy){
         double distance=distanceTo(enemy);
         double angle=formation*2.39996+tickCount*.012;
@@ -151,16 +159,20 @@ public class TNFightingAngelEntity extends Monster implements GeoEntity {
         }
         getNavigation().stop();
         getMoveControl().setWantedPosition(enemy.getX()+radius*Math.cos(angle),enemy.getY()+2.5+formation%3,enemy.getZ()+radius*Math.sin(angle),1.0);
-        if((tickCount+formation*7)%(tier()==3?38:49)!=0||!enemy.isAlive()||!isValidLightTarget(enemy))return;
+        int period=tier()==3?38:49;
+        int remaining=Math.floorMod(-tickCount-formation*7,period);
+        if(remaining>10||!enemy.isAlive()||!isValidLightTarget(enemy))return;
         Vec3 to=enemy.getBoundingBox().getCenter();
-        Vec3 from=tier()==3?getEyePosition():to.add(0,4,0);
-        level.broadcastEntityEvent(this,(byte)85);
-        for(int i=0;i<=12;i++){
-            Vec3 p=from.lerp(to,i/12.);
-            level.sendParticles(tier()==3?net.minecraft.core.particles.ParticleTypes.WITCH:net.minecraft.core.particles.ParticleTypes.FLAME,
-                p.x,p.y,p.z,1,.045,.045,.045,0);
+        // Start the visual earlier without delaying the original damage tick.
+        if(aimedAt!=enemy.getId()||releaseTick!=tickCount+remaining){
+            aimedAt=enemy.getId();
+            releaseTick=tickCount+remaining;
+            level.broadcastEntityEvent(this,(byte)85);
+            com.tnc.tnc.magic.StoneScene.show(level,"angel_draw",aimedAt,this,to,Math.max(1,remaining));
         }
-        enemy.hurt(damageSources().indirectMagic(this,this),(float)getAttributeValue(Attributes.ATTACK_DAMAGE));
+        if(remaining!=0)return;
+        if(enemy.hurt(damageSources().indirectMagic(this,this),(float)getAttributeValue(Attributes.ATTACK_DAMAGE)))
+            com.tnc.tnc.magic.StoneScene.show(level,"angel_hit",tier(),null,to,9);
     }
     /** 寿命（tick ✓）—— 法术召唤时写入（0 = 不自动消散 ✓，给 /summon 调试用 ✓）。 */
     private int lifeTicks;
@@ -276,6 +288,7 @@ public class TNFightingAngelEntity extends Monster implements GeoEntity {
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Monster.class, true,
                 e -> !(e instanceof TNFightingAngelEntity)
                         && !(e instanceof TNAngelEntity)
+                        && !samePactOwner(e)
                         && !(e instanceof com.tnc.tnc.boss.TNApolloEntity)));
     }
 
@@ -304,6 +317,7 @@ public class TNFightingAngelEntity extends Monster implements GeoEntity {
      * 不是光系 Boss 阿波罗 ✓；<b>绝不打玩家（含主人）</b> ✗ —— 召唤物误伤主人是最糟的手感 ✗。
      */
     public boolean isValidLightTarget(LivingEntity target) {
+        if(samePactOwner(target))return false;
         var reflection=com.tnc.tnc.dungeon.mirror.MirrorSilence.summonOwner(this);
         if(reflection!=null) return com.tnc.tnc.dungeon.mirror.MirrorSpells.enemy(reflection,target);
         if (!(target instanceof Monster)) {
@@ -316,6 +330,11 @@ public class TNFightingAngelEntity extends Monster implements GeoEntity {
             return false;
         }
         return this.ownerId == null || !this.ownerId.equals(target.getUUID());
+    }
+
+    private boolean samePactOwner(LivingEntity target){
+        return ownerId!=null && target instanceof com.tnc.tnc.dark.TNDarkSummonEntity summon
+            && ownerId.equals(summon.owner());
     }
 
     /**
@@ -443,9 +462,6 @@ public class TNFightingAngelEntity extends Monster implements GeoEntity {
                 this.hurtMarked = true;
             }
             // 近战挥击的动画 ✓（光线那招有自己的 cast 动画 ✓，见 tryCastLight ✓）
-            if (this.tickCount % 20 == 0) {
-                this.triggerAnim("action", "attack");
-            }
         }
     }
 

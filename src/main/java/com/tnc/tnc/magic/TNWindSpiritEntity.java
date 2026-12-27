@@ -121,6 +121,7 @@ public class TNWindSpiritEntity extends Entity implements GeoEntity {
 
     /** 由维护方（{@link TNWindMechanics}）在生成时调用 ✓。 */
     public void bind(ServerPlayer owner, int slot, int tier, double orbitSeed) {
+        ElementPassives.stamp(this,owner,Element.WIND);
         this.ownerId = owner.getUUID();
         this.slot = slot;
         this.entityData.set(DATA_SLOT, slot);

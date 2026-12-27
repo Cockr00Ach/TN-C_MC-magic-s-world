@@ -22,8 +22,8 @@ final class WindWeaponTrails {
         if(age<18||entity.done(slot))return;
         List<Vec3> path=new ArrayList<>();
         double first=entity.tier()==5?WindChainRules.emerge(slot):18;
-        for(int i=0;i<18;i++) {
-            double sample=age-i*.55;
+        for(int i=0;i<10;i++) {
+            double sample=age-i*1.0;
             if(sample<first)break;
             path.add(entity.weaponAt(slot,sample));
         }
@@ -35,7 +35,7 @@ final class WindWeaponTrails {
         List<Vec3> path=new ArrayList<>();points.forEach(path::add);
         if(path.size()<2)return;
         VertexConsumer out=buffers.getBuffer(RenderType.entityTranslucentEmissive(WHITE));
-        for(int layer=0;layer<3;layer++) {
+        for(int layer=0;layer<3;layer+=2) {
             Vec3 previousLeft=null,previousRight=null;
             for(int i=0;i<path.size();i++) {
                 Vec3 at=path.get(i).subtract(origin);

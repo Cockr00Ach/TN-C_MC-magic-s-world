@@ -33,6 +33,7 @@ public class TNDarkSummonRenderer extends GeoEntityRenderer<TNDarkSummonEntity> 
 
     @Override public void render(TNDarkSummonEntity e,float yaw,float partial,PoseStack pose,net.minecraft.client.renderer.MultiBufferSource buffers,int light){
         if(e.isInvisible())return;
+        if(SoulVisual.draw(e,yaw,partial,pose,buffers,light))return;
         pose.pushPose();
         double strike=e.motion(partial),t=e.tickCount+partial;
         pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-yaw));

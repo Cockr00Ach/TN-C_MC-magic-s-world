@@ -47,7 +47,7 @@ public final class WaterMagicGameTests {
     }
     @GameTest(template="water_test_large_empty",timeoutTicks=30)
     public static void largerBeamReachesBeyondOldRadiusWithinBudget(GameTestHelper h) {
-        h.assertTrue(WaterSpellRules.radius(5)==15&&WaterSpellRules.range(5)==96,"Dragon Ruin beam stays fifteen blocks wide and ninety-six long");
+        h.assertTrue(WaterSpellRules.radius(5)==15&&WaterSpellRules.range(5)==112,"Dragon Ruin beam stays fifteen blocks wide and one hundred twelve long");
         // 作者 2026-10-10："t5 的施法法阵的半径应该是水柱半径的一倍"（问清后＝加大一倍 ✓）
         // ⇒ 法阵 30 格、水柱与破坏半径仍是 15 格 ✓ —— 阵放大不改判定/伤害/钻掘 ✗。
         h.assertTrue(WaterSpellRules.circleRadius(5)==WaterSpellRules.radius(5)*2&&WaterSpellRules.circleRadius(5)==30,"Sigil is twice the water column, not the drill");

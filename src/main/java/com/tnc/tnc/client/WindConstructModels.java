@@ -57,15 +57,46 @@ public final class WindConstructModels {
     /** Spell instances share the held weapon mesh, with translucent wind light over the whole blade. */
     public static void phantomWeapon(int form,double age,PoseStack p,MultiBufferSource b,float envelope,boolean tip){
         p.pushPose();if(tip&&(form==1||form==2))p.translate(0,0,-1);
-        String name=NAMES[2+Math.max(0,Math.min(3,form))];
-        p.translate(-.5,-.5,-.5);
-        var mc=Minecraft.getInstance();var model=mc.getModelManager().getModel(id(name));
-        mc.getItemRenderer().renderModelLists(model,ItemStack.EMPTY,LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,
-                p,new WindLight(b.getBuffer(WindModelRenderTypes.alpha()),.78F*envelope));
-        float glow=(.15F+.025F*(float)Math.sin(age*.09))*envelope;
-        mc.getItemRenderer().renderModelLists(model,ItemStack.EMPTY,LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,
-                p,new WindLight(b.getBuffer(WindModelRenderTypes.emission()),glow));
+        if(form!=1&&form!=2){
+            draw(NAMES[2+Math.max(0,Math.min(3,form))],p,b,envelope*.86f);
+        }else{
+            var out=b.getBuffer(WaterRenderTypes.geometry());
+            var matrix=p.last().pose();
+            var mesh=form==1?SWORD:SPEAR;
+            for(var f:mesh){
+                float k=f.tone==2?.94f:f.tone==1?.62f:.18f;
+                WaterGeometry.quad(out,matrix,f.a,f.b,f.c,f.d,k,.37f+k*.67f,.42f+k*.64f,
+                        envelope*(f.tone==2?.92f+.07f*(float)Math.sin(age*.24):.83f));
+            }
+        }
         p.popPose();
+    }
+    // Prebuilt diamond sections: tapered jade blade, bright fuller, swept quillons and pommel.
+    private record Facet(net.minecraft.world.phys.Vec3 a,net.minecraft.world.phys.Vec3 b,net.minecraft.world.phys.Vec3 c,net.minecraft.world.phys.Vec3 d,int tone){}
+    private static final Facet[] SWORD=forge(false),SPEAR=forge(true);
+    private static Facet[] forge(boolean spear){
+        var faces=new java.util.ArrayList<Facet>();
+        double guard=spear?.47:-.45;
+        blade(faces,0,-1,.036,0,guard,.036,0);
+        blade(faces,0,-1,.063,0,-1.12,.002,2);
+        blade(faces,0,guard,.073,0,guard+.09,spear?.118:.093,2);
+        blade(faces,0,guard+.09,spear?.118:.093,0,.83,.052,1);
+        blade(faces,0,.83,.052,0,1,0,2);
+        for(int side:new int[]{-1,1}){
+            blade(faces,0,guard,.057,side*(spear?.14:.24),guard+.075,.031,1);
+            blade(faces,side*(spear?.14:.24),guard+.075,.031,side*(spear?.17:.32),guard+.21,0,2);
+        }
+        return faces.toArray(Facet[]::new);
+    }
+    private static void blade(java.util.List<Facet> list,double x,double z,double r,double X,double Z,double R,int tone){
+        for(int i=0;i<4;i++){
+            double a=i*Math.PI*.5,b=a+Math.PI*.5;
+            list.add(new Facet(edge(x,z,r,a),edge(x,z,r,b),edge(X,Z,R,b),edge(X,Z,R,a),
+                    tone==1&&i%2==0?0:tone));
+        }
+    }
+    private static net.minecraft.world.phys.Vec3 edge(double x,double z,double r,double a){
+        return new net.minecraft.world.phys.Vec3(x+r*Math.cos(a),r*.53*Math.sin(a),z);
     }
     private record WindLight(VertexConsumer out,float alpha) implements VertexConsumer {
         public VertexConsumer vertex(double x,double y,double z){out.vertex(x,y,z);return this;}

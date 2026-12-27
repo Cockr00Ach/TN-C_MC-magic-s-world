@@ -33,6 +33,22 @@ public final class TNEffects {
     public static final DeferredRegister<MobEffect> EFFECTS =
             DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, TNMod.MODID);
 
+    public static final String CHARGE_MARK="d287a94f-743a-4403-a62c-b5b818ff0991";
+    public static final RegistryObject<MobEffect> STATIC_CHARGE = EFFECTS.register("static_charge",
+            () -> new MobEffect(MobEffectCategory.HARMFUL,0x8edcff) {}
+                // A neutral synced modifier exposes the mark to tracking clients, including late joiners.
+                .addAttributeModifier(Attributes.ARMOR,CHARGE_MARK,0,AttributeModifier.Operation.ADDITION));
+    public static final RegistryObject<MobEffect> MOUNTAIN_SOUL = EFFECTS.register("mountain_soul",
+            () -> new MobEffect(MobEffectCategory.BENEFICIAL,0xEFB349) {}
+                .addAttributeModifier(Attributes.ARMOR,"a1aba201-104b-44ac-bf05-ddc38da6f023",1,AttributeModifier.Operation.ADDITION)
+                .addAttributeModifier(Attributes.KNOCKBACK_RESISTANCE,"a1aba201-104b-44ac-bf05-ddc38da6f024",0.12,AttributeModifier.Operation.ADDITION));
+    public static final RegistryObject<MobEffect> ROCK_MAUL = EFFECTS.register("rock_maul",
+            () -> new MobEffect(MobEffectCategory.BENEFICIAL,0xB87837) {
+                @Override public double getAttributeModifierValue(int amplifier, AttributeModifier modifier) {
+                    return modifier.getAmount();
+                }
+            }.addAttributeModifier(Attributes.ATTACK_SPEED,RockMaul.MARK.toString(),-0.6,AttributeModifier.Operation.MULTIPLY_TOTAL));
+
     public static final RegistryObject<MobEffect> EARTH_AEGIS = EFFECTS.register("earth_aegis",
             () -> new MobEffect(MobEffectCategory.BENEFICIAL,0xD6A25D) {}
                 .addAttributeModifier(Attributes.ARMOR,"ed6872ce-f944-4247-91b3-d19eb5cbb501",12,AttributeModifier.Operation.ADDITION)
@@ -612,4 +628,6 @@ public final class TNEffects {
         // 火系火球链的「焚身」（命中灼伤）—— 自有实体那一套，见 magic/fire/TNScorch
         com.tnc.tnc.magic.fire.TNScorch.register(modEventBus);
     }
+    public static final RegistryObject<MobEffect> WETNESS=EFFECTS.register("wetness",
+        ()->new MobEffect(MobEffectCategory.HARMFUL,0x40b6fa){});
 }

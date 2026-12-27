@@ -44,6 +44,8 @@ public final class TNIronArmorEvents {
         // ★ 2026-10-01 光系第二条链（治疗/减伤）：t1 25% / t2 50% / t3 50% / t4 70% / t5 70%
         //   —— 同样走"取最高档、不相乘"✓（作者给的数值直接写在这里，一处可调 ✓）
         keep = Math.min(keep, lightChainKeep(victim));
+        if(victim instanceof net.minecraft.server.level.ServerPlayer p)
+            keep=Math.min(keep,com.tnc.tnc.light.WingWard.damageFactor(p,event.getSource()));
         // ★ 2026-10-10 暗系第一条链「黑夜之手」t4 起：命中后给目标挂"易伤"（**受创加重**）✓
         //   （作者：「命中的敌人和其他玩家增加易伤，t4 开始」）
         //   ⚠️ 它和上面那几档**不同轴**（那些是 keep ≤ 1 的减伤，这个是 taken ≥ 1 的增伤）

@@ -1,8 +1,24 @@
 package com.tnc.tnc.magic.thunderseal;
 public final class ThunderSealRules {
  public static int tier(int t){return Math.max(1,Math.min(5,t));}
- public static int count(int t){return new int[]{0,1,2,3,6,9}[tier(t)];}
- public static double radius(int t){return new double[]{0,2.5,4,6,9,13}[tier(t)];}
+ private static final int[] COUNTS={0,1,2,3,6,9};
+ private static final double[] RADII={0,2.5,4,6,9,13};
+ public static int count(int t){return COUNTS[tier(t)];}
+ public static double radius(int t){return RADII[tier(t)];}
+ public static double nodeRadius(int t,int slot){
+  return t==5&&slot>=6?4:radius(t);
+ }
+ public static double angle(int t,int slot){
+  if(t==5&&slot>=6)return -Math.PI/3+(slot-6)*2*Math.PI/3;
+  return (t==2?0:-Math.PI/2)+2*Math.PI*slot/Math.min(6,count(t));
+ }
+ public static boolean link(int t,int i,int j){
+  if(i==j)return false;
+  int lo=Math.min(i,j),hi=Math.max(i,j);
+  if(t<=3 || lo>=6)return true;
+  if(hi<6)return (hi-lo)!=3 && (t==4 || hi-lo==1 || hi-lo==5);
+  return lo/2==hi-6;
+ }
  public static int charge(int t){return 22+tier(t)*3;}
  public static int pulses(int t){return tier(t);}
  public static int finish(int t){return charge(t)+12*pulses(t);}

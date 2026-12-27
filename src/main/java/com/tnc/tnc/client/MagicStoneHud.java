@@ -436,6 +436,42 @@ public final class MagicStoneHud {
         g.pose().popPose();
     }
 
+    private static final int[] BLACK_BLOOD={0x07050B,0x0B0812,0x170F22,0x32203F,0x9874AB,0x281934};
+    private static int burnTier(net.minecraft.world.entity.player.Player p){
+        if(p.hasEffect(com.tnc.tnc.magic.TNFireMechanics.TOTAL_BURN.get()))return 5;
+        if(p.hasEffect(com.tnc.tnc.magic.TNFireMechanics.INFERNO_BURN.get()))return 4;
+        if(p.hasEffect(com.tnc.tnc.magic.TNFireMechanics.BLAZE_BURN.get()))return 3;
+        if(p.hasEffect(com.tnc.tnc.magic.TNFireMechanics.EMBER_BURN.get()))return 2;
+        if(p.hasEffect(com.tnc.tnc.magic.TNFireMechanics.FIRE_ASPECT.get()))return 1;
+        return 0;
+    }
+
+    // Same ten segmented cells as leftRail. Stop before any absorption or empty cells.
+    private static void burningRail(GuiGraphics g,int length,int tier,double time){
+        var fire=FireFlamePalette.forEffect("FORM",tier/5f);
+        int end=44+length+Math.max(0,length-1)/10;
+        for(int i=0;i<length;i+=10){
+            int x=44+i+i/10, right=x+Math.min(10,length-i);
+            g.fillGradient(x,15,right,21,0xe0000000|fire.glow(),0x99000000|fire.fringe());
+        }
+        for(int x=44;x<end;x+=3){
+            double phase=time*1.8+x*.51;
+            double wave=.5+.31*Math.sin(phase)+.19*Math.sin(x*.89-time*2.6);
+            int h=2+(int)((5+tier*2)*wave*wave);
+            int right=Math.min(x+3,end);
+            g.fillGradient(x,13-h,right,16,0x12000000|fire.fringe(),0xef000000|fire.body());
+            int lean=(int)Math.round(1.4*Math.sin(time+x*.33));
+            int tip=Math.max(44,Math.min(end-1,x+1+lean));
+            g.fillGradient(tip,12-h,Math.min(tip+2,end),14,0x30000000|fire.body(),0xe0000000|fire.glow());
+            g.fill(x,14-h/4,right,16,0xc8000000|fire.core());
+            if((x-44)%15==0){
+                double age=(time*.34+x*.139)%1;
+                int sx=x+(int)(3*Math.sin(time+x)),sy=11-(int)(age*(12+tier*2));
+                g.fill(sx,sy,sx+2,sy+2,((int)(220*(1-age))<<24)|fire.glow());
+            }
+        }
+    }
+
     private static void drawVitals(Minecraft mc,GuiGraphics g,int left,int bottom) {
         var p=mc.player;
         float hp=p.getHealth(), max=p.getMaxHealth(), extra=p.getAbsorptionAmount();
@@ -452,8 +488,27 @@ public final class MagicStoneHud {
                 p.hasEffect(MobEffects.SATURATION)||p.getFoodData().getSaturationLevel()>=10?SATIATED:ROAST;
         String label=(int)Math.ceil(hp)+"/"+(int)Math.ceil(max);
         if(extra>0)label+=" §6+"+(int)Math.ceil(extra);
+        float black=com.tnc.tnc.dark.SoulPact.fraction(p);
+        if(black>=0){
+            hp=max*black;
+            extra=0;
+            heart=BLACK_BLOOD;
+            label="黑血 "+Math.round(100*black)+"%";
+        }
         int y=bottom-TEMPERING_BAR_TOP_MARGIN;
         gauge(g,left,y,false,heart,heart==ABSORPTION?RUBY[2]:heart[2],hp,max,extra);
+        if(black<0 && hp>0){
+            int tier=burnTier(p);
+            if(tier>0){
+                int span=100-HudGauge.pixels(extra,max+extra,100);
+                int length=HudGauge.pixels(hp,max,span);
+                g.pose().pushPose();
+                g.pose().translate(left,y,0);
+                g.pose().scale(.5f,.5f,1);
+                g.drawManaged(()->burningRail(g,length,tier,(p.tickCount+mc.getFrameTime())*.16));
+                g.pose().popPose();
+            }
+        }
         valueText(mc,g,left,y,false,label);
         y=bottom-MANA_BAR_TOP_MARGIN;
         gauge(g,left,y,false,meal,meal==ROAST?0xB76024:meal[2],food,20,0);

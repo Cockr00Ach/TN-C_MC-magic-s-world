@@ -40,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
 public final class TNAimRay {
 
     /** 备用：别人想用别的长度时传自己的（默认见 {@link #AIM_RANGE}）✓。 */
-    public static final double AIM_RANGE = 32.0D;
+    public static final double AIM_RANGE = 48.0D;
 
     private TNAimRay() {
     }

@@ -147,7 +147,14 @@ public final class TNScorch {
      * @param heavy     是不是 II 级（重度）
      * @return 数据真的被改了才返回 true（挂上 或 升级）
      */
+    public static boolean eligible(net.minecraft.world.entity.Entity caster) {
+        return !(caster instanceof ServerPlayer p) || p instanceof net.minecraftforge.common.util.FakePlayer
+            || com.tnc.tnc.magic.ElementPassives.owns(p,com.tnc.tnc.magic.Element.FIRE);
+    }
     public static boolean apply(LivingEntity victim, ServerPlayer caster, float hitDamage, boolean heavy) {
+        return apply(victim,caster,hitDamage,heavy,eligible(caster));
+    }
+    public static boolean apply(LivingEntity victim, ServerPlayer caster, float hitDamage, boolean heavy,boolean passive) {
         if (victim == null || victim.level().isClientSide() || !victim.isAlive()) {
             return false;
         }
@@ -158,6 +165,7 @@ public final class TNScorch {
         // ★ 2026-11-13 火法重做：焚身是**每一次火系命中**都会走的路，所以热量也在这里叠
         //   （不放在各法术里，否则四条链要各抄一遍 ✗）。焚身"不刷新"不代表热量也不涨 ✓
         FireHeat.add(victim, caster, hitDamage * 1.2F + (heavy ? 18.0F : 8.0F));
+        if(!passive)return false;
         long now = victim.level().getGameTime();
         State old = STATES.get(victim.getUUID());
         boolean active = old != null && old.endsAt() > now && victim.hasEffect(BURNING_BODY.get());
@@ -203,7 +211,7 @@ public final class TNScorch {
         // ⚠️ 必须先清无敌帧：原版受伤后 invulnerableTime = 20，正好等于我们的跳动间隔，
         //    不清理的话第二跳起就可能被吞掉（DOT 的老坑）
         victim.invulnerableTime = 0;
-        victim.hurt(damageSourceFor(victim, state), state.perSecond());
+        victim.hurt(new com.tnc.tnc.magic.wind.WindPulse.Hit(damageSourceFor(victim, state),false,false), state.perSecond());
     }
 
     /** 尽量把伤害算在施法者头上（击杀提示/统计），取不到就用无主魔法伤害。 */

@@ -98,7 +98,7 @@ public final class TNDarkHandMechanics {
     private static final double SKYFALL_RING = 4.5D;
 
     /** 瞄准射线的长度（格）—— 与雷击 t3 的 {@code player.pick(32, 0, false)} 同一口径 ✓。 */
-    private static final double AIM_RANGE = 32.0D;
+    private static final double AIM_RANGE = 48.0D;
 
     /** 反噬**永远不会**把施法者扣到这个值以下 ✓（与燃血同一条保底规则）。 */
     private static final float MIN_HEALTH_LEFT = 1.0F;

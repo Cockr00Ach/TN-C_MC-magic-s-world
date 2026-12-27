@@ -203,6 +203,12 @@ public class TNLightningStrikeRenderer extends EntityRenderer<TNLightningStrikeE
         boolean ball = entity.isBall();
         // ★ 暗色版（黑暗衍专用）：形态不变，只把模型换成 *_dark ✓
         boolean dark = entity.isDark();
+        if(ball && !dark && !god) {
+            var cam=Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(entity.getPosition(partialTick));
+            com.tnc.tnc.client.lightning.StormWeave.orb(buffer.getBuffer(com.tnc.tnc.client.lightning.LightningRenderTypes.BOLT),
+                poseStack.last().pose(),0,0,0,s*.40625f,0,1,age,cam.x,cam.y,cam.z);
+            return;
+        }
         ResourceLocation modelId = god ? (dark ? GOD_DARK_MODEL_ID : GOD_MODEL_ID)
                 : ball ? (dark ? BALL_DARK_MODEL_ID : BALL_MODEL_ID)
                 : (dark ? FLASH_DARK_MODEL_ID : MODEL_ID);

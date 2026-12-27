@@ -383,6 +383,7 @@ public class TNNightGripEntity extends Entity {
         this.handIndex = handIndex;
         this.entityData.set(DATA_SLOT,handIndex);
         this.handCount = Math.max(1, handCount);
+        ElementPassives.stamp(this,caster,Element.DARK);
         this.casterId = caster.getId();
         this.targetId = targetId;
         this.entityData.set(DATA_TIER, this.tier);
@@ -420,6 +421,7 @@ public class TNNightGripEntity extends Entity {
         this.tier = Math.max(1, Math.min(STATS.length, tier));
         this.handIndex = handIndex;
         this.handCount = Math.max(1, handCount);
+        ElementPassives.stamp(this,caster,Element.DARK);
         this.casterId = caster.getId();
         this.targetId = targetId;
         this.entityData.set(DATA_TIER, this.tier);

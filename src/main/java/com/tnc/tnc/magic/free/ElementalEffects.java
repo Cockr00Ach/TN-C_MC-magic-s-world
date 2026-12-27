@@ -13,13 +13,13 @@ import static com.tnc.tnc.magic.free.ElementalIntent.*;
 final class ElementalEffects {
     static final List<Effect> ACTIVE=new ArrayList<>(),QUEUED=new ArrayList<>();
     static final class Effect {
-        final long id=ElementalRuntime.nextId();final ServerPlayer owner;final ServerLevel level;final ItemStack wand;
+        final long id=ElementalRuntime.nextId();final ServerPlayer owner;final ServerLevel level;final ItemStack wand;final boolean passive;
         final Intent intent;final long started;final Set<UUID> viewers=new HashSet<>(),hits=new HashSet<>();
         List<net.minecraft.core.BlockPos> constructionPlan=List.of();net.minecraft.core.Direction constructionDirection;
         LivingEntity target;final Vec3 anchorOffset;Vec3 at,axis,velocity,origin;int duration,step;double stored;float boost=1;boolean secondary;
         int nextStrike,strikeTick; Vec3 strikePoint;
         Effect(ServerPlayer owner,Intent intent,Vec3 at,Vec3 direction,LivingEntity target){
-            this.owner=owner;level=owner.serverLevel();wand=owner.getMainHandItem();this.intent=intent;this.at=at;origin=at;
+            this.owner=owner;level=owner.serverLevel();wand=owner.getMainHandItem();this.intent=intent;passive=com.tnc.tnc.magic.ElementPassives.owns(owner,intent.ability().element());this.at=at;origin=at;
             axis=direction.normalize();velocity=axis.scale((intent.ability().element()==Element.EARTH?.32:.5)*intent.speed());
             this.target=target;anchorOffset=at.subtract(owner.position());duration=intent.duration();started=level.getGameTime();
         }
@@ -35,7 +35,9 @@ final class ElementalEffects {
         void arc(Vec3 from,Vec3 to,int pulse){arc(from,to,pulse,-1);}
         void arc(Vec3 from,Vec3 to,int pulse,int source){ElementalNetwork.show(owner,viewers,new ElementalNetwork.Visual(level.dimension().location(),owner.getUUID(),ElementalRuntime.nextId(),ElementalNetwork.ARC,ability().ordinal(),intent.flags(),pulse,from,to.subtract(from),level.getGameTime(),10,source));}
         List<LivingEntity> enemies(double radius){return ElementalTargets.area(owner,at,radius);}
-        boolean hit(LivingEntity target,float amount){return ElementalTargets.enemy(owner,target) && target.hurt(level.damageSources().indirectMagic(owner,owner),amount*boost);}
+        boolean hit(LivingEntity target,float amount){return ElementalTargets.enemy(owner,target) && target.hurt(
+            ability().element()==Element.LIGHTNING?new com.tnc.tnc.magic.ElementPassives.CastDamage(com.tnc.tnc.magic.StaticCharge.source(owner),passive):
+            ability().element()==Element.DARK?new com.tnc.tnc.magic.ElementPassives.CastDamage(com.tnc.tnc.dark.SoulPact.dark(owner),passive):new com.tnc.tnc.magic.wind.WindPulse.Hit(level.damageSources().indirectMagic(owner,owner),ability().element()==Element.WIND,passive),amount*boost);}
         void damage(LivingEntity target,float amount){hit(target,amount);}
         void damage(LivingEntity target){damage(target,intent.damage());}
         void push(LivingEntity target,Vec3 direction,double force,double lift){ElementalStates.force(owner,target,direction,force*(intent.has(SHOCK)?3:1),lift*(intent.has(SHOCK)?2:1));}

@@ -71,12 +71,12 @@ public final class SpellCatalog {
         EARTH_SHOT("地脉", "裂地起势，万岩贯空，终引崩星"),
         EARTH_MOVE("土动", "操纵脚下土地"),
         EARTH_MUD("土泥", "把地面变成泥沼"),
-        EARTH_RING("岩铠", "环盾护身，高阶庇护队友并赐予护甲"),
+        EARTH_RING("岩铠", "锁定装备，以杖重击回盾，高阶庇护队友"),
 
         // ---- 暗系（文档：以离奇手段压倒对手）----
         DARK_HAND("黑夜之手", "暗影之手抓向目标"),
         DARK_SACRIFICE("以伤换伤", "以生命力换力量"),
-        DARK_SUMMON("召唤", "从黑暗中召唤暗属性生物"),
+        DARK_SUMMON("召唤", "随机唤回亲手击杀的生物，魂灵为你承担黑血契约"),
         DARK_FOG("黑雾", "弥漫的黑色雾气"),
         INDEPENDENT("独立魔法", "不属于任何元素，无亲和力要求"),
         /**
@@ -138,7 +138,8 @@ public final class SpellCatalog {
         WIND_WEAPON("风兵", "幻化飞剑、长矛与天降兵器"),
         // Append only: existing saved chain ordinals must never change.
         LIGHT_MIRROR("光镜", "布置光镜，将白光折射为多色光线"),
-        THUNDER_SEAL("霆狱", "雷楔导通、雷锁与集中天刑");
+        THUNDER_SEAL("霆狱", "雷楔导通、雷锁与集中天刑"),
+        EARTH_SOUL("山魂", "强化护甲与抗击退，岩铠重锤命中时震地回盾");
 
         private final String cn;
         private final String desc;
@@ -408,12 +409,17 @@ public final class SpellCatalog {
             new Entry(ResourceLocation.fromNamespaceAndPath(TNMod.MODID, "light_domain"), null, Chain.INDEPENDENT, 1, "圣光领域"),
 
             // 土魔法：土弹 / 土动 / 土泥 / 土环
-            of(Element.EARTH, "earth_stir", Chain.EARTH_SHOT, 1, "裂地"),
-            of(Element.EARTH, "ten_thousand_rocks", Chain.EARTH_SHOT, 2, "万岩穿"),
-            of(Element.EARTH, "earth_rift", Chain.EARTH_SHOT, 3, "大地之裂"),
-            of(Element.EARTH, "earth_god_spear", Chain.EARTH_SHOT, 4, "土神之枪"),
-            of(Element.EARTH, "star_quake", Chain.EARTH_SHOT, 5, "崩星"),
-            // EARTH_MOVE is reserved. Keep its enum ordinal stable for save data.
+            // 这四条链必须各自保持 1~5 档；不要把土动的条目挪到土弹链。
+            of(Element.EARTH, "earth_shot", Chain.EARTH_SHOT, 1, "土弹"),
+            of(Element.EARTH, "earth_ball", Chain.EARTH_SHOT, 2, "土球"),
+            of(Element.EARTH, "rock_cannon", Chain.EARTH_SHOT, 3, "岩炮弹"),
+            of(Element.EARTH, "ten_thousand_rocks", Chain.EARTH_SHOT, 4, "万岩穿"),
+            of(Element.EARTH, "earth_god_spear", Chain.EARTH_SHOT, 5, "土神之枪"),
+            of(Element.EARTH, "earth_stir", Chain.EARTH_MOVE, 1, "土动"),
+            of(Element.EARTH, "earth_spike", Chain.EARTH_MOVE, 2, "土刺"),
+            of(Element.EARTH, "rock_burst", Chain.EARTH_MOVE, 3, "岩突"),
+            of(Element.EARTH, "earth_rift", Chain.EARTH_MOVE, 4, "大地之裂"),
+            of(Element.EARTH, "star_quake", Chain.EARTH_MOVE, 5, "震星"),
             of(Element.EARTH, "mud", Chain.EARTH_MUD, 1, "陷足泥"),
             of(Element.EARTH, "pit", Chain.EARTH_MUD, 2, "泥吞"),
             of(Element.EARTH, "mire", Chain.EARTH_MUD, 3, "流沙沼"),
@@ -424,6 +430,11 @@ public final class SpellCatalog {
             of(Element.EARTH, "rock_kingdom", Chain.EARTH_RING, 3, "岩国"),
             of(Element.EARTH, "all_things_grow", Chain.EARTH_RING, 4, "万物生"),
             of(Element.EARTH, "earth_god_blessing", Chain.EARTH_RING, 5, "大地神恩"),
+            of(Element.EARTH, "mountain_root", Chain.EARTH_SOUL, 1, "扎根"),
+            of(Element.EARTH, "mountain_bone", Chain.EARTH_SOUL, 2, "岩骨"),
+            of(Element.EARTH, "mountain_pulse", Chain.EARTH_SOUL, 3, "群山脉搏"),
+            of(Element.EARTH, "mountain_heart", Chain.EARTH_SOUL, 4, "镇岳之心"),
+            of(Element.EARTH, "mountain_crown", Chain.EARTH_SOUL, 5, "万岳归身"),
 
             // 暗系：黑夜之手 / 以伤换伤 / 召唤 / 黑雾
             of(Element.DARK, "night_hand", Chain.DARK_HAND, 1, "黑夜之手"),

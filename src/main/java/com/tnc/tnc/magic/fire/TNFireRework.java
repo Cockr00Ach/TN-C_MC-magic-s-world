@@ -47,7 +47,7 @@ public final class TNFireRework {
     private static final List<Pending> PENDING = new ArrayList<>();
     private record Ignition(float range, float impact, float initialHeat,
                             float burnDamage, float burnHeat, int burnSeconds) {}
-    private record Burn(ServerLevel level, UUID owner, int tier, long nextPulse, int pulses, long appliedAt) {}
+    private record Burn(ServerLevel level, UUID owner, int tier, long nextPulse, int pulses, long appliedAt, boolean passive) {}
     private static final List<Ignition> IGNITIONS = List.of(
             new Ignition(26, 6, 16, 2.5F, 7, 5),
             new Ignition(30, 8, 18, 3, 8, 5),
@@ -90,7 +90,11 @@ public final class TNFireRework {
         sound(player, eye, SoundEvents.BLAZE_SHOOT, .82F, 1.3F - tier * .12F);
     }
 
-    static void burnOnHit(ServerPlayer player, LivingEntity target, int tier) {
+    static float ignitionImpact(ServerPlayer caster, int tier) {
+        return IGNITIONS.get(tier - 1).impact * FireSpellRules.power(caster);
+    }
+
+    static void burnOnHit(ServerPlayer player, LivingEntity target, int tier, boolean passive) {
         Ignition spell = IGNITIONS.get(tier - 1);
         UUID id = target.getUUID();
         Burn old = BURNING.get(id);
@@ -103,7 +107,7 @@ public final class TNFireRework {
         if (target.isInWaterOrBubble() || (old == null && BURNING.size() >= 512)) return;
         if (sameLevel && old.tier > tier) return;
         long next = sameLevel ? old.nextPulse : now + 20;
-        BURNING.put(id, new Burn(player.serverLevel(), player.getUUID(), tier, next, spell.burnSeconds, now));
+        BURNING.put(id, new Burn(player.serverLevel(), player.getUUID(), tier, next, spell.burnSeconds, now, passive));
         showBurn(player, target, tier);
         emit(player, FireReworkEffects.Kind.FIRE_WAVE, target.position().add(0, .15, 0), Vec3.ZERO,
                 Math.min(3.4F, Math.max(1.35F + tier * .22F, target.getBbWidth() * .7F)), tier / 5F, 15);
@@ -129,25 +133,24 @@ public final class TNFireRework {
             }
             if (burn.level.getGameTime() < burn.nextPulse) continue;
             Ignition spell = IGNITIONS.get(burn.tier - 1);
-            damage(caster, target, spell.burnDamage);
+            if(burn.passive)damage(caster, target, spell.burnDamage);
             FireHeat.add(target, caster, spell.burnHeat);
             if (burn.pulses <= 1 || !target.isAlive()) it.remove();
             else {
-                entry.setValue(new Burn(burn.level, burn.owner, burn.tier, burn.level.getGameTime() + 20, burn.pulses - 1, burn.appliedAt));
+                entry.setValue(new Burn(burn.level, burn.owner, burn.tier, burn.level.getGameTime() + 20, burn.pulses - 1, burn.appliedAt, burn.passive));
                 showBurn(caster, target, burn.tier);
             }
         }
     }
 
     private static void detonate(ServerPlayer player, boolean chain) {
-        LivingEntity target = aim(player, 40);
+        LivingEntity target = aim(player, 56);
         if (target == null) return;
         Vec3 at = center(target);
         int tier = chain ? 2 : 1;
         float heat = heatFuel(target, tier);
         float damage = Math.max(8, heat * (chain ? 4.1F : 4.0F));
-        if (!detonationDamage(player, target, damage)) return;
-        spend(player, target, tier);
+        if (!settle(player, target, tier, damage)) return;
         if (target.isAlive()) target.setSecondsOnFire(4);
         burst(player, at, chain ? 3.6F : 2.5F, heat, FireReworkEffects.Kind.DETONATE);
         if (!chain || heat <= 0) return;
@@ -159,15 +162,16 @@ public final class TNFireRework {
     }
 
     private static void seed(ServerPlayer player) {
-        LivingEntity target = aim(player, 26);
+        LivingEntity target = aim(player, 40);
         Vec3 at = target == null ? groundAim(player, 24) : target.position();
-        if (!queue(player, Step.SEED, at, Vec3.ZERO, 3.2F, 60, null, null)) return;
+        if (!queue(player, Step.SEED, at, Vec3.ZERO, 3.2F, 60, target==null?null:target.getUUID(), null)) return;
         if (target != null) FireHeat.add(target, player, 15);
         emit(player, FireReworkEffects.Kind.SEED, at, Vec3.ZERO, 3.2F, .8F, 60);
         sound(player, at, SoundEvents.FIRECHARGE_USE, .9F, .62F);
     }
 
     private static void moltenCore(ServerPlayer player) {
+        LivingEntity locked = aim(player, 48);
         Vec3 at = groundAim(player, 32);
         Vec3 forward = forward(player);
         Vec3 right = FireSpellRules.right(forward);
@@ -176,7 +180,7 @@ public final class TNFireRework {
             Vec3 surface = ground(player, offset.add(0, .65, 0));
             if (surface == null || !visible(player, at.add(0, .7, 0), surface.add(0, .7, 0))) continue;
             int delay = 19 + i * 9;
-            if (queue(player, Step.MOLTEN, surface, Vec3.ZERO, 3.4F, delay, null, null)) {
+            if (queue(player, Step.MOLTEN, surface, Vec3.ZERO, 3.4F, delay, i==1 && locked!=null?locked.getUUID():null, null)) {
                 emit(player, FireReworkEffects.Kind.MOLTEN, surface, upward(player, surface, 11), 3.4F, .92F, delay);
             }
         }
@@ -295,12 +299,16 @@ public final class TNFireRework {
             }
             case SEED, MOLTEN -> {
                 boolean seed = p.step == Step.SEED;
+                if (p.target!=null && p.level.getEntity(p.target) instanceof LivingEntity marked
+                        && canDamage(player,marked) && marked.distanceToSqr(at)<144
+                        && visible(player,at.add(0,.3,0),center(marked))) {
+                    at=marked.position();
+                }
                 float peak = 0;
                 for (LivingEntity target : area(player, at, p.radius, 3)) {
                     int tier = seed ? 3 : 4;
                     float heat = heatFuel(target, tier);
-                    if (!detonationDamage(player, target, seed ? 20 + heat * 4.5F : 10 + heat * 3.0F)) continue;
-                    spend(player, target, tier);
+                    if (!settle(player, target, tier, seed ? 20 + heat * 4.5F : 10 + heat * 3.0F)) continue;
                     peak = Math.max(peak, heat);
                     if (target.isAlive()) target.setSecondsOnFire(4);
                 }
@@ -312,8 +320,7 @@ public final class TNFireRework {
                 float heat = heatFuel(target, 5);
                 heat = Math.max(10,heat);
                 float fuel = 1 + (1 - player.getHealth() / player.getMaxHealth()) * 1.5F;
-                if (!detonationDamage(player, target, heat * 4.0F * fuel)) return;
-                spend(player, target, 5);
+                if (!settle(player, target, 5, heat * 4.0F * fuel)) return;
                 burst(player, center(target), p.radius, heat, FireReworkEffects.Kind.MARTYR);
             }
         }
@@ -361,8 +368,9 @@ public final class TNFireRework {
         float absorption = target.getAbsorptionAmount();
         int previousInvulnerability = target.invulnerableTime;
         target.invulnerableTime = 0;
-        boolean hit = target.hurt(new DamageSource(fire, player, player), amount * FireSpellRules.power(player))
-                && (target.getHealth() < health || target.getAbsorptionAmount() < absorption || !target.isAlive());
+        // Remote spell damage belongs to the caster, but is not a direct weapon swing.
+        target.hurt(new DamageSource(fire, null, player), amount * FireSpellRules.power(player));
+        boolean hit = target.getHealth() < health || target.getAbsorptionAmount() < absorption || !target.isAlive();
         if (!hit) target.invulnerableTime = previousInvulnerability;
         return hit;
     }
@@ -376,10 +384,18 @@ public final class TNFireRework {
         return FireHeat.of(target) * SPEND[tier - 1];
     }
 
-    private static void spend(ServerPlayer player, LivingEntity target, int tier) {
+    private static boolean settle(ServerPlayer player, LivingEntity target, int tier, float damage) {
+        float before = target.getHealth()+target.getAbsorptionAmount();
+        float heat = FireHeat.of(target);
+        if (!detonationDamage(player,target,damage)) return false;
+        FireHeat.spend(target, SPEND[tier - 1] * FireHeat.costMultiplier(FireHeat.control(player)));
         FireHeatFeedback.watch(player, target);
-        float fraction = SPEND[tier - 1];
-        FireHeat.spend(target, fraction * FireHeat.costMultiplier(FireHeat.control(player)));
+        if (player.connection!=null) {
+            float dealt = before-target.getHealth()-target.getAbsorptionAmount();
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(String.format(java.util.Locale.ROOT,
+                    "§6引爆 §f%.1f  §c热量 %.1f → %.1f",dealt,heat,FireHeat.of(target))),true);
+        }
+        return true;
     }
 
     private static LivingEntity aim(ServerPlayer player, double range) {
@@ -396,6 +412,15 @@ public final class TNFireRework {
                 distance = candidate;
                 best = target;
             }
+        }
+        if (best!=null) return best;
+        // Only assist a near miss against a heated, visible target. Never extend through a wall.
+        for (LivingEntity target : player.serverLevel().getEntitiesOfClass(LivingEntity.class,
+                new AABB(from,end).inflate(1.25), e -> FireHeat.of(e)>0 && canDamage(player,e))) {
+            var box=target.getBoundingBox().inflate(1.1);
+            if (!box.contains(from) && box.clip(from,end).isEmpty()) continue;
+            double d=from.distanceToSqr(center(target));
+            if (d<distance && visible(player,from,center(target))) {best=target;distance=d;}
         }
         return best;
     }

@@ -270,6 +270,8 @@ public final class ManaGate {
         }
         // 只管 TN-C 自己的法术
         SpellCatalog.Entry entry = SpellCatalog.byId(spellId);
+        if(entry!=null && entry.chain()==SpellCatalog.Chain.DARK_SUMMON
+            && !com.tnc.tnc.dark.SoulPact.ready(serverPlayer,entry.tier())) return true;
         if (entry == null) {
             return false;
         }

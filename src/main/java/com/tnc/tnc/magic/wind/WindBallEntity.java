@@ -22,7 +22,7 @@ public final class WindBallEntity extends Entity {
     public double fullRadius(){return entityData.get(SCALE)*WindChainRules.ballRadius(tier());}
     public double blastRadius(){return Math.min(168,fullRadius()*3);}
     public double radius(float partial){return entityData.get(SCALE)*(phase()==0?WindChainRules.ballRadius(tier()):phase()==2?WindChainRules.ballRadius(tier())*(1+phaseAge(partial)*.3):WindChainRules.ballSize(tier(),phaseAge(partial)));}
-    public void configure(LivingEntity caster,int tier){owner=caster;entityData.set(SCALE,com.tnc.tnc.arcana.ArcanaBeacon.scale(caster));if(entityData.get(SCALE)>1)getPersistentData().putFloat("BeaconScale",entityData.get(SCALE));entityData.set(TIER,WindChainRules.tier(tier));setPos(caster.getEyePosition().add(caster.getLookAngle().scale(1.5)));setDeltaMovement(caster.getLookAngle().scale(1.25));entityData.set(START,level().getGameTime());}
+    public void configure(LivingEntity caster,int tier){com.tnc.tnc.magic.ElementPassives.stamp(this,caster,com.tnc.tnc.magic.Element.WIND);owner=caster;entityData.set(SCALE,com.tnc.tnc.arcana.ArcanaBeacon.scale(caster));if(entityData.get(SCALE)>1)getPersistentData().putFloat("BeaconScale",entityData.get(SCALE));entityData.set(TIER,WindChainRules.tier(tier));setPos(caster.getEyePosition().add(caster.getLookAngle().scale(1.5)));setDeltaMovement(caster.getLookAngle().scale(1.25));entityData.set(START,level().getGameTime());}
     public void anchor(){if(phase()!=0)return;phaseAge=0;entityData.set(PHASE,1);entityData.set(START,level().getGameTime());setDeltaMovement(Vec3.ZERO);}
     @Override public void tick(){
         if(isRemoved())return;super.tick();if(level().isClientSide)return;

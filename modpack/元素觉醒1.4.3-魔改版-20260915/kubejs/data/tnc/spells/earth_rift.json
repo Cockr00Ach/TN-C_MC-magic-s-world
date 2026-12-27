@@ -1,9 +1,9 @@
 {
   "school": "EARTH",
-  "group": "earth_shot",
+  "group": "earth_move",
   "range": 16.0,
   "learn": {
-    "tier": 3
+    "tier": 4
   },
   "cast": {
     "duration": 1,

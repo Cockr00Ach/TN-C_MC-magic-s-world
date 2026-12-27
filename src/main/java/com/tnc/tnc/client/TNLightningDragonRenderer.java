@@ -214,20 +214,9 @@ public class TNLightningDragonRenderer extends EntityRenderer<TNLightningDragonE
         if (r <= 0.05F || alpha <= 0.004F) {
             return;
         }
-        // 外壳（大、淡）＋ 中层（主题色、实）＋ 白核（小、最亮）
-        LightningBoltGeometry.billboardFlash(vc, m, x, y, z, r * 1.45F, theme, 0.42F * alpha, camX, camY, camZ);
-        LightningBoltGeometry.billboardFlash(vc, m, x, y, z, r * 1.02F, theme, 0.80F * alpha, camX, camY, camZ);
-        LightningBoltGeometry.billboardFlash(vc, m, x, y, z, r * 0.48F, theme, alpha, camX, camY, camZ);
-        // 球面上爬的电须：从球心附近打到球面，随机偏转 ⇒ "电在球里滚"
-        for (int i = 0; i < 8; i++) {
-            double a0 = seed * 0.017D + i * 0.7854D;
-            double a1 = a0 + 0.7D + (i % 3) * 0.25D;
-            double rr0 = r * 0.30D;
-            double rr1 = r * (0.72D + (i % 2) * 0.22D);
-            LightningBoltGeometry.arc(vc, m,
-                    x + Math.cos(a0) * rr0, y + Math.sin(a0 * 1.7D) * rr0, z + Math.sin(a0) * rr0,
-                    x + Math.cos(a1) * rr1, y + Math.sin(a1 * 1.7D) * rr1, z + Math.sin(a1) * rr1,
-                    seed + i * 97L, 0.10F * r * 0.35F, 0.70F * alpha, theme, camX, camY, camZ);
-        }
+            com.tnc.tnc.client.lightning.StormWeave.orb(vc,m,x,y,z,r,theme,alpha,
+                net.minecraft.client.Minecraft.getInstance().level.getGameTime()+net.minecraft.client.Minecraft.getInstance().getFrameTime(),
+                camX,camY,camZ);
+
     }
 }

@@ -120,6 +120,7 @@ public final class WindArsenal {
             }
             Vec3 at = centre.add(aim.scale(0.6));
             weapon.configure(owner, at, aim, form, tier, damage);
+            com.tnc.tnc.magic.ElementPassives.inherit(weapon,spirit);
             if (!level.addFreshEntity(weapon)) {
                 break;
             }

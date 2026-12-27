@@ -31,8 +31,14 @@ public final class WindEarthVisualMechanics {
     private static void cast(CombatEvents.SpellCast.Args args) {
         if(args==null||args.action()!=SpellCast.Action.RELEASE||!(args.caster() instanceof ServerPlayer player)
                 ||args.spell()==null||!"tnc".equals(args.spell().id().getNamespace()))return;
-        var spec=WindEarthVisualRules.find(args.spell().id().getPath());
+        String path=args.spell().id().getPath();
+        if(path.equals("spark") || path.equals("lightning_strike")) {
+            TnSpellMechanics.staffStrike(player,args.targets(),path.equals("spark"));
+            return;
+        }
+        var spec=WindEarthVisualRules.find(path);
         if(spec==null)return;
+        if(spec.kind()==WindEarthVisualRules.EARTH_SOUL)return; // StoneRites owns the pulse.
         // Replacement chains own their moving fields, target seals and lifetimes.
         if(args.spell().id().getPath().startsWith("wind_ball_")||args.spell().id().getPath().startsWith("wind_weapon_"))return;
         if(spec.kind()<=2) {
