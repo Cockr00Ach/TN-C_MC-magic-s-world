@@ -69,7 +69,9 @@ class SpellBalanceTest {
     private static final Set<String> NO_RAMP = Set.of("speed");
 
     /** 冷却**刻意**不是逐级递增的链。 */
-    private static final Set<String> NO_CD_RAMP = Set.of("speed", "light_mirror");
+    // The server enforces the soul pact's lifetime, energy and wipe lock instead of a fixed cooldown.
+    private static final Set<String> SOUL_PACT = Set.of("summon_dark","summon_elite","summon_lord","dark_king","evil_god");
+    private static final Set<String> NO_CD_RAMP = Set.of("speed", "light_mirror", "dark_summon");
 
     /** 攻击类链：t5 必须有真正的读条（不然就是"点一下全屏炸"）。 */
     private static final Set<String> ATTACK_CHAINS = Set.of(
@@ -96,7 +98,10 @@ class SpellBalanceTest {
         for (Spell s : all) {
             assertTrue(s.tier() >= 1 && s.tier() <= 5, s.id() + " 的档位越界: " + s.tier());
             assertTrue(s.cast() >= 0D, s.id() + " 读条是负数");
-            assertTrue(s.cooldown() >= CD_MIN && s.cooldown() <= CD_MAX,
+            if (SOUL_PACT.contains(s.id())) {
+                assertEquals("dark_summon", s.chain());
+                assertEquals(0D, s.cooldown(), s.id());
+            } else assertTrue(s.cooldown() >= CD_MIN && s.cooldown() <= CD_MAX,
                     s.id() + " 冷却越界: " + s.cooldown());
         }
     }

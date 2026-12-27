@@ -614,8 +614,8 @@ public class MagicStoneData {
         if(added){
             fillFirstFree(spell);
             var entry=SpellCatalog.byId(spell);
-            if(entry!=null&&entry.chain()==SpellCatalog.Chain.EARTH_SHOT)
-                setProgress(Element.EARTH,entry.chain(),Math.max(getProgress(Element.EARTH,entry.chain()),earthSequence()));
+            if(entry!=null && (entry.chain()==SpellCatalog.Chain.EARTH_SHOT || entry.chain()==SpellCatalog.Chain.EARTH_MOVE))
+                setProgress(Element.EARTH,entry.chain(),Math.max(getProgress(Element.EARTH,entry.chain()),earthSequence(entry.chain())));
         }
         return added;
     }
@@ -703,6 +703,7 @@ public class MagicStoneData {
         }
         tag.put("Affinity", affinityList);
         tag.putBoolean("EarthSequence10",true);
+        tag.putBoolean("SplitEarthTracks",true);
 
         // 旧字段：只写主链，保持向后兼容（老版本读到它也不会出错）
         int[] coreTiers = new int[ELEMENT_COUNT];
@@ -826,31 +827,24 @@ public class MagicStoneData {
         adventurePoints = tag.contains("AdventurePoints") ? Math.max(-1, tag.getInt("AdventurePoints")) : -1;
         travelCooldownUntil = Math.max(0L, tag.getLong("TravelCooldownUntil"));
         initialized = tag.getBoolean("Initialized");
-        if(!tag.getBoolean("EarthSequence10"))migrateEarthSequence();
+        if(!tag.getBoolean("SplitEarthTracks")) {
+            // The combined path stored an unrelated tier in EARTH_SHOT. Keep all owned IDs,
+            // bindings, forgotten spells and point costs. Never grant missing prerequisites.
+            for (var chain : List.of(SpellCatalog.Chain.EARTH_SHOT, SpellCatalog.Chain.EARTH_MOVE)) {
+                int old = tag.getBoolean("EarthSequence10") ? 0 : getProgress(Element.EARTH,chain);
+                setProgress(Element.EARTH,chain,Math.max(old,earthSequence(chain)));
+            }
+        }
     }
 
     // A migrated player can keep a later spell without being given any missing earlier spells.
-    private int earthSequence(){
+    private int earthSequence(SpellCatalog.Chain chain){
         int last=0;
-        for(var entry:SpellCatalog.of(Element.EARTH,SpellCatalog.Chain.EARTH_SHOT)){
+        for(var entry:SpellCatalog.of(Element.EARTH,chain)){
             if(!learningHistory.contains(entry.id()))break;
             last=entry.tier();
         }
         return last;
-    }
-    private void migrateEarthSequence(){
-        String[] old={"earth_shot","earth_ball","rock_cannon","earth_spike","rock_burst"};
-        int[] ranks={1,2,3,2,3};
-        for(int i=0;i<old.length;i++){
-            var id=ResourceLocation.fromNamespaceAndPath("tnc",old[i]);
-            if(learningHistory.remove(id))
-                pointsSpent=Math.max(0,pointsSpent-com.tnc.tnc.Config.learnCostForTier(ranks[i]));
-            learned.remove(id);
-            explicitlyForgotten.remove(id);
-            for(int slot=0;slot<loadout.size();slot++)if(id.toString().equals(loadout.get(slot)))loadout.set(slot,null);
-        }
-        setProgress(Element.EARTH,SpellCatalog.Chain.EARTH_SHOT,earthSequence());
-        setProgress(Element.EARTH,SpellCatalog.Chain.EARTH_MOVE,0);
     }
 
     private static void readIntArray(ListTag list, int[] target) {

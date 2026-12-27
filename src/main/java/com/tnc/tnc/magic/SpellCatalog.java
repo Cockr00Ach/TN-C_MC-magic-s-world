@@ -68,7 +68,7 @@ public final class SpellCatalog {
         WATER_RAIN("雨滴", "从天空落下的水滴"),
 
         // ---- 土魔法（文档：防御与控制为核心）----
-        EARTH_SHOT("地脉", "裂地起势，万岩贯空，终引崩星"),
+        EARTH_SHOT("土弹", "凝岩成弹，万岩贯空，终成土神之枪"),
         EARTH_MOVE("土动", "操纵脚下土地"),
         EARTH_MUD("土泥", "把地面变成泥沼"),
         EARTH_RING("岩铠", "锁定装备，以杖重击回盾，高阶庇护队友"),

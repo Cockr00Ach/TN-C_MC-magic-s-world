@@ -60,7 +60,7 @@ final class LightMagicEngine {
     }
     private static void heal(ElementalEffects.Effect e,LivingEntity ally){
         float before=ally.getHealth();
-        ally.heal(e.intent.damage());
+        com.tnc.tnc.titles.TitleCombat.healSpell(e.owner,ally,e.intent.damage());
         if(ally.getHealth()>before)e.impactAt(ally.getBoundingBox().getCenter());
     }
     private static boolean onPath(ElementalEffects.Effect e,LivingEntity ally){

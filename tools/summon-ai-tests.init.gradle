@@ -1,0 +1,18 @@
+// gradlew -I tools/summon-ai-tests.init.gradle -PbuildingGameTests runGameTestServer
+gradle.projectsEvaluated {
+    def p = rootProject
+    p.minecraft.runs.gameTestServer {
+        property 'forge.enabledGameTestNamespaces','tncsoul'
+        property 'mixin.env.remapRefMap','true'
+        property 'mixin.env.refMapRemappingFile',p.file('build/createSrgToMcp/output.srg').absolutePath
+        workingDirectory p.file('work/summon-fix/server')
+    }
+    p.tasks.register('soulTemplate', Copy) {
+        dependsOn p.tasks.named('processResources')
+        from p.file('src/main/resources/data/tncthunderseal/structures/sealed_arena.nbt')
+        into p.file('build/resources/main/data/tncsoul/structures')
+    }
+    p.tasks.matching {it.name=='runGameTestServer'}.configureEach {
+        dependsOn 'soulTemplate'
+    }
+}

@@ -22,9 +22,13 @@ def item_display(grip, tip, first_person_height=14.0, third_person_scale=.94):
         y, z = y * math.cos(rx) - z * math.sin(rx), y * math.sin(rx) + z * math.cos(rx)
         target = (0, 0, 0) if first else WEAPON_GRIP
         for hand in ("righthand", "lefthand"):
+            shift = [round(target[i] - v, 8) for i, v in enumerate((x, y, z))]
+            # ItemTransform mirrors translation.x, not the vertices of the custom mesh.
+            if not first and hand == "lefthand" and shift[0]:
+                shift[0] = -shift[0]
             result[("firstperson_" if first else "thirdperson_") + hand] = {
                 "rotation": rotation[:],
-                "translation": [round(target[i] - v, 8) for i, v in enumerate((x, y, z))],
+                "translation": shift,
                 "scale": [scale] * 3,
             }
     result["ground"] = dict(rotation=[0, 0, 15], translation=[0, 3, 0], scale=[.35] * 3)
@@ -39,16 +43,21 @@ def main():
     held = root / "src/main/resources/assets/tnc/models/item/wands/held"
     changed = 0
     fingerprints = []
-    for path in sorted(held.glob("*.json")):
+    for path in sorted([held / "magic_wand.json", *held.glob("*_wand_[1-5].json")]):
         text = path.read_text(encoding="utf-8")
         model = json.loads(text)
-        expected = item_display(model["tnc_grip"], model["tnc_tip"])
+        # The individual first-person framings and earth staff scale are authored separately.
+        display = model["display"]
+        authored = item_display(model["tnc_grip"], model["tnc_tip"],
+                                third_person_scale=display["thirdperson_righthand"]["scale"][0])
+        expected = {key: authored[key] if key.startswith("thirdperson_") else view
+                    for key, view in display.items()}
         if model["display"] != expected:
             if args.check:
                 raise AssertionError(f"Stale player hand transform: {path.name}")
             start = text.index("{", text.index('"display"'))
             _, length = json.JSONDecoder().raw_decode(text[start:])
-            replacement = json.dumps(expected, ensure_ascii=False, indent=2).replace("\n", "\n  ")
+            replacement = json.dumps(expected, ensure_ascii=False, separators=(",", ":"))
             updated = text[:start] + replacement + text[start + length:]
             check = json.loads(updated)
             original_payload = {k: v for k, v in model.items() if k != "display"}

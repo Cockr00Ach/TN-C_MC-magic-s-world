@@ -63,8 +63,10 @@ public final class TNConcealmentEvents {
         LivingEntity target=event.getEntity();
         if (target.level().isClientSide()) return;
         var effect=target.getEffect(TNEffects.CONCEALMENT.get());
-        if (effect==null || effect.getDuration()<=1200) return;
-        var replacement=new net.minecraft.world.effect.MobEffectInstance(TNEffects.CONCEALMENT.get(),1200,
+        if(effect==null)return;
+        int limit=com.tnc.tnc.titles.TitleCombat.concealDuration(target);
+        if(!com.tnc.tnc.titles.TitleCombat.extend(target) && effect.getDuration()<=limit)return;
+        var replacement=new net.minecraft.world.effect.MobEffectInstance(TNEffects.CONCEALMENT.get(),limit,
                 effect.getAmplifier(),effect.isAmbient(),effect.isVisible(),effect.showIcon());
         target.removeEffect(TNEffects.CONCEALMENT.get());
         target.addEffect(replacement);

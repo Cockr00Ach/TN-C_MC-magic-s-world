@@ -75,14 +75,10 @@ final class WandHoldTransformTest {
                 var weaponPalm = handAttachment(referenceGrip, ref, left);
                 var weaponAxis = handAttachment(new Vector3f(referenceGrip).add(0, 0, 1), ref, left)
                         .sub(weaponPalm).normalize();
-                var shaft = handAttachment(tip, d, left).sub(palm).normalize();
-                if (!id.equals("magic_wand")) {
-                    Vector3f anchor = id.startsWith("fire_") ? new Vector3f(-1.75f,0,0)
-                            : id.startsWith("lightning_") ? new Vector3f(.68f,-.19f,3.53f) : new Vector3f();
-                    assertTrue(pose(grip, d, left).distance(anchor) < .04f, id + " elemental palm anchor");
-                    assertTrue(-shaft.y > .99f, id + " elemental staff is upright");
-                    continue;
-                }
+                // Crown ornaments can be asymmetric; use the handle axis at the palm.
+                var shaft = handAttachment(new Vector3f(grip).add(0,1,0), d, left).sub(palm).normalize();
+                var raised = handAttachment(tip, d, left).sub(palm).normalize().rotateX((float)Math.toRadians(-68));
+                assertTrue(-raised.y>.94f, id + " crown should rise above a raised forearm");
                 assertTrue(palm.distance(weaponPalm) < .01, id + " must share the proven weapon's palm anchor");
                 assertTrue(shaft.dot(weaponAxis) > .999f, id + " must follow the weapon's direction across the fist");
                 var front = new Vector3f(palm).fma(3, shaft);

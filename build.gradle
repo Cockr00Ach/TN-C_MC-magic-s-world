@@ -511,6 +511,21 @@ tasks.named('test', Test).configure {
 
 // Local travel music definitions are optional; tavern events must survive a clean checkout.
 tasks.named('processResources', ProcessResources).configure {
+    // The three large T5 meshes keep the original vertex data. Only replace the hand transforms.
+    def poses = file('src/main/wand-poses.json')
+    inputs.file(poses)
+    doLast {
+        new groovy.json.JsonSlurper().parse(poses, 'UTF-8').each { id, display ->
+            def model = new File(destinationDir, "assets/tnc/models/item/wands/held/${id}.json")
+            def text = model.getText('UTF-8')
+            int start = text.indexOf('"display"')
+            int end = text.indexOf('"tnc_grip"', start)
+            if (start < 0 || end <= start) throw new GradleException("Unexpected held wand format: ${id}")
+            def old = new groovy.json.JsonSlurper().parseText('{' + text.substring(start,end).trim().dropRight(1) + '}')
+            if (old.keySet() != ['display'] as Set) throw new GradleException("Unexpected wand fields: ${id}")
+            model.setText(text.substring(0,start) + '"display":' + groovy.json.JsonOutput.toJson(display) + ',' + text.substring(end), 'UTF-8')
+        }
+    }
     doLast {
         def target = new File(destinationDir, 'assets/tnc/sounds.json')
         def combined = target.exists() ? new groovy.json.JsonSlurper().parse(target, 'UTF-8') : [:]

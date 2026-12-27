@@ -104,7 +104,8 @@ def publish(jar, addons):
             "assets/tnc/models/item/arsenal_icons/ashwood_jian.json",
             "assets/tnc/models/item/weapon_surfaces/ashwood_jian.obj",
             "data/tnc/spells/chronicle.json",
-            "data/tnc/spells/earth_rift.json",
+            "data/tnc/spells/earth_shot.json",
+            "data/tnc/spells/mountain_crown.json",
             "assets/tnc/models/leviathan17.bin",
             "assets/tnc/models/cathedral5.bin",
             "assets/tnc/textures/gui/stone_spells/earth_rift.png",
@@ -113,6 +114,24 @@ def publish(jar, addons):
             if not source.is_file() or resource not in names or archive.read(resource) != source.read_bytes():
                 raise SystemExit(f"Packaged asset differs from the repository: {resource}")
         resources = ROOT / "src/main/resources"
+        # Reject a split-brain release with two providers (or none) for an earth spell.
+        for group, ids in {
+            "earth_shot": "earth_shot earth_ball rock_cannon ten_thousand_rocks earth_god_spear",
+            "earth_move": "earth_stir earth_spike rock_burst earth_rift star_quake",
+            "earth_mud": "mud pit mire earth_flow earth_core_burst",
+            "earth_ring": "earth_ring earth_prison rock_kingdom all_things_grow earth_god_blessing",
+            "earth_soul": "mountain_root mountain_bone mountain_pulse mountain_heart mountain_crown",
+            "dark_summon": "summon_dark summon_elite summon_lord dark_king evil_god",
+        }.items():
+            for tier, spell in enumerate(ids.split(), 1):
+                member = f"data/tnc/spells/{spell}.json"
+                files = list((ROOT / "modpack").glob(f"*/kubejs/{member}"))
+                in_jar = group in {"earth_shot", "earth_soul"}
+                if (member in names) != in_jar or len(files) != int(not in_jar):
+                    raise SystemExit(f"Missing or duplicate spell definition: {member}")
+                definition = json.loads(archive.read(member) if in_jar else files[0].read_bytes())
+                if definition["learn"]["tier"] != tier or definition["group"] != group:
+                    raise SystemExit(f"Unexpected group or tier: {member}")
         spell_folders = (
             "data/tnc/spells",
             "assets/tnc/textures/gui/stone_spells",

@@ -9,14 +9,12 @@ class WindEarthVisualRulesTest {
         for(var entry:SpellCatalog.all())if((entry.element()==Element.WIND||entry.element()==Element.EARTH)&&entry.chain()!=SpellCatalog.Chain.WIND_BALL&&entry.chain()!=SpellCatalog.Chain.WIND_WEAPON) {
             var spec=WindEarthVisualRules.find(entry.id().getPath());
             assertNotNull(spec,entry.displayName());
-            if (entry.chain() == SpellCatalog.Chain.EARTH_SHOT) {
-                // The new book combines the old shot and terrain chains. Both effects still have their own rendering.
-                assertTrue(spec.kind()==WindEarthVisualRules.EARTH_SHOT || spec.kind()==WindEarthVisualRules.EARTH_MOVE);
-            } else {
+            {
                 assertEquals(entry.tier(),spec.tier());
                 int kind=switch(entry.chain()) {
                     case FLIGHT -> WindEarthVisualRules.WIND_FLIGHT;
                     case GALE -> WindEarthVisualRules.WIND_GALE;
+                    case EARTH_SHOT -> WindEarthVisualRules.EARTH_SHOT;
                     case EARTH_MOVE -> WindEarthVisualRules.EARTH_MOVE;
                     case EARTH_MUD -> WindEarthVisualRules.EARTH_MUD;
                     case EARTH_RING -> WindEarthVisualRules.EARTH_RING;

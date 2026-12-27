@@ -5,8 +5,16 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class EarthModelLayoutTest {
     @Test void everyEarthSpellUsesBoundedSolidModels() {
-        int count=0;
-        for(var spec:WindEarthVisualRules.all().values())if(spec.kind()>=3) {
+        int count=0, souls=0;
+        for(var spec:WindEarthVisualRules.all().values())if(spec.kind()>=WindEarthVisualRules.EARTH_SHOT) {
+            if (spec.kind()==WindEarthVisualRules.EARTH_SOUL) {
+                // StoneRites handles the self buff with a separate pulse, without a solid attack mesh.
+                assertTrue(spec.followsOwner());
+                assertEquals("tnc:mountain_soul",spec.effects());
+                assertEquals(200+60*spec.tier(),spec.life());
+                souls++;
+                continue;
+            }
             var pieces=EarthModelLayout.create(spec.kind(),spec.tier(),spec.radius());
             assertFalse(pieces.isEmpty());assertTrue(pieces.size()<=32);
             for(var p:pieces) {
@@ -16,7 +24,8 @@ class EarthModelLayoutTest {
             }
             count++;
         }
-        assertEquals(15,count);
+        assertEquals(20,count);
+        assertEquals(5,souls);
     }
     @Test void chainsHaveTheirOwnRecognisableModels() {
         assertTrue(EarthModelLayout.create(4,3,5.5).stream().anyMatch(p->p.model().equals("earth_pillar")));

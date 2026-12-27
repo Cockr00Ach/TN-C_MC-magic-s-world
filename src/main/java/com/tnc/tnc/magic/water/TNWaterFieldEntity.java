@@ -76,6 +76,7 @@ public final class TNWaterFieldEntity extends Entity {
                     else at=block.getType()==HitResult.Type.MISS?player.position().add(player.getLookAngle().scale(12)):surface;
                 } else at=block.getType()==HitResult.Type.MISS?player.position():surface.add(0,.05,0);
             }
+            if(k==2 && t==2)at=com.tnc.tnc.world.yan.YanPrologue.hailCenter(player,at);
             boolean slash=k==0&&(t==2||t==3);
             if(slash) {
                 at=player.getEyePosition();
@@ -393,7 +394,7 @@ public final class TNWaterFieldEntity extends Entity {
             if(!friend || !target.isAlive() || target.position().subtract(position()).horizontalDistanceSqr()>r*r
                     || !clearSight(level,position().add(0,1,0),target.getBoundingBox().getCenter()))continue;
             if(tickCount%20==0) {
-                target.heal(switch(tier()){case 1 -> 1F;case 2 -> 1.5F;case 3 -> 2F;case 4 -> 3F;default -> 4F;});
+                com.tnc.tnc.titles.TitleCombat.healSpell(player,target,switch(tier()){case 1 -> 1F;case 2 -> 1.5F;case 3 -> 2F;case 4 -> 3F;default -> 4F;});
                 // 被雨治好那一下：目标身上冒水光 ✓（每目标每 20 tick 一次 ✗，很省 ✓）
                 WaterFx.heal(level,target.position().add(0,target.getBbHeight()*.5,0));
             }
