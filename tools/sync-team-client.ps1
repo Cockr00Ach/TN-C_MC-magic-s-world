@@ -222,6 +222,8 @@ if (!$?) { throw 'Client install or verification failed.' }
 if (!$?) { throw 'Team wand resource verification failed.' }
 & (Join-Path $PSScriptRoot 'sync-team-spells.ps1') -GameDir $dir -VerifyOnly:$VerifyOnly
 if (!$?) { throw 'Team magic data verification failed.' }
+& (Join-Path $PSScriptRoot 'sync-team-jewelry.ps1') -GameDir $dir -VerifyOnly:$VerifyOnly
+if (!$?) { throw 'Elemental jewelry verification failed.' }
 Sync-ModernFix $dir
 Move-OldWarriorOverlays $dir
 Move-OldWarriorModels $dir
