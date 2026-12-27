@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "tnc:elemental_fire_necklace_t1", "tnc:elemental_fire_necklace_t2", "tnc:elemental_fire_necklace_t3", "tnc:elemental_fire_necklace_t4", "tnc:elemental_fire_necklace_t5",
+    "tnc:elemental_water_necklace_t1", "tnc:elemental_water_necklace_t2", "tnc:elemental_water_necklace_t3", "tnc:elemental_water_necklace_t4", "tnc:elemental_water_necklace_t5",
+    "tnc:elemental_lightning_necklace_t1", "tnc:elemental_lightning_necklace_t2", "tnc:elemental_lightning_necklace_t3", "tnc:elemental_lightning_necklace_t4", "tnc:elemental_lightning_necklace_t5",
+    "tnc:elemental_wind_necklace_t1", "tnc:elemental_wind_necklace_t2", "tnc:elemental_wind_necklace_t3", "tnc:elemental_wind_necklace_t4", "tnc:elemental_wind_necklace_t5",
+    "tnc:elemental_earth_necklace_t1", "tnc:elemental_earth_necklace_t2", "tnc:elemental_earth_necklace_t3", "tnc:elemental_earth_necklace_t4", "tnc:elemental_earth_necklace_t5",
+    "tnc:elemental_light_necklace_t1", "tnc:elemental_light_necklace_t2", "tnc:elemental_light_necklace_t3", "tnc:elemental_light_necklace_t4", "tnc:elemental_light_necklace_t5",
+    "tnc:elemental_dark_necklace_t1", "tnc:elemental_dark_necklace_t2", "tnc:elemental_dark_necklace_t3", "tnc:elemental_dark_necklace_t4", "tnc:elemental_dark_necklace_t5"
+  ]
+}

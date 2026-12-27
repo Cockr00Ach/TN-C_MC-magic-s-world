@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "tnc:elemental_fire_head_t1", "tnc:elemental_fire_head_t2", "tnc:elemental_fire_head_t3", "tnc:elemental_fire_head_t4", "tnc:elemental_fire_head_t5",
+    "tnc:elemental_water_head_t1", "tnc:elemental_water_head_t2", "tnc:elemental_water_head_t3", "tnc:elemental_water_head_t4", "tnc:elemental_water_head_t5",
+    "tnc:elemental_lightning_head_t1", "tnc:elemental_lightning_head_t2", "tnc:elemental_lightning_head_t3", "tnc:elemental_lightning_head_t4", "tnc:elemental_lightning_head_t5",
+    "tnc:elemental_wind_head_t1", "tnc:elemental_wind_head_t2", "tnc:elemental_wind_head_t3", "tnc:elemental_wind_head_t4", "tnc:elemental_wind_head_t5",
+    "tnc:elemental_earth_head_t1", "tnc:elemental_earth_head_t2", "tnc:elemental_earth_head_t3", "tnc:elemental_earth_head_t4", "tnc:elemental_earth_head_t5",
+    "tnc:elemental_light_head_t1", "tnc:elemental_light_head_t2", "tnc:elemental_light_head_t3", "tnc:elemental_light_head_t4", "tnc:elemental_light_head_t5",
+    "tnc:elemental_dark_head_t1", "tnc:elemental_dark_head_t2", "tnc:elemental_dark_head_t3", "tnc:elemental_dark_head_t4", "tnc:elemental_dark_head_t5"
+  ]
+}

@@ -14,7 +14,7 @@ public enum Element {
     WIND("wind", "风", "spell_power:air"),
     EARTH("earth", "土", "spell_power:earth"),
     LIGHT("light", "光", "spell_power:healing"),
-    DARK("dark", "dark", "spell_power:soul");
+    DARK("dark", "暗", "spell_power:soul");
 
     private final String id;
     private final String cn;

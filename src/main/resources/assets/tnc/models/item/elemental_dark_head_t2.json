@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "tnc:item/accessories/elemental_dark_head_t2"
+  }
+}

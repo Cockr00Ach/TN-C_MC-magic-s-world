@@ -2,6 +2,7 @@
  "replace": false,
  "values": [
   "tnc:purity_amulet",
-  "tnc:starless_oath"
+  "tnc:starless_oath",
+  "#tnc:elemental_accessories_necklace"
  ]
 }

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "tnc:purity_amulet"
+    "tnc:purity_amulet",
+    "#tnc:elemental_accessories_necklace"
   ]
 }
