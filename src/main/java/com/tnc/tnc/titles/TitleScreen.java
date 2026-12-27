@@ -165,7 +165,7 @@ final class TitleScreen extends Screen {
         if(choice==null)return;
         if(draft!=null){editorButtons();return;}
         display.visible=skill.visible=owned(choice);
-        track.visible=!display.visible&&!choice.tribe();
+        track.visible=!display.visible;
         track.setMessage(Component.literal(selected("track",choice)?"取消追踪":"追踪进度"));
         skill.active=choice.usable()&&wait<=0;
         display.setMessage(Component.literal(selected("show",choice)?"取消展示":"设为展示"));
@@ -313,7 +313,7 @@ final class TitleScreen extends Screen {
             if(selected("track",t))status="追踪";
             if(!status.isEmpty())line(g,status,r-font.width(status)-5,cy-4,MINT);
             else if(owned(t))g.fill(r-11,cy-2,r-7,cy+2,MINT);
-            else if(!t.tribe()){
+            else {
                 g.fill(r-20,cy-1,r-6,cy+1,0xff3c4b52);
                 g.fill(r-20,cy-1,r-20+14*data.getInt(t.id)/t.goal,cy+1,0xffbe9658);
             }
@@ -340,7 +340,7 @@ final class TitleScreen extends Screen {
         if(style.has(PLATE))g.fill(-w/2-3,-7,w/2+3,7,TitleClient.backdrop(style));
         g.drawString(font,text,-w/2,-4,0xff000000|style.rgb(),style.has(SHADOW));
         g.pose().popPose();
-        String status=owned(choice)?"已获得":choice.tribe()?"部落任务待开放":data.getInt(choice.id)+" / "+choice.goal;
+        String status=owned(choice)?"已获得":data.getInt(choice.id)+" / "+choice.goal;
         line(g,choice.group,l+9,b.paper()-14,GOLD);
         line(g,status,l+36,b.paper()-14,owned(choice)?MINT:WHITE);
         if(draft!=null)line(g,"外观试戴",r-47,b.paper()-14,WHITE);
@@ -406,8 +406,7 @@ final class TitleScreen extends Screen {
             g.fill(b.right()-5,top,b.right()-3,bottom,0x40855428);
             g.fill(b.right()-5,sy,b.right()-3,sy+bar,BROWN);
         }
-        if(choice.tribe()&&!owned(choice))line(g,"部落任务待开放",b.left()+10,b.footer()+7,BROWN);
-        else if(!owned(choice))line(g,"解锁后可佩戴",b.left()+10,b.footer()+7,BROWN);
+        if(!owned(choice))line(g,"解锁后可佩戴",b.left()+10,b.footer()+7,BROWN);
     }
     @Override public void render(GuiGraphics g,int mx,int my,float pt){
         renderBackground(g);
