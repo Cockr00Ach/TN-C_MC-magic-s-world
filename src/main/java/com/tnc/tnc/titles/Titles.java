@@ -211,7 +211,7 @@ public final class Titles {
                 var t=Title.of(StringArgumentType.getString(c,"title"));
                 if(t==null||t==CROWN){c.getSource().sendFailure(Component.literal("称号不存在或由全服纪录决定"));return 0;}
                 if(op.equals("grant"))reward(p,t);else clear(p,t);
-                c.getSource().sendSuccess(()->Component.literal(p.getScoreboardName()+" · "+t.label+" · "+op),false);
+                c.getSource().sendSuccess(()->Component.literal(p.getScoreboardName()+" · "+t.labelFor(count(p,t))+" · "+op),false);
                 return 1;
               }))));
         e.getDispatcher().register(root);
