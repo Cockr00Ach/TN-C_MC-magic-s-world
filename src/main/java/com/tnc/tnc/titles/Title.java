@@ -65,6 +65,17 @@ public enum Title {
     private static final Map<String,Title> LOOKUP = new HashMap<>();
     static { for (Title value : values()) LOOKUP.put(value.id, value); }
     public static Title of(String id) { return LOOKUP.get(id); }
+    // Keep progress in the player save. Only its presentation depends on discovery.
+    boolean surprise() {
+        return switch (this) {
+            case BRAVE, FALL, JINX, LAST -> true;
+            default -> false;
+        };
+    }
+    boolean concealed(int progress) { return surprise() && progress < goal; }
+    boolean canTrack(int progress) { return !surprise() && progress < goal; }
+    String conditionFor(int progress) { return concealed(progress) ? "获得后揭晓。" : condition; }
+
     public boolean tribe() { return group.equals("部落"); }
     public boolean usable() { return this != FORMER; }
 }
