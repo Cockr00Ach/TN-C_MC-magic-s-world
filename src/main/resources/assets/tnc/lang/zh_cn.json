@@ -1471,5 +1471,13 @@
   "spell.tnc.night_grace.description": "黑雾中浮现游魂，持续牵引并迟滞敌人。",
   "spell.tnc.dark_city.description": "鬼影与魔爪从浓雾中探出，压制侵入者。",
   "spell.tnc.where_light_cannot_reach.description": "黑夜笼罩当前维度，怪物的攻击受阻，雾中怪物失去目标。",
-  "entity.tnc.mireheart": "泥沼沉响"
+  "entity.tnc.mireheart": "泥沼沉响",
+  "item.tnc.skyfall_executioner": "天坠断岳",
+  "item.tnc.leviathan_tide_spear": "沧海镇潮枪",
+  "item.tnc.ignis_solar_maul": "焚日熔心锤",
+  "item.tnc.netherite_core_hammer": "下界熔核锤",
+  "item.tnc.maledictus_blood_dao": "血誓妖刀",
+  "item.tnc.ancient_remnant_bone_scythe": "残骸噬骨镰",
+  "item.tnc.ender_guardian_void_halberd": "虚空断界戟",
+  "item.tnc.frostgrave_wither_jian": "凋灵霜冢剑"
 }

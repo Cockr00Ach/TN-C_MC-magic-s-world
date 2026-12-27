@@ -22,7 +22,8 @@ public final class ForgeCatalogGameTests {
     public static void registeredWeaponsProduceTheirOwnDefaultStacks(GameTestHelper h) {
         Set<ResourceLocation> expected = new HashSet<>();
         for (var rank : WarriorWeaponRanks.catalogue()) {
-            expected.add(ResourceLocation.fromNamespaceAndPath("tnc", rank.id()));
+            if (!com.tnc.tnc.warrior.BossRelicWeapons.isBossOnly(rank.id()))
+                expected.add(ResourceLocation.fromNamespaceAndPath("tnc", rank.id()));
         }
         add(expected, "tnc", "bronze_halberd", "bronze_dao", "bronze_dagger");
         h.assertTrue(expected.size() == 51, "Expected the full TN-C warrior roster");

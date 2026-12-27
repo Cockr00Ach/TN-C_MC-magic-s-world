@@ -33,7 +33,7 @@ public final class WarriorWeaponRankGameTests {
             if (Set.of("mythic_zhulong","mythic_sumeru","mythic_yinglong","mythic_thunder","mythic_solar_bow").contains(weapon.id())) {
                 helper.assertTrue(weapon.rank()==5 && WarriorUltimates.forId(id.toString())!=null,
                         id + " must have a rank-five ultimate");
-            } else if (!weapon.id().equals("spear")) {
+            } else if (!weapon.id().equals("spear") && !BossRelicWeapons.isBossOnly(weapon.id())) {
                 helper.assertTrue(helper.getLevel().getRecipeManager().byKey(id).isPresent(), id + " must have a survival recipe");
             }
             ranks.computeIfAbsent(weapon.branch(), branch -> new HashSet<>()).add(weapon.rank());

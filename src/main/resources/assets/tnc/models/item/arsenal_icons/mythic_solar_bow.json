@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:item/generated",
+  "gui_light": "front",
+  "textures": {
+    "layer0": "tnc:item/arsenal_icons/mythic_solar_bow"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 0.0
+      },
+      "model": "tnc:item/arsenal_icons/mythic_solar_bow_pulling_0"
+    },
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 0.3333333333333333
+      },
+      "model": "tnc:item/arsenal_icons/mythic_solar_bow_pulling_1"
+    },
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 0.6666666666666666
+      },
+      "model": "tnc:item/arsenal_icons/mythic_solar_bow_pulling_2"
+    }
+  ]
+}

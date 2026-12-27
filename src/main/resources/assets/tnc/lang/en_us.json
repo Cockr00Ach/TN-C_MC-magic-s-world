@@ -1169,5 +1169,13 @@
   "entity.tnc.rivet_smith": "Stoneanvil Rivet Smith",
   "block.tnc.dwarf_workbench": "Dwarven Workshop Bench",
   "effect.tnc.earth_aegis": "Earthbound Aegis",
-  "entity.tnc.mireheart": "Mireheart"
+  "entity.tnc.mireheart": "Mireheart",
+  "item.tnc.skyfall_executioner": "Skyfall Executioner",
+  "item.tnc.leviathan_tide_spear": "Leviathan Tide Spear",
+  "item.tnc.ignis_solar_maul": "Ignis Solar Maul",
+  "item.tnc.netherite_core_hammer": "Netherite Core Hammer",
+  "item.tnc.maledictus_blood_dao": "Maledictus Blood Oath Dao",
+  "item.tnc.ancient_remnant_bone_scythe": "Ancient Remnant Bone Scythe",
+  "item.tnc.ender_guardian_void_halberd": "Voidbound Halberd",
+  "item.tnc.frostgrave_wither_jian": "Frostgrave Wither Jian"
 }
