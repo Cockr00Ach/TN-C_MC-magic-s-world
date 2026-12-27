@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ElementalAccessoryRulesTest {
     @Test
     void sevenElementsHaveFiveTiersAndSixSlots() {
-        assertEquals(210, ElementalAccessoryContent.ALL.size());
+        assertEquals(210, ElementalAccessoryContent.NORMAL.size());
         for (Element element : Element.values()) for (int tier = 1; tier <= 5; tier++) {
             for (var slot : ElementalAccessoryContent.Slot.values()) {
                 final Element wantedElement = element;
