@@ -42,9 +42,13 @@ public final class WarriorBladeEcho {
             if(side.lengthSqr()<1e-8)side=blade.cross(Math.abs(axis.y)<.9?new Vec3(0,1,0):new Vec3(1,0,0));
             side=side.normalize();Vec3 root=p.hilt().add(blade.scale(.3)),shoulder=root.lerp(tip,.55);
             for(int layer=2;layer>=0;layer--){
-                double width=(.035+layer*.045)*Math.min(WIDTH_CAP,echoScale*.35D);
+                double width=(.021+layer*layer*.044)*Math.min(WIDTH_CAP,echoScale*.35D);
                 float alpha=(float)(fade*fade*(ALPHA/(j+1))/(layer+1));
-                sink.quad(root,shoulder.add(side.scale(width)),tip,shoulder.subtract(side.scale(width)),color,0,alpha,alpha*.45f,alpha);
+                Vec3 curl=side.scale(layer*width*.32*Math.sin(fade*6+2*j));
+                Vec3 edge=shoulder.add(curl);
+                int shade=layer==0 ? color|0x303030 : color;
+                sink.quad(root,edge.add(side.scale(width)),tip,edge.subtract(side.scale(width)),
+                        shade,0,alpha,alpha*(layer==0?.78f:.28f),alpha);
             }
         }
     }

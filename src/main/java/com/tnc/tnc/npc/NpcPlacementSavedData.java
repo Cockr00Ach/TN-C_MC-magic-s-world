@@ -292,7 +292,7 @@ public class NpcPlacementSavedData extends net.minecraft.world.level.saveddata.S
         //   这时放上去 NPC 会掉进虚空（而且生成器随后还会改地形，等于白放）。
         //   跳过这次；每 5 秒一次的自检会在岛 COMPLETE 之后自动把它放出来。
         boolean islandAnchor = !ABSOLUTE.equals(placement.anchor());
-        if (islandAnchor && (placement.npcId().equals("cava") || placement.npcId().equals("dwarf_brom"))
+        if (islandAnchor
                 && level != SkyIslandWorlds.island(level.getServer())) {
             return false;
         }
@@ -304,13 +304,9 @@ public class NpcPlacementSavedData extends net.minecraft.world.level.saveddata.S
         if (pos == null) {
             return false; // 锚点还没就绪（天空岛没生成完）—— 安静跳过，下次再试
         }
-        BlockPos workshopOffset = workshopOffset(placement);
-        if (workshopOffset != null && placement.equals(get(placement.npcId()))) {
-            BlockPos floor = IslandSmithy.floorCenter(level);
-            if (floor != null) {
-                BlockPos post = floor.offset(workshopOffset);
-                if (!post.equals(pos)) return moveToWorkshop(level, placement, pos, post);
-            }
+        if (placement.equals(get(placement.npcId()))) {
+            BlockPos post = storyPost(level, placement);
+            if (post != null && !post.equals(pos)) return moveToStoryPost(level, placement, pos, post);
         }
         // ★★ 别在"没在实体刻"的区块里放（2026-09-22 修，日志实锤）★★
         // 背景：上一个存档的日志里 self 每 5 秒被"restored"一次、连着 18 次，而 `remove()` 的
@@ -377,7 +373,28 @@ public class NpcPlacementSavedData extends net.minecraft.world.level.saveddata.S
     }
 
     /** Only the untouched island defaults follow the workshop when it is first built. */
+    private static final Placement OLD_ZHOU = new Placement("zuowang", "CENTER", 127, 54, -90);
+    private static final Placement OLD_HUAI = new Placement("huai", "CENTER", 12, 0, -13);
+
+    // Keep the old defaults as migration markers until the original actor can be moved safely.
+    // The same destination must guide distant visitors before the destination chunk ticks.
+    BlockPos storyPost(ServerLevel level, Placement placement) {
+        BlockPos fallback = resolve(level, placement);
+        if (fallback == null) return null;
+        if (OLD_ZHOU.equals(placement) && com.tnc.tnc.world.SkyIslandSavedData.get(level).rebuiltSkyhaven()) {
+            BlockPos house = fallback.offset(16-127, -54, -10+90);
+            return level.hasChunkAt(house) && !isStandable(level,house) ? fallback : house;
+        }
+        BlockPos offset = workshopOffset(placement);
+        if (offset == null) return fallback;
+        BlockPos floor = IslandSmithy.floorCenter(level);
+        if (floor == null) return fallback;
+        BlockPos post = floor.offset(offset);
+        return level.hasChunkAt(post) && !isStandable(level,post) ? fallback : post;
+    }
+
     static BlockPos workshopOffset(Placement placement) {
+        if (OLD_HUAI.equals(placement)) return new BlockPos(2, 1, 3);
         if (ORIGINAL_CAVA.equals(placement)) return new BlockPos(-3, 1, 1);
         if (ORIGINAL_BROM.equals(placement)) return new BlockPos(-2, 1, 3);
         return null;
@@ -387,7 +404,7 @@ public class NpcPlacementSavedData extends net.minecraft.world.level.saveddata.S
      * Keep the legacy registration as the pending move until both entity stores are ready.
      * A player visiting the workshop first must not cause a replacement for a still-unloaded smith.
      */
-    private boolean moveToWorkshop(ServerLevel level, Placement original, BlockPos oldPost, BlockPos post) {
+    private boolean moveToStoryPost(ServerLevel level, Placement original, BlockPos oldPost, BlockPos post) {
         if (!canHoldEntity(level, post) || !level.areEntitiesLoaded(new ChunkPos(post).toLong())
                 || !isStandable(level, post)) {
             return false;
@@ -416,7 +433,7 @@ public class NpcPlacementSavedData extends net.minecraft.world.level.saveddata.S
             Placement workshop = new Placement(original.npcId(), original.anchor(), offset.getX(), offset.getY(), offset.getZ());
             put(workshop);
             if (smith == null) return ensureOne(level, workshop);
-            LOGGER.info("TN-C moved original {} {} to the island workshop at {}", original.npcId(), smith.getUUID(), post);
+            LOGGER.info("TN-C moved original {} {} to story post {}", original.npcId(), smith.getUUID(), post);
             return true;
         } finally {
             for (ChunkPos chunk : oldArea) level.getChunkSource().removeRegionTicket(SMITH_MOVE, chunk, 2, chunk);

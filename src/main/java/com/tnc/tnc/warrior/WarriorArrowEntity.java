@@ -2,9 +2,8 @@ package com.tnc.tnc.warrior;
 
 import com.tnc.tnc.warrior.WarriorLineMotifs.Motif;
 
-import com.tnc.tnc.warrior.WarriorLineMotifs.Motif;
-
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.syncher.*;
@@ -23,12 +22,15 @@ public final class WarriorArrowEntity extends Arrow {
     private static final EntityDataAccessor<Integer> SPIRIT=SynchedEntityData.defineId(WarriorArrowEntity.class,EntityDataSerializers.INT);
     private final java.util.Set<Integer> grazed=new java.util.HashSet<>();
     private WarriorSkill combo;
+    private SpiritArt art;
 
     void bindSpirit(WarriorLineMotifs.Motif kind, WarriorSkill skill) {
         if (kind==null) return;
         entityData.set(SPIRIT,kind.ordinal());
-        if (getOwner() instanceof net.minecraft.server.level.ServerPlayer player)
+        if (getOwner() instanceof net.minecraft.server.level.ServerPlayer player) {
             entityData.set(SPIRIT_SIZE,WarriorSpiritEntity.sizeFor(player));
+            art=SpiritArt.capture(player,kind);
+        }
         combo=skill;
         setBaseDamage(getBaseDamage()*1.30);
     }
@@ -39,17 +41,38 @@ public final class WarriorArrowEntity extends Arrow {
     }
 
     @Override protected void onHitEntity(net.minecraft.world.phys.EntityHitResult hit) {
-        if (combo!=null) grazed.add(hit.getEntity().getId());
-        super.onHitEntity(hit);
+        boolean grazedBefore=combo!=null && !grazed.add(hit.getEntity().getId());
+        var beast=spirit();
+        var victim=hit.getEntity();
+        float before=victim instanceof LivingEntity living?living.getHealth():0;
+        ServerPlayer shooter=getOwner() instanceof ServerPlayer player?player:null;
+        boolean finisher=shooter!=null && getPersistentData().getInt(WeaponChampionEntity.COMBO_ARROW)>=3
+                && WarriorWeapons.family(shooter.getMainHandItem())==WarriorWeaponFamily.BOW
+                && WarriorComboService.eligible(shooter) && victim instanceof LivingEntity enemy
+                && WarriorComboService.validTarget(shooter,enemy)
+                && WarriorComboService.state(shooter.getUUID()).exchange.execute(shooter,enemy,WarriorComboService.gameTime(shooter));
+        boolean eligibleArt=art!=null && shooter!=null && victim instanceof LivingEntity target
+                && !grazedBefore && WarriorComboService.validTarget(shooter,target);
+        double original=getBaseDamage();
+        if(finisher)setBaseDamage(original*1.65);
+        try {super.onHitEntity(hit);} finally {if(finisher)setBaseDamage(original);}
+        if(finisher && !victim.isAlive() && victim instanceof LivingEntity slain)
+            WarriorComboService.state(shooter.getUUID()).exchange.kill(shooter,slain,WarriorComboService.gameTime(shooter));
+        if(beast!=null && victim instanceof LivingEntity living && living.getHealth()<before
+                && getOwner() instanceof net.minecraft.server.level.ServerPlayer player) {
+            WarriorImpactPacket.recall(player,victim.getBoundingBox().getCenter(),beast);
+            if (eligibleArt) art.hit(player,living);
+        }
     }
 
     @Override public void tick() {
         var start=position();
+        var beast=spirit();
         super.tick();
-        if (combo==null || !(getOwner() instanceof net.minecraft.server.level.ServerPlayer player)
+        if (beast==null || combo==null || !(getOwner() instanceof net.minecraft.server.level.ServerPlayer player)
                 || !player.isAlive() || player.level()!=level() || player.isSpectator()) return;
         if (start.distanceToSqr(position())>.01 && start.distanceToSqr(position())<256)
-            WarriorSpiritEntity.sweep(player,start,position(),(float)getBaseDamage()*.55f,grazed,combo,true,Motif.PHOENIX);
+            WarriorSpiritEntity.sweep(player,start,position(),(float)getBaseDamage()*.55f,grazed,combo,true,beast,art);
         if (inGround) combo=null;
     }
 

@@ -19,12 +19,32 @@ final class BossBarEngraving {
         if(sanctum&&data.phase()==2){a=0xBD3446;l=0xFFD3BA;s=0x360C16;}
         if(sanctum&&data.phase()==3){a=0xB45769;l=0xE5ACA6;s=0x160B18;}
         if(t==BossHudTheme.CANGLAN&&data.phase()==2){a=0x86B9CA;l=0xDEF0ED;s=0x253E51;}
-        int by=y+(compact?18:25),h=compact?5:7;
+        int by=y+(compact?18:27),h=compact?6:8;
         int metal=argb(255,BossHudRules.mix(a,0x9B9180,.34)),edge=argb(255,BossHudRules.mix(l,0xAAA69C,.34));
         int shadow=argb(255,BossHudRules.mix(s,0x12171D,.55));
+        // Soft soot backdrop tapers away before the portrait and seal.
+        for(int band=0;band<8;band++){
+            int inset=band*w/19;
+            g.fillGradient(x+inset,y-2,x+w-inset,by,0x10100D0B,0x24100D0B);
+        }
+        g.fillGradient(x,by-2,x+w,by+h+4,0xE2151010,0x96100B09);
         BossBarMaterials.draw(g,t,sanctum,data.phase(),x,by,w,h,progress,ghost,time);
+        BossBarMaterials.seal(g,sanctum?12+data.phase():t.relief(),x+w,by+h/2,compact);
+        int live=Math.round(w*progress);
+        if(live>0){
+            g.fillGradient(x,by,x+live,by+h,0x08100000,0x320E0304);
+            g.fill(x,by,x+live,by+1,argb(54,l));
+            if(live<w){
+                int flash=ghost>progress+.003F?245:135;
+                g.fill(x+live-1,by,x+live,by+h,argb(flash,0xFFF0CC));
+            }
+            if(progress<.2F){
+                int pulse=(int)(65+50*Math.cos(time*4));
+                g.fill(x,by+h-1,x+live,by+h,argb(pulse,l));
+            }
+        }
         g.pose().pushPose();g.pose().translate(x-20,by+h/2F,0);
-        BossHudPortraits.draw(g,t,sanctum?data.phase():0);
+        BossHudPortraits.draw(g,t,sanctum?data.phase():0,BossHudTheme.rank(data.type()));
         g.pose().popPose();
 
         var font=Minecraft.getInstance().font;
@@ -43,27 +63,46 @@ final class BossBarEngraving {
             float scale=Math.min(1F,Math.max(24,w-46)/(float)Math.max(1,font.width(title)));
             text(g,title,x+w/2F,y,scale,0xFFE9E4D9,0);
         }else{
-            g.drawCenteredString(font,font.plainSubstrByWidth(title,Math.max(24,w-66)),x+w/2,y,0xFFE9E4D9);
+            float scale=Math.min(compact?1F:1.08F,Math.max(24,w-48)/(float)Math.max(1,font.width(title)));
+            text(g,title,x+w/2F,y,scale,0xFFFFEED2,0);
         }
         String percent=Math.round(progress*100)+"%";
-        text(g,percent,x+w,y+1,.75F,0xC5C5C5BF,1);
+        text(g,percent,x+w,compact?y-2:y+1,.75F,0xFFE8D6B1,1);
         if(!compact){
             boolean zh=Minecraft.getInstance().options.languageCode.startsWith("zh");
             String subtitle=zh?t.subtitleZh:t.subtitleEn;
+            if(t.champion())subtitle+=switch(BossHudTheme.rank(data.type())){
+                case 3 -> zh?" · 传说":" · LEGEND";
+                case 2 -> zh?" · 宗师":" · MASTER";
+                case 1 -> zh?" · 精英":" · ELITE";
+                default -> zh?" · 守擂":" · CHAMPION";
+            };
             if(sanctum) subtitle=switch(data.phase()){
                 case 1 -> zh?"守曦圣像":"THE VIGIL";
                 case 2 -> zh?"泣血圣使":"THE WEEPING SAINT";
                 default -> zh?"堕日真身":"THE FALLEN SUN";};
-            text(g,subtitle,x+w/2F,y+13,.6F,argb(155,BossHudRules.mix(a,0xC1B8A2,.45)),0);
+            text(g,subtitle,x+w/2F,y+12,.73F,argb(230,BossHudRules.mix(a,0xC1B8A2,.45)),0);
         }
-        int iy=by+h+17,total=Math.max(1,data.phases()),phase=BossHudRules.phase(data.phase(),total);
-        // Phase markers resemble small engraved notches, with no repeated gemstone badges.
+        int iy=by+h+(compact?12:13),total=Math.max(1,data.phases()),phase=BossHudRules.phase(data.phase(),total);
+        int countWidth=total*10;
+        String hp=t==BossHudTheme.MIRROR_CORE?(Minecraft.getInstance().options.languageCode.startsWith("zh")?"镜像进度":"MIRROR PROGRESS"):BossHudRules.amount(data.health())+" / "+BossHudRules.amount(data.maximum());
+        String status=BossHudRules.roman(phase)+" / "+BossHudRules.roman(total);
+        float size=Math.min(.78F,(w-countWidth-7F)/Math.max(1,font.width(status)+font.width(hp)));
         for(int i=0;i<total;i++){
-            float px=x+i*7;int col=i<phase?edge:shadow;
-            line(g,px,iy+1,px+3,iy+1,.8F,col);line(g,px,iy+1,px,iy+3,.6F,col);
+            float px=x+i*10+4;
+            polygon(g,INK,px-4,iy+3,px,iy-2,px+4,iy+3,px,iy+8);
+            polygon(g,i<phase?metal:shadow,px-3,iy+3,px,iy-1,px+3,iy+3,px,iy+7);
+            if(i+1==phase)polygon(g,edge,px-2,iy+3,px,iy,px+2,iy+3,px,iy+6);
         }
-        text(g,BossHudRules.roman(phase)+" / "+BossHudRules.roman(total),x+total*7+5,iy,.65F,argb(165,a),-1);
-        text(g,BossHudRules.amount(data.health())+" / "+BossHudRules.amount(data.maximum()),x+w,iy,.65F,0xC4CBC9C2,1);
+        text(g,status,x+countWidth+3,iy,size,argb(250,l),-1);
+        text(g,hp,x+w,iy,size,0xFFF2E7D1,1);
+        int start=x+countWidth+9+(int)(font.width(status)*size),end=x+w-6-(int)(font.width(hp)*size);
+        if(end-start>12){
+            line(g,start,iy+3,end,iy+3,1.6F,0xAC0B0808);
+            line(g,start,iy+3,end,iy+3,.68F,metal);
+            float center=(start+end)*.5F;
+            polygon(g,edge,center-5,iy+3,center,iy+1,center+5,iy+3,center,iy+5);
+        }
     }
 
     private static void inlay(GuiGraphics g,BossHudTheme t,int x,int y,int w,int h,int l,int s,double time){

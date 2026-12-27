@@ -7,7 +7,8 @@ import com.tnc.tnc.magic.Element;
  *
  * <h2>规则</h2>
  * <ol>
- *   <li>元素亲和一共 <b>{@value #TOTAL}</b> 点，分摊到 7 系（每系至少 {@value #MIN}，最多 {@value #MAX}）</li>
+ *   <li>元素亲和<b>最多</b> {@value #TOTAL} 点，分摊到 7 系（每系 {@value #MIN}~{@value #MAX}）；
+ *       <b>可以少于 12 点</b>（作者 2026-11-25：「可以少于12的，不是说非得填满12才能进」）✓</li>
  *   <li><b>最多只有一个元素</b>能到 {@value #MAX}（6）—— 想当单系大师就得放弃别的</li>
  *   <li>战士天赋 0~{@value #TALENT_MAX}</li>
  *   <li><b>最高的那一项亲和 + 战士天赋 ≤ {@value #BUDGET}</b>（6）：要么魔法专精，要么武艺专精</li>
@@ -19,7 +20,8 @@ import com.tnc.tnc.magic.Element;
 public final class JourneyProfileRules {
 
     public static final int TOTAL = 12;
-    public static final int MIN = 1;
+    /** 每系最少几点 ✓ —— 2026-11-25 作者：**可以是 0**（等于不点这一系）✓ */
+    public static final int MIN = 0;
     public static final int MAX = 6;
     public static final int TALENT_MAX = 6;
     public static final int BUDGET = 6;
@@ -77,8 +79,9 @@ public final class JourneyProfileRules {
                 return "每系亲和必须在 " + MIN + "~" + MAX + " 之间";
             }
         }
-        if (sum(affinities) != TOTAL) {
-            return "亲和点必须刚好分配完（" + sum(affinities) + " / " + TOTAL + "）";
+        // ★ 2026-11-25：亲和**可以少于 12**（作者：「不是说非得填满12才能进」）⇒ 只卡上限 ✓
+        if (sum(affinities) > TOTAL) {
+            return "亲和点最多 " + TOTAL + " 点（当前 " + sum(affinities) + " 点，请先减掉一些）";
         }
         if (sixes(affinities) > 1) {
             return "最多只能有一个元素达到 " + MAX + " 点亲和";
@@ -96,6 +99,6 @@ public final class JourneyProfileRules {
     public static String summary(int[] affinities, int talent) {
         int s = sum(affinities);
         int m = max(affinities);
-        return "亲和 " + s + "/" + TOTAL + " · 最高 " + m + " + 天赋 " + talent + " = " + (m + talent) + " / " + BUDGET;
+        return "亲和 " + s + " / 上限 " + TOTAL + " · 最高 " + m + " + 天赋 " + talent + " = " + (m + talent) + " / " + BUDGET;
     }
 }

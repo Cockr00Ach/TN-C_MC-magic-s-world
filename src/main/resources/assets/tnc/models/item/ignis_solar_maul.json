@@ -1,7 +1,127 @@
 {
-  "parent": "minecraft:item/handheld",
-  "gui_light": "front",
+  "loader": "forge:obj",
+  "model": "tnc:models/item/weapon_surfaces/ignis_solar_maul.obj",
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "flip_v": false,
+  "tnc_grip": [
+    7,
+    0.5,
+    1.75
+  ],
   "textures": {
-    "layer0": "tnc:item/arsenal_icons/ignis_solar_maul"
+    "0": "tnc:item/weapon_surfaces/boss_relic_metals",
+    "particle": "tnc:item/weapon_surfaces/boss_relic_metals"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "scale": [
+        0.59841,
+        0.59841,
+        0.59841
+      ],
+      "translation": [
+        0.5984,
+        0.5638,
+        0
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        -79,
+        0,
+        89
+      ],
+      "translation": [
+        -11.22298,
+        7.59775,
+        1.71666
+      ],
+      "scale": [
+        1.45,
+        1.5,
+        1.5
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -79,
+        0,
+        -89
+      ],
+      "translation": [
+        11.22298,
+        7.59775,
+        1.71666
+      ],
+      "scale": [
+        1.45,
+        1.5,
+        1.5
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        40,
+        -180,
+        94
+      ],
+      "translation": [
+        6,
+        4.75,
+        0
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -133,
+        0,
+        39
+      ],
+      "translation": [
+        -9.25,
+        3.75,
+        0
+      ]
+    },
+    "ground": {
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "scale": [
+        0.38896,
+        0.38896,
+        0.38896
+      ],
+      "translation": [
+        0.389,
+        4.8665,
+        0
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "scale": [
+        0.59841,
+        0.59841,
+        0.59841
+      ],
+      "translation": [
+        0.5984,
+        0.5638,
+        0
+      ]
+    }
   }
 }

@@ -100,8 +100,15 @@ public final class WarriorComboService {
 
     /** 每名玩家的临时状态：重登/换维度即清，不写存档。 */
     static final class State {
+        final WarriorExchange exchange=new WarriorExchange();
+        long lastEnvironment=Long.MIN_VALUE;
         final ComboTracker tracker = new ComboTracker();
         PendingCut pendingCut;
+        Travel travel;
+        long jumpUntil;
+        double takeoffY;
+        ItemStack rushWeapon;
+        long rushUntil, nextRushCut, nextStepCue;
         final Map<String, Long> cooldowns = new HashMap<>();
         ItemStack comboWeapon; // Identity only. Null until the first weapon input.
         long lastInput = Long.MIN_VALUE;
@@ -312,6 +319,11 @@ public final class WarriorComboService {
             // Q and E use server cuts. Attack keeps native hit events and adds the horizontal clip.
             // Bow taps feed only the combo tracker.
             if (family.melee() && now >= state.finisherUntil) {
+                if(move==WarriorMove.HORIZONTAL && elapsed(now,state.lastEnvironment)>=5
+                        && now>=state.interruptedUntil) {
+                    state.lastEnvironment=now;
+                    WarriorExchange.swing(player,false);
+                }
                 basicAttack(player, state, move, now);
             }
         }
@@ -467,18 +479,14 @@ public final class WarriorComboService {
             if (!inArc(player, target, arc)) {
                 continue;
             }
+            if(state(player.getUUID()).exchange.clash(player,target,gameTime(player)))break;
             if (target.hurt(player.damageSources().playerAttack(player), base * scale)) {
-                com.tnc.tnc.titles.TitleCombat.opener(player);
+                if(state(player.getUUID()).exchange.air(player,target,move,gameTime(player)))continue;
                 knockback(player, target, move == WarriorMove.RIGHT ? .28 : .22);
 
             }
         }
-        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP,
-                SoundSource.PLAYERS, .7f, switch (move) {
-                    case LEFT -> 1.15f;
-                    case RIGHT -> .95f;
-                    case HORIZONTAL -> .85f;
-                });
+        WarriorExchange.swing(player,false);
     }
 
     /** 终结技：扇形/环形范围伤害 + 击退 + 位移 + 打断/僵直 + 闪避 + 武器耐久。 */
@@ -509,7 +517,10 @@ public final class WarriorComboService {
             WarriorAnimationPacket.broadcast(player,skill.animation(),skill.animation().durationTicks(),WarriorAnimationPacket.START,skill.slot());
         }
         // 剑气 / 剑波（长剑、重剑、战锤、长枪都有自己的一道）
-        WarriorWaves.onFinisher(player, skill, WarriorPhantom.scale(player));
+        var foot=WarriorFootwork.of(WarriorWeaponRanks.branch(player.getMainHandItem()),skill.slot());
+        if(!player.onGround() || player.isPassenger() || player.isInWater() || player.getAbilities().flying)foot=null;
+        state.travel=null;
+        if(foot==null)WarriorWaves.onFinisher(player, skill, WarriorPhantom.scale(player));
         // 龙之剑：每一记终结技都带一声龙吼；龙本体在客户端渲染（WarriorDragonRenderer），
         // 服务端不广播任何粒子 —— 那条"粒子的龙"2026-11-03 已整段删除。
         if (player.getMainHandItem().is(TNMod.DRAGON_SWORD.get())) {
@@ -517,13 +528,21 @@ public final class WarriorComboService {
         }
         // 这条动作演完之前，短按 Q/E/左键不再广播基础挥砍（见 State#finisherUntil）
         state.finisherUntil = now + skill.animation().durationTicks();
-        if (skill.displaces()) {
+        if(foot!=null){
+            var travel=new Travel(skill,foot,player.getMainHandItem(),now,Math.toRadians(player.getYRot()));
+            state.travel=travel;
+            if(foot.airborne()){
+                state.takeoffY=player.getY();
+                state.jumpUntil=now+28;
+            }
+            travel.move(player,foot.forward,foot.side,foot.rise);
+        }else if (skill.displaces()) {
             if (skill.family()==WarriorWeaponFamily.BOW && skill.slot()==3) {
                 Vec3 side = player.getLookAngle().cross(new Vec3(0,1,0)).normalize();
                 player.setDeltaMovement(side.scale(.62 * skill.dash()).add(0,.12,0)); player.hurtMarked=true;
             } else dash(player, skill.dash());
         }
-        if (skill.backsteps()) {
+        if (foot==null && skill.backsteps()) {
             backstep(player, skill.backstep());
         }
         if (skill.evades()) {
@@ -531,12 +550,12 @@ public final class WarriorComboService {
             // 闪避链：短暂无敌帧，配合后撤真的躲开这一下
             player.invulnerableTime = Math.max(player.invulnerableTime, skill.evadeTicks());
         }
-        if (skill.ranged()) {
+        if (foot==null && skill.ranged()) {
             shoot(player, skill);
-        } else if (skill.slot()!=1) {
+        } else if (foot==null && skill.slot()!=1) {
             melee(player, skill, state, now);
         }
-        WarriorCombatEffects.finisherSound(player, skill);
+        if(foot==null)WarriorCombatEffects.finisherSound(player, skill);
         if (skill.guardTicks() > 0) {
             // 架势：短时间高抗性，配合打断让振刀真的"架得住"
             player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
@@ -548,7 +567,7 @@ public final class WarriorComboService {
             // 振刀架势窗口：这之后一段时间里，攻击链打到你会被架住（见 melee 里的 parried）
             state.stanceUntil = now + skill.guardTicks();
         }
-        player.getMainHandItem().hurtAndBreak(skill.durabilityCost(), player,
+        if(foot==null)player.getMainHandItem().hurtAndBreak(skill.durabilityCost(), player,
                 broken -> broken.broadcastBreakEvent(InteractionHand.MAIN_HAND));
         return true;
     }
@@ -573,9 +592,102 @@ public final class WarriorComboService {
             sync(player, state, -1);
         }
         state.finisherUntil = 0;
+        state.travel=null;
         state.heldSkill = null;
         state.guardRaisedAt = Long.MIN_VALUE;
         WarriorAnimationPacket.cancel(player);
+    }
+
+    private record Travel(WarriorSkill skill,WarriorFootwork foot,ItemStack weapon,long start,double yaw){
+        void move(ServerPlayer p,double forward,double side,double y){
+            double sin=Math.sin(yaw),cos=Math.cos(yaw);
+            p.setDeltaMovement(-sin*forward-cos*side,y,cos*forward-sin*side);
+            p.hurtMarked=true;
+        }
+        void tick(ServerPlayer p,State s,long now){
+            long age=now-start;
+            if(p.getMainHandItem()!=weapon || weapon.isEmpty() || !eligible(p) || p.isPassenger()
+                    || p.isFallFlying() || p.isUsingItem() || now<s.interruptedUntil || now>=s.finisherUntil
+                    || WarriorUltimateService.active(p) || WarriorTutorial.cinematic(p) || WarriorBowCharge.charging(p)){
+                s.travel=null;
+                return;
+            }
+            if(age==0)return;
+            if(!foot.airborne() && age<foot.contact && p.onGround() && !p.horizontalCollision){
+                boolean second=age>=foot.contact/2 && (foot.finishForward!=0 || foot.finishSide!=0);
+                move(p,second?foot.finishForward:foot.forward,second?foot.finishSide:foot.side,0);
+            }
+            if(foot.airborne() && !skill.ranged()){
+                if(age==foot.contact-4 && !p.onGround())move(p,foot.finishForward,foot.finishSide,-1.12);
+                if(age<3 || !p.onGround() && age<foot.contact+3)return;
+            }else if(age<foot.contact)return;
+            s.travel=null;
+            if(skill.ranged() && !hasAmmo(p))return;
+            WarriorWaves.onFinisher(p,skill,WarriorPhantom.scale(p));
+            if(skill.ranged())shoot(p,skill);
+            else melee(p,skill,s,now);
+            WarriorCombatEffects.finisherSound(p,skill);
+            weapon.hurtAndBreak(skill.durabilityCost(),p,broken->broken.broadcastBreakEvent(InteractionHand.MAIN_HAND));
+        }
+    }
+
+    @SubscribeEvent public static void comboLanding(net.minecraftforge.event.entity.living.LivingFallEvent event){
+        if(!(event.getEntity() instanceof ServerPlayer p))return;
+        State s=STATES.get(p.getUUID());
+        if(s==null || s.jumpUntil==0 || gameTime(p)>s.jumpUntil)return;
+        // Only absorb the height added by the move, never a cliff below takeoff.
+        double drop=Math.max(0,s.takeoffY-p.getY());
+        event.setDistance((float)Math.min(event.getDistance(),Math.max(drop,event.getDistance()-4)));
+        s.jumpUntil=0;
+    }
+
+    private static final UUID PHANTOM_SPEED=UUID.fromString("5b7ebe23-98f3-4431-a4d9-6a3827209239");
+
+    static void rush(ServerPlayer p,boolean held){
+        State s=state(p.getUUID());
+        if(!held){
+            s.rushWeapon=null;
+            var speed=p.getAttribute(Attributes.MOVEMENT_SPEED);
+            if(speed!=null)speed.removeModifier(PHANTOM_SPEED);
+            return;
+        }
+        var stack=p.getMainHandItem();
+        var family=WarriorWeapons.family(stack);
+        if(family==null || WarriorReach.heavy(family) || !eligible(p))return;
+        if(s.rushWeapon!=null && s.rushWeapon!=stack)rush(p,false);
+        s.rushWeapon=stack;
+        s.rushUntil=gameTime(p)+7;
+    }
+
+    private static void advanceRush(ServerPlayer p,State s,long now){
+        if(s.rushWeapon==null)return;
+        var family=WarriorWeapons.family(p.getMainHandItem());
+        if(now>=s.rushUntil || s.rushWeapon!=p.getMainHandItem() || family==null || WarriorReach.heavy(family)
+                || !eligible(p) || p.isPassenger() || p.isFallFlying() || p.isUsingItem() || p.isSleeping()
+                || WarriorTutorial.cinematic(p) || WarriorUltimateService.active(p) || WarriorBowCharge.charging(p)
+                || now<s.interruptedUntil || now<s.finisherUntil || s.heldSkill!=null || s.pendingCut!=null){
+            rush(p,false);
+            return;
+        }
+        if(family==WarriorWeaponFamily.BOW){
+            var speed=p.getAttribute(Attributes.MOVEMENT_SPEED);
+            if(speed!=null && speed.getModifier(PHANTOM_SPEED)==null)
+                speed.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                        PHANTOM_SPEED,"Phantom stride",.85,net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL));
+            if(now>=s.nextStepCue && p.distanceToSqr(p.xo,p.getY(),p.zo)>.001){
+                WarriorActionCue.STEP_BURST.play(p,6);
+                s.nextStepCue=now+7;
+            }
+            return;
+        }
+        if(!p.onGround() || p.isInWater() || p.getAbilities().flying)return;
+        double yaw=Math.toRadians(p.getYRot());
+        p.setDeltaMovement(-Math.sin(yaw)*.62,p.getDeltaMovement().y,Math.cos(yaw)*.62);
+        p.hurtMarked=true;
+        if(now>=s.nextRushCut){
+            s.nextRushCut=now+10;
+            slash(p,WarriorMove.HORIZONTAL,true);
+        }
     }
 
     /**
@@ -665,6 +777,7 @@ public final class WarriorComboService {
 
     static void melee(ServerPlayer player, WarriorSkill skill, State state, long now, boolean charged) {
         float base = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        WarriorExchange.swing(player,true);
         WarriorComboRole role = skill.role();
         // Heavy weapons use the solid model's 3..10 peak; light weapons retain their phantom reach.
         double reach = WarriorReach.scale(player);
@@ -678,7 +791,9 @@ public final class WarriorComboService {
                 return;
             }
             var damageSource = player.damageSources().playerAttack(player);
-            float damage = base * skill.damageMultiplier() * (com.tnc.tnc.titles.Titles.has(player,com.tnc.tnc.titles.Title.COMBO) ? 1.2f : 1.0f);
+            boolean execution=skill.slot()>=3 && state.exchange.execute(player,target,now);
+            float damage = base * skill.damageMultiplier();
+            if(execution) damage=Math.max(damage,target.getHealth()*2+2);
             boolean landedHit = target instanceof WeaponChampionEntity champion
                 ? champion.hurtBySkill(damageSource, damage, skill, charged)
                 : target.hurt(damageSource, damage);
@@ -686,6 +801,7 @@ public final class WarriorComboService {
                 continue;
             }
             landed = true;
+            if(execution && !target.isAlive()) state.exchange.kill(player,target,now);
             knockback(player, target, skill.knockback());
             if (skill.interrupt() || skill.staggerTicks() > 0) {
                 interrupt(player, target, skill.staggerTicks());
@@ -695,7 +811,6 @@ public final class WarriorComboService {
                 afterHit(player, state, other, role, now);
             }
         }
-        if (landed) com.tnc.tnc.titles.TitleCombat.finish(player);
         if (!charged) WarriorSpiritEntity.summon(player, skill, base * skill.damageMultiplier());
         if (landed && role != WarriorComboRole.NEUTRAL) {
             // 记下"我这一招什么时候真的打到了人"：对拼规则靠它判断谁先造成伤害
@@ -1067,6 +1182,9 @@ public final class WarriorComboService {
             return;
         }
         long now = gameTime(player);
+        advanceRush(player,state,now);
+        if(state.travel!=null)state.travel.tick(player,state,now);
+        if(state.jumpUntil!=0 && (now>=state.jumpUntil || player.onGround() && state.jumpUntil-now<25))state.jumpUntil=0;
         if (state.releasedGuard != null && !state.canCatchChampion(now, player.getMainHandItem()))
             state.releasedGuard = null;
         if (state.heldSkill != null && (!eligible(player) || state.guardWeapon != player.getMainHandItem()
@@ -1116,6 +1234,7 @@ public final class WarriorComboService {
 
     @SubscribeEvent
     public static void dimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if(event.getEntity() instanceof ServerPlayer player)rush(player,false);
         STATES.remove(event.getEntity().getUUID());
         LAST_SWING.remove(event.getEntity().getUUID());
     }
@@ -1148,12 +1267,13 @@ public final class WarriorComboService {
                 || !state.canCatchChampion(now,p.getMainHandItem())))return;
         event.setCanceled(true);
         state.pendingCut = null;
+        state.exchange.contact(p,mob,!grace && WarriorExchange.precise(elapsed(now,state.guardRaisedAt)));
         state.releasedGuard = null;
         if(grace) {
             state.parryReady = 0;
             sync(p,state,-1);
         } else finishParry(p, state, true);
-        state.counterReady=now+18;state.counterAt=now+2;
+        state.counterReady=now+18;state.counterAt=now+(!grace && state.exchange.perfect?5:2);
         if (mob instanceof WeaponChampionEntity champion) champion.onParried(p);
         WarriorActionCue.PARRY_CONTACT.play(p,5);
         WarriorImpactPacket.send(p,p.getEyePosition().add(p.getLookAngle().scale(.6)).add(0,-.35,0),1);
@@ -1168,21 +1288,45 @@ public final class WarriorComboService {
     }
     static void mobCounterSweep(ServerPlayer p){
         if(!eligible(p)||WarriorWeapons.family(p.getMainHandItem())==null)return;
-        WarriorActionCue.PARRY_RIPOSTE.play(p,10);
+        boolean perfect=state(p.getUUID()).exchange.riposte(p);
+        if(!perfect)WarriorActionCue.PARRY_RIPOSTE.play(p,10);
+        float factor=perfect?1.45f:.8f;
         WarriorImpactPacket.send(p,p.position().add(0,.85,0),2);
         p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.PLAYER_ATTACK_SWEEP,SoundSource.PLAYERS,1.1f,.75f);
-        for(var target:targets(p,4*WarriorReach.basicScale(p))){
+        for(var target:targets(p,5*WarriorReach.basicScale(p))){
             if (!(target instanceof net.minecraft.world.entity.Mob)) continue;
             if (target instanceof WeaponChampionEntity champion) {
-                champion.hurt(p.damageSources().playerAttack(p),(float)p.getAttributeValue(Attributes.ATTACK_DAMAGE)*.8f);
+                champion.hurt(p.damageSources().playerAttack(p),(float)p.getAttributeValue(Attributes.ATTACK_DAMAGE)*factor);
                 continue;
             }
-            if (target.getBbHeight() >= 4) continue;
-            target.hurt(p.damageSources().playerAttack(p),(float)p.getAttributeValue(Attributes.ATTACK_DAMAGE)*.8f);
+            if (target.getBbHeight() >= 5) continue;
+            target.hurt(p.damageSources().playerAttack(p),(float)p.getAttributeValue(Attributes.ATTACK_DAMAGE)*factor);
             var away=target.position().subtract(p.position()).multiply(1,0,1);
             if(away.lengthSqr()<.001)away=new Vec3(1,0,0);
             away=away.normalize().scale(1.6);
             target.setDeltaMovement(away.x,.75,away.z);target.hurtMarked=true;
+        }
+    }
+
+    @SubscribeEvent
+    public static void cross(net.minecraftforge.event.entity.player.AttackEntityEvent event) {
+        if(event.getEntity() instanceof ServerPlayer user && event.getTarget() instanceof LivingEntity victim) {
+            var state=STATES.get(user.getUUID());
+            if(state!=null)state.exchange.left(victim,gameTime(user));
+        }
+        if(event.getEntity() instanceof ServerPlayer p && eligible(p)
+                && event.getTarget() instanceof WeaponChampionEntity boss
+                && WarriorWeapons.family(p.getMainHandItem())!=null && p.hasLineOfSight(boss)
+                && state(p.getUUID()).exchange.clash(p,boss,gameTime(p)))event.setCanceled(true);
+    }
+
+    @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.LOWEST)
+    public static void plunge(net.minecraftforge.event.entity.living.LivingDamageEvent event) {
+        if(event.getAmount()>0 && event.getSource().getDirectEntity() instanceof ServerPlayer p
+                && eligible(p)) {
+            var state=STATES.get(p.getUUID());
+            if(state!=null && state.exchange.tracking(event.getEntity(),gameTime(p)))
+                state.exchange.air(p,event.getEntity(),WarriorMove.HORIZONTAL,gameTime(p));
         }
     }
 

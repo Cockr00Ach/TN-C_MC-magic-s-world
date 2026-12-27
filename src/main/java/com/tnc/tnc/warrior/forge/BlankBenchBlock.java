@@ -49,11 +49,11 @@ public final class BlankBenchBlock extends Block {
     }
     public static java.util.List<Trophy> trophies(int rank) {
         return switch(rank) {
-            case 2 -> java.util.List.of(new Trophy("dodosmobs:chimera_claw","骨奇美拉","奇美拉之爪",1));
-            case 3 -> java.util.List.of(new Trophy("iceandfire:hydra_fang","九头蛇","九头蛇毒牙",2));
-            case 4 -> java.util.List.of(new Trophy("cataclysm:ignitium_ingot","焰魔","腾炎锭",3));
-            case 5 -> java.util.List.of(new Trophy("cataclysm:cursium_ingot","咒翼灵骸","咒魂锭",2),
-                    new Trophy("cataclysm:essence_of_the_storm","斯库拉","风暴精华",2));
+            case 2 -> java.util.List.of(new Trophy("kubejs:war_stock_elite","精英","锋钉",1));
+            case 3 -> java.util.List.of(new Trophy("kubejs:war_stock_elite","精英","锋钉",2));
+            case 4 -> java.util.List.of(new Trophy("kubejs:war_stock_epic","史诗","魂钢",2));
+            case 5 -> java.util.List.of(new Trophy("kubejs:war_stock_sovereign","霸主","王髓",3),
+                    new Trophy("kubejs:war_stock_epic","史诗","魂钢",2));
             default -> java.util.List.of();
         };
     }

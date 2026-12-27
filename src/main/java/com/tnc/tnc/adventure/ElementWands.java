@@ -29,7 +29,7 @@ public final class ElementWands {
             if(tier>=2)mats.add(new ContractCatalog.Material("minecraft:"+gems.get(e),false,tier*2));
             if(tier>=3)mats.add(new ContractCatalog.Material("minecraft:diamond",false,tier-1));
             if(tier>=4)mats.add(new ContractCatalog.Material("minecraft:netherite_ingot",false,tier-3));
-            if(tier==5)mats.add(new ContractCatalog.Material("minecraft:nether_star",false,1));
+            if(tier==5)mats.add(new ContractCatalog.Material("kubejs:war_magic_prism",false,1));
             var d=new Design(id,e,tier,tier==5?gods.get(e):cn+" · "+TIERS[tier],fees[tier],times[tier],List.copyOf(mats));ALL.add(d);
             ITEMS.put(id,TNMod.ITEMS.register(id,()->new Wand(d)));
         }

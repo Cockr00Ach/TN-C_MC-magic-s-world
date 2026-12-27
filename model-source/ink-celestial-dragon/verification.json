@@ -1,8 +1,8 @@
 {
   "passed": true,
-  "mesh_parts": 597,
-  "vertices": 100468,
-  "triangles": 152306,
+  "mesh_parts": 611,
+  "vertices": 102736,
+  "triangles": 156598,
   "cube_elements": 0,
   "five_toed_paws": 4,
   "matching_bbmodel_glb_geometry": true,

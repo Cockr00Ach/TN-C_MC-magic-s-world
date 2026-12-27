@@ -33,7 +33,7 @@ $livePack = Find-TncLivePack -WorkPack $WorkPack
 if (-not $livePack) { Write-Host "ERROR: live game instance not found for '$(Split-Path $WorkPack -Leaf)'"; exit 1 }
 
 $jars = @(Get-ChildItem $TncBuildLibs -Filter 'tnc-*.jar' -ErrorAction SilentlyContinue |
-          Where-Object { $_.Name -notmatch 'sources|javadoc' } | Sort-Object LastWriteTime -Descending)
+          Where-Object { $_.Name -match '^tnc-[0-9]' -and $_.Name -notmatch 'sources|javadoc' } | Sort-Object LastWriteTime -Descending)
 if ($jars.Count -eq 0) { Write-Host 'ERROR: no build artifact - run .\gradlew.bat build first'; exit 1 }
 $built = $jars[0]
 

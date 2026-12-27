@@ -11,7 +11,7 @@ public final class BossHudRules {
     public static float progress(float health,float max){return health(health,max)/maximum(max);}
     public static int phase(int phase,int total){return Math.max(1,Math.min(Math.max(1,total),phase));}
     public static int width(int screenWidth){return Math.max(64,Math.min(326,screenWidth-76));}
-    public static int rowHeight(boolean compact){return compact?48:60;}
+    public static int rowHeight(boolean compact){return compact?55:67;}
     public static String roman(int n){return switch(n){case 2->"II";case 3->"III";default->"I";};}
     public static String amount(float value){
         double v=Float.isFinite(value)?Math.max(0,value):0;

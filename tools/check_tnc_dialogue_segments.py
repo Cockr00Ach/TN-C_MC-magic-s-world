@@ -120,7 +120,7 @@ def main():
         # (picking whatever segment the loader would pick), which completes that
         # segment's quests and may hand out @activate'd ones.  The chain `next`
         # links fire too.  Iterate to a fixpoint.
-        states = []
+        states = [frozenset()]  # Before the first entry quest completes.
         completed = set()
         pending = [e for e in entries if e in quests]
         seen_quests = set()

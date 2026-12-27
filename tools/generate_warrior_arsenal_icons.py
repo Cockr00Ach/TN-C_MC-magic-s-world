@@ -1,304 +1,167 @@
-"""Generate one consistent 32px icon language for every warrior weapon.
-
-The inventory icons share a transparent navy frame, identical lighting and a
-rank-coloured border. Weapon families keep their silhouettes so the icon is
-recognisable at a glance. The generator is deterministic and can be re-run.
-"""
-from __future__ import annotations
-
-import re
+"""32px inventory sprites. Source sheet is the original TN-C art from 84915d37a."""
 from pathlib import Path
-from typing import Iterable
+import re
+import json
+from PIL import Image, ImageDraw, ImageFont
 
-from PIL import Image, ImageDraw, ImageFilter
-
-ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / "src/main/resources/assets/tnc"
-ICON_DIR = ASSETS / "textures/item/arsenal_icons"
-MODEL_DIR = ASSETS / "models/item/arsenal_icons"
-R = 4
-SIZE = 32
-W = SIZE * R
-
-RANK_BORDER = {
-    0: (130, 143, 164),
-    1: (174, 184, 196),
-    2: (70, 205, 137),
-    3: (79, 160, 255),
-    4: (183, 111, 255),
-    5: (255, 196, 78),
+ROOT=Path(__file__).resolve().parents[1]
+ASSETS=ROOT/'src/main/resources/assets/tnc'
+ICON_DIR=ASSETS/'textures/item/arsenal_icons'
+SHEET=Image.open(ROOT/'tools/weapons/arsenal_pixel_source.png').convert('RGBA')
+NAMES="""ashwood_jian black_iron_halberd bow bow_pulling_0 bow_pulling_1 bow_pulling_2 bronze_dagger bronze_dao bronze_ge_halberd bronze_greatsword
+bronze_halberd bronze_spear cloudridge_jian coiled_dragon_spear crescent_guandao crimson_warblade doom_scythe dragon_sword earthshaker_hammer eclipse_scythe
+ember_bow ember_bow_pulling_0 ember_bow_pulling_1 ember_bow_pulling_2 fangtian_ji field_scythe frost_katana greatsword hammer han_iron_jian
+iron_crescent_scythe iron_jian_mace ironwood_mallet laminated_horn_bow laminated_horn_bow_pulling_0 laminated_horn_bow_pulling_1 laminated_horn_bow_pulling_2 militia_spear monk_spade moon_bow
+moon_bow_pulling_0 moon_bow_pulling_1 moon_bow_pulling_2 qimei_staff red_tassel_spear ring_flange_hammer ring_pommel_dao silver_hook_spear single_crescent_halberd sky_halberd
+spear star_rapier storm_bow storm_bow_pulling_0 storm_bow_pulling_1 storm_bow_pulling_2 thunder_bronze_hammer white_bone_scythe willow_leaf_dao yue_bronze_jian""".split()
+# Six indexed shades, from the dark silhouette to the polished edge.
+VARIANTS={
+ 'mythic_zhulong':('dragon_sword','2a1621 68202c a23e26 dd6630 ffb454 fff5bb'),
+ 'mythic_sumeru':('bronze_greatsword','251f31 62462e a27336 d4a653 fce293 fff9d4'),
+ 'mythic_thunder':('thunder_bronze_hammer','1b1a39 473777 7051af a786ef c7bdff e9fcff'),
+ 'mythic_yinglong':('coiled_dragon_spear','102233 154947 178775 39c8a0 8ce8bc eaffcf'),
+ 'mythic_solar_bow':('ember_bow','331b21 743023 c75e22 f69a31 ffdb61 fff8bf'),
+ 'stone_anvil_maul':('hammer','1d1c29 3b3444 635c62 8c8180 beafa3 f2e1cc'),
+ 'wind_relic_spear':('silver_hook_spear','102530 155055 277a71 54b49a 9ce4c2 e1ffed'),
+ 'wind_relic_sword':('cloudridge_jian','14283c 23506b 3788a0 66c7c8 b1f2db f2ffdb'),
+ 'skyfall_executioner':('greatsword','101b30 1f4057 2d686d 37b9ae 88efe2 f0fff5'),
+ 'leviathan_tide_spear':('sky_halberd','101b39 1d4065 2466b5 3bb7ea 8feaff f0fffa'),
+ 'ignis_solar_maul':('earthshaker_hammer','3b1821 802a1e bd511a e58a29 ffc755 fff7a3'),
+ 'netherite_core_hammer':('ironwood_mallet','1a1520 2e283a 434359 635e71 90899b c2b8ae'),
+ 'maledictus_blood_dao':('willow_leaf_dao','2c1321 641b2c 9b2136 d43a43 ff7472 ffd4b8'),
+ 'ancient_remnant_bone_scythe':('white_bone_scythe','231927 57404a 8b6551 bf9566 eed398 fff8df'),
+ 'ender_guardian_void_halberd':('black_iron_halberd','1c1332 422459 724592 b16bdd e7a2fc fef2ff'),
+ 'frostgrave_wither_jian':('frost_katana','1b163b 493768 6960a4 759fd0 ace8ff f5fbff'),
 }
-# Boss relics get a separate border language. Blessings use a prismatic aqua
-# edge, curses use a blood-violet edge, so neither is confused with crafted rank 5.
-SPECIAL_BORDER = {
-    "skyfall_executioner": (88, 238, 228),
-    "leviathan_tide_spear": (72, 206, 255),
-    "ignis_solar_maul": (255, 174, 62),
-    "netherite_core_hammer": (255, 214, 96),
-    "maledictus_blood_dao": (238, 62, 96),
-    "ancient_remnant_bone_scythe": (185, 82, 238),
-    "ender_guardian_void_halberd": (146, 72, 226),
-    "frostgrave_wither_jian": (186, 72, 126),
-}
-FAMILY = {
-    "sword": ((110, 132, 160), (209, 228, 240)),
-    "great": ((100, 111, 128), (225, 186, 115)),
-    "hammer": ((81, 99, 120), (221, 164, 79)),
-    "spear": ((74, 132, 143), (224, 187, 92)),
-    "halberd": ((67, 116, 132), (222, 181, 81)),
-    "scythe": ((67, 49, 91), (207, 115, 236)),
-    "bow": ((106, 69, 45), (202, 151, 84)),
-}
+RANK=['#939393','#aeb9c6','#56ca8b','#54acfc','#c786fb','#ffc15b']
+BLESS={'skyfall_executioner','leviathan_tide_spear','ignis_solar_maul','netherite_core_hammer'}
+CURSE={'maledictus_blood_dao','ancient_remnant_bone_scythe','ender_guardian_void_halberd','frostgrave_wither_jian'}
 
+def catalogue():
+    src=(ROOT/'src/main/java/com/tnc/tnc/warrior/WarriorWeaponRanks.java').read_text(encoding='utf8')
+    data={i:(b,int(r)) for i,b,r in re.findall(r'new Entry\("([^"]+)", Branch\.([A-Z]+), (\d)\)',src)}
+    data.update(bronze_dagger=('LONGSWORD',2),bronze_dao=('LONGSWORD',2),bronze_halberd=('HALBERD',2),
+                wind_relic_sword=('LONGSWORD',4),wind_relic_spear=('SPEAR',4))
+    return data
 
-def catalogue() -> dict[str, tuple[str, int]]:
-    text = (ROOT / "src/main/java/com/tnc/tnc/warrior/WarriorWeaponRanks.java").read_text(encoding="utf8")
-    return {i: (b, int(rank)) for i, b, rank in re.findall(
-        r'new Entry\("([^"]+)", Branch\.([A-Z]+), (\d)\)', text)}
+def original(name):
+    idx=NAMES.index(name)
+    x,y=idx%10*32,idx//10*32
+    return SHEET.crop((x,y,x+32,y+32))
 
+def decorate(im,name):
+    d=ImageDraw.Draw(im)
+    gold='#edb955'
+    def gem(x,y,color):
+        d.line((x-1,y,x+1,y),color)
+        d.line((x,y-1,x,y+1),color)
+        d.point((x,y),'#fffad9')
+    if name=='skyfall_executioner':
+        d.line((8,16,15,23),gold,2)
+        d.line((8,16,9,13),gold)
+        d.line((15,23,18,22),gold)
+        gem(12,20,'#26c6bb')
+        d.line((14,17,24,7),'#ffe69e')
+    elif name=='leviathan_tide_spear':
+        d.line([(13,17),(19,17),(24,13)],'#70e7ff',2)
+        d.line([(13,17),(19,17),(24,13)],'#3499d1')
+        gem(13,17,gold)
+    elif name=='ignis_solar_maul':
+        for r,color in [(6,'#86331b'),(5,gold),(4,'#a33814'),(3,'#ff8019'),(2,'#ffe788')]:
+            d.ellipse((19-r,13-r,19+r,13+r),fill=color)
+        gem(19,13,'#fff4b1')
+    elif name=='netherite_core_hammer':
+        d.line([(14,8),(17,12),(21,11),(22,15),(25,17)],'#f4541f',2)
+        gem(19,12,'#ffa733')
+        d.line((11,11,19,19),'#ff7626')
+    elif name=='maledictus_blood_dao':
+        d.line([(5,25),(3,28),(1,27)],'#e33545')
+        d.line((7,17,14,24),gold)
+        gem(11,21,'#9d1835')
+    elif name=='ancient_remnant_bone_scythe':
+        gem(21,10,'#28cdb4')
+        for x,y in [(18,14),(16,16),(14,18)]:
+            d.line((x-1,y-1,x+1,y+1),'#dec89e')
+    elif name=='ender_guardian_void_halberd':
+        gem(15,16,'#cb70ff')
+        d.line((17,14,26,5),'#f2c3ff')
+    elif name=='frostgrave_wither_jian':
+        d.line([(7,20),(7,16),(11,20),(15,24),(11,24)],'#bdefff')
+        gem(11,20,'#c680fa')
+    elif name=='stone_anvil_maul':
+        d.line((14,9,23,18),gold)
+        gem(18,13,'#57cbeb')
+    elif name=='mythic_thunder':
+        d.line([(21,7),(16,12),(21,12),(17,17)],'#effaff',2)
+    elif name=='mythic_sumeru':
+        d.line((13,18,24,7),'#834628')
+        gem(11,21,'#63b8cb')
+    elif name=='mythic_zhulong':
+        gem(12,20,gold)
+    elif name=='mythic_yinglong':
+        gem(15,16,gold)
+    elif name.startswith('wind_relic'):
+        gem(11,20,'#7af5d8')
 
-def all_ids() -> list[str]:
-    ids = set(catalogue())
-    for path in ICON_DIR.glob("*.png"):
-        ids.add(re.sub(r"_pulling_[012]$", "", path.stem))
-    ids.update({"bronze_dagger", "bronze_dao", "bronze_halberd", "wind_relic_sword", "wind_relic_spear"})
-    return sorted(ids)
-
-
-def branch(path: str, data: dict[str, tuple[str, int]]) -> tuple[str, int]:
-    if path in data:
-        b, rank = data[path]
-        return {"LONGSWORD": "sword", "GREATSWORD": "great", "HAMMER": "hammer",
-                "SPEAR": "spear", "HALBERD": "halberd", "SCYTHE": "scythe", "BOW": "bow"}[b], rank
-    p = path.lower()
-    if "bow" in p:
-        return "bow", 3
-    if any(x in p for x in ("hammer", "mace", "mallet", "maul")):
-        return "hammer", 3
-    if any(x in p for x in ("scythe", "sickle")):
-        return "scythe", 3
-    if any(x in p for x in ("halberd", "fangtian", "_ji", "_ge")):
-        return "halberd", 3
-    if any(x in p for x in ("spear", "lance", "staff")):
-        return "spear", 3
-    if any(x in p for x in ("greatsword", "warblade", "spade")):
-        return "great", 3
-    return "sword", 3
-
-
-def rgba(rgb, a=255):
-    return (*rgb, a)
-
-
-def scale(points: Iterable[tuple[float, float]]) -> list[tuple[int, int]]:
-    # Geometry below is authored directly in the 128px supersampled canvas.
-    # Only the stroke widths use the supersampling factor.
-    return [(round(x), round(y)) for x, y in points]
-
-
-def line(d: ImageDraw.ImageDraw, points, fill, width=1, joint="curve"):
-    d.line(scale(points), fill=rgba(fill), width=width * R, joint=joint)
-
-
-def poly(d: ImageDraw.ImageDraw, points, fill, outline=(13, 18, 28), width=1):
-    p = scale(points)
-    d.polygon(p, fill=rgba(fill))
-    d.line(p + [p[0]], fill=rgba(outline), width=width * R, joint="curve")
-
-
-def frame(d: ImageDraw.ImageDraw, rank: int, path: str = ""):
-    # A shared four-corner forge frame leaves the middle transparent.
-    c = SPECIAL_BORDER.get(path, RANK_BORDER[rank])
-    dark = tuple(max(0, x // 3) for x in c)
-    light = tuple(min(255, int(x * 1.22)) for x in c)
-    d.rounded_rectangle((2 * R, 2 * R, 29 * R, 29 * R), radius=2 * R,
-                        outline=rgba(dark), width=2 * R)
-    d.rounded_rectangle((2 * R, 2 * R, 29 * R, 29 * R), radius=2 * R,
-                        outline=rgba(c), width=R)
-    line(d, [(4, 4), (9, 4)], light, 1)
-    line(d, [(23, 4), (27, 4)], light, 1)
-    line(d, [(4, 28), (9, 28)], dark, 1)
-    line(d, [(23, 28), (27, 28)], dark, 1)
-
-
-def shaft(d, p0, p1, core, accent, width=2):
-    line(d, [p0, p1], (20, 24, 33), width + 2)
-    line(d, [p0, p1], core, width)
-    # One common upper-left highlight makes all branches read as the same set.
-    line(d, [(p0[0] - .35, p0[1] - .35), (p1[0] - .35, p1[1] - .35)], accent, 1)
-
-
-def collar(d, x, y, rank, accent):
-    c = RANK_BORDER[rank]
-    poly(d, [(x - 2.4, y - 1.5), (x + 2.4, y - 1.5), (x + 2.4, y + 1.5),
-             (x - 2.4, y + 1.5)], c, width=1)
-    line(d, [(x - 1.5, y - 1), (x + 1.4, y - 1)], accent, 1)
-
-
-def gem(d, x, y, rank):
-    c = RANK_BORDER[rank]
-    poly(d, [(x, y - 1.4), (x + 1.5, y), (x, y + 1.4), (x - 1.5, y)], c,
-         outline=(16, 22, 31), width=1)
-    line(d, [(x, y - 1), (x + .7, y)], tuple(min(255, v + 60) for v in c), 1)
-
-
-def sword(d, path, rank, core, accent, great=False):
-    hilt = (34, 101)
-    tip = (106, 20)
-    dx, dy = tip[0] - hilt[0], tip[1] - hilt[1]
-    length = max(1, (dx * dx + dy * dy) ** .5)
-    nx, ny = -dy / length, dx / length
-    wide = 4.2 if great else (3.0 if "dao" in path or "katana" in path else 2.25)
-    shoulder = 8 if great else (5 if "dao" in path or "katana" in path else 3.5)
-    base = (hilt[0] + dx * .06, hilt[1] + dy * .06)
-    p = [(base[0] + nx * shoulder, base[1] + ny * shoulder),
-         (tip[0] + nx * .15, tip[1] + ny * .15),
-         (tip[0] - nx * .75, tip[1] - ny * .75),
-         (base[0] - nx * wide, base[1] - ny * wide)]
-    if great:
-        p = [(hilt[0] + nx * 7, hilt[1] + ny * 7), (tip[0] + nx * .6, tip[1] + ny * .6),
-             (tip[0] - nx * 1.1, tip[1] - ny * 1.1), (hilt[0] - nx * 7, hilt[1] - ny * 7)]
-    poly(d, p, core, width=1)
-    line(d, [p[0], p[1]], accent, 1)
-    line(d, [p[3], p[2]], tuple(max(0, x // 2) for x in core), 1)
-    if "dao" in path or "katana" in path:
-        line(d, [(hilt[0] + nx * 2, hilt[1] + ny * 2), (tip[0] + nx * .25, tip[1] + ny * .25)], accent, 1)
-    if "rapier" in path:
-        line(d, [(hilt[0] + 2, hilt[1] - 3), (hilt[0] - 3, hilt[1] + 2)], accent, 1)
-    shaft(d, (24, 111), hilt, (116, 72, 41), accent, 2)
-    line(d, [(25, 108), (31, 102)], tuple(min(255, x + 30) for x in accent), 1)
-    collar(d, 34, 99, rank, accent)
-    line(d, [(25, 108), (24, 113)], (53, 37, 32), 2)
-    gem(d, 24, 114, rank)
-    line(d, [(hilt[0] - 8, hilt[1] + 2), (hilt[0] + 8, hilt[1] - 10)], accent, 1)
-
-
-def hammer(d, rank, core, accent):
-    shaft(d, (24, 111), (73, 61), (126, 75, 43), accent, 2)
-    for i in range(5):
-        x, y = 28 + i * 4.2, 107 - i * 4.2
-        line(d, [(x - 2, y + 1), (x + 2, y - 3)], (180, 111, 67), 1)
-    collar(d, 72, 62, rank, accent)
-    poly(d, [(64, 56), (67, 40), (76, 35), (96, 39), (102, 46), (98, 55),
-             (78, 59), (70, 56)], core, width=1)
-    poly(d, [(65, 42), (70, 35), (78, 35), (81, 53), (75, 58), (68, 55)],
-         accent, outline=(24, 29, 38), width=1)
-    line(d, [(71, 38), (94, 42)], tuple(min(255, x + 35) for x in accent), 1)
-    gem(d, 82, 45, rank)
-    line(d, [(97, 41), (101, 45), (97, 51)], (232, 238, 244), 1)
-    gem(d, 23, 114, rank)
-
-
-def spear(d, rank, core, accent, halberd=False):
-    shaft(d, (24, 111), (98, 27), (118, 74, 41), accent, 1 if not halberd else 2)
-    collar(d, 39, 93, rank, accent)
-    collar(d, 27, 107, rank, accent)
-    if halberd:
-        poly(d, [(77, 52), (80, 31), (90, 25), (96, 31), (90, 38), (103, 35),
-                 (98, 47), (86, 53)], core, width=1)
-        line(d, [(80, 32), (90, 26), (98, 32)], accent, 1)
-        line(d, [(87, 51), (98, 36)], tuple(max(0, x // 2) for x in core), 1)
+def icon(name,rank,stage=None):
+    suffix='' if stage is None else f'_pulling_{stage}'
+    if name in VARIANTS:
+        source,palette=VARIANTS[name]
+        im=original(source+suffix)
+        ramp=[tuple(bytes.fromhex(v))+(255,) for v in palette.split()]
+        for x in range(32):
+            for y in range(32):
+                r,g,b,a=im.getpixel((x,y))
+                if a and (y-x<8 or 'bow' in name or 'scythe' in name):
+                    im.putpixel((x,y),ramp[min(5,int((r*.28+g*.54+b*.18)/43))])
+        decorate(im,name)
     else:
-        poly(d, [(98, 28), (106, 16), (104, 31), (99, 37)], accent, width=1)
-        line(d, [(99, 29), (104, 18)], (236, 244, 246), 1)
-    gem(d, 23, 114, rank)
-
-
-def scythe(d, rank, core, accent):
-    shaft(d, (25, 111), (78, 53), (108, 68, 45), accent, 2)
-    collar(d, 77, 54, rank, accent)
-    pts = [(76, 57), (82, 41), (95, 25), (106, 20), (101, 35), (91, 49),
-           (82, 57), (91, 47), (99, 31)]
-    poly(d, pts, core, width=1)
-    line(d, [(80, 54), (94, 36), (105, 21)], accent, 1)
-    line(d, [(86, 52), (99, 33)], (231, 204, 240), 1)
-    gem(d, 23, 114, rank)
-
-
-def bow(d, path, rank, core, accent, stage=None):
-    top, bottom = (91, 25), (42, 99)
-    shaft(d, (26, 110), (46, 94), (130, 78, 45), accent, 2)
-    collar(d, 45, 94, rank, accent)
-    pts = [(top[0], top[1]), (99, 34), (98, 51), (88, 67), (72, 83),
-           (57, 96), (bottom[0], bottom[1]), (50, 88), (66, 72), (81, 54), (91, 25)]
-    line(d, pts, core, 3)
-    line(d, [(91, 25), (82, 53), (67, 73), (42, 99)], accent, 1)
-    # Common string, with three pull stages for bows.
-    pull = 0 if stage is None else stage
-    bend = 4 + pull * 3
-    line(d, [(91, 25), (42, 99)], (205, 218, 224), 1)
-    if stage is not None:
-        line(d, [(42, 99), (73 - bend, 62), (91, 25)], (236, 243, 244), 1)
-        line(d, [(73 - bend, 62), (100 - pull * 6, 28 + pull * 5)], accent, 1)
-    for off in (0, 1.2):
-        line(d, [(91 + off, 25), (82 + off, 53), (67 + off, 73), (42 + off, 99)],
-             tuple(max(0, x // 2) for x in core), 1)
-    gem(d, 23, 114, rank)
-
-
-def icon(path: str, family: str, rank: int, stage=None) -> Image.Image:
-    core, accent = FAMILY[family]
-    im = Image.new("RGBA", (W, W), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    frame(d, rank, path)
-    if family == "sword":
-        sword(d, path, rank, core, accent)
-    elif family == "great":
-        sword(d, path, rank, core, accent, True)
-    elif family == "hammer":
-        hammer(d, rank, core, accent)
-    elif family == "spear":
-        spear(d, rank, core, accent)
-    elif family == "halberd":
-        spear(d, rank, core, accent, True)
-    elif family == "scythe":
-        scythe(d, rank, core, accent)
-    else:
-        bow(d, path, rank, core, accent, stage)
-    # A small transparent halo keeps the border readable on light slots.
-    return im.resize((SIZE, SIZE), Image.Resampling.LANCZOS)
-
-
-def write_models(ids: Iterable[str], data: dict[str, tuple[str, int]]):
-    MODEL_DIR.mkdir(parents=True, exist_ok=True)
-    for path in ids:
-        family, _ = branch(path, data)
-        stages = family == "bow"
-        base = {
-            "parent": "minecraft:item/generated",
-            "gui_light": "front",
-            "textures": {"layer0": f"tnc:item/arsenal_icons/{path}"},
-        }
-        if stages:
-            base["overrides"] = [{"predicate": {"pulling": 1, "pull": i / 3},
-                                  "model": f"tnc:item/arsenal_icons/{path}_pulling_{i}"}
-                                 for i in range(3)]
-        (MODEL_DIR / f"{path}.json").write_text(json_text(base), encoding="utf8", newline="\n")
-        if stages:
-            for i in range(3):
-                staged = {"parent": "minecraft:item/generated", "gui_light": "front",
-                          "textures": {"layer0": f"tnc:item/arsenal_icons/{path}_pulling_{i}"}}
-                (MODEL_DIR / f"{path}_pulling_{i}.json").write_text(json_text(staged), encoding="utf8", newline="\n")
-
-
-def json_text(value):
-    import json
-    return json.dumps(value, ensure_ascii=False, indent=2) + "\n"
-
+        im=original(name+suffix)
+    frame=Image.new('RGBA',im.size)
+    d=ImageDraw.Draw(frame)
+    rare=name in BLESS|CURSE
+    for x,y,s in [(1,1,1),(30,30,-1)]:
+        size=7 if rare else 4
+        d.line([(x,y+s*size),(x,y+s),(x+s,y),(x+s*size,y)],RANK[rank])
+        if rare:
+            col='#66eadc' if name in BLESS else '#ff536d'
+            d.line((x+s,y+3*s,x+3*s,y+s),col,2)
+            d.point((x+2*s,y+2*s),'#fff6ce')
+            d.point((x+s*5,y+5*s),col)
+    if "bow" in name:
+        frame=frame.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    return Image.alpha_composite(frame,im)
 
 def main():
-    data = catalogue()
-    ids = all_ids()
-    ICON_DIR.mkdir(parents=True, exist_ok=True)
-    for path in ids:
-        family, rank = branch(path, data)
-        icon(path, family, rank).save(ICON_DIR / f"{path}.png")
-        if family == "bow":
-            for stage in range(3):
-                icon(path, family, rank, stage).save(ICON_DIR / f"{path}_pulling_{stage}.png")
-    write_models(ids, data)
-    print(f"wrote {len(ids)} base icons and {sum(branch(i, data)[0]=='bow' for i in ids)*3} bow stages")
+    data=catalogue()
+    names=json.loads((ASSETS/'lang/zh_cn.json').read_bytes())
+    entries=[]
+    for name,(branch,rank) in data.items():
+        for stage in ([None,0,1,2] if branch=='BOW' else [None]):
+            key=name if stage is None else f'{name}_pulling_{stage}'
+            entries.append((key,icon(name,rank,stage)))
+    assert {k for k,_ in entries}=={p.stem for p in ICON_DIR.glob('*.png')}
+    for key,img in entries:
+        img.save(ICON_DIR/f'{key}.png')
+    groups={'LONGSWORD':'刀剑','GREATSWORD':'重剑','HAMMER':'战锤','SPEAR':'长枪','HALBERD':'战戟','SCYTHE':'战镰','BOW':'战弓'}
+    rows=[]
+    for branch,label in groups.items():
+        ids=sorted([n for n,(b,r) in data.items() if b==branch],key=lambda n:(n in BLESS|CURSE,data[n][1]))
+        for start in range(0,len(ids),10):
+            rows.append((label if not start else '',ids[start:start+10]))
+    board=Image.new('RGB',(1140,len(rows)*100+48),'#191f29')
+    draw=ImageDraw.Draw(board)
+    font=ImageFont.truetype('msyh.ttc',14)
+    for j,(label,ids) in enumerate(rows):
+        y=18+j*100
+        draw.text((32,y+35),label,fill='#dfbd81',font=font,anchor='lm')
+        for i,n in enumerate(ids):
+            x=120+i*103
+            img=icon(n,data[n][1]).resize((64,64),Image.Resampling.NEAREST)
+            board.paste(img,(x,y),img)
+            draw.text((x+32,y+79),names.get('item.tnc.'+n,n),font=font,fill='#d8dce4',anchor='mm')
+    board.save(ROOT/'docs/previews/warrior-arsenal-pixel.png')
+    print(len(data),len(entries))
 
-
-if __name__ == "__main__":
+if __name__=='__main__':
     main()

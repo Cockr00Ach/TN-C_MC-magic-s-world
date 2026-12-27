@@ -1,0 +1,4 @@
+newmtl metal
+Ka 0 0 0
+Kd 1 1 1
+map_Kd tnc:item/weapon_surfaces/boss_relic_metals

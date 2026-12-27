@@ -23,7 +23,110 @@ public final class WarriorGuanMotif {
         headdress(b);
         beard(b);
         handsAndBlade(b);
+        redHare(b);
+        ceremonialDetails(b);
         return b.build();
+    }
+
+    /** Chibi-free Red Hare silhouette: a compact war horse under the rider, with
+     * raised forelegs and a windblown mane so the apparition reads as mounted. */
+    private static void redHare(Builder b) {
+        int RED=0x8F302F, RED_LIGHT=0xC34B3E, RED_DARK=0x4A1D26, MANE=0x241B24;
+        // torso, neck and head
+        tri(b,2,RED,p(-.62,1.66,.02),p(.48,1.69,.07),p(.73,1.20,.10));
+        tri(b,2,RED_LIGHT,p(-.62,1.66,.02),p(.73,1.20,.10),p(-.33,1.10,.13));
+        tri(b,2,RED_DARK,p(-.33,1.10,.13),p(.73,1.20,.10),p(.44,.78,.04));
+        tri(b,2,RED,p(.45,1.62,.08),p(.74,1.90,.13),p(.92,1.57,.14));
+        tri(b,2,RED_LIGHT,p(.74,1.90,.13),p(1.08,1.98,.18),p(.92,1.57,.14));
+        tri(b,2,RED_DARK,p(.92,1.57,.14),p(1.08,1.98,.18),p(1.13,1.75,.20));
+        // long ears and muzzle
+        tri(b,2,RED_DARK,p(.82,1.92,.11),p(.77,2.34,.08),p(.93,2.08,.16));
+        tri(b,2,RED,p(.97,1.94,.12),p(1.12,2.30,.07),p(1.13,1.98,.18));
+        curve(b,2,.028,0xE6B369,p(.82,1.86,.20),p(.98,1.94,.23),p(1.13,1.82,.22));
+        curve(b,2,.016,0x77D0B2,p(.94,1.87,.25),p(1.04,1.88,.26),p(1.12,1.82,.23));
+        // four legs; two lifted to make the horse feel in motion
+        leg(b,2,RED_DARK,p(-.43,1.22,.08),p(-.88,.62,.10),p(-1.12,.72,.12),p(-1.20,.42,.10));
+        leg(b,2,RED,p(-.14,1.15,.16),p(-.20,.48,.23),p(.01,.37,.26),p(.05,.12,.22));
+        leg(b,2,RED_LIGHT,p(.43,1.27,.10),p(.72,.84,.19),p(1.03,.94,.22),p(1.15,.72,.18));
+        leg(b,2,RED_DARK,p(.64,1.26,.02),p(.88,.83,-.06),p(1.12,.68,-.09),p(1.31,.79,-.11));
+        // mane, tail and red tassel brush strokes
+        for(int i=0;i<5;i++){
+            curve(b,2,.035-(i%2)*.008,MANE,p(.56+i*.08,1.92,-.02),p(.38+i*.06,2.06,-.18),
+                    p(.07+i*.04,1.96,-.38),p(-.32+i*.05,1.72,-.48));
+        }
+        for(int i=0;i<4;i++){
+            curve(b,2,.032, i%2==0?MANE:RED_DARK,p(-.55,1.45,-.04),p(-1.03,1.36,-.20-i*.06),
+                    p(-1.52,1.62,-.31-i*.08),p(-1.86,1.43,-.42-i*.08));
+        }
+        curve(b,2,.018,0xD8AA59,p(.55,1.73,.24),p(.77,1.66,.28),p(.99,1.58,.26));
+        curve(b,2,.015,0xE2B35F,p(.18,1.56,.30),p(.48,1.44,.31),p(.72,1.30,.26));
+    }
+
+    private static void mountedSilhouette(Builder b) {
+        int horse=0x8B302E, dark=0x351B20, mane=0x17151A, gold=0xD8A84E;
+        tri(b,2,horse,p(-.72,1.55,-.05),p(.55,1.62,.02),p(.20,.82,.10));
+        tri(b,2,horse,p(.42,1.60,.04),p(.88,2.02,.10),p(1.12,1.55,.14));
+        tri(b,2,dark,p(.82,1.95,.08),p(.78,2.34,.06),p(1.05,2.04,.12));
+        leg(b,2,horse,p(-.48,1.25,.02),p(-.78,.70,.02),p(-1.02,.54,.06),p(-1.16,.42,.04));
+        leg(b,2,horse,p(.22,1.18,.10),p(.40,.70,.12),p(.68,.58,.14),p(.84,.42,.12));
+        leg(b,2,horse,p(.55,1.28,.04),p(.90,.96,.08),p(1.18,1.08,.11),p(1.28,.88,.08));
+        for(int i=0;i<4;i++) curve(b,2,.035,mane,p(.55+i*.08,1.95,-.08),p(.25+i*.06,2.12,-.20),p(-.18+i*.05,1.88,-.28),p(-.52+i*.04,1.58,-.30));
+        for(int i=0;i<3;i++) curve(b,2,.03,mane,p(-.52,1.48,-.08),p(-1.08,1.55,-.18-i*.08),p(-1.55,1.32,-.28-i*.1),p(-1.88,1.52,-.34-i*.12));
+        curve(b,2,.018,gold,p(.55,1.82,.22),p(.82,1.72,.24),p(1.06,1.57,.22));
+        tri(b,0,ROBE,p(-.42,2.75,.12),p(.45,2.76,.10),p(.12,1.68,.28));
+        tri(b,0,SILK,p(-.42,2.75,.12),p(.12,1.68,.28),p(-.58,.78,.12));
+        tri(b,0,FOLD,p(.45,2.76,.10),p(.72,1.80,.04),p(.12,1.68,.28));
+        tri(b,0,VERMILION,p(-.24,3.42,.25),p(.24,3.42,.25),p(0,3.05,.30));
+        curve(b,0,.03,INK,p(-.02,3.10,.40),p(-.18,2.84,.42),p(-.28,2.56,.34));
+        curve(b,0,.03,INK,p(.02,3.10,.40),p(.18,2.84,.42),p(.28,2.56,.34));
+        tri(b,0,0x175C61,p(-.34,3.65,.08),p(.34,3.65,.08),p(0,3.48,.18));
+        curve(b,0,.025,gold,p(-.72,2.85,.10),p(-.92,2.58,.04),p(-.74,2.20,.02));
+        curve(b,1,.05,STEEL,p(-.78,2.72,.20),p(-1.12,2.10,.16),p(-1.48,1.55,.12));
+        tri(b,1,STEEL,p(-1.48,1.55,.12),p(-1.10,1.30,.14),p(-.90,1.68,.16));
+        curve(b,1,.018,0xC6423B,p(-.94,2.06,.18),p(-1.05,1.92,.18),p(-1.16,1.82,.18));
+    }
+    private static void leg(Builder b,int group,int color,P hip,P knee,P ankle,P hoof) {
+        tri(b,group,color,hip,knee,ankle); tri(b,group,color,hip,ankle,hoof);
+        curve(b,group,.018,0xC58C55,hip,knee,ankle,hoof);
+    }
+
+    /** Strong silhouette cues for Guan Yu: winged cap, red face, five beard locks,
+     * cloud-dragon chest embroidery and the dragon-head guard of the crescent blade. */
+    private static void ceremonialDetails(Builder b) {
+        // Wide winged futou: the two swept fins remain visible in the translucent view.
+        for (int s : new int[]{-1, 1}) {
+            P root=p(s*.14,3.63,.12), shoulder=p(s*.48,3.62,-.02), tip=p(s*1.02,3.76,-.16);
+            tri(b,0,0x1B5660,root,shoulder,tip);
+            curve(b,0,.026,0xE7B96E,root,p(s*.36,3.69,.08),p(s*.72,3.75,-.07),tip);
+            curve(b,0,.012,0x76D0B4,p(s*.25,3.59,.09),p(s*.56,3.57,-.08),p(s*.89,3.66,-.18));
+        }
+        // Red face planes and the two black brows are intentionally high contrast.
+        tri(b,0,0xC04B3E,p(-.27,3.48,.31),p(0,3.61,.34),p(.27,3.48,.31));
+        for (int s : new int[]{-1,1}) {
+            curve(b,0,.032,INK,p(s*.05,3.39,.50),p(s*.15,3.43,.49),p(s*.285,3.45,.39));
+            curve(b,0,.015,0xF0A16F,p(s*.06,3.31,.52),p(s*.17,3.29,.48),p(s*.25,3.32,.41));
+        }
+        // Five separated beard locks, with gold rim light so the moustache reads in motion.
+        for (int i=0;i<5;i++) {
+            double x=(i-2)*.105, end=2.04-.10*Math.abs(i-2);
+            curve(b,3,.024-(i%2)*.004,i==2?0x507F78:0x294D4D,
+                    p(x,3.13,.50),p(x*1.15,2.86,.54),p(x*1.32,2.57,.52),p(x*1.55-.03,end+.18,.40),
+                    p(x*1.62-.02,end,.31));
+            curve(b,3,.008,0xB79763,p(x*.92,3.10,.525),p(x*1.28,2.72,.55),p(x*1.48-.01,end+.12,.43));
+        }
+        // Azure dragon medallion and cloud-scroll armour lines.
+        curve(b,0,.034,0xD9B05E,p(-.34,2.53,.37),p(-.12,2.67,.46),p(.14,2.57,.48),p(.33,2.39,.39));
+        curve(b,0,.019,0x4EB7A2,p(-.27,2.49,.40),p(-.05,2.58,.49),p(.16,2.45,.50),p(.29,2.28,.41));
+        curve(b,0,.012,0xEBCB77,p(-.21,2.39,.48),p(-.04,2.30,.52),p(.16,2.34,.49),p(.25,2.47,.43));
+        for (int s : new int[]{-1,1}) {
+            curve(b,0,.018,0xD8B064,p(s*.42,2.82,.22),p(s*.62,2.71,.18),p(s*.73,2.48,.11));
+            curve(b,0,.010,0x6EC3A0,p(s*.49,2.75,.24),p(s*.68,2.57,.16),p(s*.76,2.37,.08));
+        }
+        // Dragon-head guard at the blade root: horn, jaw and a red tassel knot.
+        tri(b,1,BRASS,p(1.53,3.21,.16),p(1.77,3.35,.20),p(1.84,3.13,.18));
+        curve(b,1,.028,GOLD,p(1.56,3.29,.20),p(1.72,3.43,.24),p(1.87,3.39,.20));
+        curve(b,1,.017,0x5FC0A0,p(1.70,3.28,.24),p(1.86,3.20,.24),p(1.98,3.27,.18));
+        curve(b,1,.011,VERMILION,p(1.70,3.16,.23),p(1.84,3.02,.22),p(1.99,2.96,.18));
     }
 
     // The apparition keeps the sculpted face in shadow. Only a few ridges catch light.

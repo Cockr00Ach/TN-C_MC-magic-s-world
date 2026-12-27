@@ -263,7 +263,7 @@ public final class ForgeDesignScreen extends Screen {
         if(bench){
             if(r>1)parts.add(donor(r-1));
             parts.add(part(BlankBenchBlock.metal(r),BlankBenchBlock.metalCount(r),"制胚金属"));
-            for(var t:BlankBenchBlock.trophies(r))parts.add(part(t.item(),t.count(),t.boss()+"掉落 · "+t.name()));
+            for(var t:BlankBenchBlock.trophies(r))parts.add(part(t.item(),t.count(),t.boss()+"首领材料合成 · "+t.name()));
         }else if(order!=null){
             ForgeBenchOrders.requirements(e.id(),alloy).forEach((item,n)->parts.add(part(item,n,item==Items.IRON_INGOT && e.rank()==1?"可用一级胚替代，优先扣胚":"每件代工用料 · 放入材料仓")));
         }else{
@@ -425,7 +425,7 @@ public final class ForgeDesignScreen extends Screen {
                     var item=t.item();
                     int have=item==null || item==net.minecraft.world.item.Items.AIR ? 0 : inv.items.stream()
                             .filter(s->s.is(item)).mapToInt(ItemStack::getCount).sum();
-                    framed(g,part(item,t.count(),t.boss()+"掉落 · "+t.name()),x+111,y+line,16,16);
+                    framed(g,part(item,t.count(),t.boss()+"首领材料合成 · "+t.name()),x+111,y+line,16,16);
                     text(g,t.boss()+" · "+t.name()+"  "+have+"/"+t.count(),131,line+4,have>=t.count()?INK[2]:SEAL);
                     line+=17;
                 }

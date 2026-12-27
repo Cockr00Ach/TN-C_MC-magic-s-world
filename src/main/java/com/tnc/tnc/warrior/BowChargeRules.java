@@ -4,7 +4,8 @@ package com.tnc.tnc.warrior;
 public final class BowChargeRules {
     private BowChargeRules() {}
     static boolean accepts(WarriorWeaponFamily family,WarriorMove move){
-        return family!=null && move!=null && (family==WarriorWeaponFamily.BOW || move==WarriorMove.HORIZONTAL);
+        return family!=null && move!=null && (family==WarriorWeaponFamily.BOW
+                ? move!=WarriorMove.HORIZONTAL : move==WarriorMove.HORIZONTAL);
     }
     public static float power(long ticks){return Math.max(0,Math.min(60,ticks))/60f;}
     public static int arrows(WarriorMove move){return move==WarriorMove.RIGHT?3:1;}

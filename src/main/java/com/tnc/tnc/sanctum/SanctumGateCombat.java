@@ -1,5 +1,6 @@
 package com.tnc.tnc.sanctum;
 
+import com.tnc.tnc.bosshud.BossHudNetwork;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -24,6 +25,8 @@ final class SanctumGateCombat {
     private final SanctumRoute route;
     private final ServerBossEvent bar = new ServerBossEvent(Component.literal("双阙门神 · 两枚腕闩"),
             BossEvent.BossBarColor.YELLOW,BossEvent.BossBarOverlay.NOTCHED_10);
+    private record HudSent(BossHudNetwork.Snapshot snapshot,int tick){}
+    private final Map<ServerPlayer,HudSent> hudSent=new HashMap<>();
     private final Map<BlockPos,Block> palmTiles=new HashMap<>();
     private SanctumGateSentinel left,right,attacker;
     private Mob wrist;
@@ -37,7 +40,7 @@ final class SanctumGateCombat {
         clearPalm();
         if(left!=null){anchorLights(0);route.discard(left.body);route.discard(right.body);}
         route.discard(wrist);left=right=attacker=null;wrist=null;
-        bar.removeAllPlayers();locks=clock=frames=0;target=null;move=Move.LIGHT;
+        clearHud();bar.removeAllPlayers();locks=clock=frames=0;target=null;move=Move.LIGHT;
     }
     private void stance(Move next,int ticks){move=next;frames=ticks;}
     private void anchorLights(int side){
@@ -67,7 +70,7 @@ final class SanctumGateCombat {
     boolean tick(List<ServerPlayer> players){
         Vec3 home=route.foot(0,110);
         var present=players.stream().filter(p->Math.abs(p.getX()-home.x)<38 && p.getZ()>home.z-35 && p.getZ()<home.z+19).toList();
-        if(present.isEmpty()){bar.removeAllPlayers();return false;}
+        if(present.isEmpty()){clearHud();bar.removeAllPlayers();return false;}
         if(left==null){
             double hp=68*(1+.6*(players.size()-1));left=new SanctumGateSentinel(route,-1,hp);right=new SanctumGateSentinel(route,1,hp);
             bar.setName(Component.literal("双阙门神 · 两枚腕闩"));
@@ -80,9 +83,12 @@ final class SanctumGateCombat {
         if(!attacker.alive())next();
         var others=attacker==left?right:left;
         var online=new HashSet<>(present);
-        for(var p:List.copyOf(bar.getPlayers()))if(!online.contains(p))bar.removePlayer(p);
+        for(var p:List.copyOf(bar.getPlayers()))if(!online.contains(p)){
+            BossHudNetwork.gone(p,bar.getId());hudSent.remove(p);bar.removePlayer(p);
+        }
         present.forEach(bar::addPlayer);
         bar.setProgress(Math.max(0,Math.min(1,(left.body.getHealth()+right.body.getHealth())/(left.body.getMaxHealth()+right.body.getMaxHealth()))));
+        syncHud();
         clock++;others.defend(present,true);
         if(clock%14==0 && move!=Move.BREATH&&move!=Move.OPEN)route.ring(anchor(),2,false);
         switch(move){
@@ -133,6 +139,21 @@ final class SanctumGateCombat {
             }
         }
         return false;
+    }
+    private void syncHud(){
+        float maximum=Math.max(1,left.body.getMaxHealth()+right.body.getMaxHealth());
+        float health=Math.max(0,Math.min(maximum,left.body.getHealth()+right.body.getHealth()));
+        var snapshot=new BossHudNetwork.Snapshot(bar.getId(),bar.getId(),"tnc:gate_pair",health,maximum,1,1);
+        for(var p:bar.getPlayers()){
+            var sent=hudSent.get(p);
+            if(sent==null||!snapshot.equals(sent.snapshot())||clock-sent.tick()>=100){
+                BossHudNetwork.send(p,snapshot);hudSent.put(p,new HudSent(snapshot,clock));
+            }
+        }
+    }
+    private void clearHud(){
+        for(var p:bar.getPlayers())BossHudNetwork.gone(p,bar.getId());
+        hudSent.clear();
     }
     private static double flat(Vec3 a,Vec3 b){double x=a.x-b.x,z=a.z-b.z;return x*x+z*z;}
     boolean hurt(LivingHurtEvent event){

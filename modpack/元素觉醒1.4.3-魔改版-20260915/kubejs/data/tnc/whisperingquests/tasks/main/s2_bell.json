@@ -7,8 +7,8 @@
   "repeatable": false,
   "sync_with_team": false,
   "title": "半夜里的钟",
-  "short_description": "潮进城了",
-  "description": "它们不咬人，只拆城。拆完就走，谁也不追。\n\n§7这不是掠夺，这是清场。§r",
+  "short_description": "主世界夜间 · 击败 12 只僵尸",
+  "description": "站进岛上传送阵，等蓄能完成后前往主世界，入夜后在野外清理僵尸。击败十二只后，回岛找庄鹊让。",
   "icon": "minecraft:bell",
   "refresh_pool": "triggered",
   "min_player_level": 0,
@@ -16,7 +16,7 @@
     {
       "type": "kill",
       "id": "thin_the_tide",
-      "text": "清掉进城的潮（12只）",
+      "text": "主世界夜间 · 击败 12 只僵尸",
       "amount": 12,
       "consume": false,
       "entity": "minecraft:zombie"
@@ -31,9 +31,5 @@
   ],
   "next": [
     "tnc:main/s2_wall"
-  ],
-  "npc": {
-    "entity_type": "tnc:zhuangquerang",
-    "display_name": "庄鹊让"
-  }
+  ]
 }

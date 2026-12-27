@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "tnc:spirit_shard_crane"
+    }
+  },
+  "result": {
+    "item": "tnc:spirit_pearl_crane",
+    "count": 1
+  }
+}

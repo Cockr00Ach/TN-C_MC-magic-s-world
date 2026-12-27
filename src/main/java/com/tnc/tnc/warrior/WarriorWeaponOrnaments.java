@@ -386,11 +386,12 @@ public final class WarriorWeaponOrnaments {
                     }
                     for(int i=0;i<10;i++) {
                         double u=i/9.;
-                        box(out,7.34+3.16*u*u,y-side*.09,13.55+i*.87,.56-.25*u,.17,.90,
+                        double ridge=7.48+.37*Math.sin(4*u)-2.24*Math.pow(u,5);
+                        box(out,ridge,.52+side*.47,13.55+i*.87,.32-.17*u,.14,.88,
                                 i%3==0?0xDBA74E:0x246B60);
                     }
                 }
-                dragon(out,ticks,7,9,14,3,false);
+                dragon(out,ticks,7,9,13.5,-1.85,false);
             }
             case "crimson_warblade" -> {
                 for(int sign:new int[]{-1,1})for(int i=0;i<9;i++) {

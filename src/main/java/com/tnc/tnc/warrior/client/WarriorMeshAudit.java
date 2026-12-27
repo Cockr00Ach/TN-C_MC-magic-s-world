@@ -3,6 +3,7 @@ package com.tnc.tnc.warrior.client;
 import com.tnc.tnc.TNMod;
 import com.tnc.tnc.warrior.TemperingPacket;
 import com.tnc.tnc.warrior.WarriorWavePacket;
+import com.tnc.tnc.warrior.WarriorAnimation;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -26,6 +27,7 @@ public final class WarriorMeshAudit {
         if (++boot > 2400) { mc.stop(); return; }
         if (mc.level == null || mc.player == null || mc.getOverlay() != null || saving) return;
         if (boot < 100) return;
+        if (Boolean.getBoolean("tnc.warriorQiAudit")) { qi(mc); return; }
         if (scene >= NAMES.length) { System.out.println("WARRIOR MESH AUDIT: " + NAMES.length + " screenshots complete"); mc.stop(); return; }
         mc.setScreen(null);
         mc.options.pauseOnLostFocus = false;
@@ -57,6 +59,33 @@ public final class WarriorMeshAudit {
             Screenshot.grab(mc.gameDirectory, "warrior-mesh-" + NAMES[scene] + ".png", mc.getMainRenderTarget(),
                     message -> saving = false);
             scene++; frame = 0;
+        }
+    }
+
+    private static void qi(Minecraft mc) {
+        if(scene>=4){System.out.println("QI MESH AUDIT: four screenshots complete");mc.stop();return;}
+        mc.setScreen(null);
+        mc.options.pauseOnLostFocus=false;
+        mc.options.hideGui=true;
+        mc.options.setCameraType(CameraType.FIRST_PERSON);
+        mc.player.setYRot(0);mc.player.setXRot(scene==3?17:5);
+        if(++frame==18){
+            var action=switch(scene){
+                case 0 -> WarriorAnimation.SWORD_BREAKER;
+                case 1 -> WarriorAnimation.SWORD_SPIN;
+                case 2 -> WarriorAnimation.SWORD_SWALLOW;
+                default -> WarriorAnimation.GS_SMASH;
+            };
+            Vec3 origin=mc.player.position().add(0,.35,scene==3?3.5:2);
+            WarriorWaveRenderer.accept(new WarriorWavePacket(mc.level.dimension().location(),origin,
+                    new Vec3(0,0,1),scene==3,.82,8,scene==3?1.9:1.2,0xc9f5ff,0x3898df,
+                    mc.level.getGameTime(),action));
+        }
+        if(frame==(scene==3?24:21)){
+            saving=true;
+            Screenshot.grab(mc.gameDirectory,"warrior-qi-"+scene+".png",mc.getMainRenderTarget(),
+                    message->saving=false);
+            scene++;frame=0;
         }
     }
 }

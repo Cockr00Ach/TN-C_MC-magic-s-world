@@ -1,0 +1,58 @@
+{
+  "id": "tnc:side/island_huai",
+  "enabled": true,
+  "weight": 1,
+  "category": "side",
+  "chapter": "tnc:chapters/island_errands",
+  "repeatable": false,
+  "sync_with_team": false,
+  "title": "三盏熄灭的灯",
+  "short_description": "槐 · 六格内近战击败敌怪",
+  "description": "槐要查明巡路上的灯为何熄灭。去主世界夜间野外，先近身击败敌怪，再追击弓手。最后一击须为直接近战。",
+  "icon": "minecraft:iron_sword",
+  "refresh_pool": "triggered",
+  "min_player_level": 0,
+  "objectives": [
+    {
+      "type": "tnc:island_errand",
+      "id": "first",
+      "text": "六格内近战击败敌怪",
+      "amount": 3,
+      "consume": false,
+      "waypoint_requires_tracking": true
+    },
+    {
+      "type": "tnc:island_errand",
+      "id": "second",
+      "text": "再近战击败一只骷髅",
+      "amount": 1,
+      "consume": false,
+      "waypoint_requires_tracking": true
+    },
+    {
+      "type": "tnc:island_errand",
+      "id": "report",
+      "text": "空手蹲下右键找槐交差",
+      "amount": 1,
+      "consume": false,
+      "waypoint_requires_tracking": true
+    }
+  ],
+  "rewards": [
+    {
+      "type": "item",
+      "item": "minecraft:golden_apple",
+      "count": 2,
+      "amount": 0
+    },
+    {
+      "type": "experience",
+      "amount": 60
+    }
+  ],
+  "next": [],
+  "npc": {
+    "entity_type": "tnc:huai",
+    "display_name": "槐"
+  }
+}

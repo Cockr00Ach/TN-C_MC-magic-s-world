@@ -12,9 +12,9 @@ public final class EpicBossBarArt {
     private EpicBossBarArt(){}
     public static void draw(GuiGraphics g,BossHudTheme theme,Component name,BossHudNetwork.Snapshot data,
                             int x,int y,int width,boolean compact,float progress,float ghost,double time){
-        // Keep the volcanic tortoise's original art intact, including its proportions and animation.
+        // Preserve the volcanic lava pattern under the obsidian crest.
         if(theme!=BossHudTheme.TORTOISE){BossBarEngraving.draw(g,theme,name,data,x,y,width,compact,progress,ghost,time);return;}
-        var mc=Minecraft.getInstance();var font=mc.font;int h=compact?8:10,barY=y+(compact?17:24);
+        var mc=Minecraft.getInstance();var font=mc.font;int h=compact?6:8,barY=y+(compact?18:27);
         int accent=theme.accent,light=theme.light,shade=theme.shade;
         if(theme==BossHudTheme.CANGLAN&&data.phase()==2){accent=0x83D9EE;light=0xE6FFFF;shade=0x254E75;}
         int glow=progress<.2F?(int)(38+12*Math.sin(time*4)):24;
@@ -24,7 +24,7 @@ public final class EpicBossBarArt {
         g.fill(x,barY-1,x+width,barY,0xFF000000|accent);g.fill(x,barY+h,x+width,barY+h+1,0xFF000000|accent);
         for(int i=0;i<width;i+=7)g.fill(x+i,barY+2,x+i+2,barY+h-1,0x183B4E5B);
         int inner=width-2,pixels=Math.max(0,Math.min(inner,Math.round(inner*progress))),trail=Math.max(pixels,Math.min(inner,Math.round(inner*ghost)));
-        if(trail>pixels)g.fill(x+1+pixels,barY+1,x+1+trail,barY+h-1,0xA0000000|(theme.ink()?0xB1B4BB:0xE2B47E));
+        if(trail>pixels)g.fill(x+1+pixels,barY+1,x+1+trail,barY+h-1,0xFFF3B764);
         if(pixels>0){
             g.fillGradient(x+1,barY+1,x+1+pixels,barY+h-1,0xFF000000|BossHudRules.mix(accent,light,.38),0xFF000000|BossHudRules.mix(accent,shade,.55));
             g.fill(x+1,barY+1,x+1+pixels,barY+2,0xD8000000|light);
@@ -35,15 +35,20 @@ public final class EpicBossBarArt {
             g.disableScissor();
             g.fill(x+pixels,barY+1,x+pixels+1,barY+h-1,0xEA000000|light);
         }
-        frame(g,theme,x,barY,width,h,accent,light,shade,time);
+        g.flush();
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+        com.tnc.tnc.boss.fire.client.VolcanicBossBarOverlay.drawRelicLava(
+                g,data.bar(),x+1,barY+1,inner,h-2,progress,compact);
+        BossBarMaterials.frame(g,theme.ordinal(),x,barY,width,h);
         for(int i=1;i<10;i++){int at=x+Math.round(width*i/10F);g.fill(at,barY,at+1,barY+2,0xA20A111A);g.fill(at,barY+h-2,at+1,barY+h,0x8A0A111A);}
         emblem(g,theme,x-22,barY+h/2f,accent,light,shade,time);
-        end(g,theme,x+width+18,barY+h/2f,accent,light,shade,time);
+        BossBarMaterials.seal(g,theme.ordinal(),x+width,barY+h/2,compact);
         String title=font.plainSubstrByWidth(name.getString(),Math.max(32,width-70));
-        g.drawCenteredString(font,title,x+width/2,y,0xFFF3F2E8);
+        g.drawCenteredString(font,title,x+width/2,y,0xFFFFE0B2);
         String percent=Math.round(progress*100)+"%";g.drawString(font,percent,x+width-font.width(percent),y,0xFF000000|light,true);
         if(!compact){boolean zh=mc.options.languageCode.startsWith("zh");small(g,zh?theme.subtitleZh:theme.subtitleEn,x+width/2f,y+12,0xCF000000|accent,.65F,true);}
-        int infoY=barY+h+(compact?5:7),total=Math.max(1,data.phases()),current=BossHudRules.phase(data.phase(),total);
+        int infoY=barY+h+(compact?12:13),total=Math.max(1,data.phases()),current=BossHudRules.phase(data.phase(),total);
         for(int i=0;i<total;i++)diamond(g,x+i*9+3,infoY+3,2,0xFF000000|(i<current?light:shade));
         String phase=BossHudRules.roman(current)+" / "+BossHudRules.roman(total);
         small(g,phase,x+total*9+5,infoY,0xD0000000|accent,.75F,false);

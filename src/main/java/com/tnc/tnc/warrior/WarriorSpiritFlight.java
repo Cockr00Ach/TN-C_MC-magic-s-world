@@ -31,6 +31,10 @@ public final class WarriorSpiritFlight {
         Vec3 side = new Vec3(flat.z,0,-flat.x);
         if (age < WINDUP) {
             double t = age / WINDUP;
+            if(t>.75){
+                double last=(t-.75)*4;
+                t=.75+.25*(last+last*last*(1-last));
+            }
             if (kind == Motif.DRAGON) {
                 double a = 2*Math.PI*t;
                 return flat.scale(1.65*Math.cos(a)).add(side.scale(1.65*Math.sin(a)))
@@ -42,7 +46,7 @@ public final class WarriorSpiritFlight {
         }
         double u = (age-WINDUP)/(LIFE-WINDUP);
         // Gather momentum on release, coast through the target, then ease out.
-        u -= .065*Math.sin(2*Math.PI*u);
+        u -= .115*Math.sin(2*Math.PI*u);
         double range = switch(kind) {
             case DRAGON -> 15;
             case TORTOISE -> 7;

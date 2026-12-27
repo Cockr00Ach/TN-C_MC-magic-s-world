@@ -1,7 +1,6 @@
 package com.tnc.tnc.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.tnc.tnc.warrior.client.WarriorPhantomRenderer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -30,7 +29,6 @@ public abstract class WarriorHeldWeaponMixin {
         com.tnc.tnc.warrior.client.WarriorGripArms.render(entity,stack,context,left,pose,buffers,light);
         com.tnc.tnc.warrior.client.WarriorTrail.capture(entity,stack,context,left,pose);
         com.tnc.tnc.warrior.client.WarriorTrail.renderHeldTrail(entity,context,left,buffers);
-        WarriorPhantomRenderer.renderBound(entity, stack, context, left, pose, buffers, light);
         com.tnc.tnc.warrior.client.WarriorWeaponOrnamentRenderer.render(entity,stack,context,left,pose,buffers,light);
         pose.popPose();
     }

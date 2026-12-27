@@ -7,8 +7,8 @@
   "repeatable": false,
   "sync_with_team": false,
   "title": "看痕",
-  "short_description": "他让你先去把那道痕看清楚",
-  "description": "“东墙那道痕，还在。你要是真想问，就自己去看清楚。”\n\n§7他知道答案。但那是他的答案。§r",
+  "short_description": "工坊 · 请槐把焦砖贴上盾背",
+  "description": "路图的尽头和雷痕缺口的形状很像。",
   "icon": "minecraft:spyglass",
   "refresh_pool": "triggered",
   "min_player_level": 0,
@@ -16,7 +16,7 @@
     {
       "type": "dialogue",
       "id": "back_to_the_mark",
-      "text": "回去把看到的说出来",
+      "text": "工坊 · 请槐把焦砖贴上盾背",
       "amount": 1,
       "consume": false,
       "radius": 10,
@@ -34,7 +34,7 @@
     "tnc:main/s2_door"
   ],
   "npc": {
-    "entity_type": "tnc:zuowang",
-    "display_name": "周坐望"
+    "entity_type": "tnc:huai",
+    "display_name": "熙永槐"
   }
 }

@@ -1,5 +1,6 @@
 package com.tnc.tnc.dungeon.mirror;
 
+import com.tnc.tnc.bosshud.BossHudNetwork;
 import com.tnc.tnc.combat.DownedCombat;
 import com.tnc.tnc.dungeon.*;
 import net.minecraft.core.BlockPos;
@@ -28,6 +29,8 @@ public final class MirrorFight {
     private static final String KEY="EchoingMirror";
     static final int MAGIC=1, RETURNING=2, DUEL=3, OPEN=4, FINISHED=5;
     private static final Map<UUID,ServerBossEvent> BARS=new HashMap<>();
+    private record HudSent(BossHudNetwork.Snapshot snapshot,long tick){}
+    private static final Map<UUID,Map<ServerPlayer,HudSent>> HUD_SENT=new HashMap<>();
     private MirrorFight() {}
 
     private static CompoundTag state(DungeonData.Run r) {return r.state().events.getCompound(KEY);}
@@ -410,7 +413,8 @@ public final class MirrorFight {
         }
     }
     private static void bar(DungeonData.Run r,CompoundTag s,List<ServerPlayer> party,ServerLevel l){
-        var b=BARS.computeIfAbsent(r.id,id->new ServerBossEvent(Component.literal("虚镜魔核"),BossEvent.BossBarColor.PURPLE,BossEvent.BossBarOverlay.PROGRESS));
+        var b=BARS.get(r.id);
+        if(b==null){b=new ServerBossEvent(Component.literal("虚镜魔核"),BossEvent.BossBarColor.PURPLE,BossEvent.BossBarOverlay.PROGRESS);BARS.put(r.id,b);HUD_SENT.remove(r.id);}
         var people=s.getCompound("People");int phase=s.getInt("Phase");
         double sum=0;
         for(String id:people.getAllKeys()){
@@ -420,8 +424,24 @@ public final class MirrorFight {
         }
         b.setName(Component.literal(switch(phase){case MAGIC->"虚镜魔核 · 魔力镜像";case RETURNING->"虚镜魔核 · 水银回流";case DUEL->"虚镜魔核 · 静默决斗";default->"虚镜魔核 · 裸露的镜心";}));
         b.setProgress(phase==OPEN?1f:(float)Math.max(0,Math.min(1,sum/Math.max(1,people.size()))));
-        for(var old:List.copyOf(b.getPlayers()))if(!party.contains(old))b.removePlayer(old);
+        for(var old:List.copyOf(b.getPlayers()))if(!party.contains(old)){
+            BossHudNetwork.gone(old,b.getId());
+            var sent=HUD_SENT.get(r.id);if(sent!=null)sent.remove(old);
+            b.removePlayer(old);
+        }
         for(var p:party)if(people.contains(p.getStringUUID()))b.addPlayer(p);
+        syncBar(r.id,b,l.getGameTime());
+    }
+    private static void syncBar(UUID run,ServerBossEvent b,long tick){
+        float health=Math.max(0,Math.min(100,b.getProgress()*100f));
+        var snapshot=new BossHudNetwork.Snapshot(b.getId(),b.getId(),"tnc:mirror_core",health,100f,1,1);
+        var sent=HUD_SENT.computeIfAbsent(run,id->new HashMap<>());
+        for(var p:b.getPlayers()){
+            var last=sent.get(p);
+            if(last==null||!snapshot.equals(last.snapshot())||tick-last.tick()>=100){
+                BossHudNetwork.send(p,snapshot);sent.put(p,new HudSent(snapshot,tick));
+            }
+        }
     }
     public static void cleanup(MinecraftServer server,DungeonData.Run r){
         if(!current(r))return;
@@ -436,6 +456,12 @@ public final class MirrorFight {
         MirrorMelee.cleanup(l,r.id);
         removeBar(r.id);
     }
-    private static void removeBar(UUID run){var b=BARS.remove(run);if(b!=null)b.removeAllPlayers();}
-    public static void stop(){BARS.values().forEach(ServerBossEvent::removeAllPlayers);BARS.clear();}
+    private static void removeBar(UUID run){
+        var b=BARS.remove(run);if(b!=null){for(var p:b.getPlayers())BossHudNetwork.gone(p,b.getId());b.removeAllPlayers();}
+        HUD_SENT.remove(run);
+    }
+    public static void stop(){
+        for(var b:BARS.values()){for(var p:b.getPlayers())BossHudNetwork.gone(p,b.getId());b.removeAllPlayers();}
+        BARS.clear();HUD_SENT.clear();
+    }
 }

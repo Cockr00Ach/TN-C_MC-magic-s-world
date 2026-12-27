@@ -16,20 +16,11 @@
 
 @id tnc:zuowang_03
 @requires tnc:main/s2_see
-@excludes tnc:main/s4_ge
-@activate tnc:main/s4_hand
+@excludes tnc:main/s2_door
 @quest tnc:main/s2_door
-@quest tnc:main/s3_gate
-@quest tnc:main/s3_him
-@quest tnc:main/s3_account
-@quest tnc:main/s3_stone
 
-周坐望|到了。就是这儿。
-|（一道几乎没有厚度的缝。里面什么都没有。）
-周坐望|这道口子不认属性，只认‘照’。我拿自己照了三年，够开一次。
-归|开完你会怎么样。
-周坐望|能动。只是得歇一阵。
-周坐望|你们先进去。我跟上。
-庄鹊让|前辈——
-周坐望|我不算，我看。看了一辈子了。
-周坐望|这一次我跟你们一起进去。
+周坐望|我用自己的光照了三年，才照出这么窄的一条缝。
+归|您还能开几次？
+周坐望|够你们进去。够不够回来，我不知道。
+|（光落在盾沿。一滴水悬在半空，映出门的另一边。）
+周坐望|去问庄鹊让，她在水里看见了什么。

@@ -41,7 +41,14 @@ public final class WarriorWeaponOrnamentRenderer {
         double ticks=mc.level.getGameTime()+(double)mc.getFrameTime();
         double draw=using?(entity.getTicksUsingItem()+mc.getFrameTime())/20.0:0;
         var boxes=boxes(id.getPath(),ticks,energized,draw);
-        if(boxes.isEmpty() && !HeldWeaponLight.standalone(id.getPath()))return;
+        var branch=com.tnc.tnc.warrior.WarriorWeaponRanks.branch(stack);
+        boolean second=entity instanceof com.tnc.tnc.warrior.WeaponChampionEntity boss
+                && boss.getHealth()<=boss.getMaxHealth()*.5f;
+        int points=entity==mc.player?TemperingClient.points():second?5000:
+                entity instanceof net.minecraft.world.entity.player.Player?WarriorPhantomScales.points(entity.getUUID()):0;
+        if(boxes.isEmpty() && !HeldWeaponLight.standalone(id.getPath())
+                && (branch==null || points<1000 && active==null
+                && com.tnc.tnc.warrior.forge.ForgeSpirit.weapon(stack)==null))return;
         var model=mc.getItemRenderer().getModel(stack,mc.level,entity,entity.getId()+context.ordinal());
         pose.pushPose();
         try {
@@ -51,9 +58,9 @@ public final class WarriorWeaponOrnamentRenderer {
             var out=WarriorWeaponOrnamentRenderType.buffer(buffers);
             for(var box:boxes)cube(out,pose,box,1f);
             new HeldWeaponLight(pose,buffers,ticks,energized).draw(id.getPath(),boxes);
-            if(entity instanceof net.minecraft.world.entity.player.Player && stack.getItem()==entity.getMainHandItem().getItem())
+            if(branch!=null && stack.getItem()==entity.getMainHandItem().getItem())
                 BoundSpirit.render(id,stack,model,pose.last().pose(),WarriorUltimateRadianceRenderType.buffer(buffers),
-                        active,ticks,mc.getFrameTime(),context.firstPerson());
+                        active,ticks,mc.getFrameTime(),context.firstPerson(),points,second);
         } finally {pose.popPose();}
     }
     static void cube(VertexConsumer out,PoseStack pose,WarriorWeaponOrnaments.Box b) {

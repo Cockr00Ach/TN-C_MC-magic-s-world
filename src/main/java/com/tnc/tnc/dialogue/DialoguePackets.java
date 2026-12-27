@@ -167,13 +167,15 @@ public final class DialoguePackets {
             context.enqueueWork(() -> {
                 net.minecraft.server.level.ServerPlayer player = context.getSender();
                 if (player != null) {
-                    DialogueProgress.markSeen(player, payload);
+
                     // ★ 接力：这段演完了，如果它写了 @next，就把下一段推过去。
                     //   放在 markSeen 之后 —— 万一 next 加载失败，至少"看过了"已经落账，
                     //   玩家再右键还是能从第一段重新走，不会卡住。
                     com.tnc.tnc.dialogue.DialogueLoader
                             .get(player.server.getResourceManager(), payload)
                             .ifPresent(script -> {
+                                if (!script.gatesAllow(player)) return;
+                                DialogueProgress.markSeen(player, payload);
                                 // ★ 任务钩子：剧本写了 @quest / @activate 就在"这段真的演完"之后生效。
                                 //   必须放在这里（而不是 NPC 被右键时）—— 玩家中途关掉对话就不该算完成 ✓。
                                 //   我们的 NPC 既不是原版 Villager 也不走 p1nero_dl 对话库，

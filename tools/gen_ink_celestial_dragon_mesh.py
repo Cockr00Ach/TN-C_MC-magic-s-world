@@ -71,7 +71,10 @@ def leaf(name,points,width,mat=0,group='mane',outline=True):
 controls=[[-4,15,0],[-1,17,.1],[4,14,1],[3,9,.4],[-2,7,-.5],[-6,7,-.5],[-7,4,.3],[-3,2,1],
           [3,3,1.2],[6,5,.6],[8,3,-.3],[5,.5,-1],[0,0,-.5],[-5,1,-.3],[-8,.2,0],[-10,2,.5]]
 body=spline(controls,225);tangent,normal,binormal=frames(body)
-ts=np.linspace(0,1,len(body));radius=np.interp(ts,[0,.12,.35,.58,.72,.86,1],[.72,.92,1.05,.9,.66,.34,.018])
+# Regnal proportions: the previous body read as a long, light snake at game
+# distance. Give the chest/shoulder section a heavier silhouette and let the
+# tail taper later. Ring count stays unchanged, so compact LOD cost is stable.
+ts=np.linspace(0,1,len(body));radius=np.interp(ts,[0,.12,.35,.58,.72,.86,1],[.88,1.12,1.30,1.12,.80,.40,.018])
 SIDES=40
 for segment in range(28):
     start=segment*8;end=min(start+8,224);v=[];f=[];materials=[]
@@ -212,6 +215,52 @@ for limb,u in [('fore',.27),('hind',.62)]:
 for i in range(13):
     p=body[-9]+normal[-9]*(i-6)*.035
     leaf('tail_ink_flame_%02d'%i,[p,p+[-.6,.6+(i%4)*.18,(i-6)*.08],p+[-1.8,1.0+(i%5)*.21,(i-6)*.13]],.06+(i%3)*.025,0,'tail')
+
+# ---------------------------------------------------------------------------
+# New sovereign silhouette. These are broad, low-frequency forms: the dragon
+# must still read as a powerful ink sovereign on the compact LOD, not only when
+# the camera is close enough to see individual scales.
+# ---------------------------------------------------------------------------
+# The torso is strengthened by the shared spine radius above. Do not add
+# detached ellipsoids here: the runtime rig unwraps the body onto its authored
+# centreline and a floating chest would read as armour plates, not anatomy.
+
+# A pair of asymmetrical shoulder banners gives the silhouette a crest instead
+# of a flat tube. They are broad at the root and brush-thin at the tips, so
+# they remain legible in LOD2 without becoming a particle-like fringe.
+for s in [-1,1]:
+    leaf('sovereign_shoulder_crest_'+str(s),
+         [[-.15,12.95,s*.72],[.9,14.30,s*1.18],[2.05,14.05,s*1.55],[2.75,13.18,s*1.30]],
+         .42,0,'spine_06')
+    leaf('sovereign_rib_fin_'+str(s),
+         [[.82,11.9,s*1.08],[2.35,12.35,s*1.55],[3.6,11.75,s*1.72]],
+         .26,2,'spine_08')
+
+# A central ink crown sits between the antlers. The old antlers remain, but
+# this bridge makes the head feel crowned and dangerous from the front.
+tube('sovereign_crown_bridge',[[-5.05,16.05,0],[-4.35,16.72,0],[-3.35,17.02,0],[-2.45,16.72,0]],
+     [.28,.32,.22,.015],7,'head',sides=12,count=28)
+for s in [-1,1]:
+    tube('sovereign_crown_spike_'+str(s),[[-4.18,16.66,s*.18],[-3.85,17.72,s*.42],[-3.28,18.62,s*.67]],
+         [.18,.10,.002],8,'head',sides=10,count=20)
+
+# Enlarge and lift the combat-facing anatomy. It is a source-space transform,
+# so the existing runtime flight bake still maps it to the same head pivot and
+# the server-side mouth/aim coordinates remain valid.
+def _regalize_anatomy():
+    head_groups={'head','jaw','mane','beard','whiskers','face_armour','antlers'}
+    anchor=np.array([-5.65,14.62,0.0])
+    for p in PARTS:
+        g=p['group']
+        if g in head_groups:
+            p['v']=anchor+(p['v']-anchor)*np.array([1.17,1.20,1.18])
+            p['v'][:,1]+=.28
+        elif g.startswith('spine_') or g=='dorsal_crest':
+            p['v'][:,1]=10.0+(p['v'][:,1]-10.0)*1.08
+            p['v'][:,2]*=1.08
+        elif g.startswith(('fore_leg_','hind_leg_')):
+            p['v']=anchor+(p['v']-anchor)*np.array([1.04,1.08,1.04])
+_regalize_anatomy()
 
 def normals(v,f):
     n=np.zeros_like(v);face=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])

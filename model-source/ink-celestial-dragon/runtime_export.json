@@ -1,6 +1,6 @@
 {
-  "sourceSHA256": "55bbd247b1d0a829638a87e99248e3b68d739368548bc926feb915b5099ee22c",
-  "runtimeSHA256": "98969ad9c9bac777d19cfc784701327e2e681ab824ae22987e9e699fe8d97c82",
+  "sourceSHA256": "5ddff35009a1513e82d26b84f54932b15935c07508f8ef2eb22ed5bcf8a83c79",
+  "runtimeSHA256": "edfebe7c0c0614a0f13f24d6fef9abca994f53cb057b5ab27f80f708e93bcad0",
   "groups": [
     "body",
     "head",
@@ -15,29 +15,29 @@
     "hind_leg_1"
   ],
   "triangles_by_lod": [
-    152306,
-    75190,
-    36630
+    154754,
+    76450,
+    37566
   ],
   "vertices_by_lod": [
-    456918,
-    225570,
-    109890
+    464262,
+    229350,
+    112698
   ],
-  "bytes": 12678424,
+  "bytes": 12901336,
   "near_mesh_matches_approved_triangles": true,
   "pose": "extended horizontal flight, not the old sculpture coil",
   "centrelineLength": 66.11085658933472,
   "flightBounds": {
     "min": [
-      -11.236763125,
-      2.0216075,
-      -3.4373978147776967
+      -12.1865125,
+      -1.0529390812019734,
+      -3.763450939777697
     ],
     "max": [
       63.331459221071235,
-      9.550944999999999,
-      3.4373978102223033
+      10.81713375,
+      3.7228209352223027
     ]
   }
 }

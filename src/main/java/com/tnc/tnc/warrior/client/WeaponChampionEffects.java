@@ -68,7 +68,11 @@ public final class WeaponChampionEffects {
         if(toward.lengthSqr()<.16)return;
         at=at.add(toward.normalize().scale(Math.min(toward.length()*.42,boss.getBbWidth()*.64+.18)));
         View view=new View(eye,at,1);
-        double size=Math.min(1.65,.52+boss.getBbHeight()*.14+toward.length()*.015)
+        boolean heavy=switch(cue.strike()){
+            case CLEAVE,QUAKE,INNER_QUAKE,ROLLING_QUAKE,FURNACE_CUT,COMBO_FINISH -> true;
+            default -> false;
+        };
+        double size=(heavy?1.17:1)*Math.min(1.65,.52+boss.getBbHeight()*.14+toward.length()*.015)
                 *(.48+.52*power)*(cue.strike().isUltimate()?1.22:1);
         for(int i=0;i<4;i++){
             double angle=i*Math.PI*.5+.16;
@@ -77,7 +81,7 @@ public final class WeaponChampionEffects {
             Vec3 tip=at.add(along.scale(size*(i%2==0?1:.7)));
             for(int layer=0;layer<3;layer++){
                 Vec3 width=across.scale(size*(layer==0?.14:layer==1?.057:.018));
-                int tint=layer==2?0xfff9cf:0xffaf21;
+                int tint=layer==2?0xfff9cf:cue.strike().isUltimate()?0xff456e:heavy?0xff7721:0xffc333;
                 float bright=power*(layer==0?.30f:layer==1?.82f:1f);
                 vertex(out,view,at.add(width),tint,bright);
                 vertex(out,view,tip,tint,0);

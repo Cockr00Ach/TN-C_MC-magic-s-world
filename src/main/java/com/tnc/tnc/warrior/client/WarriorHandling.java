@@ -49,6 +49,12 @@ final class WarriorHandling {
         }
     }
 
+    private int inspection;
+    static void inspect(Player player) {
+        var state=STATES.get(player);
+        if(state!=null && !state.busy && state.inspection==0)state.inspection=46;
+    }
+
     private void advance(Player p) {
         previous=current;
         lastSpin=spin;
@@ -67,6 +73,7 @@ final class WarriorHandling {
         else recovery=Math.min(100,recovery+1);
         busy=attack;
         if(blocked){
+            inspection=0;
             age=100;quiet=0;recovery=100;
             current=previous=HandlingStyle.Frame.REST;
             lastSpin=spin=0;
@@ -79,10 +86,15 @@ final class WarriorHandling {
         float idle=quiet-85;
 
         if(!resting)idle=0;
+        if(inspection>0){
+            idle=46-inspection--;
+            quiet=0;
+            if(staff && idle==0)dance=0;
+        }
         float stride=(float)Math.sin(p.walkAnimation.position(1)*.6662f)*speed;
         float breath=(float)Math.sin(p.tickCount*.082f);
         current=style.sample(age,staff?0:idle,staff?100:recovery,landing,run,brake,stride,breath);
-        if(!resting && recovery>24 && age>20)current=previous.blend(current,.4f);
+        if(inspection==0 && !resting && recovery>24 && age>20)current=previous.blend(current,.4f);
         if(age==0)previous=current;
         age=Math.min(100,age+1);
         if(staff){

@@ -79,6 +79,22 @@ enum HandlingStyle {
         float show=ease(idle/11)*(1-ease((idle-32)/11));
         float flip=show*ease((idle-15)/10);
         float face=show-flip;
+        float inspect=ease(idle/7)*(1-ease((idle-39)/8));
+        float phase=idle*.34f;
+        float flourish=(float)Math.sin(phase)*inspect;
+        float flourish2=(float)Math.sin(phase*.57f+1.1f)*inspect;
+        float inspectPitch,inspectYaw,inspectRollAmp,inspectReach,inspectInward;
+        switch(this){
+            case JIAN -> {inspectPitch=18;inspectYaw=42;inspectRollAmp=68;inspectReach=.16f;inspectInward=-.10f;}
+            case RAPIER -> {inspectPitch=10;inspectYaw=58;inspectRollAmp=84;inspectReach=.20f;inspectInward=-.08f;}
+            case SABRE -> {inspectPitch=-12;inspectYaw=70;inspectRollAmp=76;inspectReach=.14f;inspectInward=.12f;}
+            case GREAT,MAUL -> {inspectPitch=28;inspectYaw=30;inspectRollAmp=38;inspectReach=-.08f;inspectInward=.16f;}
+            case LANCE,HALBERD -> {inspectPitch=-20;inspectYaw=92;inspectRollAmp=48;inspectReach=.24f;inspectInward=-.14f;}
+            case STAFF -> {inspectPitch=12;inspectYaw=110;inspectRollAmp=96;inspectReach=.18f;inspectInward=-.04f;}
+            case HOOK -> {inspectPitch=-24;inspectYaw=76;inspectRollAmp=102;inspectReach=.12f;inspectInward=.20f;}
+            case BOW -> {inspectPitch=16;inspectYaw=34;inspectRollAmp=54;inspectReach=.28f;inspectInward=-.18f;}
+            default -> {inspectPitch=inspectYaw=inspectRollAmp=inspectReach=inspectInward=0;}
+        }
         float release=recovery/(ticks*.8f);
         float settle=ease(release/.33f)*(1-ease((release-.33f)/.67f));
         float dip=ease(landing/2)*(1-ease((landing-2)/5));
@@ -103,15 +119,25 @@ enum HandlingStyle {
             case LANCE -> 14*circle;
             case BOW -> -16*sweep;
         };
-        return new Frame(.48f*cut+drawPitch*draw+showPitch*face+flipPitch*flip+runPitch*run
-                        -flipPitch*.38f*settle+9*rock+1.1f*breath,
-                cut-.36f*drawRoll*draw+(.45f*showRoll*face+.36f*flipRoll*flip)
+        float catchGrip=ease((recovery-ticks-2)/4)*(1-ease((recovery-ticks-6)/6));
+        float heft=switch(this){
+            case GREAT, MAUL -> 1.55f;
+            case LANCE, HALBERD, HOOK -> 1.15f;
+            case RAPIER, BOW -> .44f;
+            default -> .82f;
+        };
+        float inspectRoll=show*(float)Math.sin(idle*.27)*flipRoll*.64f;
+        return new Frame(heft*(.48f*cut+8*catchGrip)+drawPitch*draw+showPitch*face+flipPitch*flip+runPitch*run
+                        -flipPitch*.38f*settle+9*rock+1.1f*breath+inspectPitch*flourish2,
+                cut-.36f*drawRoll*draw+(.45f*showRoll*face+.36f*flipRoll*flip)+inspectYaw*flourish
                         +.28f*runRoll*settle+stride*2,
-                -52*tuck+.6f*cut+drawRoll*draw+showRoll*face+flipRoll*flip+runRoll*run
+                inspectRoll-52*tuck+inspectRollAmp*flourish2+.6f*cut+catchGrip*runRoll+drawRoll*draw+showRoll*face+flipRoll*flip+runRoll*run
                         -.32f*drawRoll*settle+stride*(2+run*4),
-                -.075f*tuck+.043f*sweep-.13f*draw+.084f*show-.034f*run-.057f*rock+.008f*stride+.005f*breath+.024f*settle,
+                -.044f*heft*catchGrip-.075f*tuck+.043f*sweep-.13f*draw+.084f*show-.034f*run-.057f*rock+.008f*stride+.005f*breath+.024f*settle,
                 .085f*arc-.045f*draw+.14f*thrust*face-.035f*flip+.06f*brake+.035f*settle,
-                .21f*tuck+.065f*arc-.08f*draw+.12f*show+.055f*run+.012f*stride+.03f*settle,
+                .07f*show+.21f*tuck+.065f*arc-.08f*draw+.12f*show+.055f*run+.012f*stride+.03f*settle,
                 rock+.45f*run+.32f*settle);
     }
 }
+
+

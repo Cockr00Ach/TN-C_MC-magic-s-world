@@ -104,10 +104,11 @@ public final class WarriorForgeClient {
         }
         float sign = side == HumanoidArm.RIGHT ? 1 : -1;
         // Both the arm and tool start at the grip; neither can drift during the swing.
-        // Centre the visible front face of the generated 32px hammer head (19.5, 7.5) on the aim ray.
-        float wrX = Mth.lerp(impact, .45f + charge * .025f, .24736f);
-        float wrY = Mth.lerp(impact, -.30f + charge * .12f, -.08103f) + rebound * .025f;
-        float wrZ = Mth.lerp(impact, -.81f + charge * .055f, -1.02f);
+        // Keep the head in frame on the upswing. At full travel the centre of the
+        // steel poll (tools/build_forge_hammers.py) lands on the aim ray.
+        float wrX = Mth.lerp(impact, .34f + charge * .01f, .24736f);
+        float wrY = Mth.lerp(impact, -.37f + charge * .20f, -.08103f) + rebound * .025f;
+        float wrZ = Mth.lerp(impact, -.94f + charge * .05f, -1.02f);
         float seat = 0, press = 0;
         if (assembling) {
             float age = be.holding ? hold : 0;
@@ -116,18 +117,19 @@ public final class WarriorForgeClient {
                     / (ForgeSession.ASSEMBLY_IDEAL_TICKS - ForgeSession.ASSEMBLY_MIN_TICKS));
             wrX = .34f - seat * .05f - press * .09f;
             wrY = -.24f + seat * .045f - press * .12f;
-            wrZ = -.79f - seat * .11f - press * .09f;
+            wrZ = -.81f - seat * .09f - press * .09f;
         }
         p.pushPose();
         p.translate(sign * wrX, wrY, wrZ);
         armAtGrip(mc, p, buffers, light, side, assembling ? -64 - seat * 7 + press * 4 : -65 + charge * 15 - impact * 8);
-        p.mulPose(Axis.YP.rotationDegrees(-sign * 48));
-        p.mulPose(Axis.XP.rotationDegrees(assembling ? -22 + seat * 9 - press * 19 : -18 + charge * 35 - impact * 17 + rebound * 8));
-        p.mulPose(Axis.ZP.rotationDegrees(sign * (assembling ? 24 : 9 + impact * 93 - charge * 22 - rebound * 5)));
+        float yaw = 24 + 24 * (assembling ? seat : impact) - 13 * charge;
+        p.mulPose(Axis.YP.rotationDegrees(-sign * yaw));
+        p.mulPose(Axis.XP.rotationDegrees(assembling ? -22 + seat * 9 - press * 19 : -18 + charge * 21 - impact * 17 + rebound * 8));
+        p.mulPose(Axis.ZP.rotationDegrees(sign * (assembling ? 24 : 21 + impact * 81 - charge * 4 - rebound * 5)));
         // Use the broad face, not the opposite cross-peen, for either main hand.
         if (side == HumanoidArm.LEFT) p.mulPose(Axis.YP.rotationDegrees(180));
         p.scale(.75f, .75f, .75f);
-        // Both shipped forge hammers use the same handheld outline. Bind the palm to the wrap at texel (12.5, 23.5).
+        // Both OBJ grips are at (12.5, 8.5, 16) in the model's 32-unit space.
         p.translate(.109375, .234375, 0);
         mc.getItemRenderer().renderStatic(mc.player.getMainHandItem(), ItemDisplayContext.NONE, light,
                 OverlayTexture.NO_OVERLAY, p, buffers, mc.level, mc.player.getId());

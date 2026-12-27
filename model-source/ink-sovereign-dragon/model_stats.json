@@ -1,0 +1,32 @@
+{
+  "parts": 13055,
+  "triangles_lod0": 157044,
+  "triangles_lod1": 92184,
+  "triangles_lod2": 39294,
+  "bounds": [
+    [
+      -12.201,
+      1.093,
+      -3.819
+    ],
+    [
+      68.002,
+      12.209,
+      3.788
+    ]
+  ],
+  "groups": [
+    "body",
+    "head",
+    "jaw",
+    "mane",
+    "beard",
+    "whiskers",
+    "tail",
+    "fore_leg_-1",
+    "fore_leg_1",
+    "hind_leg_-1",
+    "hind_leg_1"
+  ],
+  "source": "fresh procedural sovereign rig"
+}

@@ -175,6 +175,12 @@ public final class WeaponChampionEntity extends Monster {
         }
         if (style == WeaponChampion.SPEAR_ELITE) flyCrane();
         else home = position();
+        if (!enraged && secondHalf()) {
+            enraged=true;
+            level.sendParticles(ParticleTypes.FLAME,getX(),getY()+getBbHeight()*.55,getZ(),26,.7,.55,.7,.09);
+            playSound(SoundEvents.BEACON_ACTIVATE,1.25f,.62f);
+            status("变招 · 二段架势");
+        }
         if (phase == Phase.APPROACH) {
             face(owner.position());
             double reach = (style.branch() == WarriorWeaponRanks.Branch.BOW ? 13 : 5) * style.attackScale(style.strike(false));
@@ -252,6 +258,16 @@ public final class WeaponChampionEntity extends Monster {
         move(MoverType.SELF, new Vec3(0, dy, 0));
     }
 
+    private boolean enraged;
+    boolean crossBlades(ServerPlayer p) {
+        if(!belongsTo(p) || phase!=Phase.WINDUP || phaseTicks>3 || phaseTicks<=0 ||
+            strike.isUltimate() || style.heavyBlow(strike,waves) || style.branch()==WarriorWeaponRanks.Branch.BOW
+            || horizontalReachSquared(p)>16 || !WarriorComboService.inArc(p,this,115)
+            || !WarriorComboService.inArc(this,p,145))return false;
+        open("拼刀 · 兵刃弹开",10);
+        return true;
+    }
+
     private void windup() {
         chain = null;
         if (style.ultimateReady(attacksSinceUltimate, secondHalf())) {
@@ -259,7 +275,7 @@ public final class WeaponChampionEntity extends Monster {
             attacksSinceUltimate = 0;
             playSound(SoundEvents.BEACON_ACTIVATE, 1.5f, .72f);
         } else {
-            if ((attacks++ & 1) == 1 && !weaponChains.isEmpty()) {
+            if ((enraged ? attacks++%3!=0 : (attacks++ & 1)==1) && !weaponChains.isEmpty()) {
                 chain = weaponChains.get(nextChain++ % weaponChains.size());
                 strike = style.strike(false);
             } else {
@@ -271,6 +287,7 @@ public final class WeaponChampionEntity extends Monster {
         entityData.set(POSE, (byte) (strike == WeaponChampion.Strike.SWORD_GUARD ? 2 : 1));
         waves = chain == null ? strike.waves() : chain.length() + 1;
         phaseTicks = style.windupTicks(strike);
+        if(enraged && !strike.isUltimate())phaseTicks=Math.max(9,phaseTicks-2);
         landedThisCombo = false;
         furnaceHeat = 0;
         sealTicks = 0;
@@ -477,6 +494,7 @@ public final class WeaponChampionEntity extends Monster {
         }
         phase = Phase.RECOVER;
         phaseTicks = style.recoveryTicks();
+        if(enraged)phaseTicks=Math.max(6,phaseTicks-3);
         long now=level.getGameTime();
         boolean taunt=landedThisCombo && owner.isAlive() && now>=nextTaunt;
         if(taunt){

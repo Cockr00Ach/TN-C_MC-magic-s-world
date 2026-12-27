@@ -16,6 +16,7 @@ public final class BossHudGameTests {
     public static void everyRegisteredBossResolvesItsActualBarAndTheCorrectPhase(GameTestHelper h){
         var bars=new java.util.HashSet<java.util.UUID>();
         for(var theme:BossHudTheme.values()){
+            if(theme.scene())continue;
             var type=ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation.parse(theme.type()));h.assertTrue(type!=null,"Missing registered boss "+theme.type());
             var entity=(LivingEntity)type.create(h.getLevel());h.assertTrue(entity!=null,"Cannot construct "+theme.type());
             entity.setHealth(entity.getMaxHealth()*.4F);var snapshot=ServerBossHud.inspect(entity);

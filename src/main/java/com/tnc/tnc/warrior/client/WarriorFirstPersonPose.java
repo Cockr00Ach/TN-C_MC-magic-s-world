@@ -55,6 +55,18 @@ public final class WarriorFirstPersonPose {
         if((sword && authored || cameraTrack) && (!entity.isUsingItem() || guardOrBreak || explicitBow))
             WarriorSwordView.removeVanillaSwing(stack,left,pose);
         WarriorCarryView.apply(entity,stack,context,left,family,1-active.weight(Minecraft.getInstance().getFrameTime()),pose);
+        if(active.slot()>=3 && active.slot()<=6){
+            var foot=com.tnc.tnc.warrior.WarriorFootwork.of(
+                    com.tnc.tnc.warrior.WarriorWeaponRanks.branch(stack),active.slot());
+            if(foot!=null){
+                float phase=active.progress(Minecraft.getInstance().getFrameTime());
+                float sweep=(float)Math.sin(Math.toRadians(foot.rotation(phase)))*(left?-1:1);
+                float pulse=(float)Math.sin(Math.PI*Math.min(1,phase*1.55f));
+                pose.translate(.13*sweep,foot.airborne()?.10*pulse:0,foot.turn==0?-.18*pulse:0);
+                pose.mulPose(Axis.ZP.rotationDegrees(22*sweep));
+                if(foot.airborne())pose.mulPose(Axis.XP.rotationDegrees(-18*pulse));
+            }
+        }
         float charge=WarriorChargeVisual.scale(entity.getId(),Minecraft.getInstance().getFrameTime());
         if(charge>0 && !authored){
             float t=active.progress(Minecraft.getInstance().getFrameTime());

@@ -5,8 +5,23 @@ import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BossHudRulesTest {
-    @Test void allThirteenBossesHaveDistinctIdentityPaletteAndLore(){
-        assertEquals(13,BossHudTheme.values().length);var types=new HashSet<String>();var colors=new HashSet<Integer>();
+    @Test void championTiersAndSceneBars(){
+        int champions=0;
+        for(var theme:BossHudTheme.values()){
+            assertTrue(theme.relief()>=0 && theme.relief()<16,theme.name());
+            if(theme.champion())for(String tier:List.of("","elite_","master_","legend_")){
+                String id=theme.type().replace("_champion","_"+tier+"champion");
+                assertSame(theme,BossHudTheme.forType(id));assertEquals(champions++%4,BossHudTheme.rank(id));
+            }
+        }
+        assertEquals(28,champions);
+        assertNull(BossHudTheme.forType("tnc:unknown_champion"));
+        assertTrue(BossHudTheme.forType("tnc:gate_pair").scene());
+        assertTrue(BossHudTheme.forType("tnc:mirror_core").scene());
+        assertTrue(BossHudRules.rowHeight(false)>=66 && BossHudRules.rowHeight(true)>=54);
+    }
+    @Test void registeredBossesHaveDistinctIdentityPaletteAndLore(){
+        assertEquals(26,BossHudTheme.values().length);var types=new HashSet<String>();var colors=new HashSet<Integer>();
         for(var theme:BossHudTheme.values()){assertTrue(types.add(theme.type()));assertTrue(colors.add(theme.accent));assertSame(theme,BossHudTheme.forType(theme.type()));assertFalse(theme.subtitleZh.isBlank());assertFalse(theme.subtitleEn.isBlank());}
         for(String ignored:List.of("minecraft:ender_dragon","minecraft:wither","tnc:ink_crane_phantom","tnc:ink_tiger_effect","tnc:canglan_echo","tnc:apollo_acolyte","other:apollo"))assertNull(BossHudTheme.forType(ignored));
     }

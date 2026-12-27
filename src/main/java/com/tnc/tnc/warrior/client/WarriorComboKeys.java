@@ -43,6 +43,8 @@ import org.lwjgl.glfw.GLFW;
 @Mod.EventBusSubscriber(modid = TNMod.MODID, value = Dist.CLIENT)
 public final class WarriorComboKeys {
 
+    public static final KeyMapping INSPECT = new KeyMapping("key.tnc.inspect_weapon",
+            KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_BRACKET, "key.categories.tnc");
     public static final KeyMapping LEFT = new KeyMapping("key.tnc.combo_left",
             KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Q, "key.categories.tnc");
     public static final KeyMapping RIGHT = new KeyMapping("key.tnc.combo_right",
@@ -81,6 +83,15 @@ public final class WarriorComboKeys {
     }
 
     private static InputOwner chargeOwner,parryOwner;
+    private static InputOwner rushOwner;
+    private static long rushPressed;
+    private static boolean rushing;
+
+    private static void stopRush(Minecraft mc){
+        if(rushing && mc.getConnection()!=null)WarriorStepPacket.send(WarriorStepPacket.RUSH_END);
+        rushing=false;
+        rushOwner=null;
+    }
 
     private static long stepDownAt = -1;
     private static boolean stepPending;
@@ -114,6 +125,18 @@ public final class WarriorComboKeys {
             return;
         }
         boolean ready = combatReady(minecraft);
+        if(rushOwner!=null){
+            long held=tick-rushPressed;
+            if(!ready || !rushOwner.matches(minecraft) || !minecraft.options.keyAttack.isDown()
+                    || minecraft.options.keyUse.isDown() || STEP.isDown() || PARRY.active()
+                    || (CHARGE.active() && chargeKey!=WarriorMove.HORIZONTAL)){
+                stopRush(minecraft);
+            }else if(held>=ComboTracker.HOLD_TICKS && (held-ComboTracker.HOLD_TICKS)%4==0){
+                WarriorStepPacket.send(WarriorStepPacket.RUSH);
+                rushing=true;
+            }
+        }
+        while(INSPECT.consumeClick())if(ready)WarriorHandling.inspect(minecraft.player);
         if (ready || minecraft.screen==null && minecraft.getOverlay()==null && TemperingClient.enrolled()
                 && com.tnc.tnc.bronze.BronzeTwinWeapon.blocked(minecraft.player)) {
             // 先于原版 handleKeybinds 吃掉同一按键上的原版动作，否则 Q 会丢剑、E 会弹背包。
@@ -232,15 +255,25 @@ public final class WarriorComboKeys {
         WarriorMove move=q?WarriorMove.LEFT:e?WarriorMove.RIGHT:attack?WarriorMove.HORIZONTAL:null;
         if(move==null)return;
         if(action==GLFW.GLFW_RELEASE){
+            if(attack && rushOwner!=null && rushOwner.matches(mc) && combatReady(mc) && bow(mc)
+                    && tick-rushPressed<ComboTracker.HOLD_TICKS)WarriorComboInputPacket.send(WarriorMove.HORIZONTAL);
+            if(attack)stopRush(mc);
             if(move==chargeKey && CHARGE.active())updateCharge(mc,false);
         }else if(action==GLFW.GLFW_PRESS && combatReady(mc)){
             if(move==WarriorMove.HORIZONTAL && !bow(mc) && mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
                     && !(hit.getEntity() instanceof net.minecraft.world.entity.LivingEntity))return;
+            if(move==WarriorMove.HORIZONTAL && !com.tnc.tnc.warrior.WarriorReach.heavy(WarriorWeapons.family(mc.player.getMainHandItem()))
+                    && (bow(mc) || mc.hitResult==null || mc.hitResult.getType()!=net.minecraft.world.phys.HitResult.Type.BLOCK)){
+                rushOwner=new InputOwner(mc);
+                rushPressed=tick;
+                if(bow(mc))return;
+            }else stopRush(mc);
             pressMove(move);
         }
     }
 
     private static void resetInput() {
+        stopRush(Minecraft.getInstance());
         CHARGE.cancel(false);
         PARRY.cancel(false);
         chargeOwner=null;
@@ -327,6 +360,7 @@ public final class WarriorComboKeys {
     /** 按键注册入口，由 {@code TNMod.ClientModEvents} 显式调用（不用嵌套类自动订阅，见 WarriorPracticeKeys）。 */
     public static final class Registration {
         public static void register(RegisterKeyMappingsEvent event) {
+            event.register(INSPECT);
             event.register(LEFT);
             event.register(RIGHT);
             event.register(STEP);

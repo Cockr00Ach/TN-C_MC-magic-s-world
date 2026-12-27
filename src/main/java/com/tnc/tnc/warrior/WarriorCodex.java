@@ -507,7 +507,7 @@ public final class WarriorCodex {
             String originalEffect=effect;
             effect="槽位 "+(slot+1)+" · "+WarriorUnifiedSlots.purpose(slot)+" · "+(slot==1?"按住右键":WarriorUnifiedSlots.keys(slot).toUpperCase(java.util.Locale.ROOT).replace("Z","左键"))+"。";
             if(slot==0)effect+="连续三次左键触发主攻。"+(id.startsWith("bow_")
-                    ?"短按接连招。按住半秒后松手射箭，Q 贯风、E 散华、左键震荡。"
+                    ?"短按接连招。Q 贯风、E 散华，长按左键幻影步加速，无闪避。"
                     :"Q 左斩、E 右斩、左键横斩。长按 Q 半秒蓄力，松手攻击。");
             if(slot==1)effect+="成功立即收架，无冷却。失败冷却5秒。有效怪物近战触发横扫击飞。";
             if(slot==2)effect+="向前破开振刀，打断并僵直。";

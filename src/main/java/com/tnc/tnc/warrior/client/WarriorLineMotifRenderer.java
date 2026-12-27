@@ -39,6 +39,9 @@ public final class WarriorLineMotifRenderer {
     private static final Map<UUID, Cue> CUES = new LinkedHashMap<>();
     private static final RenderType BODY = RenderType.entityTranslucentEmissive(
             ResourceLocation.fromNamespaceAndPath("tnc", "textures/entity/beam_white.png"));
+    private static final MultiBufferSource.BufferSource INK_BUFFER = MultiBufferSource.immediate(new BufferBuilder(512));
+    private static final RenderType GUAN_INK = RenderType.entityTranslucentEmissive(
+            ResourceLocation.fromNamespaceAndPath("tnc", "textures/entity/guan_yu_ink.png"));
     private static final MultiBufferSource.BufferSource BUFFER = MultiBufferSource.immediateWithBuffers(
             Map.of(BODY, new BufferBuilder(393216)), new BufferBuilder(16384));
     private static ClientLevel world;
@@ -50,9 +53,6 @@ public final class WarriorLineMotifRenderer {
     }
     private static final int MAX_CUES = 6;
     private static final int MAX_DRAWN = 4;
-
-    private WarriorLineMotifRenderer() {}
-
     private record Return(Vec3 start,int owner,int tint,long tick) {}
     private static final java.util.ArrayDeque<Return> returns=new java.util.ArrayDeque<>();
     static void recall(Vec3 start,int owner,int tint) {
@@ -87,13 +87,15 @@ public final class WarriorLineMotifRenderer {
         }
     }
 
+    private WarriorLineMotifRenderer() {}
+
     private static void syncWorld() {
         var level = Minecraft.getInstance().level;
         if (world != level) {
             CUES.clear();
+            returns.clear();
             flights.clear();
             champions.clear();
-            returns.clear();
             world = level;
         }
     }
@@ -102,6 +104,7 @@ public final class WarriorLineMotifRenderer {
         if (event.phase != TickEvent.Phase.END) return;
         syncWorld();
         if (world == null) return;
+        returns.removeIf(r->world.getGameTime()-r.tick>=17);
         flights.clear();
         champions.clear();
         for (var entity : world.entitiesForRendering()) {
@@ -157,13 +160,35 @@ public final class WarriorLineMotifRenderer {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER) return;
         syncWorld();
         if (world == null) return;
-        returns.removeIf(r -> world.getGameTime() - r.tick >= 17);
-        if (flights.isEmpty() && champions.isEmpty() && CUES.isEmpty() && returns.isEmpty()) return;
+        var player=Minecraft.getInstance().player;
+        boolean sentinel=player!=null && !Minecraft.getInstance().options.getCameraType().isFirstPerson()
+                && !player.isInvisible() && player.isAlive() && TemperingClient.points()>=10000
+                && WarriorAnimationClient.active(player.getId())==null && flights.isEmpty()
+                && com.tnc.tnc.warrior.WarriorWeaponRanks.rank(player.getMainHandItem())>=3
+                && com.tnc.tnc.warrior.WarriorWeaponRanks.branch(player.getMainHandItem())!=null;
+        if (!sentinel && returns.isEmpty() && flights.isEmpty() && champions.isEmpty() && CUES.isEmpty()) return;
         Vec3 camera = event.getCamera().getPosition();
         var mc = Minecraft.getInstance();
         VertexConsumer body = new WarriorEffectVertexConsumer(BUFFER.getBuffer(BODY));
-        trails(body, camera, event.getPartialTick());
+        trails(body,camera,event.getPartialTick());
         int drawn = 0;
+        if(sentinel) {
+            var stack=player.getMainHandItem();
+            var id=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
+            var pearl=com.tnc.tnc.warrior.forge.ForgeSpirit.weapon(stack);
+            var m=pearl!=null?pearl.motif:WarriorLineMotifs.appearance(
+                    com.tnc.tnc.warrior.WarriorWeaponRanks.branch(stack),id==null?"":id.getPath());
+            if(m==Motif.GUAN_YU)m=Motif.DRAGON;
+            if(m!=null){
+                double clock=(player.tickCount+event.getPartialTick())*.068;
+                var f=Vec3.directionFromRotation(0,player.yBodyRot);
+                var right=new Vec3(f.z,0,-f.x);
+                var at=player.getPosition(event.getPartialTick()).subtract(f.scale(.66))
+                        .add(right.scale(.86+.19*Math.sin(clock))).add(0,1.6+.2*Math.cos(clock),0);
+                draw(body,new Frame(m,at,f,right,1,0,.69,.27f,clock*3,true),camera,27);
+                drawn++;
+            }
+        }
         for (var entity : flights) {
             if (drawn >= MAX_DRAWN) break;
             Motif kind;
@@ -248,13 +273,42 @@ public final class WarriorLineMotifRenderer {
         draw(out,new Frame(kind,center,front,side,1,0,size,alpha,age,true),Vec3.ZERO,33);
     }
 
+    // Keep the traced portrait rigid. Its weapon and the grasping hand share the
+    // same image, so the swing moves the entire seal around the player's axis.
+    private static void inkPortrait(Frame frame, Vec3 camera) {
+        double beat = Math.sin(Math.PI * Math.max(0, Math.min(1, frame.motion())));
+        double height = 4.2 * frame.scale();
+        Vec3 center = frame.origin().subtract(camera).add(frame.forward().scale(.18 * beat))
+                .add(0, .09 * beat, 0);
+        Vec3 half = frame.side().scale(height * .375);
+        Vec3 left = center.subtract(half), right = center.add(half);
+        var buffer = INK_BUFFER;
+        var out = buffer.getBuffer(GUAN_INK);
+        float alpha = Math.min(1f, frame.alpha() * 1.15f);
+        inkVertex(out,left.add(0,height,0),0,0,alpha);
+        inkVertex(out,left,0,1,alpha);
+        inkVertex(out,right,1,1,alpha);
+        inkVertex(out,right.add(0,height,0),1,0,alpha);
+        buffer.endBatch(GUAN_INK);
+    }
+
+    private static void inkVertex(VertexConsumer out, Vec3 at, float u, float v, float alpha) {
+        out.vertex(at.x,at.y,at.z).color(1f-.51f*v,.94f+.04f*v,.72f+.15f*v,alpha)
+                .uv(u,v).overlayCoords(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY)
+                .uv2(net.minecraft.client.renderer.LightTexture.FULL_BRIGHT).normal(0,1,0).endVertex();
+    }
+
     private static void draw(VertexConsumer body, Frame frame, Vec3 camera, double distance) {
+        if (frame.motif()==Motif.GUAN_YU) {
+            inkPortrait(frame,camera);
+            return;
+        }
         boolean guardian=frame.motif()==Motif.GUAN_YU;
         boolean spirit=frame.age()>=0 || guardian;
-        boolean compact=spirit && frame.scale()<.44;
+        boolean compact=spirit && (frame.scale()<.44 || distance>26);
         int tint=com.tnc.tnc.warrior.SpiritMotion.light(frame.motif());
         var model = spirit ? WarriorLineMotifs.flightModel(frame.motif()) : WarriorLineMotifs.model(frame.motif());
-        int stride = compact?2:distance > 32 ? 3 : distance > 16 ? 2 : 1;
+        int stride = distance>32?3:compact || distance>16?2:1;
         Vec3 origin=frame.origin().subtract(camera);
         Vec3 vertical=frame.forward().cross(frame.side());
         if (spirit && !guardian && !compact && distance < 22)
@@ -298,7 +352,7 @@ public final class WarriorLineMotifRenderer {
                     double taper=Math.sin(Math.PI*u);
                     double wave=Math.cos((guardian?frame.motion()*9:frame.age()*.52)-a.z*3.2+stroke.group()*.67);
                     double w=radius*(compact?.86:guardian && !lit?.43:.64)*(.11+.89*taper);
-                    if(!compact && !guardian && a.z<-.65){
+                    if(!compact && distance<14 && !guardian && a.z<-.65){
                         double drift=WarriorLineMotifs.smooth((-a.z-.65)/2.3);
                         double vapor=frame.age()*.32+stroke.group()*.81-a.z*2;
                         Vec3 driftAxis=vertical.scale(Math.sin(vapor)).add(frame.side().scale(Math.cos(vapor)));

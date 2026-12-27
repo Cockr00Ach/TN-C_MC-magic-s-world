@@ -44,6 +44,12 @@ public final class WarriorPoseRender {
         float yaw = rootYaw(event.getEntity());
         var player=event.getEntity();
         var active=WarriorAnimationClient.active(player.getId());
+        if(active!=null && active.slot()>=3 && active.slot()<=6){
+            var foot=com.tnc.tnc.warrior.WarriorFootwork.of(
+                    com.tnc.tnc.warrior.WarriorWeaponRanks.branch(player.getMainHandItem()),active.slot());
+            if(foot!=null)yaw+=foot.rotation(active.progress(event.getPartialTick()))
+                    *(player.getMainArm()==net.minecraft.world.entity.HumanoidArm.LEFT?-1:1);
+        }
         var clip=active==null?null:WarriorMartialClips.clip(active,player.getMainHandItem());
         boolean step=clip!=null && clip.moves("bodyTravel") && player.onGround() && !player.isPassenger();
         if (yaw == 0f && !step) {

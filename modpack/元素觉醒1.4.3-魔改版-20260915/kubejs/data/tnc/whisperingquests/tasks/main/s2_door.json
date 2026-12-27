@@ -7,8 +7,8 @@
   "repeatable": false,
   "sync_with_team": false,
   "title": "门松了",
-  "short_description": "他答应跟你们走",
-  "description": "“潮进城了。以前它们只在没人烟的地方转。”\n\n§7再松下去，拆的就不只是一座边城。§r",
+  "short_description": "回周坐望身边，请他开门",
+  "description": "把拼好的路图带给周坐望。",
   "icon": "minecraft:deepslate_tiles",
   "refresh_pool": "triggered",
   "min_player_level": 0,
@@ -16,7 +16,7 @@
     {
       "type": "dialogue",
       "id": "open_the_door",
-      "text": "与周坐望对话",
+      "text": "回周坐望身边，请他开门",
       "amount": 1,
       "consume": false,
       "radius": 10,
@@ -28,7 +28,7 @@
       "type": "item",
       "amount": 0,
       "count": 1,
-      "item": "tnc:zhengshi_3"
+      "item": "tnc:zhengshi_2"
     },
     {
       "type": "experience",

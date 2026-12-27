@@ -36,7 +36,7 @@ if ([string]::IsNullOrWhiteSpace($WorkPack)) {
 
 if ([string]::IsNullOrWhiteSpace($JarPath)) {
     $jars = @(Get-ChildItem $TncBuildLibs -Filter 'tnc-*.jar' -ErrorAction SilentlyContinue |
-              Where-Object { $_.Name -notmatch 'sources|javadoc' } | Sort-Object LastWriteTime -Descending)
+              Where-Object { $_.Name -match '^tnc-[0-9]' -and $_.Name -notmatch 'sources|javadoc' } | Sort-Object LastWriteTime -Descending)
     if ($jars.Count -eq 0) { Write-Host "PROBLEM: no build artifact in $TncBuildLibs"; exit 1 }
     $JarPath = $jars[0].FullName
 }
@@ -558,6 +558,10 @@ try {
         $badSpawn = @()
         $badShape = @()
         $badTier = @()
+        $effectsClass = Get-ClassText 'com/tnc/tnc/magic/TNEffects.class'
+        foreach ($effectName in @('orbiting_thunder_orb','water_cast')) {
+            if ($effectsClass -cmatch $effectName) { $registered += "tnc:$effectName" }
+        }
         $badEffect = @()
         $badModel = @()
         # area_impact 的"位置"陷阱，分成两份：

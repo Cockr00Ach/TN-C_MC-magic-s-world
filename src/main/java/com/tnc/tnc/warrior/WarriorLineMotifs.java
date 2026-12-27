@@ -66,7 +66,10 @@ public final class WarriorLineMotifs {
             return local.add(.22*w*Math.sin(age*.47+group),.16*w*Math.cos(age*.47+group),-.44*w*run);
         }
         if ((kind==Motif.TIGER || kind==Motif.STAG) && group>=2 && group<=5) {
-            double stride=Math.sin(age*.63+(group%2)*Math.PI)*smooth(1-p.y/1.3);
+            double paw=smooth(1-p.y/1.3);
+            double leap=shot?0:smooth((age-9)/4)*smooth((19-age)/5);
+            double stride=Math.sin(age*.51+(group%2)*Math.PI)*paw*(1-leap);
+            local=local.add(0,-.14*leap*paw,(p.z>0?.39:-.32)*leap*paw);
             return local.add(0,.16*Math.abs(stride),.25*stride);
         }
         // Give each apparition a readable animal silhouette while it is in flight.
@@ -75,6 +78,8 @@ public final class WarriorLineMotifs {
             return local.add(0, wing * (group < 5 ? 1 : -1), -.12 * run);
         }
         if (kind == Motif.PHOENIX && group >= 2 && group <= 8) {
+            double dive=shot?0:smooth((age-10)/4)*smooth((20-age)/5);
+            local=local.multiply(1.15-.48*dive,1,1).add(0,.18*(1-dive)*Math.abs(p.x),-.32*dive*Math.abs(p.x));
             double flare = .18 * Math.sin(age * .27 + group) * (1 - .45 * run);
             return local.add(flare * (group % 2 == 0 ? 1 : -1), .08 * flare, -.16 * run);
         }

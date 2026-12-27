@@ -7,8 +7,8 @@
   "repeatable": false,
   "sync_with_team": false,
   "title": "四块石头",
-  "short_description": "主城。清晨。酒馆门口",
-  "description": "“等一件我不确定有没有发生过的事。”\n\n§7他把布收起来，一块一块收进怀里。§r",
+  "short_description": "东酒馆 · 听 Self 和老人的谈话",
+  "description": "桌上只有一只杯子。门口的老人摊开了一块布。",
   "icon": "minecraft:heart_of_the_sea",
   "refresh_pool": "triggered",
   "min_player_level": 0,
@@ -16,7 +16,7 @@
     {
       "type": "dialogue",
       "id": "the_four_stones",
-      "text": "回酒馆门口去看一眼",
+      "text": "东酒馆 · 听 Self 和老人的谈话",
       "amount": 1,
       "consume": false,
       "radius": 10,
@@ -38,7 +38,7 @@
   ],
   "next": [],
   "npc": {
-    "entity_type": "tnc:zuowang",
-    "display_name": "周坐望"
+    "entity_type": "tnc:self",
+    "display_name": "Self"
   }
 }

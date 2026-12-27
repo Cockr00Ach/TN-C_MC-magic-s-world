@@ -145,6 +145,12 @@ public final class WeaponChampionRenderer extends HumanoidMobRenderer<WeaponCham
                 super.setupAnim(entity, 0, 0, age, yaw, pitch);
                 attackTime = vanillaAttack;
                 guardedFootwork(entity, step, power);
+                if(entity.getHealth()<=entity.getMaxHealth()*.5f) {
+                    body.xRot+=.16f;
+                    rightArm.xRot-=.37f;
+                    leftArm.zRot-=.23f;
+                    head.xRot-=.13f;
+                }
                 humanCombat(entity, warning, impact, now, open > 0, breath, step);
                 showmanship(entity,warning,now);
                 hat.copyFrom(head);

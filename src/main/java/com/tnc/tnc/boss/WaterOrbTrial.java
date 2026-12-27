@@ -138,6 +138,8 @@ public final class WaterOrbTrial {
                 ? boss.getLookAngle()
                 : nearestPlayer(level, boss).position().subtract(at).normalize();
         bolt.configure(boss, 3, at, aim.scale(ORB_SPEED));
+        bolt.setCustomName(Component.literal("追踪水球 · 躲避"));
+        bolt.setCustomNameVisible(true);
         level.addFreshEntity(bolt);
         round.orbs.add(bolt.getUUID());
         ORB_OWNER.put(bolt.getUUID(), boss.getUUID());

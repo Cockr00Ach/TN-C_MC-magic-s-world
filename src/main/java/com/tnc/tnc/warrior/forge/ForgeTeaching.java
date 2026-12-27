@@ -18,7 +18,7 @@ import net.minecraft.world.item.Items;
 
 /** The teacher reads real workpieces and shares the vanilla recipe book and written book. */
 public final class ForgeTeaching {
-    private static final int GUIDE_EDITION = 8;
+    private static final int GUIDE_EDITION = 9;
     private static final String GUIDE_TAG = "TncForgeGuide";
     private static final ResourceLocation[] RECIPES = {
             WarriorForgeContent.id("warrior_hearth"), WarriorForgeContent.id("warrior_anvil"),

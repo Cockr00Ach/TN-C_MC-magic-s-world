@@ -8,12 +8,16 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 开局配点规则：作者 2026-11-15 口述的四条 —— 亲和共 12 点、每系 1~6、
- * 最多一个 6、最高亲和 + 战士天赋 ≤ 6。
+ * 开局配点规则（作者 2026-11-15 口述 ＋ 2026-11-25 修正）：
  *
- * <p>注意：在「7 系 × 至少 1 点 × 总计 12 点」这三个条件同时成立时，
- * 两个 6 在数学上不可能出现（6+6+5=17 > 12），这条规则是<b>防御性</b>的；
- * 测试里仍然钉住它，防止以后有人把 MIN 改成 0 而没人发现。
+ * <ul>
+ *   <li>元素亲和 <b>最多</b> {@code TOTAL = 12} 点，分摊到 7 系，每系 <b>0~6</b></li>
+ *   <li><b>可以少于 12 点</b>（作者 2026-11-25：「可以少于12的，不是说非得填满12才能进」）✓</li>
+ *   <li>最多只有一个元素到 6；最高亲和 + 战士天赋 ≤ 6；天赋 0~6</li>
+ * </ul>
+ *
+ * <p>这条测试以前钉的是"必须刚好 12 点"，现在改成"**最多** 12 点" ——
+ * 因为作者明确说可以不满 ✓（MIN 也从 1 改成了 0 ✗ 别改回去）。
  */
 class JourneyProfileRulesTest {
 
@@ -24,7 +28,8 @@ class JourneyProfileRulesTest {
     @Test
     void defaultsAreLegal() {
         int[] d = JourneyProfileRules.defaults();
-        assertEquals(JourneyProfileRules.TOTAL, JourneyProfileRules.sum(d), "默认分配必须刚好 12 点");
+        assertTrue(JourneyProfileRules.sum(d) <= JourneyProfileRules.TOTAL,
+                "默认分配不能超过上限 12");
         assertNull(JourneyProfileRules.validate(d, JourneyProfileRules.defaultTalent()),
                 "默认配点必须合法，否则玩家一进来就被卡住");
         assertTrue(JourneyProfileRules.max(d) + JourneyProfileRules.defaultTalent()
@@ -32,22 +37,30 @@ class JourneyProfileRulesTest {
     }
 
     @Test
-    void totalMustBeExactlyTwelve() {
-        assertNotNull(JourneyProfileRules.validate(of(1, 1, 1, 1, 1, 1, 1), 0), "只有 7 点：不合法");
-        assertNotNull(JourneyProfileRules.validate(of(3, 3, 3, 3, 3, 1, 1), 0), "15 点：不合法");
+    void affinityIsACapNotARequirement() {
+        // ★ 2026-11-25：少于 12 点也必须能进 ✓
+        assertNull(JourneyProfileRules.validate(of(0, 0, 0, 0, 0, 0, 0), 0),
+                "全 0（不点亲和、也不点天赋）必须合法 ✗");
+        assertNull(JourneyProfileRules.validate(of(1, 1, 1, 1, 1, 1, 1), 0),
+                "只有 7 点也必须合法（可以少于 12）✗");
+        assertNull(JourneyProfileRules.validate(of(3, 0, 0, 0, 0, 0, 0), 0),
+                "只点一系 3 点也必须合法 ✗");
         assertNull(JourneyProfileRules.validate(of(2, 2, 2, 2, 2, 1, 1), 2), "12 点：合法");
+        // 超上限才不合法 ✓
+        assertNotNull(JourneyProfileRules.validate(of(3, 3, 3, 3, 3, 1, 1), 0), "15 点：超上限 ✗");
+        assertNotNull(JourneyProfileRules.validate(of(2, 2, 2, 2, 2, 2, 1), 0), "13 点：超上限 ✗");
     }
 
     @Test
     void aSingleSixIsAllowed() {
-        // 6 + 五个 1 = 11，还差 1 点 → 必须再补一个 1：6,1,1,1,1,1,1 正好 12
         assertNull(JourneyProfileRules.validate(of(6, 1, 1, 1, 1, 1, 1), 0),
-                "只有一个 6、总计 12、天赋 0 → 合法（6+0=6 刚好卡住预算）");
+                "只有一个 6、天赋 0 → 合法（6+0=6 刚好卡住预算）");
+        assertNull(JourneyProfileRules.validate(of(6, 0, 0, 0, 0, 0, 0), 0),
+                "只点一系到 6、其它全 0 → 合法 ✗");
     }
 
     @Test
     void twoSixesAreRejected() {
-        // 6+6 再用 5 个 1 补满最小：总和 17 ⇒ 同时违反「总和 12」和「只能一个 6」，必须被拒
         assertNotNull(JourneyProfileRules.validate(of(6, 6, 1, 1, 1, 1, 1), 0), "两个 6：不合法");
     }
 
@@ -59,9 +72,12 @@ class JourneyProfileRulesTest {
     }
 
     @Test
-    void perElementRangeIsOneToSix() {
-        assertNotNull(JourneyProfileRules.validate(of(0, 2, 2, 2, 2, 2, 2), 0), "0 点亲和：不合法");
-        assertNotNull(JourneyProfileRules.validate(of(7, 1, 1, 1, 1, 1, 0), 0), "7 点亲和：不合法");
+    void perElementRangeIsZeroToSix() {
+        // ★ MIN 从 1 改成 0 ✓
+        assertEquals(0, JourneyProfileRules.MIN, "每系最小亲和必须是 0（作者 2026-11-25）✗");
+        assertNull(JourneyProfileRules.validate(of(0, 2, 2, 2, 2, 2, 2), 0),
+                "有一系是 0 也必须合法 ✗");
+        assertNotNull(JourneyProfileRules.validate(of(7, 1, 1, 1, 1, 1, 0), 0), "单系 7 点：不合法");
     }
 
     @Test
@@ -73,7 +89,7 @@ class JourneyProfileRulesTest {
     @Test
     void summaryShowsTheLiveNumbers() {
         String s = JourneyProfileRules.summary(of(2, 2, 2, 2, 2, 1, 1), 2);
-        assertTrue(s.contains("12/12"), "总结要显示已分配/总数");
+        assertTrue(s.contains("12") && s.contains("上限"), "总结要显示已分配/上限");
         assertTrue(s.contains("4 / 6"), "总结要显示 最高+天赋 / 预算");
     }
 }

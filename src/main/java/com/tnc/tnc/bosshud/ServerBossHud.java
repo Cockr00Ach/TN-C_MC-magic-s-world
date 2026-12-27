@@ -40,7 +40,7 @@ public final class ServerBossHud {
     public static BossHudNetwork.Snapshot inspect(LivingEntity entity){
         var entry=ensure(entity);if(entry==null)return null;int phase=entry.theme.initialPhase;
         if(!entry.theme.ink())try{var method=access(entity.getClass()).phase;if(method!=null)phase=(int)method.invoke(entity);}catch(ReflectiveOperationException failure){throw new IllegalStateException(failure);}
-        return new BossHudNetwork.Snapshot(entry.bar.getId(),entity.getUUID(),entry.theme.type(),BossHudRules.health(entity.getHealth(),entity.getMaxHealth()),BossHudRules.maximum(entity.getMaxHealth()),BossHudRules.phase(phase,entry.theme.phases),entry.theme.phases);
+        return new BossHudNetwork.Snapshot(entry.bar.getId(),entity.getUUID(),ForgeRegistries.ENTITY_TYPES.getKey(entity.getType()).toString(),BossHudRules.health(entity.getHealth(),entity.getMaxHealth()),BossHudRules.maximum(entity.getMaxHealth()),BossHudRules.phase(phase,entry.theme.phases),entry.theme.phases);
     }
     public static boolean ownsBar(LivingEntity entity){var entry=ensure(entity);return entry!=null&&entry.owned;}
     @SubscribeEvent public static void tick(LivingEvent.LivingTickEvent event){

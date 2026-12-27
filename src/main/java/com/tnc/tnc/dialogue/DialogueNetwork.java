@@ -108,7 +108,16 @@ public final class DialogueNetwork {
                     current.id(), next);
             return;
         }
-        openFor(player, script.get());
+        var continuation = script.get();
+        if (!continuation.gatesAllow(player)) return;
+        for (var quest : continuation.quests()) {
+            if (quest.getNamespace().equals("tnc") && quest.getPath().startsWith("main/")
+                    && !com.tnc.tnc.dialogue.compat.WhisperingQuestBridge.isQuestActive(player, quest)) {
+                // A quest whose next step is deferred can still be resumed by speaking to the guide.
+                return;
+            }
+        }
+        openFor(player, continuation);
     }
 
     /** 客户端 → 服务端：这一行台词带动作，请让 {{@code npc}} 做出来（见 {@code ActionRequest}）。 */

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "tnc:spirit_shard_stag"
+    }
+  },
+  "result": {
+    "item": "tnc:spirit_pearl_stag",
+    "count": 1
+  }
+}

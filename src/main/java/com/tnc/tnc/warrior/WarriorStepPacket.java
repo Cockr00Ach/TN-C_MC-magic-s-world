@@ -28,6 +28,7 @@ public record WarriorStepPacket(int mode) {
     /** 长按：小步 + 加速跑。 */
     public static final int HOLD = 2;
     public static final int SPRINT = 3;
+    public static final int RUSH = 4, RUSH_END = 5;
 
     /** 旧签名（布尔）保留：{@code true} = 长按，{@code false} = 短按。 */
     public static void send(boolean sprint) {
@@ -45,7 +46,7 @@ public record WarriorStepPacket(int mode) {
     public static WarriorStepPacket decode(FriendlyByteBuf buffer) {
         int mode = buffer.readVarInt();
         // 越界一律当"短按"，宁可冲一下也别整包丢掉
-        return new WarriorStepPacket(mode < CANCEL || mode > SPRINT ? TAP : mode);
+        return new WarriorStepPacket(mode < CANCEL || mode > RUSH_END ? TAP : mode);
     }
 
     public void handle(Supplier<NetworkEvent.Context> supplier) {
@@ -54,6 +55,7 @@ public record WarriorStepPacket(int mode) {
         if (player != null) {
             context.enqueueWork(() -> {
                 switch (mode) {
+                    case RUSH, RUSH_END -> WarriorComboService.rush(player,mode==RUSH);
                     case CANCEL -> WarriorComboService.interrupt(player);
                     case SPRINT -> WarriorComboService.sprintAfterStep(player);
                     case HOLD -> WarriorComboService.step(player, true);

@@ -15,16 +15,13 @@
 # ---------------------------------------------------------------------------
 
 @id tnc:zuowang_04
-@requires tnc:main/s3_stone
-@excludes tnc:main/s4_ge
-@activate tnc:main/s4_stones
-@quest tnc:main/s4_hand
-@quest tnc:main/s4_lynn
-@quest tnc:main/s4_ge
+@requires tnc:main/s3_gate
+@excludes tnc:main/s3_him
+@quest tnc:main/s3_him
 
-周坐望|你要去了。
-归|嗯。
-周坐望|我跟不上。那道口子只认一个人。
-周坐望|我就在这儿看着。看了一辈子了，不差这一会儿。
-归|……
-周坐望|去吧。别回头。
+|（光穿过水滴。黑紫的雷缠着衍的手臂，指尖死死扣进掌心。）
+归|衍。
+衍|……谁让你来的？
+归|我来带你回家。
+|（雷光突然转向你。铁盾横进两人中间。）
+槐|归！看我这边！

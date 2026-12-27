@@ -1,0 +1,25 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tnc:spirit_shard_dragon",
+              "tnc:spirit_shard_crane",
+              "tnc:spirit_shard_tortoise",
+              "tnc:spirit_shard_falcon",
+              "tnc:spirit_shard_mantis",
+              "tnc:spirit_shard_tiger",
+              "tnc:spirit_shard_fox",
+              "tnc:spirit_shard_stag",
+              "tnc:spirit_shard_phoenix",
+              "tnc:spirit_shard_luna"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

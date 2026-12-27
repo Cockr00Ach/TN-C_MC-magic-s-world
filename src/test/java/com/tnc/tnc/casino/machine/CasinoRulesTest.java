@@ -4,6 +4,23 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CasinoRulesTest {
+    @Test void multiStakeScalesAllPayoutsAndDispensesExactlyOnce() {
+        for (int stake = 1; stake <= 64; stake++) {
+            assertEquals(36 * stake, CasinoRules.roulette(0, 6, stake));
+            assertEquals(24 * stake, CasinoRules.dice(2, 2, 2, 4, stake));
+            assertEquals(2 * stake, CasinoRules.cards(10, 3, 0, stake));
+            int owed = CasinoRules.slots(5, 5, 5, stake);
+            int paid = 0;
+            while (owed > 0) {
+                int batch = CasinoRules.payoutBatch(owed);
+                assertTrue(batch > 0 && batch <= Math.min(8, owed));
+                owed -= batch;
+                paid += batch;
+            }
+            assertEquals(50 * stake, paid);
+        }
+    }
+
     @Test void rouletteEveryOrdinaryBetHasEighteenWinnersAndZeroAlwaysLoses() {
         int red=0;
         for(int n=1;n<=36;n++) if(CasinoRules.red(n)) red++;

@@ -188,6 +188,26 @@ public final class VolcanicBossBarOverlay {
         event.setIncrement(Math.max(event.getIncrement(), nameY + font.lineHeight + LIFT + 8 - y));
     }
 
+    /** Reuse the original lava animation even when the unified overlay owns the event. */
+    public static void drawRelicLava(GuiGraphics g, UUID id, int x, int y, int width, int height,
+                                     float progress, boolean compact) {
+        var boss=findTortoise(id);
+        if(boss==null || progress<=0)return;
+        var mc=Minecraft.getInstance();
+        resetForLevel(mc.level);
+        double tick=mc.level.getGameTime()+mc.getFrameTime();
+        var tracked=ANIMATIONS.computeIfAbsent(id, ignored -> new TrackedBar(new BossBarAnimation(
+            progress,boss.isPhaseTwo(),boss.isEnraged(),boss.isWeakened(),tick)));
+        tracked.lastSeen=tick;
+        var frame=tracked.animation.update(progress,boss.isPhaseTwo(),boss.isEnraged(),boss.isWeakened(),tick);
+        drawLava(g,x,y,width,height,Math.round(width*progress),frame);
+        if(!compact){
+            int vent=x+width/4;
+            drawEmbers(g,vent,y-3,frame);
+            drawSmoke(g,vent,y-4,frame,tick);
+        }
+    }
+
     private static void drawLava(GuiGraphics graphics, int x, int y, int width, int height,
                                  int fill, BossBarAnimation.Frame frame) {
         if (fill <= 0) {

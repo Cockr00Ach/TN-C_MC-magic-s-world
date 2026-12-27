@@ -13,7 +13,9 @@ class WorkshopNpcPlacementTest {
 
         assertEquals(new BlockPos(-2, 1, 3), NpcPlacementSavedData.workshopOffset(data.get("dwarf_brom")));
         assertEquals(new BlockPos(-3, 1, 1), NpcPlacementSavedData.workshopOffset(data.get("cava")));
-        assertNull(NpcPlacementSavedData.workshopOffset(data.get("huai")));
+        assertEquals(new BlockPos(2, 1, 3), NpcPlacementSavedData.workshopOffset(data.get("huai")));
+        assertNull(NpcPlacementSavedData.workshopOffset(new NpcPlacementSavedData.Placement(
+                "huai", NpcPlacementSavedData.ABSOLUTE,12,0,-13)));
     }
 
     @Test void existingManualRegistrationsSurviveReloadAndStayInPlace() {

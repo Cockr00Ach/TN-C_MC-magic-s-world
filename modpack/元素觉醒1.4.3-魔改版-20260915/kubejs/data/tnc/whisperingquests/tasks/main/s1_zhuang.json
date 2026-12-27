@@ -7,16 +7,16 @@
   "repeatable": false,
   "sync_with_team": false,
   "title": "不外借的那一半",
-  "short_description": "与庄鹊让对话",
-  "description": "她记了十一年的簿子，哪天谁借了什么都在上面。\n\n§7只有她还记得他借的是哪一本。§r",
-  "icon": "tnc:zhuangquerang_spawn_egg",
+  "short_description": "工坊 · 空手找卡瓦认书扣",
+  "description": "庄鹊让把一张拓纸交给了你。锤印旁边，还有一道新划痕。",
+  "icon": "tnc:cava_spawn_egg",
   "refresh_pool": "triggered",
   "min_player_level": 0,
   "objectives": [
     {
       "type": "dialogue",
       "id": "talk_to_zhuangquerang",
-      "text": "与庄鹊让对话",
+      "text": "工坊 · 空手找卡瓦认书扣",
       "amount": 1,
       "consume": false,
       "radius": 10,
@@ -40,7 +40,7 @@
     "tnc:main/s1_shield"
   ],
   "npc": {
-    "entity_type": "tnc:zhuangquerang",
-    "display_name": "庄鹊让"
+    "entity_type": "tnc:cava",
+    "display_name": "卡瓦"
   }
 }

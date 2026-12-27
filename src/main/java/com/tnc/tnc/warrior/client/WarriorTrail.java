@@ -259,7 +259,8 @@ public final class WarriorTrail {
                     }
                 };
         WarriorTrailVolume.emit(state.curve,time,life,state.compact?.46:profile(family).outerStart(),scale,style,intensity,sink);
-        if(!state.compact && family!=WarriorWeaponFamily.HAMMER)WarriorBladeEcho.emit(state.curve,time,life,scale,style.core(),sink);
+        if(family==WarriorWeaponFamily.GREATSWORD && !state.compact && (firstPerson || wielder.distanceToSqr(camera)<24*24))
+            WarriorBladeEcho.emit(state.curve,time,life,scale,style.core(),sink);
         // 战锤下砸的"扩散影"：只看几何（最后 120 ms 锤尖掉了多少），所以任何下砸动作都会出。
         // 第一人称不画 —— 那是给别人看的、也怕和手持视图的矩阵打架。
         if(!firstPerson){

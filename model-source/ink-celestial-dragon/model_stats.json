@@ -1,17 +1,17 @@
 {
-  "mesh_parts": 597,
-  "triangles": 152306,
-  "vertices": 100468,
+  "mesh_parts": 608,
+  "triangles": 154754,
+  "vertices": 101770,
   "bounds_blocks": [
     [
-      -11.24,
-      -0.83,
-      -3.95
+      -12.19,
+      -1.82,
+      -4.27
     ],
     [
-      9.06,
-      19.55,
-      3.7
+      9.32,
+      20.82,
+      3.99
     ]
   ],
   "body_length_blocks": 66.11,

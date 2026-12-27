@@ -25,6 +25,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/sync-team-client.ps1 -
 
 保留用户与队友的未提交修改、FTB原有任务及玩家存档；不得借更新做 reset --hard、清理任务或批量覆写世界。README及交接文档里的旧日期段落是历史记录，不是本次要重新执行的删除／清空指令。用户只要求代码审阅或明确只拉源码时，按其范围执行并说明运行包未变。
 
+## 话题收尾的磁盘检查
+
+每个用户话题完成工作、交付前，运行以下命令检查 C/D，并把超过 14 天的 `work/`、`backups/`、旧测试世界和根目录大压缩包归档到 `W:\归档\ModTest`（脚本通过 `W:\TNC-Archive` 访问）；只清理 7 天以上的可再生临时文件：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/disk-space-maintenance.ps1 -Apply
+```
+
+脚本不删除源码、存档、FTB 任务或近期产物，报告写到 `W:\归档\ModTest\disk-reports\latest.json`。若 W: 未挂载或构建进程正在运行，不得绕过脚本手动清理；汇报 C/D 剩余空间与未能归档的原因。每日 03:00 的定时任务用于兜底。
+
 ## 12 月 14 日团队交付
 
 收到「pull 最新版」「同步整合包」等指令后，按[本轮试玩及验收清单](docs/handoff/TN-C-团队同步和试玩-20261214.md)执行到实际 PCL，而后报告源码提交、实装目录、校验结果和重启提示。此次同步必须包含 TN-C、野境奇遇、动物动画和 ProjecT MACH。首方组件和第三方依赖的版本以发行锁为准，安装入口会一并处理。仅完成 Git 拉取时请明确写「游戏实例尚未更新」。

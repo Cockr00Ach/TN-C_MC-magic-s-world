@@ -24,7 +24,7 @@ def palette(blade, high, edge, grip, wrap, bronze, jade, silk):
 g.PALETTES.update({
     'yue': palette('928245', 'c1af65', 'e9d78e', '302d24', '756543', '706039', '76b8a2', '287a70'),
     'willow': palette('687982', 'aebdc2', 'eaf1ee', '262c29', '53664b', '9e7c42', 'a4bdaa', '587f63'),
-    'guan': palette('697e7c', 'b4c8bc', 'ecf1d8', '282c26', '465747', 'a17c3a', '92bda1', '8f3028'),
+    'guan': palette('465669', 'b0c3d5', 'f1f8ff', '16665b', '76dabe', 'd69231', 'e94032', '961c32'),
     'fang': palette('75828b', 'bac9d0', 'eff5ed', '302623', '694336', '9d753c', 'e7c482', '963a30'),
     'hong': palette('6c7a80', 'bdc8cb', 'eff5ed', '392b20', '725239', '94713a', 'e2ad7d', 'b53025'),
 })
@@ -61,7 +61,10 @@ def definitions():
              thick=1.05, profile=[(4.2,6.25,7.8),(8,6.35,8),(11,6.65,8.5),(14,7.3,9.1),(16,8.1,9.3),(17.5,9.4,9.65)]),
         dict(id=IDS[2], zh='偃月刀', en='Crescent Guandao', palette='guan', family='greatsword',
              parts=fittings(True)+[part('blade_throat', (6.1,-.1,11.6,7.9,1.2,13))],
-             thick=1.3, profile=[(12.25,6.5,8.25),(14,6.4,9.6),(16,6.5,10.8),(18,7,11.3),(20,8.1,11.1),(22.5,10.8,11.3)]),
+             thick=1.05, profile=[(12,6.35,7.65),(13,6.2,8.1),(14,6.2,8.55),
+             (15,6.55,8.92),(16,6.27,9.22),(16.5,5.9,9.32),(17,6.25,9.4),
+             (18,6.27,9.4),(19,6.12,9.27),(20,5.85,8.96),(21,5.36,8.33),
+             (21.7,4.89,7.51),(22.2,4.28,6.37),(22.5,3.85,4.03)]),
         dict(id=IDS[3], zh='方天画戟', en='Fangtian Ji', palette='fang', family='spear',
              parts=fittings(True), thick=1.15,
              profile=[(12,6.3,7.7),(14,5.9,8.1),(16,6.25,7.75),(20.5,6.9,7.1)]),
@@ -86,8 +89,69 @@ def definitions():
     ]
 
 
+def jade_guandao(w, detail):
+    """Paired relief on a stepped silver bevel, with a separate hooked spine."""
+    out=[]
+    def box(name,x,z,width,length,depth,role,y=.52):
+        bounds=(x-width/2,y-depth/2,z,x+width/2,y+depth/2,z+length)
+        out.append((f'{name}_{len(out)}',tuple(round(v,4) for v in bounds),role,'block'))
+    def raised(name,x,z,width,length,role,offset=.46):
+        for sign in (-1,1):
+            box(name,x,z,width,length,.105,role,.52+sign*offset)
+    step=.125 if detail else .5
+    for i in range(round(10.5/step)):
+        z=12+i*step
+        left,right=[g._lerp_profile(w['profile'],z+step/2,j) for j in (0,1)]
+        width=right-left
+        for a,b,h,role in ((0,.13,.64,'blade'),(.13,.68,.81,'blade'),
+                           (.68,.82,.54,'blade'),(.82,1,.23,'edge')):
+            box('steel',left+width*(a+b)/2,z,width*(b-a),step,h,role)
+        if detail and 13<z<21.9:
+            t=(z-13)*1.63
+            x=left+width*(.35+.112*math.sin(t))
+            raised('dragon',x,z,.16,step,'guard')
+            if i%5==0:
+                raised('scale',x+.15,z,.13,.11,'guard')
+    # Negative space between the return hook and the spine.
+    for i in range(round(2.75/step)):
+        t=(i+.5)*step/2.75
+        x=6.69-2.15*t**.63
+        box('hook',x,12+i*step,1.12*(1-t)+.09,step,.59,'blade')
+        if detail: raised('gilt_back',x,12+i*step,.11,step,'guard',.33)
+    for i in range(40):
+        box('jade',7,-8+i*.5,.72,.5,.72,'grip')
+    for z in (-8.45,-7.8,-3.5,.37,3.45,7.9,9.35,10,10.55,11.7):
+        box('collar',7,z,.95,.19,.95,'guard')
+    for i in range(12):
+        t=i/12
+        box('pommel',7-.37*t*t,-8.45-.13*(i+1),.91*(1-t)+.09,.13,.84-.57*t,'guard')
+    for i in range(16):
+        t=i/15
+        box('dragon_head',7,10.68+i*.16,.94+1.03*math.sin(t*math.pi),.16,
+            1.06+.36*math.sin(t*math.pi),'guard')
+    for side in (-1,1):
+        for i in range(12):
+            t=i/12
+            box('horn',7+side*(.58+.79*math.sin(t*1.8)),11.98-1.59*t,
+                .43-.32*t,.19,.65,'guard')
+        raised('eye',7+side*.49,12.03,.27,.21,'gem',.74)
+        if detail:
+            for i in range(9):
+                raised('brow',7+side*(.27+.081*i),12.3-.058*i,.14,.14,'guard',.76)
+    if detail:
+        for i in range(42):
+            raised('spiral',7+.35*math.sin(i*.46),4.1+i*.125,.14,.14,'guard',.395)
+    for i in range(24):
+        t=i/24
+        box('silk',4.72+.74*t+.22*math.sin(t*5),14.49-i*.15,.12+.24*math.sin(t*3.14),.15,.16,'gem')
+    box('knot',4.77,14.32,.35,.33,.36,'guard')
+    return out
+
+
 def decorate(w, detail=True):
     # Fine geometry is physical on both faces; ghost keeps only the silhouette.
+    if w["id"]==IDS[2]:
+        return jade_guandao(w,detail)
     core=w
     if detail and w['id']=='qimei_staff':
         core=dict(w,parts=[(n,b,'blade' if n=='wood_staff' else role,mode,*extra) for n,b,role,mode,*extra in w['parts']])
@@ -135,15 +199,6 @@ def decorate(w, detail=True):
                 relief(x,z,'blade',.16)  # narrow fuller follows the actual curve
             for x in (5.6,8.2):
                 for z in (3.7,3.95):relief(x,z,'guard')
-    elif id==IDS[2]:
-        plate('back_hook',[(13.2,5.2,6.6),(14.5,4.8,6.5),(15.5,5.5,6.6)])
-        if detail:
-            # Interlocking raised cloud-scrolls, socket cheeks and three rivets.
-            for i in range(25):
-                z=13+i*.25;x=7.25+(.25 if i%8<4 else .75)
-                relief(x,z,'guard',.25)
-                if i%8 in (0,3):relief(x+.25,z,'guard',.25)
-            for z in (12.1,12.6,13.1):relief(7,z,'guard')
     elif id==IDS[3]:
         # Double crescent wings with open air between the wings and spearhead.
         for side in (-1,1):
@@ -155,7 +210,7 @@ def decorate(w, detail=True):
                 add('wing_bridge',(a,.2,z,b,.85,z+.35))
         if detail:
             for i in range(24):relief(6.9,12+i*.25,'guard',.2)
-    if id in (IDS[2],IDS[3],IDS[4],IDS[8]):
+    if id in (IDS[3],IDS[4],IDS[8]):
         # Segmented metal collars sit on the wooden haft, not floating around it.
         for z in (-7.5,-3.5,4.5,8.5,10.4):
             add('haft_collar',(6.42,-.04,z,7.58,1.08,z+.28))

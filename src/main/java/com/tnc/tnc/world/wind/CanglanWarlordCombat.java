@@ -70,7 +70,7 @@ final class CanglanWarlordCombat {
             CanglanCinematicNetwork.execution(boss,victim,executionStarted,CanglanExecutionPose.WINDUP);
             if(victim instanceof net.minecraft.server.level.ServerPlayer p){cinematicPlayer=p;CanglanCinematicNetwork.send(p,boss,CanglanExecutionPose.DURATION,true);}
         }
-        if(move==1){
+        if(move==1 || spearCombo()){
             thrustDirection=victim.position().subtract(boss.position()).multiply(1,0,1).normalize();
             float yaw=(float)Math.toDegrees(Math.atan2(-thrustDirection.x,thrustDirection.z));
             boss.setYRot(yaw);boss.yBodyRot=yaw;boss.setYHeadRot(yaw);
@@ -107,14 +107,16 @@ final class CanglanWarlordCombat {
         if(!busy()){
             if(--stepCooldown<=0){boolean stepped=windStep(victim,false);stepCooldown=10;if(stepped)return;}
             if(cooldown>0){--cooldown;return;}
-            int next=meleeEntry&&canSweep(victim)?5:CanglanWarGodRules.choose(cycle,boss.position().subtract(victim.position()).horizontalDistance(),boss.battleScale());
+            int next=CanglanWarGodRules.choose(cycle,boss.position().subtract(victim.position()).horizontalDistance(),boss.battleScale());
+            if (meleeEntry && canSweep(victim) && (executable(victim)
+                    || (next != CanglanWarGodRules.RETURN_SWEEP && next != CanglanWarGodRules.RETREAT_THRUST))) next=5;
             if(next==5&&!canSweep(victim))next=CanglanWarGodRules.WAVE;
             if(boss.hasLineOfSight(victim)&&begin(next,victim))++cycle;
             return;
         }
         if(target==null||!target.isAlive()){cancel();return;}
         boss.getNavigation().stop();boss.setDeltaMovement(0,boss.getDeltaMovement().y,0);
-        if(age<10&&move!=1){
+        if(age<10&&move!=1&&!spearCombo()){
             boss.getLookControl().setLookAt(target,60,30);
             var delta=target.position().subtract(boss.position());
             float yaw=(float)Math.toDegrees(Math.atan2(-delta.x,delta.z));
@@ -122,6 +124,7 @@ final class CanglanWarlordCombat {
             boss.yBodyRot=boss.getYRot();boss.setYHeadRot(boss.getYRot());
         }
         float scale=boss.battleScale();
+        if(spearCombo()) tickSpearCombo(scale);
         if(move==1 && age<20) advanceThrust(scale);
         if(move==1 && age==24) strikeThrust(boss.position(),boss.position(),scale);
         if(move==5 && age==66)strike(boss.position(),8*scale,true);
@@ -134,8 +137,66 @@ final class CanglanWarlordCombat {
             var volley=WindChainRegistration.VOLLEY.create(boss.level());
             if(volley!=null){volley.configure(boss,move==11?4:5,target);volley.setBossScale(scale);boss.level().addFreshEntity(volley);spells.add(volley);}
         }
-        if(++age>=CanglanWarGodRules.duration(move)){consecutiveSteps=0;boolean arsenal=move>=11;cancel();cooldown=arsenal?35:18;}
+        if(++age>=CanglanWarGodRules.duration(move)){consecutiveSteps=0;boolean arsenal=move==11||move==12;cancel();cooldown=arsenal?35:18;}
     }
+    private boolean spearCombo() {
+        return move == CanglanWarGodRules.RETURN_SWEEP || move == CanglanWarGodRules.RETREAT_THRUST;
+    }
+
+    private void tickSpearCombo(float scale) {
+        boolean retreat = move == CanglanWarGodRules.RETREAT_THRUST;
+        Vec3 at = boss.position();
+        if (retreat && age == 12) {
+            Vec3 aim = target.position().subtract(at).multiply(1, 0, 1);
+            if (aim.lengthSqr() > .01) thrustDirection = aim.normalize();
+        }
+        float yaw = (float)Math.toDegrees(Math.atan2(-thrustDirection.x, thrustDirection.z));
+        boss.setYRot(yaw);
+        boss.yBodyRot = yaw;
+        boss.setYHeadRot(yaw);
+        int finish = retreat ? 29 : 42;
+        double step = 0;
+        if (retreat && age >= 4 && age < 12) step = -.32;
+        if (age >= finish - 6 && age < finish) step = retreat ? .86 : .27;
+        if (step != 0) {
+            Vec3 delta = thrustDirection.scale(step * Math.min(3, scale));
+            AABB box = boss.getBoundingBox().expandTowards(delta);
+            if (boss.level().hasChunksAt(net.minecraft.core.BlockPos.containing(box.minX,box.minY,box.minZ),
+                    net.minecraft.core.BlockPos.containing(box.maxX,box.maxY,box.maxZ))
+                    && !boss.level().noCollision(boss, boss.getBoundingBox().move(delta).move(0,-.65,0)))
+                boss.move(MoverType.SELF, delta);
+        }
+        ServerLevel level = (ServerLevel)boss.level();
+        if (age == finish - 10) {
+            for (int i = 1; i <= 12; i++) {
+                Vec3 mark = at.add(thrustDirection.scale(i * scale * .82));
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD,
+                        mark.x, mark.y + .25, mark.z, 2, .12, .08, .12, .01);
+            }
+        }
+        boolean stab = age == finish;
+        if (!stab && (retreat || (age != 13 && age != 27))) return;
+        double reach = (stab ? 6.4 : 6) * scale;
+        for (LivingEntity enemy : level.getEntitiesOfClass(LivingEntity.class,
+                boss.getBoundingBox().inflate(reach, 1, reach),
+                e -> e != boss && e.isAlive() && !e.isSpectator() && !boss.isAlliedTo(e))) {
+            Vec3 offset = enemy.position().subtract(at).multiply(1, 0, 1);
+            double forward = offset.dot(thrustDirection);
+            if (offset.length() > reach || !boss.hasLineOfSight(enemy)) continue;
+            if (stab ? forward < 0 || Math.abs(offset.cross(thrustDirection).y) > 1.35 * scale + enemy.getBbWidth() / 2
+                    : forward < -.15 * offset.length()) continue;
+            float damage = (float)boss.getAttributeValue(Attributes.ATTACK_DAMAGE)
+                    * (retreat ? 1.05F : stab ? .72F : .36F);
+            if (enemy.hurt(level.damageSources().mobAttack(boss), damage)) {
+                double force = stab ? .38 : .09;
+                enemy.push(thrustDirection.x * force, stab ? .12 : .03, thrustDirection.z * force);
+                enemy.hurtMarked = true;
+            }
+        }
+        level.playSound(null, boss.blockPosition(), stab ? SoundEvents.TRIDENT_THROW : SoundEvents.PLAYER_ATTACK_SWEEP,
+                SoundSource.HOSTILE, 2, age == 13 ? .78F : 1.12F);
+    }
+
     private void tickExecution(){
         LivingEntity victim=executionTarget;
         if(victim==null||victim.level()!=boss.level()||victim.isRemoved()||!boss.isAlive()||boss.isRemoved()){cancel();return;}

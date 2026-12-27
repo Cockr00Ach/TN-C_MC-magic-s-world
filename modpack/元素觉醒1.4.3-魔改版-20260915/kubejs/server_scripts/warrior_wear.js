@@ -10,7 +10,17 @@ ServerEvents.tags('item',function(e){
 ServerEvents.recipes(function(e){
   global.tncSpecials.forEach(function(r){
     var frame=['','minecraft:iron_ingot','minecraft:gold_ingot','minecraft:diamond','minecraft:netherite_scrap'][r.stars]
-    e.shaped(r.id,[' S ','FMF',' F '],{S:'minecraft:string',F:frame,M:r.material}).id(r.id)
+    var symbols={S:'minecraft:string',F:frame,M:r.material}
+    var layout=[' S ','FMF',' F ']
+    if (r.stars>=2) {
+      symbols.B=global.tncWarStocks[r.stars-1]
+      layout=r.stars===2 ? [' S ','FMF','BF '] : [' S ','FMF','BFB']
+    }
+    if (r.stars===4) {
+      symbols.P='kubejs:war_stock_epic'
+      layout=[' S ','FMF','BPB']
+    }
+    e.shaped(r.id,layout,symbols).id(r.id)
   })
 })
 function tncSpecialAround(p,c,r,ally,act){

@@ -7,8 +7,8 @@
   "repeatable": false,
   "sync_with_team": false,
   "title": "得石",
-  "short_description": "一颗石头。还是热的",
-  "description": "“看一眼。”\n\n§7他握紧了。然后是很多年的黑。§r",
+  "short_description": "找周坐望，接住最后一道光",
+  "description": "那只发抖的手，终于松开了。",
   "icon": "minecraft:echo_shard",
   "refresh_pool": "triggered",
   "min_player_level": 0,
@@ -16,7 +16,7 @@
     {
       "type": "dialogue",
       "id": "read_the_stone",
-      "text": "看他留下的东西",
+      "text": "找周坐望，接住最后一道光",
       "amount": 1,
       "consume": false,
       "radius": 10,
@@ -28,7 +28,7 @@
       "type": "item",
       "amount": 0,
       "count": 1,
-      "item": "tnc:zhengshi_4"
+      "item": "tnc:zhengshi_3"
     },
     {
       "type": "experience",

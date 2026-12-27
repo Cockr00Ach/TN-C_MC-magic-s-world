@@ -18,12 +18,14 @@ final class BoundSpirit {
     private BoundSpirit(){}
 
     static void render(ResourceLocation id,ItemStack stack,net.minecraft.client.resources.model.BakedModel model,Matrix4f matrix,VertexConsumer out,
-                       WarriorAnimationClient.Active action,double time,float partial,boolean first){
+                       WarriorAnimationClient.Active action,double time,float partial,boolean first,int points,boolean second){
         var pearl=ForgeSpirit.weapon(stack);
-        if(action==null && pearl==null)return;
+        int stage=points>=10000?4:points>=5000?3:points>=3000?2:points>=1000?1:0;
+        if(action==null && pearl==null && stage==0)return;
         if(action!=null && action.slot()==1)return;
         var kind=pearl!=null?pearl.motif:WarriorLineMotifs.appearance(WarriorWeaponRanks.branch(stack),id.getPath());
-        if(kind==null || kind==Motif.GUAN_YU)return;
+        if(kind==null)return;
+        if(kind==Motif.GUAN_YU)kind=Motif.DRAGON;
         var axis=WarriorModelBlade.find(id).orElse(null);
         if(axis==null)axis=WarriorModelBlade.fromBaked(id,model,WarriorBladeJoint.fallbackGrip(id));
         var g=matrix.transformPosition(axis.grip().toVector3f());
@@ -39,8 +41,32 @@ final class BoundSpirit {
         double t=action==null?0:action.progress(partial);
         double burst=action==null?0:action.hold()?smooth(t):smooth(t/.27)*smooth((1-t)/.34);
         double size=min(length,first?.94:2.4);
-        int light=SpiritMotion.light(kind);
-        int strands=burst>.15?3:1;
+        int light=second?0xff5222:SpiritMotion.light(kind);
+        if(stage>0) {
+            double clock=time*.095+(id.getPath().hashCode()&31);
+            // Facets follow the real grip-to-tip axis, including asymmetric relics.
+            int count=stage==1?1:stage==2?5:stage==3?7:10;
+            for(int j=0;j<count;j++){
+                double f=count==1?.87:.28+.66*j/count;
+                double angle=clock+f*8;
+                Vec3 radial=side.scale(cos(angle)).add(up.scale(sin(angle)));
+                double r=size*(.031+stage*.006+(stage>=3?.017*sin(angle*2):0));
+                Vec3 a=grip.add(along.scale(f)).add(radial.scale(r));
+                Vec3 b=a.add(front.scale(size*.043)).add(side.scale(size*.022));
+                float shine=(float)(.39+.23*sin(angle-time*.22));
+                WarriorLineMotifRenderer.strip(out,a,b,size*.012,light,shine);
+                WarriorLineMotifRenderer.strip(out,b,a.add(front.scale(.084*size)),size*.005,0xfff5ca,shine);
+                if(stage==4)WarriorLineMotifRenderer.strip(out,b,b.add(radial.scale(size*.052)),size*.013,light,shine*.63f);
+            }
+            if(stage==1 && action==null && pearl==null)return;
+            if(stage>=3 && action==null && grip.lengthSqr()<144) {
+                Vec3 orbit=grip.add(along.scale(.55+.29*sin(clock*.54)))
+                        .add(side.scale(size*.14*cos(clock))).add(up.scale(size*.14*sin(clock)));
+                WarriorLineMotifRenderer.bound(out,kind,orbit,front,side,size*(stage==4?.15:.10),
+                        first?.25f:.39f,10+5*sin(clock));
+            }
+        }
+        int strands=burst>.15 && grip.lengthSqr()<144?3:1;
         double advance=smooth((t-.04)/.64);
         double phase=time*.17+advance*4;
         for(int k=0;k<strands;k++){

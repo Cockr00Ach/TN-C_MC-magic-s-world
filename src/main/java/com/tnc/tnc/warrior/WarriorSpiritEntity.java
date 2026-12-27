@@ -28,6 +28,7 @@ public final class WarriorSpiritEntity extends Entity {
     private WarriorSkill skill;
     private Vec3 launch, aim;
     private float damage;
+    private SpiritArt art;
 
     public WarriorSpiritEntity(EntityType<? extends WarriorSpiritEntity> type, Level level) {
         super(type, level);
@@ -65,6 +66,7 @@ public final class WarriorSpiritEntity extends Entity {
         if (kind == null || kind == Motif.GUAN_YU || power <= 0) return;
         var spirit = new WarriorSpiritEntity(WarriorEntities.COMBO_SPIRIT.get(), player.level());
         spirit.owner = player;
+        spirit.art = SpiritArt.capture(player,kind);
         spirit.entityData.set(SPIRIT_SIZE,sizeFor(player));
         spirit.skill = skill;
         spirit.damage = power * .35f;
@@ -106,14 +108,14 @@ public final class WarriorSpiritEntity extends Entity {
         boolean blocked=block.getType()==HitResult.Type.BLOCK;
         if (blocked) next=block.getLocation();
         if (tickCount>=WINDUP) {
-            if (!blocked || tickCount>WINDUP) sweep(owner,from,next,damage,struck,skill,false,motif());
+            if (!blocked || tickCount>WINDUP) sweep(owner,from,next,damage,struck,skill,false,motif(),art);
             if (blocked) { discard(); return; }
         }
         setPos(next);
     }
 
     static void sweep(ServerPlayer owner, Vec3 a, Vec3 b, float damage, Set<Integer> struck,
-                      WarriorSkill skill, boolean arrow, Motif motif) {
+                      WarriorSkill skill, boolean arrow, Motif motif, SpiritArt art) {
         double radius=arrow?.94:1.22;
         for (var target:owner.level().getEntitiesOfClass(LivingEntity.class,new AABB(a,b).inflate(radius))) {
             if (struck.contains(target.getId()) || !WarriorComboService.validTarget(owner,target)) continue;
@@ -132,6 +134,8 @@ public final class WarriorSpiritEntity extends Entity {
                     : target.hurt(source,damage);
             if (hit) {
                 WarriorCombatEffects.hitSpark(owner,target,false);
+                if(struck.size()<=3)WarriorImpactPacket.recall(owner,center,motif);
+                if (art!=null) { art.hit(owner,target); continue; }
                 // A short, motif-specific contact burst gives the apparition a physical bite.
                 var p = target.position().add(0, target.getBbHeight()*.52, 0);
                 var type = switch (motif) {
