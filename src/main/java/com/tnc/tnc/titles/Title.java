@@ -76,6 +76,7 @@ public enum Title {
     boolean canTrack(int progress) { return !surprise() && progress < goal; }
     String labelFor(int progress) { return concealed(progress) ? "？？？" : label; }
     String conditionFor(int progress) { return concealed(progress) ? "获得后揭晓。" : condition; }
+    String effectFor(int progress) { return concealed(progress) ? "" : effect; }
 
     public boolean tribe() { return group.equals("部落"); }
     public boolean usable() { return this != FORMER; }

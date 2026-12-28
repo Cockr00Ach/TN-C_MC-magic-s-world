@@ -396,12 +396,24 @@ final class TitleScreen extends Screen {
     private void details(GuiGraphics g){
         var b=box;
         int top=b.paper()+5,bottom=b.footer()-5;
+        int progress=data.getInt(choice.id);
+        if(choice.concealed(progress)){
+            scroll=maxScroll=0;
+            int cx=(b.left()+b.right())/2,cy=(top+b.bottom())/2;
+            g.renderOutline(cx-5,cy-18,10,10,BROWN);
+            g.fill(cx-8,cy-11,cx+8,cy+1,RED);
+            g.renderOutline(cx-7,cy-10,14,10,0xffd9ac64);
+            g.fill(cx-2,cy-8,cx+2,cy-5,GOLD);
+            g.fill(cx-1,cy-5,cx+1,cy-3,GOLD);
+            center(g,choice.conditionFor(progress),cx,cy+10,BROWN);
+            return;
+        }
         if(b.right()-b.left()>=240&&bottom-top>=123){
             g.blit(SCROLL,b.left(),bottom-43,b.right()-b.left(),43,0,0,360,52,360,52);
         }
         g.enableScissor(b.left(),top,b.right(),bottom);
-        int y=paragraph(g,"获得条件",choice.conditionFor(data.getInt(choice.id)),top+2-scroll,BROWN);
-        y=paragraph(g,"称号效果",choice.effect,y,JADE);
+        int y=paragraph(g,"获得条件",choice.conditionFor(progress),top+2-scroll,BROWN);
+        y=paragraph(g,"称号效果",choice.effectFor(progress),y,JADE);
         if(choice==Title.CROWN||choice==Title.FORMER){
             String best=choice==Title.CROWN?"全服纪录  "+data.getFloat("record"):data.getString("best");
             if(!best.isBlank())y=paragraph(g,"",best,y,BROWN);
@@ -428,7 +440,8 @@ final class TitleScreen extends Screen {
         g.blit(PAPER,b.left(),b.paper(),b.right()-b.left(),b.bottom()-b.paper(),48,52,160,196,256,304);
         preview(g);
         if(choice!=null){
-            g.fill(b.left()+7,b.footer()-4,b.right()-7,b.footer()-3,0x80835a31);
+            if(draft!=null||!choice.concealed(data.getInt(choice.id)))
+                g.fill(b.left()+7,b.footer()-4,b.right()-7,b.footer()-3,0x80835a31);
             if(draft!=null)tools(g);else details(g);
         }
         super.render(g,mx,my,pt);
