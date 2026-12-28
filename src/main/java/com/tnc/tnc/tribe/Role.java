@@ -6,9 +6,9 @@ import static com.tnc.tnc.tribe.Tribe.*;
 
 public enum Role {
     KHAN(WINDSTEP,"赤旌大汗",1.12,3.12,"walk","rally","赤旗之下，弓比刀更受尊敬。赢下白羽弓约，再去找裁判。"),
-    OUTRIDER(WINDSTEP,"白羽巡哨",.95,2.72,"walk","signal","持弓找我，先中三箭者胜。"),
-    BOWYER(WINDSTEP,"弓匠乌岚",1,2.46,"walk","hammer","箭要落在目标前面。备好弓和箭，再去白羽门外找巡哨。"),
-    MARSHAL(WINDSTEP,"弓约裁判",.96,2.65,"walk","judge","带着白羽之交的名号来，骑上坐骑再找我。"),
+    OUTRIDER(WINDSTEP,"白羽巡哨",.95,2.72,"walk","signal","主手持弓找我比五箭，靶心十分，总分高者胜。"),
+    BOWYER(WINDSTEP,"弓匠乌岚",1,2.46,"walk","hammer","箭要落在目标前面。备好弓和箭，再去找白羽巡哨。"),
+    MARSHAL(WINDSTEP,"弓约裁判",.96,2.65,"walk","judge","先赢得白羽之交。带上弓箭，我给你备马。"),
     FOAL(WINDSTEP,"铃铛幼驹",.64,1.43,"trot","graze","幼驹晃了晃颈间的铜铃。"),
     QUIVER(WINDSTEP,"白羽箭架",.89,1.25,"","","带上弓，与白羽巡哨说话即可开始弓约。"),
     BELL(WINDSTEP,"巡哨铜铃",.82,1.14,"","ring","铜铃响过，红旗下是逐风王帐。"),
