@@ -1,572 +1,716 @@
 {
-	default_hide_dependency_lines: false
-	default_quest_shape: ""
-	filename: "om_review_mage_god"
-	group: "0C9AEE79324D0698"
-	icon: "tnc:mana_crystal_6"
-	id: "08AE65F1455F9C4A"
-	images: [
-		{
-			height: 22.522499999999997d
-			image: "tnc:textures/quest/dawn/forge.png"
-			rotation: 0.0d
-			width: 40.04d
-			x: 0.0d
-			y: 0.0d
-		}
-		{
-			height: 22.522499999999997d
-			image: "tnc:textures/quest/paths/om_review_mage_god.png"
-			rotation: 0.0d
-			width: 40.04d
-			x: 0.0d
-			y: 0.0d
-		}
-	]
-	order_index: 6
-	quest_links: [ ]
-	quests: [
-		{
-			dependencies: ["0D76000000000201"]
-			description: ["焰魔 · Lv.39《熔岩并未熄灭》。去下界点亮燃烧竞技场的路。沿结构找受守护的燃烧余烬，带到顶层火之祭坛使用，退到能侧向躲剑的空地。目标是从祭坛唤醒的焰魔伊格尼斯。场地受击较频繁，补给和撤退标记放在外围。 击杀记录与掉落分开检查。 生存模式亲自取得击杀归属，开启生物战利品。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "kubejs:war_drop_cataclysm_ignis"
-			id: "0D76000000000001"
-			shape: "circle"
-			size: 1.13d
-			tasks: [
-				{
-					advancement: "tnc:mage_path/ignis"
-					criterion: ""
-					id: "0D76000000000002"
-					type: "advancement"
-				}
-				{
-					consume_items: false
-					id: "0D76000000000003"
-					item: "kubejs:war_drop_cataclysm_ignis"
-					type: "item"
-				}
-			]
-			title: "焚天烙心 ×1"
-			x: -2.288d
-			y: -3.6465d
-		}
-		{
-			description: ["搜寻守卫保护的燃烧余烬。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "minecraft:map"
-			id: "0D76000000000101"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D76000000000102"
-				type: "checkmark"
-			}]
-			title: "下界燃烧竞技场"
-			x: -14.32042d
-			y: -7.46664d
-		}
-		{
-			dependencies: ["0D76000000000101"]
-			description: ["在顶层祭坛使用余烬唤醒焰魔。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "minecraft:blaze_powder"
-			id: "0D76000000000201"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D76000000000202"
-				type: "checkmark"
-			}]
-			title: "火之祭坛"
-			x: -10.07129d
-			y: -7.46664d
-		}
-		{
-			dependencies: ["0D76000000000501"]
-			description: ["霜星 · Lv.37《雪原上的障壁》。沿原模组雪原剧情与场地完成挑战，在冷区携带足够的复原补给。 击杀记录与掉落分开检查。 生存模式亲自取得击杀归属，开启生物战利品。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "kubejs:war_drop_torchesbecomesunlight_frost_nova"
-			id: "0D76000000000301"
-			shape: "circle"
-			size: 1.13d
-			tasks: [
-				{
-					advancement: "tnc:mage_path/frost_nova"
-					criterion: ""
-					id: "0D76000000000302"
-					type: "advancement"
-				}
-				{
-					consume_items: false
-					id: "0D76000000000303"
-					item: "kubejs:war_drop_torchesbecomesunlight_frost_nova"
-					type: "item"
-				}
-			]
-			title: "白霜源晶 ×1"
-			x: -4.12658d
-			y: -1.58322d
-		}
-		{
-			description: ["沿原模组剧情到霜星场地。具体触发条件须试玩确认。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "minecraft:snowball"
-			id: "0D76000000000401"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D76000000000402"
-				type: "checkmark"
-			}]
-			title: "雪原剧情"
-			x: -14.32042d
-			y: -4.0755d
-		}
-		{
-			dependencies: ["0D76000000000401"]
-			description: ["准备抗寒和恢复补给。确认击杀的是霜星。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: {
-				Count: 1
-				id: "minecraft:iron_sword"
-				tag: {
-					Damage: 0
-				}
-			}
-			id: "0D76000000000501"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D76000000000502"
-				type: "checkmark"
-			}]
-			title: "霜星"
-			x: -10.07129d
-			y: -4.0755d
-		}
-		{
-			dependencies: ["0D76000000000801"]
-			description: ["魔力吞噬者 · 科技事件。先核对生成、召唤与重复挑战条件。 击杀记录与掉落分开检查。 生存模式亲自取得击杀归属，开启生物战利品。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "kubejs:war_drop_tnc_void_devourer"
-			id: "0D76000000000601"
-			shape: "circle"
-			size: 1.13d
-			tasks: [
-				{
-					advancement: "tnc:mage_path/void_devourer"
-					criterion: ""
-					id: "0D76000000000602"
-					type: "advancement"
-				}
-				{
-					consume_items: false
-					id: "0D76000000000603"
-					item: "kubejs:war_drop_tnc_void_devourer"
-					type: "item"
-				}
-			]
-			title: "星渊胃石 ×1"
-			x: -4.35129d
-			y: 0.62307d
-		}
-		{
-			description: ["接入深渊聚能塔，务必远离生活工坊。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:mana_workshop_book"
-			id: "0D76000000000701"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D76000000000702"
-				type: "checkmark"
-			}]
-			title: "独立试验塔"
-			x: -14.32042d
-			y: -0.43921d
-		}
-		{
-			dependencies: ["0D76000000000701"]
-			description: ["持续超过 320 M/s，读数到 100 后挑战魔力吞噬者。坍缩奇点留给复魔。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:energy_saving_crystal"
-			id: "0D76000000000801"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D76000000000802"
-				type: "checkmark"
-			}]
-			title: "过载事件"
-			x: -10.07129d
-			y: -0.43921d
-		}
-		{
-			dependencies: ["0D76000000000C01"]
-			description: ["一枚进本阶晶体，预留八枚供下一阶锻造。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:star_marrow"
-			id: "0D76000000000901"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D76000000000902"
-				item: "tnc:star_marrow"
-				type: "item"
-			}]
-			title: "星髓晶 ×1"
-			x: -3.289d
-			y: 3.13578d
-		}
-		{
-			description: ["每颗对应一枚星髓晶。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "minecraft:diamond"
-			id: "0D76000000000A01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D76000000000A02"
-				item: "minecraft:diamond"
-				type: "item"
-			}]
-			title: "钻石"
-			x: -15.158d
-			y: 3.11536d
-		}
-		{
-			dependencies: ["0D76000000000A01"]
-			description: ["600 M、十六秒炼成一枚。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:magic_forge"
-			id: "0D76000000000B01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D76000000000B02"
-				item: "tnc:magic_forge"
-				type: "item"
-			}]
-			title: "载魔炉"
-			x: -11.84858d
-			y: 3.11536d
-		}
-		{
-			dependencies: ["0D76000000000B01"]
-			description: ["预留传奇杖心材料，避免重复采矿。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:star_marrow"
-			id: "0D76000000000C01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D76000000000C02"
-				item: "tnc:star_marrow"
-				type: "item"
-			}]
-			title: "分库存放"
-			x: -8.53914d
-			y: 3.11536d
-		}
-		{
-			dependencies: ["0D76000000001201"]
-			description: ["折叶膜、昼夜砂、琥珀灵漆、曜纹金各一。载魔炉 120 M 得两面。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:eclipse_lens"
-			id: "0D76000000000D01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D76000000000D02"
-				item: "tnc:eclipse_lens"
-				type: "item"
-			}]
-			title: "昼夜透镜 ×1"
-			x: 2.02243d
-			y: 3.87121d
-		}
-		{
-			description: ["在主世界种下。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:magic_garden_book"
-			id: "0D76000000000E01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D76000000000E02"
-				type: "checkmark"
-			}]
-			title: "昼夜砂穗"
-			x: -15.158d
-			y: 7.32364d
-		}
-		{
-			dependencies: ["0D76000000000E01"]
-			description: ["白昼与黑夜各经历 60 秒。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "minecraft:clock"
-			id: "0D76000000000F01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D76000000000F02"
-				type: "checkmark"
-			}]
-			title: "昼夜周期"
-			x: -12.03243d
-			y: 7.32364d
-		}
-		{
-			dependencies: ["0D76000000000F01"]
-			description: ["成熟后收取砂粒。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:cycle_sandgrain"
-			id: "0D76000000001001"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D76000000001002"
-				item: "tnc:cycle_sandgrain"
-				type: "item"
-			}]
-			title: "昼夜砂"
-			x: -8.90686d
-			y: 7.32364d
-		}
-		{
-			dependencies: ["0D76000000001001"]
-			description: ["从圣级牧场取折叶膜，导魔枝剥离灵漆。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:foldleaf_film"
-			id: "0D76000000001101"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D76000000001102"
-				type: "checkmark"
-			}]
-			title: "膜与灵漆"
-			x: -5.78129d
-			y: 7.32364d
-		}
-		{
-			dependencies: ["0D76000000001101"]
-			description: ["一锭曜纹金与前三样材料一起炼制。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:radiant_gold"
-			id: "0D76000000001201"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D76000000001202"
-				item: "tnc:radiant_gold"
-				type: "item"
-			}]
-			title: "金框"
-			x: -2.65572d
-			y: 7.32364d
-		}
-		{
-			dependencies: [
-				"0D76000000000001"
-				"0D76000000000301"
-				"0D76000000000601"
-				"0D76000000000901"
-				"0D76000000000D01"
-			]
-			description: ["工作台无序合成。焚天烙心 ×1 ＋ 白霜源晶 ×1 ＋ 星渊胃石 ×1 ＋ 星髓晶 ×1 ＋ 昼夜透镜 ×1。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:mana_crystal_6"
-			id: "0D76000000001301"
-			shape: "hexagon"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D76000000001302"
-				item: "tnc:mana_crystal_6"
-				type: "item"
-			}]
-			title: "神级魔力水晶"
-			x: -2.2451d
-			y: 0.0d
-		}
-		{
-			description: ["优先接本页标出的委托。若未轮换到，先做同级委托积累资历。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:season_handbook"
-			id: "0D76000000001401"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D76000000001402"
-				type: "checkmark"
-			}]
-			title: "酒馆委托"
-			x: 13.299d
-			y: -6.721d
-		}
-		{
-			dependencies: ["0D76000000001401"]
-			description: ["等级与声望都达标后再申请。金币图标仅作委托标志，不需要缴费。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:gold_coin"
-			id: "0D76000000001501"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D76000000001502"
-				type: "checkmark"
-			}]
-			title: "冒险 Lv.36 · 声望 650"
-			x: 8.58d
-			y: -6.721d
-		}
-		{
-			dependencies: ["0D76000000001501"]
-			description: ["向艾琳申请。允许提前准备水晶，持杖不会自动晋升。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:adventure_handbook"
-			id: "07D681BFB25B3908"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				advancement: "tnc:ftb_origin/guild_rank_5"
-				criterion: ""
-				id: "0B00A8C673B88602"
-				type: "advancement"
-			}]
-			title: "神级 · 协会授衔"
-			x: 4.147d
-			y: -4.576d
-		}
-		{
-			dependencies: [
-				"07D681BFB25B3908"
-				"0D76000000001301"
-				"0D76000000001B01"
-				"0D75000000001401"
-			]
-			description: ["向莉娅交本阶水晶一枚、魔法木棍两根。法强 45 → 70。沿用现有工费与等待时间，不重复扣晶体内材料。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:light_wand_4"
-			id: "030F1EC6E7FD0C07"
-			shape: "hexagon"
-			size: 1.91d
-			tasks: [{
-				advancement: "tnc:ftb_origin/wand_4"
-				criterion: ""
-				id: "0EAD9624633FD2B0"
-				type: "advancement"
-			}]
-			title: "传说法杖"
-			x: 0.0d
-			y: 0.0d
-		}
-		{
-			dependencies: ["030F1EC6E7FD0C07"]
-			description: ["主修开放五阶研习，旁系最多四阶。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:magic_garden_book"
-			id: "0D76000000001801"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D76000000001802"
-				type: "checkmark"
-			}]
-			title: "主修五阶"
-			x: 8.294d
-			y: 0.0d
-		}
-		{
-			dependencies: ["0D76000000001801"]
-			description: ["传说杖按现有说明承载四阶，不用尚不可释放的术卡住本章。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:storm_crystal"
-			id: "0D76000000001901"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D76000000001902"
-				type: "checkmark"
-			}]
-			title: "承载校验"
-			x: 12.87d
-			y: 0.0d
-		}
-		{
-			description: ["原木与魔法丝线各一，载魔炉 20 M 得两坯。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:arcwood_blank"
-			id: "0D76000000001A01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D76000000001A02"
-				item: "tnc:arcwood_blank"
-				type: "item"
-			}]
-			title: "复用浸魔木坯"
-			x: 14.09571d
-			y: 5.66893d
-		}
-		{
-			dependencies: ["0D76000000001A01"]
-			description: ["魔导锯台锯一坯得四根。一次只用两根，余下的可留给下一把杖。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:arcwood_rod"
-			id: "0D76000000001B01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				count: 2L
-				id: "0D76000000001B02"
-				item: "tnc:arcwood_rod"
-				type: "item"
-			}]
-			title: "魔法木棍 ×2"
-			x: 10.92929d
-			y: 5.66893d
-		}
-	]
-	title: "&d&l神级 · 过载的昼夜"
+  "default_hide_dependency_lines": 0,
+  "default_quest_shape": "",
+  "filename": "om_review_mage_god",
+  "group": "0C9AEE79324D0698",
+  "icon": "tnc:mana_crystal_6",
+  "id": "08AE65F1455F9C4A",
+  "images": [
+    {
+      "height": 22.522499999999997,
+      "image": "tnc:textures/quest/dawn/forge.png",
+      "rotation": 0.0,
+      "width": 40.04,
+      "x": 0.0,
+      "y": 0.0
+    },
+    {
+      "height": 22.522499999999997,
+      "image": "tnc:textures/quest/paths/om_review_mage_god.png",
+      "rotation": 0.0,
+      "width": 40.04,
+      "x": 0.0,
+      "y": 0.0
+    }
+  ],
+  "order_index": 6,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "0D76000000000201"
+      ],
+      "description": [
+        "焰魔 · Lv.39《熔岩并未熄灭》。去下界点亮燃烧竞技场的路。沿结构找受守护的燃烧余烬，带到顶层火之祭坛使用，退到能侧向躲剑的空地。目标是从祭坛唤醒的焰魔伊格尼斯。场地受击较频繁，补给和撤退标记放在外围。 击杀记录与掉落分开检查。 生存模式亲自取得击杀归属，开启生物战利品。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "kubejs:war_drop_cataclysm_ignis",
+      "id": "0D76000000000001",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "advancement": "tnc:mage_path/ignis",
+          "criterion": "",
+          "id": "0D76000000000002",
+          "type": "advancement"
+        },
+        {
+          "consume_items": 0,
+          "id": "0D76000000000003",
+          "item": "kubejs:war_drop_cataclysm_ignis",
+          "type": "item"
+        }
+      ],
+      "title": "焚天烙心 ×1",
+      "x": -2.288,
+      "y": -3.6465
+    },
+    {
+      "description": [
+        "搜寻守卫保护的燃烧余烬。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "minecraft:map",
+      "id": "0D76000000000101",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D76000000000102",
+          "type": "checkmark"
+        }
+      ],
+      "title": "下界燃烧竞技场",
+      "x": -14.32042,
+      "y": -7.46664
+    },
+    {
+      "dependencies": [
+        "0D76000000000101"
+      ],
+      "description": [
+        "在顶层祭坛使用余烬唤醒焰魔。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "minecraft:blaze_powder",
+      "id": "0D76000000000201",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D76000000000202",
+          "type": "checkmark"
+        }
+      ],
+      "title": "火之祭坛",
+      "x": -10.07129,
+      "y": -7.46664
+    },
+    {
+      "dependencies": [
+        "0D76000000000501"
+      ],
+      "description": [
+        "霜星 · Lv.37《雪原上的障壁》。沿原模组雪原剧情与场地完成挑战，在冷区携带足够的复原补给。 击杀记录与掉落分开检查。 生存模式亲自取得击杀归属，开启生物战利品。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "kubejs:war_drop_torchesbecomesunlight_frost_nova",
+      "id": "0D76000000000301",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "advancement": "tnc:mage_path/frost_nova",
+          "criterion": "",
+          "id": "0D76000000000302",
+          "type": "advancement"
+        },
+        {
+          "consume_items": 0,
+          "id": "0D76000000000303",
+          "item": "kubejs:war_drop_torchesbecomesunlight_frost_nova",
+          "type": "item"
+        }
+      ],
+      "title": "白霜源晶 ×1",
+      "x": -4.12658,
+      "y": -1.58322
+    },
+    {
+      "description": [
+        "沿原模组剧情到霜星场地。具体触发条件须试玩确认。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "minecraft:snowball",
+      "id": "0D76000000000401",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D76000000000402",
+          "type": "checkmark"
+        }
+      ],
+      "title": "雪原剧情",
+      "x": -14.32042,
+      "y": -4.0755
+    },
+    {
+      "dependencies": [
+        "0D76000000000401"
+      ],
+      "description": [
+        "准备抗寒和恢复补给。确认击杀的是霜星。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": {
+        "Count": 1,
+        "id": "minecraft:iron_sword",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "id": "0D76000000000501",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D76000000000502",
+          "type": "checkmark"
+        }
+      ],
+      "title": "霜星",
+      "x": -10.07129,
+      "y": -4.0755
+    },
+    {
+      "dependencies": [
+        "0D76000000000801"
+      ],
+      "description": [
+        "魔力吞噬者 · 科技事件。先核对生成、召唤与重复挑战条件。 击杀记录与掉落分开检查。 生存模式亲自取得击杀归属，开启生物战利品。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "kubejs:war_drop_tnc_void_devourer",
+      "id": "0D76000000000601",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "advancement": "tnc:mage_path/void_devourer",
+          "criterion": "",
+          "id": "0D76000000000602",
+          "type": "advancement"
+        },
+        {
+          "consume_items": 0,
+          "id": "0D76000000000603",
+          "item": "kubejs:war_drop_tnc_void_devourer",
+          "type": "item"
+        }
+      ],
+      "title": "星渊胃石 ×1",
+      "x": -4.35129,
+      "y": 0.62307
+    },
+    {
+      "description": [
+        "接入深渊聚能塔，务必远离生活工坊。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:mana_workshop_book",
+      "id": "0D76000000000701",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D76000000000702",
+          "type": "checkmark"
+        }
+      ],
+      "title": "独立试验塔",
+      "x": -14.32042,
+      "y": -0.43921
+    },
+    {
+      "dependencies": [
+        "0D76000000000701"
+      ],
+      "description": [
+        "持续超过 320 M/s，读数到 100 后挑战魔力吞噬者。坍缩奇点留给复魔。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:energy_saving_crystal",
+      "id": "0D76000000000801",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D76000000000802",
+          "type": "checkmark"
+        }
+      ],
+      "title": "过载事件",
+      "x": -10.07129,
+      "y": -0.43921
+    },
+    {
+      "dependencies": [
+        "0D76000000000C01"
+      ],
+      "description": [
+        "一枚进本阶晶体，预留八枚供下一阶锻造。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:star_marrow",
+      "id": "0D76000000000901",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D76000000000902",
+          "item": "tnc:star_marrow",
+          "type": "item"
+        }
+      ],
+      "title": "星髓晶 ×1",
+      "x": -3.289,
+      "y": 3.13578
+    },
+    {
+      "description": [
+        "每颗对应一枚星髓晶。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "minecraft:diamond",
+      "id": "0D76000000000A01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D76000000000A02",
+          "item": "minecraft:diamond",
+          "type": "item"
+        }
+      ],
+      "title": "钻石",
+      "x": -15.158,
+      "y": 3.11536
+    },
+    {
+      "dependencies": [
+        "0D76000000000A01"
+      ],
+      "description": [
+        "600 M、十六秒炼成一枚。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:magic_forge",
+      "id": "0D76000000000B01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D76000000000B02",
+          "item": "tnc:magic_forge",
+          "type": "item"
+        }
+      ],
+      "title": "载魔炉",
+      "x": -11.84858,
+      "y": 3.11536
+    },
+    {
+      "dependencies": [
+        "0D76000000000B01"
+      ],
+      "description": [
+        "预留传奇杖心材料，避免重复采矿。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:star_marrow",
+      "id": "0D76000000000C01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D76000000000C02",
+          "item": "tnc:star_marrow",
+          "type": "item"
+        }
+      ],
+      "title": "分库存放",
+      "x": -8.53914,
+      "y": 3.11536
+    },
+    {
+      "dependencies": [
+        "0D76000000001201"
+      ],
+      "description": [
+        "折叶膜、昼夜砂、琥珀灵漆、曜纹金各一。载魔炉 120 M 得两面。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:eclipse_lens",
+      "id": "0D76000000000D01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D76000000000D02",
+          "item": "tnc:eclipse_lens",
+          "type": "item"
+        }
+      ],
+      "title": "昼夜透镜 ×1",
+      "x": 2.02243,
+      "y": 3.87121
+    },
+    {
+      "description": [
+        "在主世界种下。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:magic_garden_book",
+      "id": "0D76000000000E01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D76000000000E02",
+          "type": "checkmark"
+        }
+      ],
+      "title": "昼夜砂穗",
+      "x": -15.158,
+      "y": 7.32364
+    },
+    {
+      "dependencies": [
+        "0D76000000000E01"
+      ],
+      "description": [
+        "白昼与黑夜各经历 60 秒。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "minecraft:clock",
+      "id": "0D76000000000F01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D76000000000F02",
+          "type": "checkmark"
+        }
+      ],
+      "title": "昼夜周期",
+      "x": -12.03243,
+      "y": 7.32364
+    },
+    {
+      "dependencies": [
+        "0D76000000000F01"
+      ],
+      "description": [
+        "成熟后收取砂粒。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:cycle_sandgrain",
+      "id": "0D76000000001001",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D76000000001002",
+          "item": "tnc:cycle_sandgrain",
+          "type": "item"
+        }
+      ],
+      "title": "昼夜砂",
+      "x": -8.90686,
+      "y": 7.32364
+    },
+    {
+      "dependencies": [
+        "0D76000000001001"
+      ],
+      "description": [
+        "从圣级牧场取折叶膜，导魔枝剥离灵漆。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:foldleaf_film",
+      "id": "0D76000000001101",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D76000000001102",
+          "type": "checkmark"
+        }
+      ],
+      "title": "膜与灵漆",
+      "x": -5.78129,
+      "y": 7.32364
+    },
+    {
+      "dependencies": [
+        "0D76000000001101"
+      ],
+      "description": [
+        "一锭曜纹金与前三样材料一起炼制。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:radiant_gold",
+      "id": "0D76000000001201",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D76000000001202",
+          "item": "tnc:radiant_gold",
+          "type": "item"
+        }
+      ],
+      "title": "金框",
+      "x": -2.65572,
+      "y": 7.32364
+    },
+    {
+      "dependencies": [
+        "0D76000000000001",
+        "0D76000000000301",
+        "0D76000000000601",
+        "0D76000000000901",
+        "0D76000000000D01"
+      ],
+      "description": [
+        "工作台无序合成。焚天烙心 ×1 ＋ 白霜源晶 ×1 ＋ 星渊胃石 ×1 ＋ 星髓晶 ×1 ＋ 昼夜透镜 ×1。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:mana_crystal_6",
+      "id": "0D76000000001301",
+      "shape": "hexagon",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D76000000001302",
+          "item": "tnc:mana_crystal_6",
+          "type": "item"
+        }
+      ],
+      "title": "神级魔力水晶",
+      "x": -2.2451,
+      "y": 0.0
+    },
+    {
+      "description": [
+        "优先接本页标出的委托。若未轮换到，先做同级委托积累资历。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:season_handbook",
+      "id": "0D76000000001401",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D76000000001402",
+          "type": "checkmark"
+        }
+      ],
+      "title": "酒馆委托",
+      "x": 13.299,
+      "y": -6.721
+    },
+    {
+      "dependencies": [
+        "0D76000000001401"
+      ],
+      "description": [
+        "等级与声望都达标后再申请。金币图标仅作委托标志，不需要缴费。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:gold_coin",
+      "id": "0D76000000001501",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D76000000001502",
+          "type": "checkmark"
+        }
+      ],
+      "title": "冒险 Lv.36 · 声望 650",
+      "x": 8.58,
+      "y": -6.721
+    },
+    {
+      "dependencies": [
+        "0D76000000001501"
+      ],
+      "description": [
+        "向艾琳申请。允许提前准备水晶，持杖不会自动晋升。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:adventure_handbook",
+      "id": "07D681BFB25B3908",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "advancement": "tnc:ftb_origin/guild_rank_5",
+          "criterion": "",
+          "id": "0B00A8C673B88602",
+          "type": "advancement"
+        }
+      ],
+      "title": "神级 · 协会授衔",
+      "x": 4.147,
+      "y": -4.576
+    },
+    {
+      "dependencies": [
+        "07D681BFB25B3908",
+        "0D76000000001301",
+        "0D76000000001B01",
+        "0D75000000001401"
+      ],
+      "description": [
+        "向莉娅交本阶水晶一枚、魔法木棍两根。法强 45 → 70。沿用现有工费与等待时间，不重复扣晶体内材料。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:light_wand_4",
+      "id": "030F1EC6E7FD0C07",
+      "shape": "hexagon",
+      "size": 1.91,
+      "tasks": [
+        {
+          "advancement": "tnc:ftb_origin/wand_4",
+          "criterion": "",
+          "id": "0EAD9624633FD2B0",
+          "type": "advancement"
+        }
+      ],
+      "title": "传说法杖",
+      "x": 0.0,
+      "y": 0.0
+    },
+    {
+      "dependencies": [
+        "030F1EC6E7FD0C07"
+      ],
+      "description": [
+        "主修开放五阶研习，旁系最多四阶。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:magic_garden_book",
+      "id": "0D76000000001801",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D76000000001802",
+          "type": "checkmark"
+        }
+      ],
+      "title": "主修五阶",
+      "x": 8.294,
+      "y": 0.0
+    },
+    {
+      "dependencies": [
+        "0D76000000001801"
+      ],
+      "description": [
+        "传说杖按现有说明承载四阶，不用尚不可释放的术卡住本章。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:storm_crystal",
+      "id": "0D76000000001901",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D76000000001902",
+          "type": "checkmark"
+        }
+      ],
+      "title": "承载校验",
+      "x": 12.87,
+      "y": 0.0
+    },
+    {
+      "description": [
+        "原木与魔法丝线各一，载魔炉 20 M 得两坯。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:arcwood_blank",
+      "id": "0D76000000001A01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D76000000001A02",
+          "item": "tnc:arcwood_blank",
+          "type": "item"
+        }
+      ],
+      "title": "复用浸魔木坯",
+      "x": 14.09571,
+      "y": 5.66893
+    },
+    {
+      "dependencies": [
+        "0D76000000001A01"
+      ],
+      "description": [
+        "魔导锯台锯一坯得四根。一次只用两根，余下的可留给下一把杖。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:arcwood_rod",
+      "id": "0D76000000001B01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "count": 2,
+          "id": "0D76000000001B02",
+          "item": "tnc:arcwood_rod",
+          "type": "item"
+        }
+      ],
+      "title": "魔法木棍 ×2",
+      "x": 10.92929,
+      "y": 5.66893
+    }
+  ],
+  "title": "&d&l神级 · 过载的昼夜"
 }

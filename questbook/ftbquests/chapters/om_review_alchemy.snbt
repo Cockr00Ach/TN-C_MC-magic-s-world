@@ -1,101 +1,123 @@
 {
-	default_hide_dependency_lines: false
-	default_quest_shape: ""
-	filename: "om_review_alchemy"
-	group: "06B232A25B627245"
-	icon: "tnc:elixir_bloom"
-	id: "0C59FE1E6BC491B9"
-	images: [{
-		height: 2.25d
-		image: "tnc:textures/guide/alchemy_banner.png"
-		rotation: 0.0d
-		width: 4.0d
-		x: 0.0d
-		y: -3.65d
-	}]
-	order_index: 0
-	quest_links: [ ]
-	quests: [
-		{
-			dependencies: ["0FAE019C94E59219"]
-			description: ["制作四方魔焰锅。用魔焰锅界面核对每一锅的投料、火候和温度。"]
-			entity_vis_size: 1.0f
-			icon: "tnc:spellflame_cauldron"
-			id: "0785400B570EAAC6"
-			shape: "hexagon"
-			size: 2.2d
-			tasks: [{
-				consume_items: false
-				id: "0BB07EB86E32DCAF"
-				item: "tnc:spellflame_cauldron"
-				type: "item"
-			}]
-			title: "锅里有四种火"
-			x: 0.0d
-			y: -0.9d
-		}
-		{
-			dependencies: ["0785400B570EAAC6"]
-			description: [
-				"影时花瓣、金胡萝卜和棕色蘑菇可炼夜航蓝酊，带它去下洞。"
-				""
-				"&7可选支线"
-			]
-			entity_vis_size: 1.0f
-			icon: "tnc:elixir_night"
-			id: "03A1251EC87C73CE"
-			shape: "circle"
-			size: 1.07d
-			tasks: [{
-				consume_items: false
-				id: "005305FCC878C39D"
-				item: "tnc:elixir_night"
-				type: "item"
-			}]
-			title: "给夜路带一瓶蓝"
-			x: -4.1d
-			y: 1.9d
-		}
-		{
-			dependencies: ["0785400B570EAAC6"]
-			description: [
-				"按锅内配方准备净秽用的药材，试一次有代价的失温回调。"
-				""
-				"&7可选支线"
-			]
-			entity_vis_size: 1.0f
-			icon: "tnc:elixir_cleanse"
-			id: "06C01A36D9D707C9"
-			shape: "circle"
-			size: 1.07d
-			tasks: [{
-				consume_items: false
-				id: "00179B255D5FB543"
-				item: "tnc:elixir_cleanse"
-				type: "item"
-			}]
-			title: "净秽清酿"
-			x: 4.1d
-			y: 1.9d
-		}
-		{
-			dependencies: ["0785400B570EAAC6"]
-			description: ["用闪烁西瓜片、归巢花瓣和小麦炼制初级治疗药。"]
-			entity_vis_size: 1.0f
-			icon: "tnc:elixir_bloom"
-			id: "08C3CFA713FE1BA7"
-			shape: "diamond"
-			size: 1.83d
-			tasks: [{
-				consume_items: false
-				id: "04509BD9E3E09C72"
-				item: "tnc:elixir_bloom"
-				type: "item"
-			}]
-			title: "炼一瓶回春露"
-			x: 0.0d
-			y: 4.2d
-		}
-	]
-	title: "&5&l炼制 · 第一锅魔焰"
+  "default_hide_dependency_lines": 0,
+  "default_quest_shape": "",
+  "filename": "om_review_alchemy",
+  "group": "06B232A25B627245",
+  "icon": "tnc:elixir_bloom",
+  "id": "0C59FE1E6BC491B9",
+  "images": [
+    {
+      "height": 2.25,
+      "image": "tnc:textures/guide/alchemy_banner.png",
+      "rotation": 0.0,
+      "width": 4.0,
+      "x": 0.0,
+      "y": -3.65
+    }
+  ],
+  "order_index": 0,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "0FAE019C94E59219"
+      ],
+      "description": [
+        "制作四方魔焰锅。用魔焰锅界面核对每一锅的投料、火候和温度。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:spellflame_cauldron",
+      "id": "0785400B570EAAC6",
+      "shape": "hexagon",
+      "size": 2.2,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0BB07EB86E32DCAF",
+          "item": "tnc:spellflame_cauldron",
+          "type": "item"
+        }
+      ],
+      "title": "锅里有四种火",
+      "x": 0.0,
+      "y": -0.9
+    },
+    {
+      "dependencies": [
+        "0785400B570EAAC6"
+      ],
+      "description": [
+        "影时花瓣、金胡萝卜和棕色蘑菇可炼夜航蓝酊，带它去下洞。",
+        "",
+        "&7可选支线"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:elixir_night",
+      "id": "03A1251EC87C73CE",
+      "shape": "circle",
+      "size": 1.07,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "005305FCC878C39D",
+          "item": "tnc:elixir_night",
+          "type": "item"
+        }
+      ],
+      "title": "给夜路带一瓶蓝",
+      "x": -4.1,
+      "y": 1.9
+    },
+    {
+      "dependencies": [
+        "0785400B570EAAC6"
+      ],
+      "description": [
+        "按锅内配方准备净秽用的药材，试一次有代价的失温回调。",
+        "",
+        "&7可选支线"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:elixir_cleanse",
+      "id": "06C01A36D9D707C9",
+      "shape": "circle",
+      "size": 1.07,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "00179B255D5FB543",
+          "item": "tnc:elixir_cleanse",
+          "type": "item"
+        }
+      ],
+      "title": "净秽清酿",
+      "x": 4.1,
+      "y": 1.9
+    },
+    {
+      "dependencies": [
+        "0785400B570EAAC6"
+      ],
+      "description": [
+        "用闪烁西瓜片、归巢花瓣和小麦炼制初级治疗药。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:elixir_bloom",
+      "id": "08C3CFA713FE1BA7",
+      "shape": "diamond",
+      "size": 1.83,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "04509BD9E3E09C72",
+          "item": "tnc:elixir_bloom",
+          "type": "item"
+        }
+      ],
+      "title": "炼一瓶回春露",
+      "x": 0.0,
+      "y": 4.2
+    }
+  ],
+  "title": "&5&l炼制 · 第一锅魔焰"
 }

@@ -1,481 +1,595 @@
 {
-	default_hide_dependency_lines: false
-	default_quest_shape: ""
-	filename: "om_review_mage_saint"
-	group: "0C9AEE79324D0698"
-	icon: "tnc:mana_crystal_5"
-	id: "043D42F02F1D83B7"
-	images: [
-		{
-			height: 22.522499999999997d
-			image: "tnc:textures/quest/dawn/forge.png"
-			rotation: 0.0d
-			width: 40.04d
-			x: 0.0d
-			y: 0.0d
-		}
-		{
-			height: 22.522499999999997d
-			image: "tnc:textures/quest/paths/om_review_mage_saint.png"
-			rotation: 0.0d
-			width: 40.04d
-			x: 0.0d
-			y: 0.0d
-		}
-	]
-	order_index: 5
-	quest_links: [ ]
-	quests: [
-		{
-			dependencies: ["0D75000000000201"]
-			description: ["下界合金巨兽 · Lv.32《铸造厂最后一个造物》。前往下界的魂黑熔炉，带抗火和能标出安全陆地的方块。进炉厅先找离开岩浆池的通道，等下界合金巨兽重击落地再绕向它侧面。打完检查脚下和口袋，别为了掉落把活路走丢。 击杀记录与掉落分开检查。 生存模式亲自取得击杀归属，开启生物战利品。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "kubejs:war_drop_cataclysm_netherite_monstrosity"
-			id: "0D75000000000001"
-			shape: "circle"
-			size: 1.13d
-			tasks: [
-				{
-					advancement: "tnc:mage_path/netherite_monstrosity"
-					criterion: ""
-					id: "0D75000000000002"
-					type: "advancement"
-				}
-				{
-					consume_items: false
-					id: "0D75000000000003"
-					item: "kubejs:war_drop_cataclysm_netherite_monstrosity"
-					type: "item"
-				}
-			]
-			title: "熔炉脊板 ×1"
-			x: -2.55357d
-			y: -3.31964d
-		}
-		{
-			description: ["带抗火补给，标记折返点。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: {
-				Count: 1
-				id: "minecraft:flint_and_steel"
-				tag: {
-					Damage: 0
-				}
-			}
-			id: "0D75000000000101"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D75000000000102"
-				type: "checkmark"
-			}]
-			title: "下界"
-			x: -14.157d
-			y: -7.09893d
-		}
-		{
-			dependencies: ["0D75000000000101"]
-			description: ["避开熔岩，挑战下界合金巨兽。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "minecraft:map"
-			id: "0D75000000000201"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D75000000000202"
-				type: "checkmark"
-			}]
-			title: "魂黑熔炉"
-			x: -9.90786d
-			y: -7.09893d
-		}
-		{
-			dependencies: ["0D75000000000501"]
-			description: ["海怪克拉肯 · Lv.33《一艘船压在触须上》。从主世界深海寻找巨怪船，先在有坡道的一侧登上甲板并记下船头方向。甲板上布置了火炮与炮弹，沿炮位查看可用的交互，保留登船的绳梯或小船。战斗结束后留着一份能浮回海面的补给。 击杀记录与掉落分开检查。 生存模式亲自取得击杀归属，开启生物战利品。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "kubejs:war_drop_block_factorys_bosses_kraken"
-			id: "0D75000000000301"
-			shape: "circle"
-			size: 1.13d
-			tasks: [
-				{
-					advancement: "tnc:mage_path/kraken"
-					criterion: ""
-					id: "0D75000000000302"
-					type: "advancement"
-				}
-				{
-					consume_items: false
-					id: "0D75000000000303"
-					item: "kubejs:war_drop_block_factorys_bosses_kraken"
-					type: "item"
-				}
-			]
-			title: "海渊吸盘 ×1"
-			x: -4.35129d
-			y: -0.5005d
-		}
-		{
-			description: ["主世界深海寻找巨怪船。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "minecraft:oak_boat"
-			id: "0D75000000000401"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D75000000000402"
-				type: "checkmark"
-			}]
-			title: "深海航行"
-			x: -14.157d
-			y: -3.17664d
-		}
-		{
-			dependencies: ["0D75000000000401"]
-			description: ["登甲板收集炮弹，使用火炮对抗克拉肯。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "minecraft:fire_charge"
-			id: "0D75000000000501"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D75000000000502"
-				type: "checkmark"
-			}]
-			title: "船上火炮"
-			x: -9.90786d
-			y: -3.17664d
-		}
-		{
-			dependencies: ["0D75000000000901"]
-			description: ["两锭曜纹金、一张折叶膜、两束露丝。锻压机累计 2400 M，其中兽息至少 600 M。六次落锤产三枚，取一枚入阵。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:pulse_core"
-			id: "0D75000000000601"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D75000000000602"
-				item: "tnc:pulse_core"
-				type: "item"
-			}]
-			title: "兽鸣脉核 ×1"
-			x: -3.69758d
-			y: 2.42079d
-		}
-		{
-			description: ["选自己饲养的成年星茸耳兔或镜瓣夜蛾。夜蛾还能为传奇留鳞。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:pasture_book"
-			id: "0D75000000000701"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D75000000000702"
-				type: "checkmark"
-			}]
-			title: "饲养成年异兽"
-			x: -15.26014d
-			y: 1.03164d
-		}
-		{
-			dependencies: ["0D75000000000701"]
-			description: ["绑定成年异兽并切换到取魔方向。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:breath_collector"
-			id: "0D75000000000801"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D75000000000802"
-				item: "tnc:breath_collector"
-				type: "item"
-			}]
-			title: "集息器"
-			x: -11.90986d
-			y: 1.03164d
-		}
-		{
-			dependencies: [
-				"0D75000000000801"
-				"0D75000000000B01"
-				"0D75000000000D01"
-				"0D75000000000F01"
-			]
-			description: ["紧贴校准共鸣台，晶纤接东西两面，等兽息达标。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:pulse_press"
-			id: "0D75000000000901"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D75000000000902"
-				item: "tnc:pulse_press"
-				type: "item"
-			}]
-			title: "共鸣锻压机"
-			x: -6.74143d
-			y: 2.68636d
-		}
-		{
-			description: ["载魔炉每锭注入 180 M。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "minecraft:gold_ingot"
-			id: "0D75000000000A01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				count: 2L
-				id: "0D75000000000A02"
-				item: "minecraft:gold_ingot"
-				type: "item"
-			}]
-			title: "金锭 ×2"
-			x: -15.26014d
-			y: 4.66792d
-		}
-		{
-			dependencies: ["0D75000000000A01"]
-			description: ["放入锻压机第一槽。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:radiant_gold"
-			id: "0D75000000000B01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				count: 2L
-				id: "0D75000000000B02"
-				item: "tnc:radiant_gold"
-				type: "item"
-			}]
-			title: "曜纹金 ×2"
-			x: -11.90986d
-			y: 4.66792d
-		}
-		{
-			dependencies: ["0D75000000000F01"]
-			description: ["额外保留一张做晶衣。不得把锻压机用过的那张再计一次。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:foldleaf_film"
-			id: "0D75000000000C01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D75000000000C02"
-				item: "tnc:foldleaf_film"
-				type: "item"
-			}]
-			title: "折叶膜 ×1"
-			x: 0.40857d
-			y: 4.3615d
-		}
-		{
-			description: ["采收垂露丝草，送入锻压机第三槽。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:dewgrass_thread"
-			id: "0D75000000000D01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				count: 2L
-				id: "0D75000000000D02"
-				item: "tnc:dewgrass_thread"
-				type: "item"
-			}]
-			title: "露丝 ×2"
-			x: -12.25714d
-			y: 7.54836d
-		}
-		{
-			description: ["收获两张折叶膜，一张入锻压机，一张入阵。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:magic_garden_book"
-			id: "0D75000000000E01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D75000000000E02"
-				type: "checkmark"
-			}]
-			title: "温差折叶"
-			x: -8.17143d
-			y: 7.77308d
-		}
-		{
-			dependencies: ["0D75000000000E01"]
-			description: ["先分出锻压需要的一张。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:foldleaf_film"
-			id: "0D75000000000F01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				count: 2L
-				id: "0D75000000000F02"
-				item: "tnc:foldleaf_film"
-				type: "item"
-			}]
-			title: "折叶膜 ×2"
-			x: -4.94371d
-			y: 7.77308d
-		}
-		{
-			dependencies: [
-				"0D75000000000001"
-				"0D75000000000301"
-				"0D75000000000601"
-				"0D75000000000C01"
-			]
-			description: ["工作台无序合成。熔炉脊板 ×1 ＋ 海渊吸盘 ×1 ＋ 兽鸣脉核 ×1 ＋ 折叶膜 ×1。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:mana_crystal_5"
-			id: "0D75000000001001"
-			shape: "hexagon"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D75000000001002"
-				item: "tnc:mana_crystal_5"
-				type: "item"
-			}]
-			title: "圣级魔力水晶"
-			x: -2.2451d
-			y: 0.0d
-		}
-		{
-			description: ["优先接本页标出的委托。若未轮换到，先做同级委托积累资历。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:season_handbook"
-			id: "0D75000000001101"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D75000000001102"
-				type: "checkmark"
-			}]
-			title: "酒馆委托"
-			x: 13.299d
-			y: -6.721d
-		}
-		{
-			dependencies: ["0D75000000001101"]
-			description: ["等级与声望都达标后再申请。金币图标仅作委托标志，不需要缴费。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:gold_coin"
-			id: "0D75000000001201"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D75000000001202"
-				type: "checkmark"
-			}]
-			title: "冒险 Lv.30 · 声望 450"
-			x: 8.58d
-			y: -6.721d
-		}
-		{
-			dependencies: ["0D75000000001201"]
-			description: ["向艾琳申请。允许提前准备水晶，持杖不会自动晋升。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:adventure_handbook"
-			id: "0B5A6D8E3298F863"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				advancement: "tnc:ftb_origin/guild_rank_4"
-				criterion: ""
-				id: "01F9CE265CC9562E"
-				type: "advancement"
-			}]
-			title: "圣级 · 协会授衔"
-			x: 4.147d
-			y: -4.576d
-		}
-		{
-			dependencies: [
-				"0B5A6D8E3298F863"
-				"0D75000000001001"
-				"0AF04493140C160E"
-			]
-			description: ["晋升并取得本章全部战绩后，手持本阶水晶对空潜行右击，消耗一枚。用圣级晶体完成四阶研习。保留王杖，旁系最多三阶。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:fire_wand_3"
-			id: "0D75000000001401"
-			shape: "hexagon"
-			size: 1.91d
-			tasks: [{
-				advancement: "tnc:mage_path/study_5"
-				criterion: ""
-				id: "0D75000000001402"
-				type: "advancement"
-			}]
-			title: "四阶研习"
-			x: 0.0d
-			y: 0.0d
-		}
-		{
-			dependencies: ["0D75000000001401"]
-			description: ["在安全区预留足够魔力，装配新术。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:energy_saving_crystal"
-			id: "0D75000000001501"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D75000000001502"
-				type: "checkmark"
-			}]
-			title: "法力准备"
-			x: 8.294d
-			y: 0.0d
-		}
-		{
-			dependencies: ["0D75000000001501"]
-			description: ["成功释放已学的主修四阶术。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:storm_crystal"
-			id: "0D75000000001601"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D75000000001602"
-				type: "checkmark"
-			}]
-			title: "四阶实战"
-			x: 12.87d
-			y: 0.0d
-		}
-	]
-	title: "&d&l圣级 · 海火同炉"
+  "default_hide_dependency_lines": 0,
+  "default_quest_shape": "",
+  "filename": "om_review_mage_saint",
+  "group": "0C9AEE79324D0698",
+  "icon": "tnc:mana_crystal_5",
+  "id": "043D42F02F1D83B7",
+  "images": [
+    {
+      "height": 22.522499999999997,
+      "image": "tnc:textures/quest/dawn/forge.png",
+      "rotation": 0.0,
+      "width": 40.04,
+      "x": 0.0,
+      "y": 0.0
+    },
+    {
+      "height": 22.522499999999997,
+      "image": "tnc:textures/quest/paths/om_review_mage_saint.png",
+      "rotation": 0.0,
+      "width": 40.04,
+      "x": 0.0,
+      "y": 0.0
+    }
+  ],
+  "order_index": 5,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "0D75000000000201"
+      ],
+      "description": [
+        "下界合金巨兽 · Lv.32《铸造厂最后一个造物》。前往下界的魂黑熔炉，带抗火和能标出安全陆地的方块。进炉厅先找离开岩浆池的通道，等下界合金巨兽重击落地再绕向它侧面。打完检查脚下和口袋，别为了掉落把活路走丢。 击杀记录与掉落分开检查。 生存模式亲自取得击杀归属，开启生物战利品。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "kubejs:war_drop_cataclysm_netherite_monstrosity",
+      "id": "0D75000000000001",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "advancement": "tnc:mage_path/netherite_monstrosity",
+          "criterion": "",
+          "id": "0D75000000000002",
+          "type": "advancement"
+        },
+        {
+          "consume_items": 0,
+          "id": "0D75000000000003",
+          "item": "kubejs:war_drop_cataclysm_netherite_monstrosity",
+          "type": "item"
+        }
+      ],
+      "title": "熔炉脊板 ×1",
+      "x": -2.55357,
+      "y": -3.31964
+    },
+    {
+      "description": [
+        "带抗火补给，标记折返点。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": {
+        "Count": 1,
+        "id": "minecraft:flint_and_steel",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "id": "0D75000000000101",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D75000000000102",
+          "type": "checkmark"
+        }
+      ],
+      "title": "下界",
+      "x": -14.157,
+      "y": -7.09893
+    },
+    {
+      "dependencies": [
+        "0D75000000000101"
+      ],
+      "description": [
+        "避开熔岩，挑战下界合金巨兽。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "minecraft:map",
+      "id": "0D75000000000201",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D75000000000202",
+          "type": "checkmark"
+        }
+      ],
+      "title": "魂黑熔炉",
+      "x": -9.90786,
+      "y": -7.09893
+    },
+    {
+      "dependencies": [
+        "0D75000000000501"
+      ],
+      "description": [
+        "海怪克拉肯 · Lv.33《一艘船压在触须上》。从主世界深海寻找巨怪船，先在有坡道的一侧登上甲板并记下船头方向。甲板上布置了火炮与炮弹，沿炮位查看可用的交互，保留登船的绳梯或小船。战斗结束后留着一份能浮回海面的补给。 击杀记录与掉落分开检查。 生存模式亲自取得击杀归属，开启生物战利品。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "kubejs:war_drop_block_factorys_bosses_kraken",
+      "id": "0D75000000000301",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "advancement": "tnc:mage_path/kraken",
+          "criterion": "",
+          "id": "0D75000000000302",
+          "type": "advancement"
+        },
+        {
+          "consume_items": 0,
+          "id": "0D75000000000303",
+          "item": "kubejs:war_drop_block_factorys_bosses_kraken",
+          "type": "item"
+        }
+      ],
+      "title": "海渊吸盘 ×1",
+      "x": -4.35129,
+      "y": -0.5005
+    },
+    {
+      "description": [
+        "主世界深海寻找巨怪船。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "minecraft:oak_boat",
+      "id": "0D75000000000401",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D75000000000402",
+          "type": "checkmark"
+        }
+      ],
+      "title": "深海航行",
+      "x": -14.157,
+      "y": -3.17664
+    },
+    {
+      "dependencies": [
+        "0D75000000000401"
+      ],
+      "description": [
+        "登甲板收集炮弹，使用火炮对抗克拉肯。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "minecraft:fire_charge",
+      "id": "0D75000000000501",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D75000000000502",
+          "type": "checkmark"
+        }
+      ],
+      "title": "船上火炮",
+      "x": -9.90786,
+      "y": -3.17664
+    },
+    {
+      "dependencies": [
+        "0D75000000000901"
+      ],
+      "description": [
+        "两锭曜纹金、一张折叶膜、两束露丝。锻压机累计 2400 M，其中兽息至少 600 M。六次落锤产三枚，取一枚入阵。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:pulse_core",
+      "id": "0D75000000000601",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D75000000000602",
+          "item": "tnc:pulse_core",
+          "type": "item"
+        }
+      ],
+      "title": "兽鸣脉核 ×1",
+      "x": -3.69758,
+      "y": 2.42079
+    },
+    {
+      "description": [
+        "选自己饲养的成年星茸耳兔或镜瓣夜蛾。夜蛾还能为传奇留鳞。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:pasture_book",
+      "id": "0D75000000000701",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D75000000000702",
+          "type": "checkmark"
+        }
+      ],
+      "title": "饲养成年异兽",
+      "x": -15.26014,
+      "y": 1.03164
+    },
+    {
+      "dependencies": [
+        "0D75000000000701"
+      ],
+      "description": [
+        "绑定成年异兽并切换到取魔方向。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:breath_collector",
+      "id": "0D75000000000801",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D75000000000802",
+          "item": "tnc:breath_collector",
+          "type": "item"
+        }
+      ],
+      "title": "集息器",
+      "x": -11.90986,
+      "y": 1.03164
+    },
+    {
+      "dependencies": [
+        "0D75000000000801",
+        "0D75000000000B01",
+        "0D75000000000D01",
+        "0D75000000000F01"
+      ],
+      "description": [
+        "紧贴校准共鸣台，晶纤接东西两面，等兽息达标。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:pulse_press",
+      "id": "0D75000000000901",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D75000000000902",
+          "item": "tnc:pulse_press",
+          "type": "item"
+        }
+      ],
+      "title": "共鸣锻压机",
+      "x": -6.74143,
+      "y": 2.68636
+    },
+    {
+      "description": [
+        "载魔炉每锭注入 180 M。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "minecraft:gold_ingot",
+      "id": "0D75000000000A01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "count": 2,
+          "id": "0D75000000000A02",
+          "item": "minecraft:gold_ingot",
+          "type": "item"
+        }
+      ],
+      "title": "金锭 ×2",
+      "x": -15.26014,
+      "y": 4.66792
+    },
+    {
+      "dependencies": [
+        "0D75000000000A01"
+      ],
+      "description": [
+        "放入锻压机第一槽。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:radiant_gold",
+      "id": "0D75000000000B01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "count": 2,
+          "id": "0D75000000000B02",
+          "item": "tnc:radiant_gold",
+          "type": "item"
+        }
+      ],
+      "title": "曜纹金 ×2",
+      "x": -11.90986,
+      "y": 4.66792
+    },
+    {
+      "dependencies": [
+        "0D75000000000F01"
+      ],
+      "description": [
+        "额外保留一张做晶衣。不得把锻压机用过的那张再计一次。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:foldleaf_film",
+      "id": "0D75000000000C01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D75000000000C02",
+          "item": "tnc:foldleaf_film",
+          "type": "item"
+        }
+      ],
+      "title": "折叶膜 ×1",
+      "x": 0.40857,
+      "y": 4.3615
+    },
+    {
+      "description": [
+        "采收垂露丝草，送入锻压机第三槽。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:dewgrass_thread",
+      "id": "0D75000000000D01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "count": 2,
+          "id": "0D75000000000D02",
+          "item": "tnc:dewgrass_thread",
+          "type": "item"
+        }
+      ],
+      "title": "露丝 ×2",
+      "x": -12.25714,
+      "y": 7.54836
+    },
+    {
+      "description": [
+        "收获两张折叶膜，一张入锻压机，一张入阵。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:magic_garden_book",
+      "id": "0D75000000000E01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D75000000000E02",
+          "type": "checkmark"
+        }
+      ],
+      "title": "温差折叶",
+      "x": -8.17143,
+      "y": 7.77308
+    },
+    {
+      "dependencies": [
+        "0D75000000000E01"
+      ],
+      "description": [
+        "先分出锻压需要的一张。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:foldleaf_film",
+      "id": "0D75000000000F01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "count": 2,
+          "id": "0D75000000000F02",
+          "item": "tnc:foldleaf_film",
+          "type": "item"
+        }
+      ],
+      "title": "折叶膜 ×2",
+      "x": -4.94371,
+      "y": 7.77308
+    },
+    {
+      "dependencies": [
+        "0D75000000000001",
+        "0D75000000000301",
+        "0D75000000000601",
+        "0D75000000000C01"
+      ],
+      "description": [
+        "工作台无序合成。熔炉脊板 ×1 ＋ 海渊吸盘 ×1 ＋ 兽鸣脉核 ×1 ＋ 折叶膜 ×1。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:mana_crystal_5",
+      "id": "0D75000000001001",
+      "shape": "hexagon",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D75000000001002",
+          "item": "tnc:mana_crystal_5",
+          "type": "item"
+        }
+      ],
+      "title": "圣级魔力水晶",
+      "x": -2.2451,
+      "y": 0.0
+    },
+    {
+      "description": [
+        "优先接本页标出的委托。若未轮换到，先做同级委托积累资历。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:season_handbook",
+      "id": "0D75000000001101",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D75000000001102",
+          "type": "checkmark"
+        }
+      ],
+      "title": "酒馆委托",
+      "x": 13.299,
+      "y": -6.721
+    },
+    {
+      "dependencies": [
+        "0D75000000001101"
+      ],
+      "description": [
+        "等级与声望都达标后再申请。金币图标仅作委托标志，不需要缴费。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:gold_coin",
+      "id": "0D75000000001201",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D75000000001202",
+          "type": "checkmark"
+        }
+      ],
+      "title": "冒险 Lv.30 · 声望 450",
+      "x": 8.58,
+      "y": -6.721
+    },
+    {
+      "dependencies": [
+        "0D75000000001201"
+      ],
+      "description": [
+        "向艾琳申请。允许提前准备水晶，持杖不会自动晋升。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:adventure_handbook",
+      "id": "0B5A6D8E3298F863",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "advancement": "tnc:ftb_origin/guild_rank_4",
+          "criterion": "",
+          "id": "01F9CE265CC9562E",
+          "type": "advancement"
+        }
+      ],
+      "title": "圣级 · 协会授衔",
+      "x": 4.147,
+      "y": -4.576
+    },
+    {
+      "dependencies": [
+        "0B5A6D8E3298F863",
+        "0D75000000001001",
+        "0AF04493140C160E"
+      ],
+      "description": [
+        "晋升并取得本章全部战绩后，手持本阶水晶对空潜行右击，消耗一枚。用圣级晶体完成四阶研习。保留王杖，旁系最多三阶。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:fire_wand_3",
+      "id": "0D75000000001401",
+      "shape": "hexagon",
+      "size": 1.91,
+      "tasks": [
+        {
+          "advancement": "tnc:mage_path/study_5",
+          "criterion": "",
+          "id": "0D75000000001402",
+          "type": "advancement"
+        }
+      ],
+      "title": "四阶研习",
+      "x": 0.0,
+      "y": 0.0
+    },
+    {
+      "dependencies": [
+        "0D75000000001401"
+      ],
+      "description": [
+        "在安全区预留足够魔力，装配新术。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:energy_saving_crystal",
+      "id": "0D75000000001501",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D75000000001502",
+          "type": "checkmark"
+        }
+      ],
+      "title": "法力准备",
+      "x": 8.294,
+      "y": 0.0
+    },
+    {
+      "dependencies": [
+        "0D75000000001501"
+      ],
+      "description": [
+        "成功释放已学的主修四阶术。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:storm_crystal",
+      "id": "0D75000000001601",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D75000000001602",
+          "type": "checkmark"
+        }
+      ],
+      "title": "四阶实战",
+      "x": 12.87,
+      "y": 0.0
+    }
+  ],
+  "title": "&d&l圣级 · 海火同炉"
 }

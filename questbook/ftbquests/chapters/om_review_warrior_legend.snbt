@@ -1,135 +1,161 @@
 {
-	default_hide_dependency_lines: false
-	default_quest_shape: ""
-	filename: "om_review_warrior_legend"
-	group: "0CD9C219B610574C"
-	icon: "tnc:rune_crossbow"
-	id: "002A8FD36B3DE298"
-	order_index: 6
-	quest_links: [ ]
-	quests: [
-		{
-			dependencies: ["0BC8A7553CAE45AA"]
-			description: ["将精制锻锤和远征兵器整备齐全。"]
-			entity_vis_size: 1.0f
-			icon: "tnc:fine_forge_hammer"
-			id: "0697B4DD2FD7AA23"
-			shape: "hexagon"
-			size: 2.2d
-			tasks: [{
-				consume_items: false
-				id: "02454AFA42D26CDC"
-				item: "tnc:fine_forge_hammer"
-				type: "item"
-			}]
-			title: "名匠随行"
-			x: -3.8d
-			y: 0.0d
-		}
-		{
-			dependencies: ["0697B4DD2FD7AA23"]
-			description: [
-				"备足结实的长柄和修复材料，制作一柄盘龙枪。"
-				""
-				"&7可选支线"
-			]
-			entity_vis_size: 1.0f
-			icon: {
-				Count: 1
-				id: "tnc:coiled_dragon_spear"
-				tag: {
-					Damage: 0
-				}
-			}
-			id: "0AB6139261FBF615"
-			shape: "circle"
-			size: 1.07d
-			tasks: [{
-				consume_items: false
-				id: "0FAC9770E352700F"
-				item: {
-					Count: 1
-					id: "tnc:coiled_dragon_spear"
-					tag: {
-						Damage: 0
-					}
-				}
-				type: "item"
-			}]
-			title: "长兵应对开阔战场"
-			x: -0.3d
-			y: -2.0d
-		}
-		{
-			dependencies: ["0697B4DD2FD7AA23"]
-			description: [
-				"出发前补好远程，核对原有的符文弩配方和使用要求。"
-				""
-				"&7可选支线"
-			]
-			entity_vis_size: 1.0f
-			icon: "tnc:rune_crossbow"
-			id: "080CCAF11CB8E56C"
-			shape: "circle"
-			size: 1.07d
-			tasks: [{
-				consume_items: false
-				id: "0A371FF31B93EF1B"
-				item: "tnc:rune_crossbow"
-				type: "item"
-			}]
-			title: "备一把符文弩"
-			x: -0.4d
-			y: 2.4d
-		}
-		{
-			dependencies: ["0697B4DD2FD7AA23"]
-			description: ["将成品带回，协会按冒险等级和声望处理传奇职称。"]
-			entity_vis_size: 1.0f
-			icon: {
-				Count: 1
-				id: "tnc:dragon_sword"
-				tag: {
-					Damage: 0
-				}
-			}
-			id: "0C968DDB6FBE3E1F"
-			shape: "diamond"
-			size: 1.83d
-			tasks: [{
-				consume_items: false
-				id: "0B58380578254F8B"
-				item: {
-					Count: 1
-					id: "tnc:dragon_sword"
-					tag: {
-						Damage: 0
-					}
-				}
-				type: "item"
-			}]
-			title: "把龙剑带回协会"
-			x: 3.4d
-			y: -0.3d
-		}
-		{
-			dependencies: ["0C968DDB6FBE3E1F"]
-			description: ["达到冒险 Lv.41 和 900 声望后，到酒馆找艾琳审核晋升。此处读取协会登记。"]
-			entity_vis_size: 1.0f
-			icon: "tnc:rune_crossbow"
-			id: "08F0EFB06224BC11"
-			shape: "hexagon"
-			size: 1.44d
-			tasks: [{
-				advancement: "tnc:ftb_origin/guild_rank_6"
-				criterion: ""
-				id: "0B8C8E925F58DF84"
-				type: "advancement"
-			}]
-			title: "传奇 · 协会记载"
-			x: 6.2d
-			y: -0.3d
-		}
-	]
-	title: "&c&l传奇 · 兵器与誓约"
+  "default_hide_dependency_lines": 0,
+  "default_quest_shape": "",
+  "filename": "om_review_warrior_legend",
+  "group": "0CD9C219B610574C",
+  "icon": "tnc:rune_crossbow",
+  "id": "002A8FD36B3DE298",
+  "order_index": 6,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "0BC8A7553CAE45AA"
+      ],
+      "description": [
+        "将精制锻锤和远征兵器整备齐全。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:fine_forge_hammer",
+      "id": "0697B4DD2FD7AA23",
+      "shape": "hexagon",
+      "size": 2.2,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "02454AFA42D26CDC",
+          "item": "tnc:fine_forge_hammer",
+          "type": "item"
+        }
+      ],
+      "title": "名匠随行",
+      "x": -3.8,
+      "y": 0.0
+    },
+    {
+      "dependencies": [
+        "0697B4DD2FD7AA23"
+      ],
+      "description": [
+        "备足结实的长柄和修复材料，制作一柄盘龙枪。",
+        "",
+        "&7可选支线"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": {
+        "Count": 1,
+        "id": "tnc:coiled_dragon_spear",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "id": "0AB6139261FBF615",
+      "shape": "circle",
+      "size": 1.07,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0FAC9770E352700F",
+          "item": {
+            "Count": 1,
+            "id": "tnc:coiled_dragon_spear",
+            "tag": {
+              "Damage": 0
+            }
+          },
+          "type": "item"
+        }
+      ],
+      "title": "长兵应对开阔战场",
+      "x": -0.3,
+      "y": -2.0
+    },
+    {
+      "dependencies": [
+        "0697B4DD2FD7AA23"
+      ],
+      "description": [
+        "出发前补好远程，核对原有的符文弩配方和使用要求。",
+        "",
+        "&7可选支线"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:rune_crossbow",
+      "id": "080CCAF11CB8E56C",
+      "shape": "circle",
+      "size": 1.07,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0A371FF31B93EF1B",
+          "item": "tnc:rune_crossbow",
+          "type": "item"
+        }
+      ],
+      "title": "备一把符文弩",
+      "x": -0.4,
+      "y": 2.4
+    },
+    {
+      "dependencies": [
+        "0697B4DD2FD7AA23"
+      ],
+      "description": [
+        "将成品带回，协会按冒险等级和声望处理传奇职称。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": {
+        "Count": 1,
+        "id": "tnc:dragon_sword",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "id": "0C968DDB6FBE3E1F",
+      "shape": "diamond",
+      "size": 1.83,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0B58380578254F8B",
+          "item": {
+            "Count": 1,
+            "id": "tnc:dragon_sword",
+            "tag": {
+              "Damage": 0
+            }
+          },
+          "type": "item"
+        }
+      ],
+      "title": "把龙剑带回协会",
+      "x": 3.4,
+      "y": -0.3
+    },
+    {
+      "dependencies": [
+        "0C968DDB6FBE3E1F"
+      ],
+      "description": [
+        "达到冒险 Lv.41 和 900 声望后，到酒馆找艾琳审核晋升。此处读取协会登记。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:rune_crossbow",
+      "id": "08F0EFB06224BC11",
+      "shape": "hexagon",
+      "size": 1.44,
+      "tasks": [
+        {
+          "advancement": "tnc:ftb_origin/guild_rank_6",
+          "criterion": "",
+          "id": "0B8C8E925F58DF84",
+          "type": "advancement"
+        }
+      ],
+      "title": "传奇 · 协会记载",
+      "x": 6.2,
+      "y": -0.3
+    }
+  ],
+  "title": "&c&l传奇 · 兵器与誓约"
 }

@@ -1,97 +1,121 @@
 {
-	default_hide_dependency_lines: false
-	default_quest_shape: ""
-	filename: "om_review_food_feast"
-	group: "0A97CA9967E9F77C"
-	icon: "tnc:carved_mana_platter"
-	id: "083B130B91DC342B"
-	images: [{
-		height: 2.19d
-		image: "tnc:textures/guide/seasons-banner.png"
-		rotation: 0.0d
-		width: 6.2d
-		x: 0.0d
-		y: -3.65d
-	}]
-	order_index: 1
-	quest_links: [ ]
-	quests: [
-		{
-			dependencies: ["0E717B3E092B9F70"]
-			description: ["用本包的旅行补给做法打包一份远行餐。可在生活手记查询来源。"]
-			entity_vis_size: 1.0f
-			icon: "tnc:packed_meal"
-			id: "0ADFC803587E0645"
-			shape: "hexagon"
-			size: 2.2d
-			tasks: [{
-				consume_items: false
-				id: "05FF5C097B490E57"
-				item: "tnc:packed_meal"
-				type: "item"
-			}]
-			title: "远征便当"
-			x: 0.0d
-			y: -1.25d
-		}
-		{
-			dependencies: ["0ADFC803587E0645"]
-			description: ["按 JEI 的本包烹饪配方准备霜暖肉串，食材可从对应牧场动物取得。"]
-			entity_vis_size: 1.0f
-			icon: "tnc:frostwarm_skewer"
-			id: "0F80EAA8CD218DC6"
-			shape: "circle"
-			size: 1.07d
-			tasks: [{
-				consume_items: false
-				id: "0106CD74485F4023"
-				item: "tnc:frostwarm_skewer"
-				type: "item"
-			}]
-			title: "从牧场到火炉"
-			x: -3.4d
-			y: 1.5d
-		}
-		{
-			dependencies: ["0ADFC803587E0645"]
-			description: [
-				"在养殖旁路准备魔力饲喂器，配合牧场图鉴看动物需求。"
-				""
-				"&7可选支线"
-			]
-			entity_vis_size: 1.0f
-			icon: "tnc:mana_feed_plate"
-			id: "040BA56EA1E22DC3"
-			shape: "circle"
-			size: 1.07d
-			tasks: [{
-				consume_items: false
-				id: "0205C39BC404C24C"
-				item: "tnc:mana_feed_plate"
-				type: "item"
-			}]
-			title: "给牧场准备储粮"
-			x: 3.4d
-			y: 1.5d
-		}
-		{
-			dependencies: ["0F80EAA8CD218DC6"]
-			description: ["制作能进魔导生活网的魔力餐盘，从手记查看它需要的魔力供给。"]
-			entity_vis_size: 1.0f
-			icon: "tnc:carved_mana_platter"
-			id: "042B31765ADA3ECF"
-			shape: "diamond"
-			size: 1.83d
-			tasks: [{
-				consume_items: false
-				id: "0FCBB0C78446A22E"
-				item: "tnc:carved_mana_platter"
-				type: "item"
-			}]
-			title: "雕花魔力餐盘"
-			x: 0.0d
-			y: 4.0d
-		}
-	]
-	title: "&e&l进阶 · 从远行餐到魔力餐盘"
+  "default_hide_dependency_lines": 0,
+  "default_quest_shape": "",
+  "filename": "om_review_food_feast",
+  "group": "0A97CA9967E9F77C",
+  "icon": "tnc:carved_mana_platter",
+  "id": "083B130B91DC342B",
+  "images": [
+    {
+      "height": 2.19,
+      "image": "tnc:textures/guide/seasons-banner.png",
+      "rotation": 0.0,
+      "width": 6.2,
+      "x": 0.0,
+      "y": -3.65
+    }
+  ],
+  "order_index": 1,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "0E717B3E092B9F70"
+      ],
+      "description": [
+        "用本包的旅行补给做法打包一份远行餐。可在生活手记查询来源。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:packed_meal",
+      "id": "0ADFC803587E0645",
+      "shape": "hexagon",
+      "size": 2.2,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "05FF5C097B490E57",
+          "item": "tnc:packed_meal",
+          "type": "item"
+        }
+      ],
+      "title": "远征便当",
+      "x": 0.0,
+      "y": -1.25
+    },
+    {
+      "dependencies": [
+        "0ADFC803587E0645"
+      ],
+      "description": [
+        "按 JEI 的本包烹饪配方准备霜暖肉串，食材可从对应牧场动物取得。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:frostwarm_skewer",
+      "id": "0F80EAA8CD218DC6",
+      "shape": "circle",
+      "size": 1.07,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0106CD74485F4023",
+          "item": "tnc:frostwarm_skewer",
+          "type": "item"
+        }
+      ],
+      "title": "从牧场到火炉",
+      "x": -3.4,
+      "y": 1.5
+    },
+    {
+      "dependencies": [
+        "0ADFC803587E0645"
+      ],
+      "description": [
+        "在养殖旁路准备魔力饲喂器，配合牧场图鉴看动物需求。",
+        "",
+        "&7可选支线"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:mana_feed_plate",
+      "id": "040BA56EA1E22DC3",
+      "shape": "circle",
+      "size": 1.07,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0205C39BC404C24C",
+          "item": "tnc:mana_feed_plate",
+          "type": "item"
+        }
+      ],
+      "title": "给牧场准备储粮",
+      "x": 3.4,
+      "y": 1.5
+    },
+    {
+      "dependencies": [
+        "0F80EAA8CD218DC6"
+      ],
+      "description": [
+        "制作能进魔导生活网的魔力餐盘，从手记查看它需要的魔力供给。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:carved_mana_platter",
+      "id": "042B31765ADA3ECF",
+      "shape": "diamond",
+      "size": 1.83,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0FCBB0C78446A22E",
+          "item": "tnc:carved_mana_platter",
+          "type": "item"
+        }
+      ],
+      "title": "雕花魔力餐盘",
+      "x": 0.0,
+      "y": 4.0
+    }
+  ],
+  "title": "&e&l进阶 · 从远行餐到魔力餐盘"
 }

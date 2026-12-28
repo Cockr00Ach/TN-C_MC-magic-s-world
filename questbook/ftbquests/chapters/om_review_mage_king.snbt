@@ -1,516 +1,642 @@
 {
-	default_hide_dependency_lines: false
-	default_quest_shape: ""
-	filename: "om_review_mage_king"
-	group: "0C9AEE79324D0698"
-	icon: "tnc:mana_crystal_4"
-	id: "02D278739B4C7014"
-	images: [
-		{
-			height: 22.522499999999997d
-			image: "tnc:textures/quest/dawn/forge.png"
-			rotation: 0.0d
-			width: 40.04d
-			x: 0.0d
-			y: 0.0d
-		}
-		{
-			height: 22.522499999999997d
-			image: "tnc:textures/quest/paths/om_review_mage_king.png"
-			rotation: 0.0d
-			width: 40.04d
-			x: 0.0d
-			y: 0.0d
-		}
-	]
-	order_index: 4
-	quest_links: [ ]
-	quests: [
-		{
-			dependencies: ["0D74000000000201"]
-			description: ["暮色巫妖 · Lv.21《庭院之后的塔》。先清暮色森林的纳迦路线，再到巫妖塔。爬楼前留出有掩体的退路。护盾在时看准可反弹的弹体，挡住或躲开其余攻击；盾碎之后再追打真正的巫妖。 击杀记录与掉落分开检查。 生存模式亲自取得击杀归属，开启生物战利品。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "kubejs:war_drop_twilightforest_lich"
-			id: "0D74000000000001"
-			shape: "circle"
-			size: 1.13d
-			tasks: [
-				{
-					advancement: "tnc:mage_path/lich"
-					criterion: ""
-					id: "0D74000000000002"
-					type: "advancement"
-				}
-				{
-					consume_items: false
-					id: "0D74000000000003"
-					item: "kubejs:war_drop_twilightforest_lich"
-					type: "item"
-				}
-			]
-			title: "暮光王冠 ×1"
-			x: -2.69657d
-			y: -3.5035d
-		}
-		{
-			description: ["沿用勇者的纳迦战绩，不再击杀。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "minecraft:map"
-			id: "0D74000000000101"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D74000000000102"
-				type: "checkmark"
-			}]
-			title: "纳迦战果"
-			x: -13.99358d
-			y: -6.69036d
-		}
-		{
-			dependencies: ["0D74000000000101"]
-			description: ["反弹可反弹的弹体，逐层破盾。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:dungeon_handbook"
-			id: "0D74000000000201"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D74000000000202"
-				type: "checkmark"
-			}]
-			title: "巫妖塔"
-			x: -9.74443d
-			y: -6.69036d
-		}
-		{
-			dependencies: ["0D74000000000501"]
-			description: ["紫水晶巨蟹 · Lv.24《紫晶守窟》。到主世界的紫水晶巢穴，洞内先留一条能避开钳击的侧路。守巢巨蟹挥完钳时接近，见它重新转向就拉开。战果只核紫水晶巨蟹，大卫城的巨钳守卫属于另一单。 击杀记录与掉落分开检查。 生存模式亲自取得击杀归属，开启生物战利品。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "kubejs:war_drop_cataclysm_amethyst_crab"
-			id: "0D74000000000301"
-			shape: "circle"
-			size: 1.13d
-			tasks: [
-				{
-					advancement: "tnc:mage_path/amethyst_crab"
-					criterion: ""
-					id: "0D74000000000302"
-					type: "advancement"
-				}
-				{
-					consume_items: false
-					id: "0D74000000000303"
-					item: "kubejs:war_drop_cataclysm_amethyst_crab"
-					type: "item"
-				}
-			]
-			title: "紫晶螯尖 ×1"
-			x: -4.29d
-			y: -1.29721d
-		}
-		{
-			description: ["找主世界的紫水晶巨蟹巢穴。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "minecraft:amethyst_shard"
-			id: "0D74000000000401"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D74000000000402"
-				type: "checkmark"
-			}]
-			title: "紫水晶巢穴"
-			x: -13.99358d
-			y: -2.82936d
-		}
-		{
-			dependencies: ["0D74000000000401"]
-			description: ["横移避开巨钳，收招时再攻击。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: {
-				Count: 1
-				id: "minecraft:iron_sword"
-				tag: {
-					Damage: 0
-				}
-			}
-			id: "0D74000000000501"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D74000000000502"
-				type: "checkmark"
-			}]
-			title: "钳击破绽"
-			x: -9.74443d
-			y: -2.82936d
-		}
-		{
-			dependencies: ["0D74000000000901"]
-			description: ["九枚信仰碎片填满工作台。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "netherman:faith_essence"
-			id: "0D74000000000601"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D74000000000602"
-				item: "netherman:faith_essence"
-				type: "item"
-			}]
-			title: "信仰精华 ×1"
-			x: -4.31043d
-			y: 1.25636d
-		}
-		{
-			description: ["进入迷宫寻找教团物资。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "minecraft:compass"
-			id: "0D74000000000701"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D74000000000702"
-				type: "checkmark"
-			}]
-			title: "教团迷宫"
-			x: -14.872d
-			y: 1.2155d
-		}
-		{
-			dependencies: ["0D74000000000701"]
-			description: ["探索支路，留意补给箱。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:forbidden_scroll"
-			id: "0D74000000000801"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D74000000000802"
-				type: "checkmark"
-			}]
-			title: "搜寻补给"
-			x: -11.27657d
-			y: 1.2155d
-		}
-		{
-			dependencies: ["0D74000000000801"]
-			description: ["保留九枚，合成精华。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "netherman:faith_part"
-			id: "0D74000000000901"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				count: 9L
-				id: "0D74000000000902"
-				item: "netherman:faith_part"
-				type: "item"
-			}]
-			title: "信仰碎片 ×9"
-			x: -7.68114d
-			y: 1.2155d
-		}
-		{
-			dependencies: ["0D74000000000F01"]
-			description: ["地热猪笼草下垫岩浆块，侧边清水。湿铁砂三份配蜜露一份，常规 48 M。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:pure_iron_crystal"
-			id: "0D74000000000A01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				count: 3L
-				id: "0D74000000000A02"
-				item: "tnc:pure_iron_crystal"
-				type: "item"
-			}]
-			title: "纯铁晶 ×3"
-			x: -1.10314d
-			y: 4.25936d
-		}
-		{
-			description: ["保留粗矿，不熔炼。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "minecraft:raw_iron"
-			id: "0D74000000000B01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				count: 2L
-				id: "0D74000000000B02"
-				item: "minecraft:raw_iron"
-				type: "item"
-			}]
-			title: "粗铁 ×2"
-			x: -14.872d
-			y: 4.7905d
-		}
-		{
-			dependencies: ["0D74000000000B01"]
-			description: ["原颚消耗 24 M，得三份湿铁砂。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:jaw_crusher"
-			id: "0D74000000000C01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D74000000000C02"
-				item: "tnc:wet_iron_grit"
-				type: "item"
-			}]
-			title: "裂颚粉碎机"
-			x: -11.11314d
-			y: 4.7905d
-		}
-		{
-			description: ["调和釜加一瓶水。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:hearth_pepper_fruit"
-			id: "0D74000000000D01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D74000000000D02"
-				type: "checkmark"
-			}]
-			title: "暖椒果与蜜粉"
-			x: -14.872d
-			y: 7.75264d
-		}
-		{
-			dependencies: ["0D74000000000D01"]
-			description: ["20 M 调出四份，纯化只用一份。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:ore_dew"
-			id: "0D74000000000E01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D74000000000E02"
-				item: "tnc:ore_dew"
-				type: "item"
-			}]
-			title: "蚀矿蜜露"
-			x: -11.11314d
-			y: 7.75264d
-		}
-		{
-			dependencies: [
-				"0D74000000000C01"
-				"0D74000000000E01"
-			]
-			description: ["检查地热和水源，放入两路原料。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:thermal_pitcher"
-			id: "0D74000000000F01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D74000000000F02"
-				item: "tnc:thermal_pitcher"
-				type: "item"
-			}]
-			title: "地热猪笼草"
-			x: -6.76186d
-			y: 6.20007d
-		}
-		{
-			dependencies: [
-				"0D74000000000001"
-				"0D74000000000301"
-				"0D74000000000601"
-				"0D74000000000A01"
-			]
-			description: ["工作台无序合成。暮光王冠 ×1 ＋ 紫晶螯尖 ×1 ＋ 信仰精华 ×1 ＋ 纯铁晶 ×3。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:mana_crystal_4"
-			id: "0D74000000001001"
-			shape: "hexagon"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D74000000001002"
-				item: "tnc:mana_crystal_4"
-				type: "item"
-			}]
-			title: "王级魔力水晶"
-			x: -2.2451d
-			y: 0.0d
-		}
-		{
-			description: ["优先接本页标出的委托。若未轮换到，先做同级委托积累资历。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:season_handbook"
-			id: "0D74000000001101"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D74000000001102"
-				type: "checkmark"
-			}]
-			title: "酒馆委托"
-			x: 13.299d
-			y: -6.721d
-		}
-		{
-			dependencies: ["0D74000000001101"]
-			description: ["等级与声望都达标后再申请。金币图标仅作委托标志，不需要缴费。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:gold_coin"
-			id: "0D74000000001201"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D74000000001202"
-				type: "checkmark"
-			}]
-			title: "冒险 Lv.23 · 声望 300"
-			x: 8.58d
-			y: -6.721d
-		}
-		{
-			dependencies: ["0D74000000001201"]
-			description: ["向艾琳申请。允许提前准备水晶，持杖不会自动晋升。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:adventure_handbook"
-			id: "03E55A349574DD63"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				advancement: "tnc:ftb_origin/guild_rank_3"
-				criterion: ""
-				id: "0BAB6D3BAE5F0860"
-				type: "advancement"
-			}]
-			title: "王级 · 协会授衔"
-			x: 4.147d
-			y: -4.576d
-		}
-		{
-			dependencies: [
-				"03E55A349574DD63"
-				"0D74000000001001"
-				"0D74000000001801"
-				"0D73000000001401"
-			]
-			description: ["向莉娅交本阶水晶一枚、魔法木棍两根。法强 25 → 45。沿用现有工费与等待时间，不重复扣晶体内材料。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:fire_wand_3"
-			id: "0AF04493140C160E"
-			shape: "hexagon"
-			size: 1.91d
-			tasks: [{
-				advancement: "tnc:ftb_origin/wand_3"
-				criterion: ""
-				id: "01F83E45F6EB7A11"
-				type: "advancement"
-			}]
-			title: "王级法杖"
-			x: 0.0d
-			y: 0.0d
-		}
-		{
-			dependencies: ["0AF04493140C160E"]
-			description: ["主修开放三阶，旁系最多二阶，继续受亲和力限制。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:magic_garden_book"
-			id: "0D74000000001501"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D74000000001502"
-				type: "checkmark"
-			}]
-			title: "主修三阶"
-			x: 8.294d
-			y: 0.0d
-		}
-		{
-			dependencies: ["0D74000000001501"]
-			description: ["使用一项三阶术命中敌人，验证伤害和魔力储备。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:storm_crystal"
-			id: "0D74000000001601"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D74000000001602"
-				type: "checkmark"
-			}]
-			title: "破盾练习"
-			x: 12.87d
-			y: 0.0d
-		}
-		{
-			description: ["原木与魔法丝线各一，载魔炉 20 M 得两坯。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:arcwood_blank"
-			id: "0D74000000001701"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D74000000001702"
-				item: "tnc:arcwood_blank"
-				type: "item"
-			}]
-			title: "复用浸魔木坯"
-			x: 14.09571d
-			y: 5.66893d
-		}
-		{
-			dependencies: ["0D74000000001701"]
-			description: ["魔导锯台锯一坯得四根。一次只用两根，余下的可留给下一把杖。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:arcwood_rod"
-			id: "0D74000000001801"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				count: 2L
-				id: "0D74000000001802"
-				item: "tnc:arcwood_rod"
-				type: "item"
-			}]
-			title: "魔法木棍 ×2"
-			x: 10.92929d
-			y: 5.66893d
-		}
-	]
-	title: "&d&l王级 · 三重晶格"
+  "default_hide_dependency_lines": 0,
+  "default_quest_shape": "",
+  "filename": "om_review_mage_king",
+  "group": "0C9AEE79324D0698",
+  "icon": "tnc:mana_crystal_4",
+  "id": "02D278739B4C7014",
+  "images": [
+    {
+      "height": 22.522499999999997,
+      "image": "tnc:textures/quest/dawn/forge.png",
+      "rotation": 0.0,
+      "width": 40.04,
+      "x": 0.0,
+      "y": 0.0
+    },
+    {
+      "height": 22.522499999999997,
+      "image": "tnc:textures/quest/paths/om_review_mage_king.png",
+      "rotation": 0.0,
+      "width": 40.04,
+      "x": 0.0,
+      "y": 0.0
+    }
+  ],
+  "order_index": 4,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "0D74000000000201"
+      ],
+      "description": [
+        "暮色巫妖 · Lv.21《庭院之后的塔》。先清暮色森林的纳迦路线，再到巫妖塔。爬楼前留出有掩体的退路。护盾在时看准可反弹的弹体，挡住或躲开其余攻击；盾碎之后再追打真正的巫妖。 击杀记录与掉落分开检查。 生存模式亲自取得击杀归属，开启生物战利品。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "kubejs:war_drop_twilightforest_lich",
+      "id": "0D74000000000001",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "advancement": "tnc:mage_path/lich",
+          "criterion": "",
+          "id": "0D74000000000002",
+          "type": "advancement"
+        },
+        {
+          "consume_items": 0,
+          "id": "0D74000000000003",
+          "item": "kubejs:war_drop_twilightforest_lich",
+          "type": "item"
+        }
+      ],
+      "title": "暮光王冠 ×1",
+      "x": -2.69657,
+      "y": -3.5035
+    },
+    {
+      "description": [
+        "沿用勇者的纳迦战绩，不再击杀。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "minecraft:map",
+      "id": "0D74000000000101",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D74000000000102",
+          "type": "checkmark"
+        }
+      ],
+      "title": "纳迦战果",
+      "x": -13.99358,
+      "y": -6.69036
+    },
+    {
+      "dependencies": [
+        "0D74000000000101"
+      ],
+      "description": [
+        "反弹可反弹的弹体，逐层破盾。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:dungeon_handbook",
+      "id": "0D74000000000201",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D74000000000202",
+          "type": "checkmark"
+        }
+      ],
+      "title": "巫妖塔",
+      "x": -9.74443,
+      "y": -6.69036
+    },
+    {
+      "dependencies": [
+        "0D74000000000501"
+      ],
+      "description": [
+        "紫水晶巨蟹 · Lv.24《紫晶守窟》。到主世界的紫水晶巢穴，洞内先留一条能避开钳击的侧路。守巢巨蟹挥完钳时接近，见它重新转向就拉开。战果只核紫水晶巨蟹，大卫城的巨钳守卫属于另一单。 击杀记录与掉落分开检查。 生存模式亲自取得击杀归属，开启生物战利品。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "kubejs:war_drop_cataclysm_amethyst_crab",
+      "id": "0D74000000000301",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "advancement": "tnc:mage_path/amethyst_crab",
+          "criterion": "",
+          "id": "0D74000000000302",
+          "type": "advancement"
+        },
+        {
+          "consume_items": 0,
+          "id": "0D74000000000303",
+          "item": "kubejs:war_drop_cataclysm_amethyst_crab",
+          "type": "item"
+        }
+      ],
+      "title": "紫晶螯尖 ×1",
+      "x": -4.29,
+      "y": -1.29721
+    },
+    {
+      "description": [
+        "找主世界的紫水晶巨蟹巢穴。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "minecraft:amethyst_shard",
+      "id": "0D74000000000401",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D74000000000402",
+          "type": "checkmark"
+        }
+      ],
+      "title": "紫水晶巢穴",
+      "x": -13.99358,
+      "y": -2.82936
+    },
+    {
+      "dependencies": [
+        "0D74000000000401"
+      ],
+      "description": [
+        "横移避开巨钳，收招时再攻击。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": {
+        "Count": 1,
+        "id": "minecraft:iron_sword",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "id": "0D74000000000501",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D74000000000502",
+          "type": "checkmark"
+        }
+      ],
+      "title": "钳击破绽",
+      "x": -9.74443,
+      "y": -2.82936
+    },
+    {
+      "dependencies": [
+        "0D74000000000901"
+      ],
+      "description": [
+        "九枚信仰碎片填满工作台。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "netherman:faith_essence",
+      "id": "0D74000000000601",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D74000000000602",
+          "item": "netherman:faith_essence",
+          "type": "item"
+        }
+      ],
+      "title": "信仰精华 ×1",
+      "x": -4.31043,
+      "y": 1.25636
+    },
+    {
+      "description": [
+        "进入迷宫寻找教团物资。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "minecraft:compass",
+      "id": "0D74000000000701",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D74000000000702",
+          "type": "checkmark"
+        }
+      ],
+      "title": "教团迷宫",
+      "x": -14.872,
+      "y": 1.2155
+    },
+    {
+      "dependencies": [
+        "0D74000000000701"
+      ],
+      "description": [
+        "探索支路，留意补给箱。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:forbidden_scroll",
+      "id": "0D74000000000801",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D74000000000802",
+          "type": "checkmark"
+        }
+      ],
+      "title": "搜寻补给",
+      "x": -11.27657,
+      "y": 1.2155
+    },
+    {
+      "dependencies": [
+        "0D74000000000801"
+      ],
+      "description": [
+        "保留九枚，合成精华。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "netherman:faith_part",
+      "id": "0D74000000000901",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "count": 9,
+          "id": "0D74000000000902",
+          "item": "netherman:faith_part",
+          "type": "item"
+        }
+      ],
+      "title": "信仰碎片 ×9",
+      "x": -7.68114,
+      "y": 1.2155
+    },
+    {
+      "dependencies": [
+        "0D74000000000F01"
+      ],
+      "description": [
+        "地热猪笼草下垫岩浆块，侧边清水。湿铁砂三份配蜜露一份，常规 48 M。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:pure_iron_crystal",
+      "id": "0D74000000000A01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "count": 3,
+          "id": "0D74000000000A02",
+          "item": "tnc:pure_iron_crystal",
+          "type": "item"
+        }
+      ],
+      "title": "纯铁晶 ×3",
+      "x": -1.10314,
+      "y": 4.25936
+    },
+    {
+      "description": [
+        "保留粗矿，不熔炼。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "minecraft:raw_iron",
+      "id": "0D74000000000B01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "count": 2,
+          "id": "0D74000000000B02",
+          "item": "minecraft:raw_iron",
+          "type": "item"
+        }
+      ],
+      "title": "粗铁 ×2",
+      "x": -14.872,
+      "y": 4.7905
+    },
+    {
+      "dependencies": [
+        "0D74000000000B01"
+      ],
+      "description": [
+        "原颚消耗 24 M，得三份湿铁砂。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:jaw_crusher",
+      "id": "0D74000000000C01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D74000000000C02",
+          "item": "tnc:wet_iron_grit",
+          "type": "item"
+        }
+      ],
+      "title": "裂颚粉碎机",
+      "x": -11.11314,
+      "y": 4.7905
+    },
+    {
+      "description": [
+        "调和釜加一瓶水。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:hearth_pepper_fruit",
+      "id": "0D74000000000D01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D74000000000D02",
+          "type": "checkmark"
+        }
+      ],
+      "title": "暖椒果与蜜粉",
+      "x": -14.872,
+      "y": 7.75264
+    },
+    {
+      "dependencies": [
+        "0D74000000000D01"
+      ],
+      "description": [
+        "20 M 调出四份，纯化只用一份。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:ore_dew",
+      "id": "0D74000000000E01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D74000000000E02",
+          "item": "tnc:ore_dew",
+          "type": "item"
+        }
+      ],
+      "title": "蚀矿蜜露",
+      "x": -11.11314,
+      "y": 7.75264
+    },
+    {
+      "dependencies": [
+        "0D74000000000C01",
+        "0D74000000000E01"
+      ],
+      "description": [
+        "检查地热和水源，放入两路原料。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:thermal_pitcher",
+      "id": "0D74000000000F01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D74000000000F02",
+          "item": "tnc:thermal_pitcher",
+          "type": "item"
+        }
+      ],
+      "title": "地热猪笼草",
+      "x": -6.76186,
+      "y": 6.20007
+    },
+    {
+      "dependencies": [
+        "0D74000000000001",
+        "0D74000000000301",
+        "0D74000000000601",
+        "0D74000000000A01"
+      ],
+      "description": [
+        "工作台无序合成。暮光王冠 ×1 ＋ 紫晶螯尖 ×1 ＋ 信仰精华 ×1 ＋ 纯铁晶 ×3。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:mana_crystal_4",
+      "id": "0D74000000001001",
+      "shape": "hexagon",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D74000000001002",
+          "item": "tnc:mana_crystal_4",
+          "type": "item"
+        }
+      ],
+      "title": "王级魔力水晶",
+      "x": -2.2451,
+      "y": 0.0
+    },
+    {
+      "description": [
+        "优先接本页标出的委托。若未轮换到，先做同级委托积累资历。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:season_handbook",
+      "id": "0D74000000001101",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D74000000001102",
+          "type": "checkmark"
+        }
+      ],
+      "title": "酒馆委托",
+      "x": 13.299,
+      "y": -6.721
+    },
+    {
+      "dependencies": [
+        "0D74000000001101"
+      ],
+      "description": [
+        "等级与声望都达标后再申请。金币图标仅作委托标志，不需要缴费。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:gold_coin",
+      "id": "0D74000000001201",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D74000000001202",
+          "type": "checkmark"
+        }
+      ],
+      "title": "冒险 Lv.23 · 声望 300",
+      "x": 8.58,
+      "y": -6.721
+    },
+    {
+      "dependencies": [
+        "0D74000000001201"
+      ],
+      "description": [
+        "向艾琳申请。允许提前准备水晶，持杖不会自动晋升。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:adventure_handbook",
+      "id": "03E55A349574DD63",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "advancement": "tnc:ftb_origin/guild_rank_3",
+          "criterion": "",
+          "id": "0BAB6D3BAE5F0860",
+          "type": "advancement"
+        }
+      ],
+      "title": "王级 · 协会授衔",
+      "x": 4.147,
+      "y": -4.576
+    },
+    {
+      "dependencies": [
+        "03E55A349574DD63",
+        "0D74000000001001",
+        "0D74000000001801",
+        "0D73000000001401"
+      ],
+      "description": [
+        "向莉娅交本阶水晶一枚、魔法木棍两根。法强 25 → 45。沿用现有工费与等待时间，不重复扣晶体内材料。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:fire_wand_3",
+      "id": "0AF04493140C160E",
+      "shape": "hexagon",
+      "size": 1.91,
+      "tasks": [
+        {
+          "advancement": "tnc:ftb_origin/wand_3",
+          "criterion": "",
+          "id": "01F83E45F6EB7A11",
+          "type": "advancement"
+        }
+      ],
+      "title": "王级法杖",
+      "x": 0.0,
+      "y": 0.0
+    },
+    {
+      "dependencies": [
+        "0AF04493140C160E"
+      ],
+      "description": [
+        "主修开放三阶，旁系最多二阶，继续受亲和力限制。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:magic_garden_book",
+      "id": "0D74000000001501",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D74000000001502",
+          "type": "checkmark"
+        }
+      ],
+      "title": "主修三阶",
+      "x": 8.294,
+      "y": 0.0
+    },
+    {
+      "dependencies": [
+        "0D74000000001501"
+      ],
+      "description": [
+        "使用一项三阶术命中敌人，验证伤害和魔力储备。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:storm_crystal",
+      "id": "0D74000000001601",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D74000000001602",
+          "type": "checkmark"
+        }
+      ],
+      "title": "破盾练习",
+      "x": 12.87,
+      "y": 0.0
+    },
+    {
+      "description": [
+        "原木与魔法丝线各一，载魔炉 20 M 得两坯。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:arcwood_blank",
+      "id": "0D74000000001701",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D74000000001702",
+          "item": "tnc:arcwood_blank",
+          "type": "item"
+        }
+      ],
+      "title": "复用浸魔木坯",
+      "x": 14.09571,
+      "y": 5.66893
+    },
+    {
+      "dependencies": [
+        "0D74000000001701"
+      ],
+      "description": [
+        "魔导锯台锯一坯得四根。一次只用两根，余下的可留给下一把杖。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:arcwood_rod",
+      "id": "0D74000000001801",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "count": 2,
+          "id": "0D74000000001802",
+          "item": "tnc:arcwood_rod",
+          "type": "item"
+        }
+      ],
+      "title": "魔法木棍 ×2",
+      "x": 10.92929,
+      "y": 5.66893
+    }
+  ],
+  "title": "&d&l王级 · 三重晶格"
 }

@@ -1,147 +1,173 @@
 {
-	default_hide_dependency_lines: false
-	default_quest_shape: ""
-	filename: "om_review_warrior_hero"
-	group: "0CD9C219B610574C"
-	icon: {
-		Count: 1
-		id: "tnc:frost_katana"
-		tag: {
-			Damage: 0
-		}
-	}
-	id: "0AF9A2B98D843E27"
-	order_index: 2
-	quest_links: [ ]
-	quests: [
-		{
-			dependencies: ["0A7FCD1369E3FA13"]
-			description: ["用已打好的兵器接远征类委托。"]
-			entity_vis_size: 1.0f
-			icon: {
-				Count: 1
-				id: "tnc:bronze_greatsword"
-				tag: {
-					Damage: 0
-				}
-			}
-			id: "0AA548E15214D991"
-			shape: "hexagon"
-			size: 2.2d
-			tasks: [{
-				consume_items: false
-				id: "0573DE5334B54236"
-				item: {
-					Count: 1
-					id: "tnc:bronze_greatsword"
-					tag: {
-						Damage: 0
-					}
-				}
-				type: "item"
-			}]
-			title: "为远征带上短兵"
-			x: -3.8d
-			y: 0.0d
-		}
-		{
-			dependencies: ["0AA548E15214D991"]
-			description: [
-				"用协会委托找到王堡，按贡品和交涉条件解封，再去采矿炼铁。"
-				""
-				"&7可选支线"
-			]
-			entity_vis_size: 1.0f
-			icon: "kingsandmonsters:bog_iron"
-			id: "0C22BE5708F40EEF"
-			shape: "circle"
-			size: 1.07d
-			tasks: [{
-				consume_items: false
-				id: "048CB284F2DDF7F1"
-				item: "kingsandmonsters:bog_iron"
-				type: "item"
-			}]
-			title: "王堡准许的沼铁"
-			x: -0.3d
-			y: -2.0d
-		}
-		{
-			dependencies: ["0AA548E15214D991"]
-			description: [
-				"在 JEI 查深层合金的原生配方。协会可交样品，也可以先留下试锻。"
-				""
-				"&7可选支线"
-			]
-			entity_vis_size: 1.0f
-			icon: "skarrier_mobs:deep_alloy_ingot"
-			id: "093A75D62147A8E7"
-			shape: "circle"
-			size: 1.07d
-			tasks: [{
-				consume_items: false
-				id: "01D189E78EB64F1A"
-				item: "skarrier_mobs:deep_alloy_ingot"
-				type: "item"
-			}]
-			title: "洞里炼出的深层合金"
-			x: -0.4d
-			y: 2.4d
-		}
-		{
-			dependencies: ["0AA548E15214D991"]
-			description: ["选寒霜类刀具，按铁匠铺界面备料并打造。"]
-			entity_vis_size: 1.0f
-			icon: {
-				Count: 1
-				id: "tnc:frost_katana"
-				tag: {
-					Damage: 0
-				}
-			}
-			id: "0AA061A1368E3DDC"
-			shape: "diamond"
-			size: 1.83d
-			tasks: [{
-				consume_items: false
-				id: "063A48037352141D"
-				item: {
-					Count: 1
-					id: "tnc:frost_katana"
-					tag: {
-						Damage: 0
-					}
-				}
-				type: "item"
-			}]
-			title: "寒锋出鞘"
-			x: 3.4d
-			y: -0.3d
-		}
-		{
-			dependencies: ["0AA061A1368E3DDC"]
-			description: ["达到冒险 Lv.16 和 180 声望后，到酒馆找艾琳审核晋升。此处读取协会登记。"]
-			entity_vis_size: 1.0f
-			icon: {
-				Count: 1
-				id: "tnc:frost_katana"
-				tag: {
-					Damage: 0
-				}
-			}
-			id: "012AF46E1759DA95"
-			shape: "hexagon"
-			size: 1.44d
-			tasks: [{
-				advancement: "tnc:ftb_origin/guild_rank_2"
-				criterion: ""
-				id: "0335F143E067ED11"
-				type: "advancement"
-			}]
-			title: "勇者 · 协会记载"
-			x: 6.2d
-			y: -0.3d
-		}
-	]
-	title: "&c&l勇者 · 出门寻找新矿"
+  "default_hide_dependency_lines": 0,
+  "default_quest_shape": "",
+  "filename": "om_review_warrior_hero",
+  "group": "0CD9C219B610574C",
+  "icon": {
+    "Count": 1,
+    "id": "tnc:frost_katana",
+    "tag": {
+      "Damage": 0
+    }
+  },
+  "id": "0AF9A2B98D843E27",
+  "order_index": 2,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "0A7FCD1369E3FA13"
+      ],
+      "description": [
+        "用已打好的兵器接远征类委托。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": {
+        "Count": 1,
+        "id": "tnc:bronze_greatsword",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "id": "0AA548E15214D991",
+      "shape": "hexagon",
+      "size": 2.2,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0573DE5334B54236",
+          "item": {
+            "Count": 1,
+            "id": "tnc:bronze_greatsword",
+            "tag": {
+              "Damage": 0
+            }
+          },
+          "type": "item"
+        }
+      ],
+      "title": "为远征带上短兵",
+      "x": -3.8,
+      "y": 0.0
+    },
+    {
+      "dependencies": [
+        "0AA548E15214D991"
+      ],
+      "description": [
+        "用协会委托找到王堡，按贡品和交涉条件解封，再去采矿炼铁。",
+        "",
+        "&7可选支线"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "kingsandmonsters:bog_iron",
+      "id": "0C22BE5708F40EEF",
+      "shape": "circle",
+      "size": 1.07,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "048CB284F2DDF7F1",
+          "item": "kingsandmonsters:bog_iron",
+          "type": "item"
+        }
+      ],
+      "title": "王堡准许的沼铁",
+      "x": -0.3,
+      "y": -2.0
+    },
+    {
+      "dependencies": [
+        "0AA548E15214D991"
+      ],
+      "description": [
+        "在 JEI 查深层合金的原生配方。协会可交样品，也可以先留下试锻。",
+        "",
+        "&7可选支线"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "skarrier_mobs:deep_alloy_ingot",
+      "id": "093A75D62147A8E7",
+      "shape": "circle",
+      "size": 1.07,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "01D189E78EB64F1A",
+          "item": "skarrier_mobs:deep_alloy_ingot",
+          "type": "item"
+        }
+      ],
+      "title": "洞里炼出的深层合金",
+      "x": -0.4,
+      "y": 2.4
+    },
+    {
+      "dependencies": [
+        "0AA548E15214D991"
+      ],
+      "description": [
+        "选寒霜类刀具，按铁匠铺界面备料并打造。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": {
+        "Count": 1,
+        "id": "tnc:frost_katana",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "id": "0AA061A1368E3DDC",
+      "shape": "diamond",
+      "size": 1.83,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "063A48037352141D",
+          "item": {
+            "Count": 1,
+            "id": "tnc:frost_katana",
+            "tag": {
+              "Damage": 0
+            }
+          },
+          "type": "item"
+        }
+      ],
+      "title": "寒锋出鞘",
+      "x": 3.4,
+      "y": -0.3
+    },
+    {
+      "dependencies": [
+        "0AA061A1368E3DDC"
+      ],
+      "description": [
+        "达到冒险 Lv.16 和 180 声望后，到酒馆找艾琳审核晋升。此处读取协会登记。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": {
+        "Count": 1,
+        "id": "tnc:frost_katana",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "id": "012AF46E1759DA95",
+      "shape": "hexagon",
+      "size": 1.44,
+      "tasks": [
+        {
+          "advancement": "tnc:ftb_origin/guild_rank_2",
+          "criterion": "",
+          "id": "0335F143E067ED11",
+          "type": "advancement"
+        }
+      ],
+      "title": "勇者 · 协会记载",
+      "x": 6.2,
+      "y": -0.3
+    }
+  ],
+  "title": "&c&l勇者 · 出门寻找新矿"
 }

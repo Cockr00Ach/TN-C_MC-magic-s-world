@@ -1,493 +1,605 @@
 {
-	default_hide_dependency_lines: false
-	default_quest_shape: ""
-	filename: "om_review_mage_hero"
-	group: "0C9AEE79324D0698"
-	icon: "tnc:mana_crystal_3"
-	id: "097D8A25D3A072F9"
-	images: [
-		{
-			height: 22.522499999999997d
-			image: "tnc:textures/quest/dawn/forge.png"
-			rotation: 0.0d
-			width: 40.04d
-			x: 0.0d
-			y: 0.0d
-		}
-		{
-			height: 22.522499999999997d
-			image: "tnc:textures/quest/paths/om_review_mage_hero.png"
-			rotation: 0.0d
-			width: 40.04d
-			x: 0.0d
-			y: 0.0d
-		}
-	]
-	order_index: 3
-	quest_links: [ ]
-	quests: [
-		{
-			dependencies: ["0D73000000000201"]
-			description: ["钢铁守护者 · Lv.15《炉门里的人》。特别委托 · 锻铁密室。先确认铁甲巨人的攻击间隙，绕到背面。 击杀记录与掉落分开检查。 生存模式亲自取得击杀归属，开启生物战利品。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "kubejs:war_drop_mowziesmobs_ferrous_wroughtnaut"
-			id: "0D73000000000001"
-			shape: "circle"
-			size: 1.13d
-			tasks: [
-				{
-					advancement: "tnc:mage_path/ferrous_wroughtnaut"
-					criterion: ""
-					id: "0D73000000000002"
-					type: "advancement"
-				}
-				{
-					consume_items: false
-					id: "0D73000000000003"
-					item: "kubejs:war_drop_mowziesmobs_ferrous_wroughtnaut"
-					type: "item"
-				}
-			]
-			title: "不朽铆心 ×1"
-			x: -2.79871d
-			y: -3.3605d
-		}
-		{
-			description: ["主世界寻找锻铁密室。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "minecraft:compass"
-			id: "0D73000000000101"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D73000000000102"
-				type: "checkmark"
-			}]
-			title: "锻铁密室"
-			x: -14.40214d
-			y: -7.0785d
-		}
-		{
-			dependencies: ["0D73000000000101"]
-			description: ["等重击落空，从背后攻击。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: {
-				Count: 1
-				id: "minecraft:iron_sword"
-				tag: {
-					Damage: 0
-				}
-			}
-			id: "0D73000000000201"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D73000000000202"
-				type: "checkmark"
-			}]
-			title: "绕背"
-			x: -10.153d
-			y: -7.0785d
-		}
-		{
-			dependencies: ["0D73000000000501"]
-			description: ["霜冻巨兽 · Lv.18《被雪埋住的呼吸》。在雪地找沉睡的霜喉，认清它抬臂和吸气再近身。 击杀记录与掉落分开检查。 生存模式亲自取得击杀归属，开启生物战利品。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "kubejs:war_drop_mowziesmobs_frostmaw"
-			id: "0D73000000000301"
-			shape: "circle"
-			size: 1.13d
-			tasks: [
-				{
-					advancement: "tnc:mage_path/frostmaw"
-					criterion: ""
-					id: "0D73000000000302"
-					type: "advancement"
-				}
-				{
-					consume_items: false
-					id: "0D73000000000303"
-					item: "kubejs:war_drop_mowziesmobs_frostmaw"
-					type: "item"
-				}
-			]
-			title: "极寒臼齿 ×1"
-			x: -4.33086d
-			y: -0.60264d
-		}
-		{
-			description: ["找沉睡的霜喉。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "minecraft:snowball"
-			id: "0D73000000000401"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D73000000000402"
-				type: "checkmark"
-			}]
-			title: "雪原"
-			x: -14.40214d
-			y: -3.09493d
-		}
-		{
-			dependencies: ["0D73000000000401"]
-			description: ["吸气前向侧面移动，留出撤退空间。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: {
-				Count: 1
-				id: "minecraft:bow"
-				tag: {
-					Damage: 0
-				}
-			}
-			id: "0D73000000000501"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D73000000000502"
-				type: "checkmark"
-			}]
-			title: "霜喉"
-			x: -10.153d
-			y: -3.09493d
-		}
-		{
-			dependencies: ["0D73000000000801"]
-			description: ["暮色娜迦 · Lv.20《庭院里的蜕皮》。特别委托 · 暮色森林纳迦庭院，击败纳迦后继续巫妖塔。 击杀记录与掉落分开检查。 生存模式亲自取得击杀归属，开启生物战利品。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "kubejs:war_drop_twilightforest_naga"
-			id: "0D73000000000601"
-			shape: "circle"
-			size: 1.13d
-			tasks: [
-				{
-					advancement: "tnc:mage_path/naga"
-					criterion: ""
-					id: "0D73000000000602"
-					type: "advancement"
-				}
-				{
-					consume_items: false
-					id: "0D73000000000603"
-					item: "kubejs:war_drop_twilightforest_naga"
-					type: "item"
-				}
-			]
-			title: "翠庭鳞甲 ×1"
-			x: -4.004d
-			y: 1.88964d
-		}
-		{
-			description: ["先开通暮色森林的入口。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "minecraft:diamond"
-			id: "0D73000000000701"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D73000000000702"
-				type: "checkmark"
-			}]
-			title: "进入暮色森林"
-			x: -14.40214d
-			y: 0.84779d
-		}
-		{
-			dependencies: ["0D73000000000701"]
-			description: ["击败纳迦，留下通往巫妖塔的进度。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "minecraft:map"
-			id: "0D73000000000801"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D73000000000802"
-				type: "checkmark"
-			}]
-			title: "纳迦庭院"
-			x: -10.153d
-			y: 0.84779d
-		}
-		{
-			dependencies: ["0D73000000000E01"]
-			description: ["琥珀灵漆、草木魔力丝各二。集露盏直送 240 M，得四份。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:resonance_gel"
-			id: "0D73000000000901"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D73000000000902"
-				item: "tnc:resonance_gel"
-				type: "item"
-			}]
-			title: "共鸣凝胶 ×1"
-			x: -2.04286d
-			y: 3.60564d
-		}
-		{
-			description: ["剥离一枝出三份琥珀灵漆。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:verdant_branch"
-			id: "0D73000000000A01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D73000000000A02"
-				item: "tnc:verdant_branch"
-				type: "item"
-			}]
-			title: "导魔枝"
-			x: -14.93328d
-			y: 4.5045d
-		}
-		{
-			dependencies: ["0D73000000000A01"]
-			description: ["留下两份供调和。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:amber_varnish"
-			id: "0D73000000000B01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				count: 2L
-				id: "0D73000000000B02"
-				item: "tnc:amber_varnish"
-				type: "item"
-			}]
-			title: "琥珀灵漆 ×2"
-			x: -11.583d
-			y: 4.5045d
-		}
-		{
-			description: ["进入魔力剥离台。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:mist_cotton_fiber"
-			id: "0D73000000000C01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				count: 2L
-				id: "0D73000000000C02"
-				item: "tnc:mist_cotton_fiber"
-				type: "item"
-			}]
-			title: "雾棉纤维 ×2"
-			x: -14.93328d
-			y: 7.58922d
-		}
-		{
-			dependencies: ["0D73000000000C01"]
-			description: ["消耗 30 M，不能用首杖丝线代替。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:botanical_mana_filament"
-			id: "0D73000000000D01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				count: 2L
-				id: "0D73000000000D02"
-				item: "tnc:botanical_mana_filament"
-				type: "item"
-			}]
-			title: "草木魔力丝 ×2"
-			x: -11.583d
-			y: 7.58922d
-		}
-		{
-			dependencies: [
-				"0D73000000000B01"
-				"0D73000000000D01"
-			]
-			description: ["接集露盏直供，调成共鸣凝胶。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:root_vat"
-			id: "0D73000000000E01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D73000000000E02"
-				item: "tnc:root_vat"
-				type: "item"
-			}]
-			title: "灵质调和釜"
-			x: -7.17043d
-			y: 5.87322d
-		}
-		{
-			description: ["取精锐阶段留存的铭纹纸，负责承载三项试炼。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:rune_vellum"
-			id: "0D73000000000F01"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D73000000000F02"
-				item: "tnc:rune_vellum"
-				type: "item"
-			}]
-			title: "铭纹纸 ×1"
-			x: 2.34929d
-			y: 3.60564d
-		}
-		{
-			dependencies: [
-				"0D73000000000001"
-				"0D73000000000301"
-				"0D73000000000601"
-				"0D73000000000901"
-				"0D73000000000F01"
-			]
-			description: ["工作台无序合成。不朽铆心 ×1 ＋ 极寒臼齿 ×1 ＋ 翠庭鳞甲 ×1 ＋ 铭纹纸 ×1 ＋ 共鸣凝胶 ×1。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:mana_crystal_3"
-			id: "0D73000000001001"
-			shape: "hexagon"
-			size: 1.13d
-			tasks: [{
-				consume_items: false
-				id: "0D73000000001002"
-				item: "tnc:mana_crystal_3"
-				type: "item"
-			}]
-			title: "勇者魔力水晶"
-			x: -2.2451d
-			y: 0.0d
-		}
-		{
-			description: ["优先接本页标出的委托。若未轮换到，先做同级委托积累资历。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:season_handbook"
-			id: "0D73000000001101"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D73000000001102"
-				type: "checkmark"
-			}]
-			title: "酒馆委托"
-			x: 13.299d
-			y: -6.721d
-		}
-		{
-			dependencies: ["0D73000000001101"]
-			description: ["等级与声望都达标后再申请。金币图标仅作委托标志，不需要缴费。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:gold_coin"
-			id: "0D73000000001201"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D73000000001202"
-				type: "checkmark"
-			}]
-			title: "冒险 Lv.16 · 声望 180"
-			x: 8.58d
-			y: -6.721d
-		}
-		{
-			dependencies: ["0D73000000001201"]
-			description: ["向艾琳申请。允许提前准备水晶，持杖不会自动晋升。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:adventure_handbook"
-			id: "0B3620E547701743"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				advancement: "tnc:ftb_origin/guild_rank_2"
-				criterion: ""
-				id: "0EC37E6A2A988E10"
-				type: "advancement"
-			}]
-			title: "勇者 · 协会授衔"
-			x: 4.147d
-			y: -4.576d
-		}
-		{
-			dependencies: [
-				"0B3620E547701743"
-				"0D73000000001001"
-				"03065EE23563B9F1"
-			]
-			description: ["晋升并取得本章全部战绩后，手持本阶水晶对空潜行右击，消耗一枚。保留精良杖。用勇者晶体开启主修二阶研习，仍检查亲和力与已学前置。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:water_wand_2"
-			id: "0D73000000001401"
-			shape: "hexagon"
-			size: 1.91d
-			tasks: [{
-				advancement: "tnc:mage_path/study_3"
-				criterion: ""
-				id: "0D73000000001402"
-				type: "advancement"
-			}]
-			title: "二阶研习"
-			x: 0.0d
-			y: 0.0d
-		}
-		{
-			dependencies: ["0D73000000001401"]
-			description: ["在魔法石中配入一个已学二阶术。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:water_wand_2"
-			id: "0D73000000001501"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D73000000001502"
-				type: "checkmark"
-			}]
-			title: "装配二阶术"
-			x: 8.294d
-			y: 0.0d
-		}
-		{
-			dependencies: ["0D73000000001501"]
-			description: ["以一次服务器确认的成功施法收尾，不要求语音。  &7阅毕或练习后手动勾选。"]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:storm_crystal"
-			id: "0D73000000001601"
-			shape: "circle"
-			size: 1.13d
-			tasks: [{
-				id: "0D73000000001602"
-				type: "checkmark"
-			}]
-			title: "施放二阶术"
-			x: 12.87d
-			y: 0.0d
-		}
-	]
-	title: "&d&l勇者 · 三道试炼"
+  "default_hide_dependency_lines": 0,
+  "default_quest_shape": "",
+  "filename": "om_review_mage_hero",
+  "group": "0C9AEE79324D0698",
+  "icon": "tnc:mana_crystal_3",
+  "id": "097D8A25D3A072F9",
+  "images": [
+    {
+      "height": 22.522499999999997,
+      "image": "tnc:textures/quest/dawn/forge.png",
+      "rotation": 0.0,
+      "width": 40.04,
+      "x": 0.0,
+      "y": 0.0
+    },
+    {
+      "height": 22.522499999999997,
+      "image": "tnc:textures/quest/paths/om_review_mage_hero.png",
+      "rotation": 0.0,
+      "width": 40.04,
+      "x": 0.0,
+      "y": 0.0
+    }
+  ],
+  "order_index": 3,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "0D73000000000201"
+      ],
+      "description": [
+        "钢铁守护者 · Lv.15《炉门里的人》。特别委托 · 锻铁密室。先确认铁甲巨人的攻击间隙，绕到背面。 击杀记录与掉落分开检查。 生存模式亲自取得击杀归属，开启生物战利品。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "kubejs:war_drop_mowziesmobs_ferrous_wroughtnaut",
+      "id": "0D73000000000001",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "advancement": "tnc:mage_path/ferrous_wroughtnaut",
+          "criterion": "",
+          "id": "0D73000000000002",
+          "type": "advancement"
+        },
+        {
+          "consume_items": 0,
+          "id": "0D73000000000003",
+          "item": "kubejs:war_drop_mowziesmobs_ferrous_wroughtnaut",
+          "type": "item"
+        }
+      ],
+      "title": "不朽铆心 ×1",
+      "x": -2.79871,
+      "y": -3.3605
+    },
+    {
+      "description": [
+        "主世界寻找锻铁密室。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "minecraft:compass",
+      "id": "0D73000000000101",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D73000000000102",
+          "type": "checkmark"
+        }
+      ],
+      "title": "锻铁密室",
+      "x": -14.40214,
+      "y": -7.0785
+    },
+    {
+      "dependencies": [
+        "0D73000000000101"
+      ],
+      "description": [
+        "等重击落空，从背后攻击。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": {
+        "Count": 1,
+        "id": "minecraft:iron_sword",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "id": "0D73000000000201",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D73000000000202",
+          "type": "checkmark"
+        }
+      ],
+      "title": "绕背",
+      "x": -10.153,
+      "y": -7.0785
+    },
+    {
+      "dependencies": [
+        "0D73000000000501"
+      ],
+      "description": [
+        "霜冻巨兽 · Lv.18《被雪埋住的呼吸》。在雪地找沉睡的霜喉，认清它抬臂和吸气再近身。 击杀记录与掉落分开检查。 生存模式亲自取得击杀归属，开启生物战利品。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "kubejs:war_drop_mowziesmobs_frostmaw",
+      "id": "0D73000000000301",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "advancement": "tnc:mage_path/frostmaw",
+          "criterion": "",
+          "id": "0D73000000000302",
+          "type": "advancement"
+        },
+        {
+          "consume_items": 0,
+          "id": "0D73000000000303",
+          "item": "kubejs:war_drop_mowziesmobs_frostmaw",
+          "type": "item"
+        }
+      ],
+      "title": "极寒臼齿 ×1",
+      "x": -4.33086,
+      "y": -0.60264
+    },
+    {
+      "description": [
+        "找沉睡的霜喉。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "minecraft:snowball",
+      "id": "0D73000000000401",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D73000000000402",
+          "type": "checkmark"
+        }
+      ],
+      "title": "雪原",
+      "x": -14.40214,
+      "y": -3.09493
+    },
+    {
+      "dependencies": [
+        "0D73000000000401"
+      ],
+      "description": [
+        "吸气前向侧面移动，留出撤退空间。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": {
+        "Count": 1,
+        "id": "minecraft:bow",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "id": "0D73000000000501",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D73000000000502",
+          "type": "checkmark"
+        }
+      ],
+      "title": "霜喉",
+      "x": -10.153,
+      "y": -3.09493
+    },
+    {
+      "dependencies": [
+        "0D73000000000801"
+      ],
+      "description": [
+        "暮色娜迦 · Lv.20《庭院里的蜕皮》。特别委托 · 暮色森林纳迦庭院，击败纳迦后继续巫妖塔。 击杀记录与掉落分开检查。 生存模式亲自取得击杀归属，开启生物战利品。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "kubejs:war_drop_twilightforest_naga",
+      "id": "0D73000000000601",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "advancement": "tnc:mage_path/naga",
+          "criterion": "",
+          "id": "0D73000000000602",
+          "type": "advancement"
+        },
+        {
+          "consume_items": 0,
+          "id": "0D73000000000603",
+          "item": "kubejs:war_drop_twilightforest_naga",
+          "type": "item"
+        }
+      ],
+      "title": "翠庭鳞甲 ×1",
+      "x": -4.004,
+      "y": 1.88964
+    },
+    {
+      "description": [
+        "先开通暮色森林的入口。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "minecraft:diamond",
+      "id": "0D73000000000701",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D73000000000702",
+          "type": "checkmark"
+        }
+      ],
+      "title": "进入暮色森林",
+      "x": -14.40214,
+      "y": 0.84779
+    },
+    {
+      "dependencies": [
+        "0D73000000000701"
+      ],
+      "description": [
+        "击败纳迦，留下通往巫妖塔的进度。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "minecraft:map",
+      "id": "0D73000000000801",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D73000000000802",
+          "type": "checkmark"
+        }
+      ],
+      "title": "纳迦庭院",
+      "x": -10.153,
+      "y": 0.84779
+    },
+    {
+      "dependencies": [
+        "0D73000000000E01"
+      ],
+      "description": [
+        "琥珀灵漆、草木魔力丝各二。集露盏直送 240 M，得四份。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:resonance_gel",
+      "id": "0D73000000000901",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D73000000000902",
+          "item": "tnc:resonance_gel",
+          "type": "item"
+        }
+      ],
+      "title": "共鸣凝胶 ×1",
+      "x": -2.04286,
+      "y": 3.60564
+    },
+    {
+      "description": [
+        "剥离一枝出三份琥珀灵漆。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:verdant_branch",
+      "id": "0D73000000000A01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D73000000000A02",
+          "item": "tnc:verdant_branch",
+          "type": "item"
+        }
+      ],
+      "title": "导魔枝",
+      "x": -14.93328,
+      "y": 4.5045
+    },
+    {
+      "dependencies": [
+        "0D73000000000A01"
+      ],
+      "description": [
+        "留下两份供调和。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:amber_varnish",
+      "id": "0D73000000000B01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "count": 2,
+          "id": "0D73000000000B02",
+          "item": "tnc:amber_varnish",
+          "type": "item"
+        }
+      ],
+      "title": "琥珀灵漆 ×2",
+      "x": -11.583,
+      "y": 4.5045
+    },
+    {
+      "description": [
+        "进入魔力剥离台。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:mist_cotton_fiber",
+      "id": "0D73000000000C01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "count": 2,
+          "id": "0D73000000000C02",
+          "item": "tnc:mist_cotton_fiber",
+          "type": "item"
+        }
+      ],
+      "title": "雾棉纤维 ×2",
+      "x": -14.93328,
+      "y": 7.58922
+    },
+    {
+      "dependencies": [
+        "0D73000000000C01"
+      ],
+      "description": [
+        "消耗 30 M，不能用首杖丝线代替。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:botanical_mana_filament",
+      "id": "0D73000000000D01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "count": 2,
+          "id": "0D73000000000D02",
+          "item": "tnc:botanical_mana_filament",
+          "type": "item"
+        }
+      ],
+      "title": "草木魔力丝 ×2",
+      "x": -11.583,
+      "y": 7.58922
+    },
+    {
+      "dependencies": [
+        "0D73000000000B01",
+        "0D73000000000D01"
+      ],
+      "description": [
+        "接集露盏直供，调成共鸣凝胶。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:root_vat",
+      "id": "0D73000000000E01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D73000000000E02",
+          "item": "tnc:root_vat",
+          "type": "item"
+        }
+      ],
+      "title": "灵质调和釜",
+      "x": -7.17043,
+      "y": 5.87322
+    },
+    {
+      "description": [
+        "取精锐阶段留存的铭纹纸，负责承载三项试炼。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:rune_vellum",
+      "id": "0D73000000000F01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D73000000000F02",
+          "item": "tnc:rune_vellum",
+          "type": "item"
+        }
+      ],
+      "title": "铭纹纸 ×1",
+      "x": 2.34929,
+      "y": 3.60564
+    },
+    {
+      "dependencies": [
+        "0D73000000000001",
+        "0D73000000000301",
+        "0D73000000000601",
+        "0D73000000000901",
+        "0D73000000000F01"
+      ],
+      "description": [
+        "工作台无序合成。不朽铆心 ×1 ＋ 极寒臼齿 ×1 ＋ 翠庭鳞甲 ×1 ＋ 铭纹纸 ×1 ＋ 共鸣凝胶 ×1。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:mana_crystal_3",
+      "id": "0D73000000001001",
+      "shape": "hexagon",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D73000000001002",
+          "item": "tnc:mana_crystal_3",
+          "type": "item"
+        }
+      ],
+      "title": "勇者魔力水晶",
+      "x": -2.2451,
+      "y": 0.0
+    },
+    {
+      "description": [
+        "优先接本页标出的委托。若未轮换到，先做同级委托积累资历。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:season_handbook",
+      "id": "0D73000000001101",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D73000000001102",
+          "type": "checkmark"
+        }
+      ],
+      "title": "酒馆委托",
+      "x": 13.299,
+      "y": -6.721
+    },
+    {
+      "dependencies": [
+        "0D73000000001101"
+      ],
+      "description": [
+        "等级与声望都达标后再申请。金币图标仅作委托标志，不需要缴费。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:gold_coin",
+      "id": "0D73000000001201",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D73000000001202",
+          "type": "checkmark"
+        }
+      ],
+      "title": "冒险 Lv.16 · 声望 180",
+      "x": 8.58,
+      "y": -6.721
+    },
+    {
+      "dependencies": [
+        "0D73000000001201"
+      ],
+      "description": [
+        "向艾琳申请。允许提前准备水晶，持杖不会自动晋升。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:adventure_handbook",
+      "id": "0B3620E547701743",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "advancement": "tnc:ftb_origin/guild_rank_2",
+          "criterion": "",
+          "id": "0EC37E6A2A988E10",
+          "type": "advancement"
+        }
+      ],
+      "title": "勇者 · 协会授衔",
+      "x": 4.147,
+      "y": -4.576
+    },
+    {
+      "dependencies": [
+        "0B3620E547701743",
+        "0D73000000001001",
+        "03065EE23563B9F1"
+      ],
+      "description": [
+        "晋升并取得本章全部战绩后，手持本阶水晶对空潜行右击，消耗一枚。保留精良杖。用勇者晶体开启主修二阶研习，仍检查亲和力与已学前置。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:water_wand_2",
+      "id": "0D73000000001401",
+      "shape": "hexagon",
+      "size": 1.91,
+      "tasks": [
+        {
+          "advancement": "tnc:mage_path/study_3",
+          "criterion": "",
+          "id": "0D73000000001402",
+          "type": "advancement"
+        }
+      ],
+      "title": "二阶研习",
+      "x": 0.0,
+      "y": 0.0
+    },
+    {
+      "dependencies": [
+        "0D73000000001401"
+      ],
+      "description": [
+        "在魔法石中配入一个已学二阶术。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:water_wand_2",
+      "id": "0D73000000001501",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D73000000001502",
+          "type": "checkmark"
+        }
+      ],
+      "title": "装配二阶术",
+      "x": 8.294,
+      "y": 0.0
+    },
+    {
+      "dependencies": [
+        "0D73000000001501"
+      ],
+      "description": [
+        "以一次服务器确认的成功施法收尾，不要求语音。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:storm_crystal",
+      "id": "0D73000000001601",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D73000000001602",
+          "type": "checkmark"
+        }
+      ],
+      "title": "施放二阶术",
+      "x": 12.87,
+      "y": 0.0
+    }
+  ],
+  "title": "&d&l勇者 · 三道试炼"
 }

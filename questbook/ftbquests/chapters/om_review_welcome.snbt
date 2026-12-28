@@ -1,377 +1,439 @@
 {
-	default_hide_dependency_lines: false
-	default_quest_shape: ""
-	filename: "om_review_welcome"
-	group: "074A14FF875CF547"
-	icon: "tnc:dungeon_handbook"
-	id: "0E2865333C8F6DB1"
-	images: [{
-		height: 15.75d
-		image: "tnc:textures/quest/dawn/welcome.png"
-		rotation: 0.0d
-		width: 28.0d
-		x: 0.0d
-		y: 0.0d
-	}]
-	order_index: 0
-	quest_links: [ ]
-	quests: [
-		{
-			description: ["云溪的浮岛上，塔楼藏着七系术卷，炉火旁的师傅正等人试刀。两条路都从酒馆开始。领取初次远行的火把、口粮和镐。按 J 在 Whisper 查看剧情和委托。这里记录每条路线值得做出来、带回来的东西。"]
-			entity_vis_size: 1.0f
-			icon: "tnc:homeward_ribbon"
-			id: "0FAE019C94E59219"
-			rewards: [
-				{
-					count: 12
-					id: "0CC4A33580381822"
-					item: "minecraft:torch"
-					type: "item"
-				}
-				{
-					count: 4
-					id: "011DDF19B41A7901"
-					item: "minecraft:bread"
-					type: "item"
-				}
-				{
-					id: "0852981365D09C41"
-					item: {
-						Count: 1
-						id: "minecraft:stone_pickaxe"
-						tag: {
-							Damage: 0
-						}
-					}
-					type: "item"
-				}
-			]
-			shape: "hexagon"
-			size: 1.9d
-			tasks: [{
-				consume_items: false
-				id: "006E3EFAD6C05C84"
-				item: "tnc:adventure_handbook"
-				type: "item"
-			}]
-			title: "睁开眼，云溪到了"
-			x: 0.0d
-			y: -2.4d
-		}
-		{
-			description: [
-				"按 &6E&r 打开生存物品栏，点上方的「行囊」。钱袋里能存入钱币，也能按铜、银、金取出。"
-				""
-				"出远门前，备一只&6旅途食物袋&r。它有五格，正好把口粮和战利品分开。"
-			]
-			entity_vis_size: 1.0f
-			icon: "sophisticatedbackpacks:gold_backpack"
-			id: "0B98B2BCEAEA0B00"
-			shape: "diamond"
-			size: 1.5d
-			tasks: [{
-				consume_items: false
-				id: "010CED08F47AA349"
-				item: "tnc:food_pouch"
-				type: "item"
-			}]
-			title: "整理行囊"
-			x: -1.4d
-			y: 3.55d
-		}
-		{
-			dependencies: ["0FAE019C94E59219"]
-			description: [
-				"带上魔植花园图鉴，翻开种植章节，在生活和魔导之间选你的第一站。"
-				""
-				"&7可选支线"
-			]
-			entity_vis_size: 1.0f
-			hide_dependency_lines: true
-			icon: "tnc:mana_root_seed"
-			id: "0EBD7FA2676183AD"
-			shape: "circle"
-			size: 1.2d
-			tasks: [{
-				consume_items: false
-				id: "06E81E0A98879A43"
-				item: "tnc:magic_garden_book"
-				type: "item"
-			}]
-			title: "魔法植物 · 曙光花园"
-			x: -4.0d
-			y: 4.2d
-		}
-		{
-			description: [
-				"到云溪酒馆找艾琳登记，柜台旁的木板上钉着今天的委托。"
-				"挑一张看看报酬和骷髅标记。初次出门，先试试 E 级讨伐。"
-				""
-				"&6安家以后&r，用六块深色橡木板夹住一排三张纸，家里也能挂一块委托栏。"
-			]
-			entity_vis_size: 1.0f
-			icon: "tnc:commission_board"
-			id: "098FB1F08CD68175"
-			shape: "diamond"
-			size: 1.5d
-			tasks: [{
-				advancement: "tnc:ftb_origin/guild_rank_0"
-				criterion: ""
-				id: "0FD7CDAA533190E1"
-				type: "advancement"
-			}]
-			title: "酒馆里的委托"
-			x: -1.4d
-			y: 0.65d
-		}
-		{
-			description: ["拿到第一把元素杖后，去天空岛图书馆找庄鹊。书墙后的大书库收藏着七系术卷。先试一个单体法术，再决定主修哪一系。"]
-			entity_vis_size: 1.0f
-			icon: {
-				Count: 1
-				id: "tnc:astral_hat_2"
-				tag: {
-					Damage: 0
-				}
-			}
-			id: "0D0A0000000003F0"
-			shape: "circle"
-			size: 2.0d
-			tasks: [{
-				id: "0D0A0000000003F1"
-				type: "checkmark"
-			}]
-			title: "魔法师"
-			x: -7.0d
-			y: -2.4d
-		}
-		{
-			description: ["按 V 打开魔法石。先看亲和与阶位，再花研习点解锁法术，装入槽位。持杖右键与 2–9 施放，1 翻页。"]
-			entity_vis_size: 1.0f
-			icon: "tnc:water_wand_1"
-			id: "0D0A0000000003F2"
-			shape: "circle"
-			size: 1.35d
-			tasks: [{
-				id: "0D0A0000000003F3"
-				type: "checkmark"
-			}]
-			title: "固有魔法"
-			x: -8.8d
-			y: 1.0d
-		}
-		{
-			description: ["翻阅元素卷，按书中咏唱词施法。记录后可以在魔法笔记选择兼容的附加词，试试巨大与齐发。持杖用 Alt + 1–9 也能施放调配好的咒句。"]
-			entity_vis_size: 1.0f
-			icon: "tnc:lightning_wand_1"
-			id: "0D0A0000000003F4"
-			shape: "circle"
-			size: 1.35d
-			tasks: [{
-				id: "0D0A0000000003F5"
-				type: "checkmark"
-			}]
-			title: "元素塑形"
-			x: -5.2d
-			y: 1.0d
-		}
-		{
-			description: ["初杖提供 10 法强。每点法强为法术引擎伤害增加 1%，同系共鸣另乘 1.25。拿相同的法术换两把杖试试。"]
-			entity_vis_size: 1.0f
-			icon: "tnc:star_marrow"
-			id: "0D0A0000000003F6"
-			shape: "circle"
-			size: 1.35d
-			tasks: [{
-				id: "0D0A0000000003F7"
-				type: "checkmark"
-			}]
-			title: "法强与共鸣"
-			x: -10.0d
-			y: 4.2d
-		}
-		{
-			description: ["先从花圃护符认识饰品。查看物品说明中的佩戴部位，再把它放进对应饰品栏，比较佩戴前后的变化。"]
-			entity_vis_size: 1.0f
-			icon: "tnc:dew_ward_charm"
-			id: "0D0A0000000003F8"
-			shape: "circle"
-			size: 1.35d
-			tasks: [{
-				id: "0D0A0000000003F9"
-				type: "checkmark"
-			}]
-			title: "随身饰品"
-			x: -7.0d
-			y: 4.2d
-		}
-		{
-			description: ["从莉娅的战士入门开始。拿起一把趁手的兵器，翻开战士图鉴，确认武器分支与招式。先学会接下一刀，再追求处决。"]
-			entity_vis_size: 1.0f
-			icon: {
-				Count: 1
-				id: "tnc:crimson_warblade"
-				tag: {
-					Damage: 0
-				}
-			}
-			id: "0D0A0000000003FA"
-			shape: "circle"
-			size: 2.0d
-			tasks: [{
-				id: "0D0A0000000003FB"
-				type: "checkmark"
-			}]
-			title: "战士"
-			x: 7.0d
-			y: -2.4d
-		}
-		{
-			description: ["拥有战士天赋后，查看图鉴中的磨砺值和训练要求。达到条件便会开放招式，解锁不会花掉磨砺。"]
-			entity_vis_size: 1.0f
-			icon: "tnc:fine_forge_hammer"
-			id: "0D0A0000000003FC"
-			shape: "circle"
-			size: 1.35d
-			tasks: [{
-				id: "0D0A0000000003FD"
-				type: "checkmark"
-			}]
-			title: "磨砺"
-			x: 8.8d
-			y: 1.0d
-		}
-		{
-			description: ["敌人的刀锋将至时按右键。起手前 0.3 秒可以完美反击，失手后有 5 秒冷却，先拉开距离。"]
-			entity_vis_size: 1.0f
-			icon: {
-				Count: 1
-				id: "tnc:bronze_dao"
-				tag: {
-					Damage: 0
-				}
-			}
-			id: "0D0A0000000003FE"
-			shape: "circle"
-			size: 1.35d
-			tasks: [{
-				id: "0D0A0000000003FF"
-				type: "checkmark"
-			}]
-			title: "振刀"
-			x: 5.2d
-			y: 1.0d
-		}
-		{
-			description: ["对手摆出架势时，依次按 E、Q、左键。命中能打断架势，给下一段连招留出空隙。"]
-			entity_vis_size: 1.0f
-			icon: {
-				Count: 1
-				id: "tnc:earthshaker_hammer"
-				tag: {
-					Damage: 0
-				}
-			}
-			id: "0D0A000000000400"
-			shape: "circle"
-			size: 1.35d
-			tasks: [{
-				id: "0D0A000000000401"
-				type: "checkmark"
-			}]
-			title: "破振刀"
-			x: 10.0d
-			y: 4.2d
-		}
-		{
-			description: ["持武器打开图鉴，按当前分支列出的次序出招。先练短连段，等敌人残血再尝试连招处决。"]
-			entity_vis_size: 1.0f
-			icon: {
-				Count: 1
-				id: "tnc:coiled_dragon_spear"
-				tag: {
-					Damage: 0
-				}
-			}
-			id: "0D0A000000000402"
-			shape: "circle"
-			size: 1.35d
-			tasks: [{
-				id: "0D0A000000000403"
-				type: "checkmark"
-			}]
-			title: "连招与处决"
-			x: 7.0d
-			y: 4.2d
-		}
-		{
-			description: ["持武器查看图鉴的专属奥义。四级及以上武器可以使用第二奥义，留意最后一键的区别。大招结束后有 7 秒闪避免冷却。"]
-			entity_vis_size: 1.0f
-			icon: {
-				Count: 1
-				id: "tnc:dragon_sword"
-				tag: {
-					Damage: 0
-				}
-			}
-			id: "0D0A000000000404"
-			shape: "circle"
-			size: 1.35d
-			tasks: [{
-				id: "0D0A000000000405"
-				type: "checkmark"
-			}]
-			title: "双奥义"
-			x: 4.0d
-			y: 4.2d
-		}
-		{
-			description: [
-				"按 &6J&r 打开 Whisper，翻到个人资料，看看自己的冒险等级、声望和职称。"
-				""
-				"准备晋升前，先查下一阶还缺什么。已经接下的差事，可以去「委托」页回看。"
-			]
-			entity_vis_size: 1.0f
-			icon: "tnc:dungeon_handbook"
-			id: "0D0B000000000010"
-			shape: "diamond"
-			size: 1.5d
-			tasks: [{
-				id: "0D0B000000000011"
-				type: "checkmark"
-			}]
-			title: "个人资料 · J"
-			x: 1.4d
-			y: 0.65d
-		}
-		{
-			description: [
-				"挑选本地护具时，记住两件就够了。"
-				""
-				"&6帽子&r 戴在头部。"
-				"&6衣服&r 是一整套身甲，穿在胸甲位。"
-				""
-				"制装时选好这两件就能出发，毋须另做配套的护腿和靴子。"
-			]
-			entity_vis_size: 1.0f
-			icon: {
-				Count: 1
-				id: "tnc:divine_outfit_5"
-				tag: {
-					Damage: 0
-				}
-			}
-			id: "0D0B000000000012"
-			shape: "diamond"
-			size: 1.5d
-			tasks: [{
-				id: "0D0B000000000013"
-				type: "checkmark"
-			}]
-			title: "帽子与衣服"
-			x: 1.4d
-			y: 3.55d
-		}
-	]
-	title: "&6&lOrigin Miracle · 启程"
+  "default_hide_dependency_lines": 0,
+  "default_quest_shape": "",
+  "filename": "om_review_welcome",
+  "group": "074A14FF875CF547",
+  "icon": "tnc:dungeon_handbook",
+  "id": "0E2865333C8F6DB1",
+  "images": [
+    {
+      "height": 15.75,
+      "image": "tnc:textures/quest/dawn/welcome.png",
+      "rotation": 0.0,
+      "width": 28.0,
+      "x": 0.0,
+      "y": 0.0
+    }
+  ],
+  "order_index": 0,
+  "quest_links": [],
+  "quests": [
+    {
+      "description": [
+        "云溪的浮岛上，塔楼藏着七系术卷，炉火旁的师傅正等人试刀。两条路都从酒馆开始。领取初次远行的火把、口粮和镐。按 J 在 Whisper 查看剧情和委托。这里记录每条路线值得做出来、带回来的东西。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:homeward_ribbon",
+      "id": "0FAE019C94E59219",
+      "rewards": [
+        {
+          "count": 12,
+          "id": "0CC4A33580381822",
+          "item": "minecraft:torch",
+          "type": "item"
+        },
+        {
+          "count": 4,
+          "id": "011DDF19B41A7901",
+          "item": "minecraft:bread",
+          "type": "item"
+        },
+        {
+          "id": "0852981365D09C41",
+          "item": {
+            "Count": 1,
+            "id": "minecraft:stone_pickaxe",
+            "tag": {
+              "Damage": 0
+            }
+          },
+          "type": "item"
+        }
+      ],
+      "shape": "hexagon",
+      "size": 1.9,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "006E3EFAD6C05C84",
+          "item": "tnc:adventure_handbook",
+          "type": "item"
+        }
+      ],
+      "title": "睁开眼，云溪到了",
+      "x": 0.0,
+      "y": -2.4
+    },
+    {
+      "description": [
+        "按 &6E&r 打开生存物品栏，点上方的「行囊」。钱袋里能存入钱币，也能按铜、银、金取出。",
+        "",
+        "出远门前，备一只&6旅途食物袋&r。它有五格，正好把口粮和战利品分开。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "sophisticatedbackpacks:gold_backpack",
+      "id": "0B98B2BCEAEA0B00",
+      "shape": "diamond",
+      "size": 1.5,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "010CED08F47AA349",
+          "item": "tnc:food_pouch",
+          "type": "item"
+        }
+      ],
+      "title": "整理行囊",
+      "x": -1.4,
+      "y": 3.55
+    },
+    {
+      "dependencies": [
+        "0FAE019C94E59219"
+      ],
+      "description": [
+        "带上魔植花园图鉴，翻开种植章节，在生活和魔导之间选你的第一站。",
+        "",
+        "&7可选支线"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:mana_root_seed",
+      "id": "0EBD7FA2676183AD",
+      "shape": "circle",
+      "size": 1.2,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "06E81E0A98879A43",
+          "item": "tnc:magic_garden_book",
+          "type": "item"
+        }
+      ],
+      "title": "魔法植物 · 曙光花园",
+      "x": -4.0,
+      "y": 4.2
+    },
+    {
+      "description": [
+        "到云溪酒馆找艾琳登记，柜台旁的木板上钉着今天的委托。",
+        "挑一张看看报酬和骷髅标记。初次出门，先试试 E 级讨伐。",
+        "",
+        "&6安家以后&r，用六块深色橡木板夹住一排三张纸，家里也能挂一块委托栏。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:commission_board",
+      "id": "098FB1F08CD68175",
+      "shape": "diamond",
+      "size": 1.5,
+      "tasks": [
+        {
+          "advancement": "tnc:ftb_origin/guild_rank_0",
+          "criterion": "",
+          "id": "0FD7CDAA533190E1",
+          "type": "advancement"
+        }
+      ],
+      "title": "酒馆里的委托",
+      "x": -1.4,
+      "y": 0.65
+    },
+    {
+      "description": [
+        "拿到第一把元素杖后，去天空岛图书馆找庄鹊。书墙后的大书库收藏着七系术卷。先试一个单体法术，再决定主修哪一系。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": {
+        "Count": 1,
+        "id": "tnc:astral_hat_2",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "id": "0D0A0000000003F0",
+      "shape": "circle",
+      "size": 2.0,
+      "tasks": [
+        {
+          "id": "0D0A0000000003F1",
+          "type": "checkmark"
+        }
+      ],
+      "title": "魔法师",
+      "x": -7.0,
+      "y": -2.4
+    },
+    {
+      "description": [
+        "按 V 打开魔法石。先看亲和与阶位，再花研习点解锁法术，装入槽位。持杖右键与 2–9 施放，1 翻页。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:water_wand_1",
+      "id": "0D0A0000000003F2",
+      "shape": "circle",
+      "size": 1.35,
+      "tasks": [
+        {
+          "id": "0D0A0000000003F3",
+          "type": "checkmark"
+        }
+      ],
+      "title": "固有魔法",
+      "x": -8.8,
+      "y": 1.0
+    },
+    {
+      "description": [
+        "翻阅元素卷，按书中咏唱词施法。记录后可以在魔法笔记选择兼容的附加词，试试巨大与齐发。持杖用 Alt + 1–9 也能施放调配好的咒句。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:lightning_wand_1",
+      "id": "0D0A0000000003F4",
+      "shape": "circle",
+      "size": 1.35,
+      "tasks": [
+        {
+          "id": "0D0A0000000003F5",
+          "type": "checkmark"
+        }
+      ],
+      "title": "元素塑形",
+      "x": -5.2,
+      "y": 1.0
+    },
+    {
+      "description": [
+        "初杖提供 10 法强。每点法强为法术引擎伤害增加 1%，同系共鸣另乘 1.25。拿相同的法术换两把杖试试。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:star_marrow",
+      "id": "0D0A0000000003F6",
+      "shape": "circle",
+      "size": 1.35,
+      "tasks": [
+        {
+          "id": "0D0A0000000003F7",
+          "type": "checkmark"
+        }
+      ],
+      "title": "法强与共鸣",
+      "x": -10.0,
+      "y": 4.2
+    },
+    {
+      "description": [
+        "先从花圃护符认识饰品。查看物品说明中的佩戴部位，再把它放进对应饰品栏，比较佩戴前后的变化。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:dew_ward_charm",
+      "id": "0D0A0000000003F8",
+      "shape": "circle",
+      "size": 1.35,
+      "tasks": [
+        {
+          "id": "0D0A0000000003F9",
+          "type": "checkmark"
+        }
+      ],
+      "title": "随身饰品",
+      "x": -7.0,
+      "y": 4.2
+    },
+    {
+      "description": [
+        "从莉娅的战士入门开始。拿起一把趁手的兵器，翻开战士图鉴，确认武器分支与招式。先学会接下一刀，再追求处决。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": {
+        "Count": 1,
+        "id": "tnc:crimson_warblade",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "id": "0D0A0000000003FA",
+      "shape": "circle",
+      "size": 2.0,
+      "tasks": [
+        {
+          "id": "0D0A0000000003FB",
+          "type": "checkmark"
+        }
+      ],
+      "title": "战士",
+      "x": 7.0,
+      "y": -2.4
+    },
+    {
+      "description": [
+        "拥有战士天赋后，查看图鉴中的磨砺值和训练要求。达到条件便会开放招式，解锁不会花掉磨砺。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:fine_forge_hammer",
+      "id": "0D0A0000000003FC",
+      "shape": "circle",
+      "size": 1.35,
+      "tasks": [
+        {
+          "id": "0D0A0000000003FD",
+          "type": "checkmark"
+        }
+      ],
+      "title": "磨砺",
+      "x": 8.8,
+      "y": 1.0
+    },
+    {
+      "description": [
+        "敌人的刀锋将至时按右键。起手前 0.3 秒可以完美反击，失手后有 5 秒冷却，先拉开距离。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": {
+        "Count": 1,
+        "id": "tnc:bronze_dao",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "id": "0D0A0000000003FE",
+      "shape": "circle",
+      "size": 1.35,
+      "tasks": [
+        {
+          "id": "0D0A0000000003FF",
+          "type": "checkmark"
+        }
+      ],
+      "title": "振刀",
+      "x": 5.2,
+      "y": 1.0
+    },
+    {
+      "description": [
+        "对手摆出架势时，依次按 E、Q、左键。命中能打断架势，给下一段连招留出空隙。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": {
+        "Count": 1,
+        "id": "tnc:earthshaker_hammer",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "id": "0D0A000000000400",
+      "shape": "circle",
+      "size": 1.35,
+      "tasks": [
+        {
+          "id": "0D0A000000000401",
+          "type": "checkmark"
+        }
+      ],
+      "title": "破振刀",
+      "x": 10.0,
+      "y": 4.2
+    },
+    {
+      "description": [
+        "持武器打开图鉴，按当前分支列出的次序出招。先练短连段，等敌人残血再尝试连招处决。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": {
+        "Count": 1,
+        "id": "tnc:coiled_dragon_spear",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "id": "0D0A000000000402",
+      "shape": "circle",
+      "size": 1.35,
+      "tasks": [
+        {
+          "id": "0D0A000000000403",
+          "type": "checkmark"
+        }
+      ],
+      "title": "连招与处决",
+      "x": 7.0,
+      "y": 4.2
+    },
+    {
+      "description": [
+        "持武器查看图鉴的专属奥义。四级及以上武器可以使用第二奥义，留意最后一键的区别。大招结束后有 7 秒闪避免冷却。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": {
+        "Count": 1,
+        "id": "tnc:dragon_sword",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "id": "0D0A000000000404",
+      "shape": "circle",
+      "size": 1.35,
+      "tasks": [
+        {
+          "id": "0D0A000000000405",
+          "type": "checkmark"
+        }
+      ],
+      "title": "双奥义",
+      "x": 4.0,
+      "y": 4.2
+    },
+    {
+      "description": [
+        "按 &6J&r 打开 Whisper，翻到个人资料，看看自己的冒险等级、声望和职称。",
+        "",
+        "准备晋升前，先查下一阶还缺什么。已经接下的差事，可以去「委托」页回看。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:dungeon_handbook",
+      "id": "0D0B000000000010",
+      "shape": "diamond",
+      "size": 1.5,
+      "tasks": [
+        {
+          "id": "0D0B000000000011",
+          "type": "checkmark"
+        }
+      ],
+      "title": "个人资料 · J",
+      "x": 1.4,
+      "y": 0.65
+    },
+    {
+      "description": [
+        "挑选本地护具时，记住两件就够了。",
+        "",
+        "&6帽子&r 戴在头部。",
+        "&6衣服&r 是一整套身甲，穿在胸甲位。",
+        "",
+        "制装时选好这两件就能出发，毋须另做配套的护腿和靴子。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": {
+        "Count": 1,
+        "id": "tnc:divine_outfit_5",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "id": "0D0B000000000012",
+      "shape": "diamond",
+      "size": 1.5,
+      "tasks": [
+        {
+          "id": "0D0B000000000013",
+          "type": "checkmark"
+        }
+      ],
+      "title": "帽子与衣服",
+      "x": 1.4,
+      "y": 3.55
+    }
+  ],
+  "title": "&6&lOrigin Miracle · 启程"
 }

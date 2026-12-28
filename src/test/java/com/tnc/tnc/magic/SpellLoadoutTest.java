@@ -234,6 +234,8 @@ class SpellLoadoutTest {
         MagicStoneData data = new MagicStoneData();
         data.assignDefaultAffinities(5);
         data.recomputeMaxMana(0, 10, 10, 0);
+        data.setAffinity(Element.LIGHTNING, 80);
+        data.setStudyRank(5);
         data.addBonusPoints(300);
         return data;
     }

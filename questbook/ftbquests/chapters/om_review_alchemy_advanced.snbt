@@ -1,97 +1,121 @@
 {
-	default_hide_dependency_lines: false
-	default_quest_shape: ""
-	filename: "om_review_alchemy_advanced"
-	group: "06B232A25B627245"
-	icon: "tnc:elixir_revive"
-	id: "042F45D20D55B8A2"
-	images: [{
-		height: 2.25d
-		image: "tnc:textures/guide/alchemy_banner.png"
-		rotation: 0.0d
-		width: 4.0d
-		x: 0.0d
-		y: -3.65d
-	}]
-	order_index: 1
-	quest_links: [ ]
-	quests: [
-		{
-			dependencies: ["08C3CFA713FE1BA7"]
-			description: ["搭起药雾装置，查看支持的药剂与供能方式。"]
-			entity_vis_size: 1.0f
-			icon: "tnc:elixir_fumigator"
-			id: "0DC7C55D32A3ACAD"
-			shape: "hexagon"
-			size: 2.2d
-			tasks: [{
-				consume_items: false
-				id: "0301E6EB111C8183"
-				item: "tnc:elixir_fumigator"
-				type: "item"
-			}]
-			title: "把药雾送入工坊"
-			x: 0.0d
-			y: -0.9d
-		}
-		{
-			dependencies: ["0DC7C55D32A3ACAD"]
-			description: ["用星露果、棱冠花瓣和蜂蜜补魔。查看药锅里的投料与温度。"]
-			entity_vis_size: 1.0f
-			icon: "tnc:elixir_awaken"
-			id: "00EE381A98DAD4F3"
-			shape: "circle"
-			size: 1.07d
-			tasks: [{
-				consume_items: false
-				id: "08D83AB20D14C07F"
-				item: "tnc:elixir_awaken"
-				type: "item"
-			}]
-			title: "醒神星露"
-			x: -4.1d
-			y: 1.9d
-		}
-		{
-			dependencies: ["0DC7C55D32A3ACAD"]
-			description: [
-				"核对药锅中的专注类药剂原料，出发前把药配进快捷栏。"
-				""
-				"&7可选支线"
-			]
-			entity_vis_size: 1.0f
-			icon: "tnc:elixir_focus"
-			id: "0221229F7900DBDD"
-			shape: "circle"
-			size: 1.07d
-			tasks: [{
-				consume_items: false
-				id: "0BF5E0348D3EE9F1"
-				item: "tnc:elixir_focus"
-				type: "item"
-			}]
-			title: "把好药留给下一战"
-			x: 4.1d
-			y: 1.9d
-		}
-		{
-			dependencies: ["00EE381A98DAD4F3"]
-			description: ["用星露果、金苹果和归巢花瓣，配一瓶结合治疗与吸收的远征药。"]
-			entity_vis_size: 1.0f
-			icon: "tnc:elixir_revive"
-			id: "05B87FFFF9D7741F"
-			shape: "diamond"
-			size: 1.83d
-			tasks: [{
-				consume_items: false
-				id: "0D181AD754EE468E"
-				item: "tnc:elixir_revive"
-				type: "item"
-			}]
-			title: "复苏晨曦"
-			x: 0.0d
-			y: 4.2d
-		}
-	]
-	title: "&5&l精炼 · 补魔与复苏"
+  "default_hide_dependency_lines": 0,
+  "default_quest_shape": "",
+  "filename": "om_review_alchemy_advanced",
+  "group": "06B232A25B627245",
+  "icon": "tnc:elixir_revive",
+  "id": "042F45D20D55B8A2",
+  "images": [
+    {
+      "height": 2.25,
+      "image": "tnc:textures/guide/alchemy_banner.png",
+      "rotation": 0.0,
+      "width": 4.0,
+      "x": 0.0,
+      "y": -3.65
+    }
+  ],
+  "order_index": 1,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "08C3CFA713FE1BA7"
+      ],
+      "description": [
+        "搭起药雾装置，查看支持的药剂与供能方式。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:elixir_fumigator",
+      "id": "0DC7C55D32A3ACAD",
+      "shape": "hexagon",
+      "size": 2.2,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0301E6EB111C8183",
+          "item": "tnc:elixir_fumigator",
+          "type": "item"
+        }
+      ],
+      "title": "把药雾送入工坊",
+      "x": 0.0,
+      "y": -0.9
+    },
+    {
+      "dependencies": [
+        "0DC7C55D32A3ACAD"
+      ],
+      "description": [
+        "用星露果、棱冠花瓣和蜂蜜补魔。查看药锅里的投料与温度。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:elixir_awaken",
+      "id": "00EE381A98DAD4F3",
+      "shape": "circle",
+      "size": 1.07,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "08D83AB20D14C07F",
+          "item": "tnc:elixir_awaken",
+          "type": "item"
+        }
+      ],
+      "title": "醒神星露",
+      "x": -4.1,
+      "y": 1.9
+    },
+    {
+      "dependencies": [
+        "0DC7C55D32A3ACAD"
+      ],
+      "description": [
+        "核对药锅中的专注类药剂原料，出发前把药配进快捷栏。",
+        "",
+        "&7可选支线"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:elixir_focus",
+      "id": "0221229F7900DBDD",
+      "shape": "circle",
+      "size": 1.07,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0BF5E0348D3EE9F1",
+          "item": "tnc:elixir_focus",
+          "type": "item"
+        }
+      ],
+      "title": "把好药留给下一战",
+      "x": 4.1,
+      "y": 1.9
+    },
+    {
+      "dependencies": [
+        "00EE381A98DAD4F3"
+      ],
+      "description": [
+        "用星露果、金苹果和归巢花瓣，配一瓶结合治疗与吸收的远征药。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:elixir_revive",
+      "id": "05B87FFFF9D7741F",
+      "shape": "diamond",
+      "size": 1.83,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D181AD754EE468E",
+          "item": "tnc:elixir_revive",
+          "type": "item"
+        }
+      ],
+      "title": "复苏晨曦",
+      "x": 0.0,
+      "y": 4.2
+    }
+  ],
+  "title": "&5&l精炼 · 补魔与复苏"
 }

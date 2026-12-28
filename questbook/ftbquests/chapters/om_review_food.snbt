@@ -1,97 +1,121 @@
 {
-	default_hide_dependency_lines: false
-	default_quest_shape: ""
-	filename: "om_review_food"
-	group: "0A97CA9967E9F77C"
-	icon: "tnc:food_pouch"
-	id: "0ED3F69B8311C60A"
-	images: [{
-		height: 2.19d
-		image: "tnc:textures/guide/seasons-banner.png"
-		rotation: 0.0d
-		width: 6.2d
-		x: 0.0d
-		y: -3.65d
-	}]
-	order_index: 0
-	quest_links: [ ]
-	quests: [
-		{
-			dependencies: ["0FAE019C94E59219"]
-			description: ["摆好锅灶，查询该锅在 JEI 支持的食谱。"]
-			entity_vis_size: 1.0f
-			icon: "farmersdelight:cooking_pot"
-			id: "05A520AB1DE83632"
-			shape: "hexagon"
-			size: 2.2d
-			tasks: [{
-				consume_items: false
-				id: "0923B3066D1395F0"
-				item: "farmersdelight:cooking_pot"
-				type: "item"
-			}]
-			title: "在家开一口锅"
-			x: 0.0d
-			y: -1.25d
-		}
-		{
-			dependencies: ["05A520AB1DE83632"]
-			description: ["在 JEI 对照潮香草汤的实际原料与加工工位。"]
-			entity_vis_size: 1.0f
-			icon: "tnc:tide_herb_soup"
-			id: "01E4F93A9E164035"
-			shape: "circle"
-			size: 1.07d
-			tasks: [{
-				consume_items: false
-				id: "0AE9EC9A4006C6CF"
-				item: "tnc:tide_herb_soup"
-				type: "item"
-			}]
-			title: "用潮香草煮汤"
-			x: -3.4d
-			y: 1.5d
-		}
-		{
-			dependencies: ["05A520AB1DE83632"]
-			description: [
-				"为寒冷旅程备一份暖食，先看食谱的种植来源。"
-				""
-				"&7可选支线"
-			]
-			entity_vis_size: 1.0f
-			icon: "tnc:hearth_pepper_soup"
-			id: "09F4E8A39F892E15"
-			shape: "circle"
-			size: 1.07d
-			tasks: [{
-				consume_items: false
-				id: "0DE9BDF76FF7303F"
-				item: "tnc:hearth_pepper_soup"
-				type: "item"
-			}]
-			title: "去雪地准备暖锅"
-			x: 3.4d
-			y: 1.5d
-		}
-		{
-			dependencies: ["01E4F93A9E164035"]
-			description: ["带一只食物袋，让新路线都有可以带走的补给。"]
-			entity_vis_size: 1.0f
-			icon: "tnc:food_pouch"
-			id: "0E717B3E092B9F70"
-			shape: "diamond"
-			size: 1.83d
-			tasks: [{
-				consume_items: false
-				id: "02A5AA7158CA14A4"
-				item: "tnc:food_pouch"
-				type: "item"
-			}]
-			title: "把饭装进旅行袋"
-			x: 0.0d
-			y: 4.0d
-		}
-	]
-	title: "&e&l开灶 · 酒馆的第一顿热汤"
+  "default_hide_dependency_lines": 0,
+  "default_quest_shape": "",
+  "filename": "om_review_food",
+  "group": "0A97CA9967E9F77C",
+  "icon": "tnc:food_pouch",
+  "id": "0ED3F69B8311C60A",
+  "images": [
+    {
+      "height": 2.19,
+      "image": "tnc:textures/guide/seasons-banner.png",
+      "rotation": 0.0,
+      "width": 6.2,
+      "x": 0.0,
+      "y": -3.65
+    }
+  ],
+  "order_index": 0,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "0FAE019C94E59219"
+      ],
+      "description": [
+        "摆好锅灶，查询该锅在 JEI 支持的食谱。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "farmersdelight:cooking_pot",
+      "id": "05A520AB1DE83632",
+      "shape": "hexagon",
+      "size": 2.2,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0923B3066D1395F0",
+          "item": "farmersdelight:cooking_pot",
+          "type": "item"
+        }
+      ],
+      "title": "在家开一口锅",
+      "x": 0.0,
+      "y": -1.25
+    },
+    {
+      "dependencies": [
+        "05A520AB1DE83632"
+      ],
+      "description": [
+        "在 JEI 对照潮香草汤的实际原料与加工工位。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:tide_herb_soup",
+      "id": "01E4F93A9E164035",
+      "shape": "circle",
+      "size": 1.07,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0AE9EC9A4006C6CF",
+          "item": "tnc:tide_herb_soup",
+          "type": "item"
+        }
+      ],
+      "title": "用潮香草煮汤",
+      "x": -3.4,
+      "y": 1.5
+    },
+    {
+      "dependencies": [
+        "05A520AB1DE83632"
+      ],
+      "description": [
+        "为寒冷旅程备一份暖食，先看食谱的种植来源。",
+        "",
+        "&7可选支线"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:hearth_pepper_soup",
+      "id": "09F4E8A39F892E15",
+      "shape": "circle",
+      "size": 1.07,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0DE9BDF76FF7303F",
+          "item": "tnc:hearth_pepper_soup",
+          "type": "item"
+        }
+      ],
+      "title": "去雪地准备暖锅",
+      "x": 3.4,
+      "y": 1.5
+    },
+    {
+      "dependencies": [
+        "01E4F93A9E164035"
+      ],
+      "description": [
+        "带一只食物袋，让新路线都有可以带走的补给。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:food_pouch",
+      "id": "0E717B3E092B9F70",
+      "shape": "diamond",
+      "size": 1.83,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "02A5AA7158CA14A4",
+          "item": "tnc:food_pouch",
+          "type": "item"
+        }
+      ],
+      "title": "把饭装进旅行袋",
+      "x": 0.0,
+      "y": 4.0
+    }
+  ],
+  "title": "&e&l开灶 · 酒馆的第一顿热汤"
 }
