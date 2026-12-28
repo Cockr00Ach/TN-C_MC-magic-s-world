@@ -183,7 +183,11 @@ function Move-RetiredSpellOverrides([string]$dir) {
         $path = Join-Path $dir $relative
         if (![IO.File]::Exists($path)) { continue }
         Assert-WarriorLocalPath $dir $path
-        if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -notin $retired[$name]) {
+        $ownerProfile = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'tnc-origin-profile.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+        $ownerFile = Join-Path $TncRepoRoot "modpack/$($ownerProfile.instance)/$relative"
+        $installedHash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+        if ($relative -in $ownerProfile.files -and $installedHash -eq (Get-FileHash -LiteralPath $ownerFile -Algorithm SHA256).Hash) { continue }
+        if ($installedHash -notin $retired[$name]) {
             Write-Warning "Local spell override may take precedence over the team JAR: $relative"
             continue
         }
@@ -332,7 +336,6 @@ Sync-OriginProfile $dir
 Move-OldWarriorOverlays $dir
 Move-OldWarriorModels $dir
 Move-RetiredSpellOverrides $dir
-Sync-TeamQuestChapter $dir "tnc_sky_academy"
 if ([IO.File]::Exists((Join-Path $dir "config/ftbquests/quests/chapters/tnc_play_04_expedition.snbt"))) {
     Sync-TeamQuestChapter $dir "tnc_play_04_expedition"
 }
