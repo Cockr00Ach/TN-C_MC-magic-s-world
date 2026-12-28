@@ -625,7 +625,7 @@ tasks.named('jar', Jar).configure {
     // Native previews may compile dependency fixtures into the shared output.
     // Never ship those classes: split packages hide the actual dependency on Forge.
     exclude { entry ->
-        entry.path.endsWith('.class') && !entry.path.startsWith('com/tnc/tnc/')
+        entry.path.endsWith('.class') && !entry.path.startsWith('com/tnc/tnc/') && !entry.path.startsWith('tnc/lens/')
     }
     manifest {
         attributes([
