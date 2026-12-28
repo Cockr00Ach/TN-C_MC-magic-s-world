@@ -7,13 +7,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.*;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.*;
 import net.minecraft.world.phys.*;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.*;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -23,25 +20,20 @@ import static com.tnc.tnc.tribe.Tribe.*;
 
 @Mod.EventBusSubscriber(modid="tnc")
 public final class TribeQuests {
-    enum Kind {DUEL,RACE,FISH,PATROL}
+    enum Kind {FISH,PATROL}
     static final class Session {
         final Kind kind;
         final BlockPos home;
         final long start;
-        final UUID mount;
-        int score,enemy;
-        Vec3 aim;
+        int score;
         Session(Kind kind,ServerPlayer p,BlockPos home) {
             this.kind=kind;this.home=home;start=p.level().getGameTime();
-            mount=p.getVehicle()==null?null:p.getVehicle().getUUID();
         }
     }
     private static final Map<ServerPlayer,Session> games=new WeakHashMap<>();
-    private static final String SHOT="tnc.tribeBow";
     private static void hint(ServerPlayer p,String s){p.displayClientMessage(Component.literal("§e"+s),true);}
     private static void tell(ServerPlayer p,String s){p.sendSystemMessage(Component.literal("§b"+s));}
     private static boolean matches(Session s,Kind k,BlockPos pos){return s!=null&&s.kind==k&&s.home.equals(pos);}
-    private static boolean mounted(ServerPlayer p,Session s){return p.getVehicle()!=null&&p.getVehicle().getUUID().equals(s.mount);}
     private static CompoundTag progress(ServerPlayer p,BlockPos home){
         var root=p.getPersistentData();
         if(!root.contains(Player.PERSISTED_NBT_TAG))root.put(Player.PERSISTED_NBT_TAG,new CompoundTag());
@@ -52,22 +44,17 @@ public final class TribeQuests {
     }
     static boolean interact(ServerPlayer p,Resident n) {
         var l=p.serverLevel();BlockPos c=n.home();Session s=games.get(p);
+        if(WindstepGames.active(p)){
+            if(p.isShiftKeyDown()){WindstepGames.quit(p);tell(p,"已退出比赛，本局放弃。");}
+            else hint(p,"比赛中，潜行右键居民可放弃。");
+            return true;
+        }
         if(n.role.tribe==HEARTWOOD&&ForestCare.blocked(p,c,n))return true;
         if(p.isShiftKeyDown()&&s!=null){games.remove(p);hint(p,"已结束当前挑战。");return true;}
         switch(n.role){
-            case OUTRIDER,QUIVER -> {
-                if(!(p.getMainHandItem().getItem() instanceof BowItem)){
-                    n.say(p,"请把弓拿在主手，备好箭，再右键应约。");break;
-                }
-                if(matches(s,Kind.DUEL,c)){n.say(p,"弓约进行中，你 "+s.score+" 箭，我 "+s.enemy+" 箭。");break;}
-                games.put(p,new Session(Kind.DUEL,p,c));
-                n.say(p,"白羽弓约开始！用弓射中巡哨三次。脚下出现火星就侧移，回箭只记分，不扣血。");
-            }
-            case MARSHAL -> {
-                if(!Titles.earned(p,Title.FEATHER)){n.say(p,"先赢下白羽巡哨的弓约。");break;}
-                if(!(p.getVehicle() instanceof net.minecraft.world.entity.LivingEntity)){n.say(p,"骑上自己的坐骑再来。比赛中途下马需要重赛。");break;}
-                games.put(p,new Session(Kind.RACE,p,c));
-                n.say(p,"沿东侧靶道骑行，按亮点从北向南连中五靶。中途下马或脱靶需重来。");
+            case OUTRIDER,QUIVER,MARSHAL -> {
+                if(s!=null)n.say(p,"先结束手头的委托。");
+                else WindstepGames.enter(p,n);
             }
             case BELL -> { l.playSound(null,n.blockPosition(),SoundEvents.BELL_BLOCK,SoundSource.NEUTRAL,1,1);return false; }
             case GUIDE,CONCH -> {
@@ -112,7 +99,7 @@ public final class TribeQuests {
     }
 
     static Vec3 destination(Resident n,ServerLevel l){
-        if(n.role!=FRY&&n.role!=RANGER&&n.role!=OUTRIDER)return null;
+        if(n.role!=FRY&&n.role!=RANGER)return null;
         for(ServerPlayer p:l.players()){
             Session s=games.get(p);
             if(s==null||!s.home.equals(n.home()))continue;
@@ -124,61 +111,16 @@ public final class TribeQuests {
                 int[] at=SitePlan.POSTS[s.score];
                 return Vec3.atBottomCenterOf(s.home.offset(at[0],1,-9));
             }
-            if(n.role==OUTRIDER&&s.kind==Kind.DUEL){
-                double x=2.5+7*Math.sin((l.getGameTime()-s.start)*.033);
-                return Vec3.atBottomCenterOf(s.home.offset(0,1,-4)).add(x,0,0);
-            }
         }
         return null;
     }
-    @SubscribeEvent public static void arrow(EntityJoinLevelEvent e){
-        if(e.getLevel().isClientSide||!(e.getEntity() instanceof AbstractArrow a)||!(a.getOwner() instanceof ServerPlayer p))return;
-        var s=games.get(p);
-        if(s!=null&&(s.kind==Kind.DUEL||s.kind==Kind.RACE)&&p.getMainHandItem().getItem() instanceof BowItem&&!a.shotFromCrossbow()&&a.getType()!=net.minecraft.world.entity.EntityType.TRIDENT)
-            a.getPersistentData().putLong(SHOT,s.start);
-    }
-    @SubscribeEvent public static void impact(ProjectileImpactEvent event){
-        if(!(event.getProjectile() instanceof AbstractArrow a)||!(a.getOwner() instanceof ServerPlayer p)||!a.getPersistentData().contains(SHOT))return;
-        var s=games.get(p);
-        if(s==null||a.getPersistentData().getLong(SHOT)!=s.start||!s.home.closerThan(p.blockPosition(),44))return;
-        a.getPersistentData().remove(SHOT);
-        HitResult hit=event.getRayTraceResult();
-        if(s.kind==Kind.DUEL&&hit instanceof EntityHitResult eh&&eh.getEntity() instanceof Resident n&&n.role==OUTRIDER&&n.home().equals(s.home)){
-            event.setCanceled(true);a.discard();
-            hint(p,"白羽弓约  "+(++s.score)+" : "+s.enemy);
-            if(s.score>=3){games.remove(p);Titles.tribal(p,Title.FEATHER,1);n.say(p,"弓约胜出！现在可以去找裁判了。");}
-        }else if(s.kind==Kind.RACE&&hit instanceof BlockHitResult bh){
-            BlockPos b=bh.getBlockPos();int dy=b.getY()-s.home.getY(),z=b.getZ()-s.home.getZ();
-            if(!mounted(p,s)||b.getX()!=s.home.getX()+20||dy<2||dy>6||Math.abs(z-(-12+6*s.score))>2){
-                s.score=0;hint(p,"脱靶，回到第一靶。");return;
-            }
-            event.setCanceled(true);a.discard();
-            hint(p,"骑射连中 "+(++s.score)+" / 5");
-            if(s.score==5){games.remove(p);Titles.tribal(p,Title.RIDER,5);tell(p,"五靶全中，骑射赛完成！");}
-        }
-    }
     private static void step(ServerPlayer p,ServerLevel l,Session s){
         long age=l.getGameTime()-s.start;
-        if(age>2400||!p.isAlive()||p.isSpectator()||!p.blockPosition().closerThan(s.home,44)||s.kind==Kind.RACE&&!mounted(p,s)){
+        if(age>2400||!p.isAlive()||p.isSpectator()||!p.blockPosition().closerThan(s.home,44)){
             games.remove(p);hint(p,"本次挑战已结束，可重新接取。");return;
         }
         BlockPos c=s.home;
         switch(s.kind){
-            case DUEL -> {
-                if(age%68==48){s.aim=p.position();hint(p,"巡哨瞄准了你，侧移！");}
-                if(s.aim!=null){
-                    l.sendParticles(ParticleTypes.FLAME,s.aim.x,s.aim.y+.14,s.aim.z,5,.28,0,.28,.01);
-                    if(age%68==0){
-                        l.playSound(null,p.blockPosition(),SoundEvents.ARROW_SHOOT,SoundSource.NEUTRAL,.7f,1);
-                        if(s.aim.distanceToSqr(p.position())<2.25)++s.enemy;
-                        hint(p,"白羽弓约  "+s.score+" : "+s.enemy);s.aim=null;
-                        if(s.enemy>=3){games.remove(p);tell(p,"巡哨先中三箭。右键可以再战。");}
-                    }
-                }
-            }
-            case RACE -> {
-                if(age%6==0)l.sendParticles(ParticleTypes.END_ROD,c.getX()+19.85,c.getY()+4.5,c.getZ()-11.5+s.score*6,3,.05,.23,.23,0);
-            }
             case PATROL -> {
                 int[] post=SitePlan.POSTS[s.score];
                 if(age%8==0)l.sendParticles(ParticleTypes.HAPPY_VILLAGER,c.getX()+post[0]+.5,c.getY()+2.65,c.getZ()+post[1]+.5,6,.25,.3,.25,0);
@@ -202,6 +144,7 @@ public final class TribeQuests {
         if(s!=null)step(p,l,s);
         if(p.tickCount%10!=0||p.isSpectator())return;
         var sites=Settlements.get(l);
+        if(p.tickCount%60==0)sites.expandNear(l,p.blockPosition());
         BlockPos c=sites.nearest(p.blockPosition(),TIDEGLASS,24);
         if(c!=null&&Math.abs(c.getX()-p.getBlockX())<=5&&Math.abs(c.getZ()+9-p.getBlockZ())<=5
                 &&p.getY()>=c.getY()+1&&p.getY()<c.getY()+8)Titles.tribal(p,Title.DIVER,1);

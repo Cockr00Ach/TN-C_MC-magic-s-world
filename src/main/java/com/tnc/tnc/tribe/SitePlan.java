@@ -53,6 +53,34 @@ final class SitePlan {
             }
         }
     }
+    // Extra residents only. Existing saves keep all player-built blocks, props and quest givers.
+    void neighbors() {
+        switch(tribe) {
+            case WINDSTEP -> {
+                neighbor(OUTRIDER,-16,1,-11); neighbor(OUTRIDER,-5,1,0);
+                neighbor(OUTRIDER,-3,1,-12); neighbor(OUTRIDER,-19,1,6);
+                neighbor(FOAL,-18,1,12); neighbor(FOAL,-6,1,-11); neighbor(FOAL,-12,1,2);
+            }
+            case TIDEGLASS -> {
+                neighbor(HARPOON,-10,2,-10); neighbor(HARPOON,10,2,-9);
+                neighbor(HARPOON,12,3,7); neighbor(GUIDE,-13,3,7);
+                neighbor(GUIDE,6,3,-4); neighbor(GUIDE,-5,3,8);
+            }
+            case HEARTWOOD -> {
+                neighbor(WARDEN,-10,1,-13); neighbor(WARDEN,7,1,-9);
+                neighbor(WARDEN,10,1,6); neighbor(SPROUT,-12,1,5);
+                neighbor(SPROUT,5,1,2); neighbor(SPROUT,13,1,-13); neighbor(SPROUT,-9,1,-8);
+            }
+        }
+        Settlements.get(level).expanded(center);
+    }
+    private void neighbor(Role role,int x,int y,int z){
+        BlockPos at=center.offset(x,y,z);
+        if(tribe!=TIDEGLASS&&!level.getBlockState(at.below()).isFaceSturdy(level,at.below(),net.minecraft.core.Direction.UP))return;
+        var box=role.type.getAABB(at.getX()+.5,at.getY(),at.getZ()+.5);
+        if(!level.noCollision(box)||!level.getEntitiesOfClass(Resident.class,box.inflate(.1)).isEmpty())return;
+        add(role,x,y,z,level.random.nextInt(360));
+    }
     boolean ready(boolean demo){
         if(template==null||template.getSize().getX()!=tribe.width||template.getSize().getZ()!=tribe.depth||
                 template.getSize().getY()!=tribe.height||center.getY()+tribe.height>=level.getMaxBuildHeight()||
@@ -78,7 +106,7 @@ final class SitePlan {
                 set(x,y,z,tribe==TIDEGLASS?Blocks.PRISMARINE:y==0?Blocks.GRASS_BLOCK:Blocks.DIRT);
         }
         BlockPos at=center.offset(tribe.x0,0,tribe.z0);
-        StructurePlaceSettings settings=new StructurePlaceSettings().setIgnoreEntities(true).setKnownShape(true).setKeepLiquids(false);
+        StructurePlaceSettings settings=new StructurePlaceSettings().setIgnoreEntities(true).setKnownShape(true).setKeepLiquids(tribe==TIDEGLASS&&!demo);
         if(!template.placeInWorld(level,at,at,settings,level.getRandom(),FLAGS))return false;
         if(tribe==TIDEGLASS&&!demo) {
             // Inverted glass diving bell, open below. Two layers of air, with an overhanging sealed roof.
@@ -88,6 +116,8 @@ final class SitePlan {
         }
         Settlements.get(level).put(center,tribe);
         populate();
+        neighbors();
+        if(tribe==WINDSTEP) RidingCourt.build(level,center,demo);
         return true;
     }
 }
