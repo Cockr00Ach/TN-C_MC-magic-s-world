@@ -481,6 +481,7 @@ public final class WarriorComboService {
             }
             if(state(player.getUUID()).exchange.clash(player,target,gameTime(player)))break;
             if (target.hurt(player.damageSources().playerAttack(player), base * scale)) {
+                com.tnc.tnc.titles.TitleCombat.opener(player);
                 if(state(player.getUUID()).exchange.air(player,target,move,gameTime(player)))continue;
                 knockback(player, target, move == WarriorMove.RIGHT ? .28 : .22);
 
@@ -792,7 +793,7 @@ public final class WarriorComboService {
             }
             var damageSource = player.damageSources().playerAttack(player);
             boolean execution=skill.slot()>=3 && state.exchange.execute(player,target,now);
-            float damage = base * skill.damageMultiplier();
+            float damage = base * skill.damageMultiplier() * (com.tnc.tnc.titles.Titles.has(player,com.tnc.tnc.titles.Title.COMBO) ? 1.2f : 1.0f);
             if(execution) damage=Math.max(damage,target.getHealth()*2+2);
             boolean landedHit = target instanceof WeaponChampionEntity champion
                 ? champion.hurtBySkill(damageSource, damage, skill, charged)
@@ -811,6 +812,7 @@ public final class WarriorComboService {
                 afterHit(player, state, other, role, now);
             }
         }
+        if (landed) com.tnc.tnc.titles.TitleCombat.finish(player);
         if (!charged) WarriorSpiritEntity.summon(player, skill, base * skill.damageMultiplier());
         if (landed && role != WarriorComboRole.NEUTRAL) {
             // 记下"我这一招什么时候真的打到了人"：对拼规则靠它判断谁先造成伤害

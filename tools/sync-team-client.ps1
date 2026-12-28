@@ -259,7 +259,12 @@ Sync-TeamQuestChapter $dir "tnc_sky_academy"
 if ([IO.File]::Exists((Join-Path $dir "config/ftbquests/quests/chapters/tnc_play_04_expedition.snbt"))) {
     Sync-TeamQuestChapter $dir "tnc_play_04_expedition"
 }
-Sync-TeamQuestChapter $dir "tnc_smithy"
+# ForgeQuest also grants vanilla advancements in distributions without the optional FTB chapter.
+if (Test-Path -LiteralPath (Join-Path $TncRepoRoot 'questbook/ftbquests/chapters/tnc_smithy.snbt') -PathType Leaf) {
+    Sync-TeamQuestChapter $dir "tnc_smithy"
+} else {
+    Write-Warning 'Optional tnc_smithy.snbt not distributed in this checkout. Smithy chapter left untouched and not verified.'
+}
 if ($env:PROCESSOR_ARCHITECTURE -eq 'AMD64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'AMD64') {
     & (Join-Path $PSScriptRoot 'install-free-magic-voice.ps1') -GameDir $dir -VerifyOnly:$VerifyOnly
 } else {

@@ -40,6 +40,7 @@ public final class BronzeDaggerEntity extends ThrowableItemProjectile {
         if(getOwner() instanceof ServerPlayer p&&hit.getEntity() instanceof LivingEntity target&&com.tnc.tnc.warrior.WarriorBronzeBridge.validTarget(p,target)){
             float bonus=EnchantmentHelper.getDamageBonus(getItem(),target.getMobType());
             if(target.hurt(damageSources().thrown(this,p),damage+bonus)){
+                com.tnc.tnc.titles.TitleCombat.thrown(p,target,origin==null?0:origin.distanceTo(position()));
                 target.knockback(.35,p.getX()-target.getX(),p.getZ()-target.getZ());target.hurtMarked=true;
                 int fire=EnchantmentHelper.getItemEnchantmentLevel(net.minecraft.world.item.enchantment.Enchantments.FIRE_ASPECT,getItem());if(fire>0)target.setSecondsOnFire(fire*4);
                 com.tnc.tnc.warrior.WarriorBronzeBridge.impact(p,target,damage>=p.getAttributeValue(Attributes.ATTACK_DAMAGE)*1.9);
