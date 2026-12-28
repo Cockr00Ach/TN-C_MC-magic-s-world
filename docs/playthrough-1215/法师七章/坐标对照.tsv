@@ -1,0 +1,205 @@
+﻿page	slot	label	state	icon	px	py	x	y	size	id	requires	check	count
+M1	主1	向莉娅询问制杖	真实 FTB	tnc:adventure_handbook	180	779	-9.75	2.9875	1.05	04A51FFEF4A23C95	['0FAE019C94E59219']	['tnc:adventure_handbook']	1
+M1	主3	杖胚的第一抹铜	真实 FTB	minecraft:copper_ingot	600	693	-4.5	1.9125	1.15	09FE66499A995B29	['04A51FFEF4A23C95']	['minecraft:copper_ingot']	2
+M1	旁6	花圃护符	真实 FTB	tnc:dew_ward_charm	392	830	-7.1	3.625	1.05	0A82E53073168A25	['04A51FFEF4A23C95']	['tnc:dew_ward_charm']	1
+M1	主4	第一把元素杖	真实 FTB	tnc:water_wand_1	795	520	-2.0625	-0.25	2	04E182260F8BDC6B	['09FE66499A995B29']	['tnc:ftb_origin/wand_1']	1
+M1	原协会	初级 · 协会记载	真实 FTB	tnc:dew_ward_charm	1570	745	7.625	2.5625	1.5	05E19A8362D0A33A	['04E182260F8BDC6B']	['tnc:ftb_origin/guild_rank_0']	1
+M1	原木	原木	静态提示，无任务	oak_log	150	309	-10.125	-2.8875					
+M1	木斧	木斧	静态提示，无任务	wooden_axe	320	343	-8.0	-2.4625					
+M1	主2	木棍 ×4	静态提示，无任务	stick	601	337	-4.4875	-2.5375					
+M1	石镐	石镐	静态提示，无任务	stone_pickaxe	146	590	-10.175	0.625					
+M1	熔炉	熔炉	静态提示，无任务	furnace	323	634	-7.9625	1.175					
+M1	选择元素	选择元素	静态提示，无任务	amethyst_shard	1353	251	4.9125	-3.6125					
+M1	主5	学会并施放一项同系术式	静态提示，无任务	blaze_powder	1515	425	6.9375	-1.4375					
+M1	主6	初级法师授印	静态提示，无任务	tnc:dew_ward_charm	1770	745	10.125	2.5625					
+M1	旁1	魔植花园图鉴	静态提示，无任务	tnc:magic_garden_book	210	882	-9.375	4.275					
+M1	旁2	灯鹿落角	静态提示，无任务	tnc:lantern_antler	306	941	-8.175	5.0125					
+M1	旁3	雾布	静态提示，无任务	tnc:mist_cloth	431	962	-6.6125	5.275					
+M1	旁4	曜纹金 ×2	静态提示，无任务	tnc:radiant_gold	563	930	-4.9625	4.875					
+M1	旁5	灵纹铁	静态提示，无任务	tnc:spirit_iron	659	855	-3.7625	3.9375					
+M2	主1	同源法术练习	真实 FTB	tnc:water_wand_1	185	728	-9.6875	2.35	1.05	0BB1F3C3E7189C39	['05E19A8362D0A33A']	['tnc:ftb_origin/wand_1']	1
+M2	旁1	陨坑里的琥珀	真实 FTB	ec_ad:amber	364	823	-7.45	3.5375	1	0E7D1D86F9671056	['0BB1F3C3E7189C39']	['ec_ad:amber']	1
+M2	旁2	矿语随身	真实 FTB	tnc:ore_whisper_earring	563	868	-4.9625	4.1	1	0415BC68E1130449	['0BB1F3C3E7189C39']	['tnc:ore_whisper_earring']	1
+M2	主4	精良法杖	真实 FTB	tnc:fire_wand_2	795	520	-2.0625	-0.25	2	03065EE23563B9F1	['0BB1F3C3E7189C39']	['tnc:ftb_origin/wand_2']	1
+M2	原协会	精锐 · 协会记载	真实 FTB	tnc:lightning_wand_2	1570	745	7.625	2.5625	1.5	02A84F6BD7C48835	['03065EE23563B9F1']	['tnc:ftb_origin/guild_rank_1']	1
+M2	材1	木棍 ×4	静态提示，无任务	stick	595	327	-4.5625	-2.6625					
+M2	材2	铜锭 ×2	静态提示，无任务	copper_ingot	1010	683	0.625	1.7875					
+M2	主2	同系 ×4	静态提示，无任务	fire_charge	1020	425	0.75	-1.4375					
+M2	铁镐	铁镐	静态提示，无任务	iron_pickaxe	90	183	-10.875	-4.4625					
+M2	钻石镐	钻石镐	静态提示，无任务	diamond_pickaxe	303	180	-8.2125	-4.5					
+M2	进入下界	进入下界	静态提示，无任务	flint_and_steel	502	183	-5.725	-4.4625					
+M2	烈焰棒×2	烈焰棒×2	静态提示，无任务	blaze_rod	612	238	-4.35	-3.775					
+M2	烈焰粉×4	烈焰粉×4	静态提示，无任务	blaze_powder	759	246	-2.5125	-3.675					
+M2	主3	冒险等级达到10	静态提示，无任务	experience_bottle	1350	286	4.875	-3.175					
+M2	主5	同一元素完成一次连续施法	静态提示，无任务	tnc:fire_wand_2	1539	480	7.2375	-0.75					
+M2	初级印	初级印	静态提示，无任务	tnc:dew_ward_charm	1290	132	4.125	-5.1					
+M2	主6	精锐法师授印	静态提示，无任务	tnc:lightning_wand_2	1770	745	10.125	2.5625					
+M2	钻石×3	钻石×3	静态提示，无任务	diamond	195	145	-9.5625	-4.9375					
+M2	黑曜石×10	黑曜石×10	静态提示，无任务	obsidian	401	126	-6.9875	-5.175					
+M2	下界要塞	下界要塞	静态提示，无任务	nether_bricks	486	283	-5.925	-3.2125					
+M2	石英矿	石英矿	静态提示，无任务	nether_quartz_ore	574	112	-4.825	-5.35					
+M2	石英×4	石英×4	静态提示，无任务	quartz	755	108	-2.5625	-5.4					
+M2	荧石簇	荧石簇	静态提示，无任务	glowstone	720	349	-3.0	-2.3875					
+M2	荧石粉×4	荧石粉×4	静态提示，无任务	glowstone_dust	864	320	-1.2	-2.75					
+M2	海底神殿	海底神殿	静态提示，无任务	prismarine_bricks	113	411	-10.5875	-1.6125					
+M2	守卫者	守卫者	静态提示，无任务	prismarine_crystals	245	374	-8.9375	-2.075					
+M2	海晶碎片×4	海晶碎片×4	静态提示，无任务	prismarine_shard	409	407	-6.8875	-1.6625					
+M2	紫晶洞	紫晶洞	静态提示，无任务	amethyst_block	122	522	-10.475	-0.225					
+M2	成熟晶簇	成熟晶簇	静态提示，无任务	amethyst_cluster	269	494	-8.6375	-0.575					
+M2	紫晶碎片×4	紫晶碎片×4	静态提示，无任务	amethyst_shard	417	532	-6.7875	-0.1					
+M2	养鸡	养鸡	静态提示，无任务	egg	142	629	-10.225	1.1125					
+M2	羽毛×4	羽毛×4	静态提示，无任务	feather	334	625	-7.825	1.0625					
+M2	夜猎末影人	夜猎末影人	静态提示，无任务	ender_eye	432	725	-6.6	2.3125					
+M2	末影珍珠×4	末影珍珠×4	静态提示，无任务	ender_pearl	590	768	-4.625	2.85					
+M2	琥珀矿	琥珀矿	静态提示，无任务	ec_ad:amber_ore	159	871	-10.0125	4.1375					
+M2	琥珀灯	琥珀灯	静态提示，无任务	ec_ad:amber_lamp	374	952	-7.325	5.15					
+M2	旁3	铜环魔力瓶	静态提示，无任务	tnc:mana_bottle	1165	891	2.5625	4.3875					
+M2	旁4	节能晶芯	静态提示，无任务	tnc:energy_saving_crystal	1286	929	4.075	4.8625					
+M2	旁5	检流尺	静态提示，无任务	tnc:mana_meter	1449	906	6.1125	4.575					
+M2	旁6	续魔灵酊	静态提示，无任务	tnc:elixir_flow	1563	939	7.5375	4.9875					
+M3	主1	带精良杖进遗迹	真实 FTB	tnc:fire_wand_2	795	520	-2.0625	-0.25	2	02028997250EFF12	['02A84F6BD7C48835']	['tnc:ftb_origin/wand_2']	1
+M3	旁2	教团迷宫的信仰精华	真实 FTB	netherman:faith_essence	584	364	-4.7	-2.2	1.1	0713AC82E739B8C3	['02028997250EFF12']	['netherman:faith_essence']	1
+M3	旁4	风暴里的晶体	真实 FTB	goety:resonance_crystal	584	675	-4.7	1.6875	1.1	079E6B70B76732F1	['02028997250EFF12']	['goety:resonance_crystal']	1
+M3	旁5	为深入遗迹备下净化护符	真实 FTB	tnc:purity_amulet	1040	660	1.0	1.5	1.05	0B48B640C71473DA	['02028997250EFF12']	['tnc:purity_amulet']	1
+M3	原协会	勇者 · 协会记载	真实 FTB	tnc:wind_wand_2	1570	745	7.625	2.5625	1.5	0B3620E547701743	['02028997250EFF12']	['tnc:ftb_origin/guild_rank_2']	1
+M3	信仰碎片×9	信仰碎片×9	静态提示，无任务	netherman:faith_part	347	341	-7.6625	-2.4875					
+M3	风核×2	风核×2	静态提示，无任务	goety:wind_core	354	673	-7.575	1.6625					
+M3	黄沙遗庭通关	黄沙遗庭通关	静态提示，无任务	sandstone	1325	289	4.5625	-3.1375					
+M3	锁钟地牢通关	锁钟地牢通关	静态提示，无任务	clock	1471	230	6.3875	-3.875					
+M3	主4	在御风将军或磐岳一战获得参战记录	静态提示，无任务	iron_sword	1544	448	7.3	-1.15					
+M3	主5	完成导师的移动施法考核	静态提示，无任务	ender_pearl	1500	579	6.75	0.4875					
+M3	主2	门后的三十层	静态提示，无任务	tnc:dungeon_handbook	175	499	-9.8125	-0.5125					
+M3	主3	从黄沙遗庭或锁钟地牢带回一份通关记录	静态提示，无任务	filled_map	1390	393	5.375	-1.8375					
+M3	精锐印	精锐印	静态提示，无任务	tnc:fire_wand_2	1390	131	5.375	-5.1125					
+M3	主6	勇者法师授印	静态提示，无任务	tnc:wind_wand_2	1770	745	10.125	2.5625					
+M3	旁1	城门外的线索	静态提示，无任务	nether_bricks	101	207	-10.7375	-4.1625					
+M3	搜查补给箱	搜查补给箱	静态提示，无任务	barrel	221	247	-9.2375	-3.6625					
+M3	旁3	向烈风借一条路	静态提示，无任务	carved_pumpkin	91	725	-10.8625	2.3125					
+M3	疾风研究	疾风研究	静态提示，无任务	enchanted_book	177	658	-9.7875	1.475					
+M3	玉块启仪	玉块启仪	静态提示，无任务	goety:jade_block	445	730	-6.4375	2.375					
+M3	旁6	净秽清酿	静态提示，无任务	tnc:elixir_cleanse	1047	808	1.0875	3.35					
+M3	勇者施法凭证	勇者施法凭证	静态提示，无任务	writable_book	1132	594	2.15	0.675					
+M3	御风将军参战	御风将军参战	静态提示，无任务	feather	1516	209	6.95	-4.1375					
+M3	磐岳参战	磐岳参战	静态提示，无任务	stone_bricks	1690	280	9.125	-3.25					
+M4	仅正式包	带回遗迹的共鸣	真实 FTB	netherman:faith_essence	165	790	-9.9375	3.125	1.08	099279AF9A4F3A6B	['0B3620E547701743']	['netherman:faith_essence']	1
+M4	主1	准备王级订单	真实 FTB	minecraft:diamond	600	694	-4.5	1.925	1.1	0A6AFED086C133F6	['099279AF9A4F3A6B']	['minecraft:diamond']	1
+M4	旁2	开始温养法器	真实 FTB	tnc:spirit_nurture_altar	366	860	-7.425	4.0	1.05	05A239DEB85B9593	['099279AF9A4F3A6B']	['tnc:spirit_nurture_altar']	1
+M4	主4	王级法杖	真实 FTB	tnc:textures/quest/origin_miracle_review/wind_wand_3_icon.png	795	520	-2.0625	-0.25	2	0AF04493140C160E	['0A6AFED086C133F6']	['tnc:ftb_origin/wand_3']	1
+M4	原协会	王级 · 协会记载	真实 FTB	tnc:light_wand_3	1570	745	7.625	2.5625	1.5	03E55A349574DD63	['0AF04493140C160E']	['tnc:ftb_origin/guild_rank_3']	1
+M4	材1	木棍 ×4	静态提示，无任务	stick	996	329	0.45	-2.6375					
+M4	材2	铜锭 ×2	静态提示，无任务	copper_ingot	1005	692	0.5625	1.9					
+M4	主2	同系 ×6	静态提示，无任务	feather	590	335	-4.625	-2.5625					
+M4	铁镐	铁镐	静态提示，无任务	iron_pickaxe	160	550	-10.0	0.125					
+M4	深层矿道	深层矿道	静态提示，无任务	deepslate	322	589	-7.975	0.6125					
+M4	主3	冒险等级达到25	静态提示，无任务	experience_bottle	1352	251	4.9	-3.6125					
+M4	星眠幻庭界门	星眠幻庭界门	静态提示，无任务	ender_eye	1540	283	7.25	-3.2125					
+M4	地宫三十层	地宫三十层	静态提示，无任务	tnc:dungeon_handbook	1690	382	9.125	-1.975					
+M4	法术镜像	法术镜像	静态提示，无任务	enchanted_book	1627	496	8.3375	-0.55					
+M4	静默剑盾	静默剑盾	静态提示，无任务	iron_sword	1460	516	6.25	-0.3					
+M4	主5	虚镜魔核本体碎裂且本人参战	静态提示，无任务	end_crystal	1370	635	5.125	1.1875					
+M4	勇者印	勇者印	静态提示，无任务	tnc:wind_wand_2	1235	140	3.4375	-5.0					
+M4	主6	王级法师授印	静态提示，无任务	tnc:light_wand_3	1770	745	10.125	2.5625					
+M4	回看七系源头	回看七系源头	静态提示，无任务	amethyst_shard	118	279	-10.525	-3.2625					
+M4	选定元素	选定元素	静态提示，无任务	feather	298	317	-8.275	-2.7875					
+M4	旁1	眠星碎片	静态提示，无任务	tnc:star_dream_shard	130	947	-10.375	5.0875					
+M4	旁3	坚肤石蜜	静态提示，无任务	tnc:elixir_shell	343	965	-7.7125	5.3125					
+M4	旁4	回春露	静态提示，无任务	tnc:elixir_bloom	476	911	-6.05	4.6375					
+M4	旁5	水银退尽以后	静态提示，无任务	tnc:dungeon_handbook	1730	604	9.625	0.8					
+M4	旁6	折光镜	静态提示，无任务	tnc:mana_mirror	1703	923	9.2875	4.7875					
+M5	主1	王杖行过长夜	真实 FTB	tnc:textures/quest/origin_miracle_review/wind_wand_3_icon.png	795	520	-2.0625	-0.25	2	0366151CC305FABE	['03E55A349574DD63']	['tnc:ftb_origin/wand_3']	1
+M5	旁1	元素试场的纹石	真实 FTB	tnc:water_boss_runestone_1	603	335	-4.4625	-2.5625	1.1	0AC7D37AEF452DAA	['0366151CC305FABE']	['tnc:water_boss_runestone_1']	1
+M5	旁2	异维间的棱面	真实 FTB	tnc:dimensional_mana_prism	1042	322	1.025	-2.725	1.07	08DFADCABE8C0826	['0366151CC305FABE']	['tnc:dimensional_mana_prism']	1
+M5	旁6	星界杖心	真实 FTB	tnc:astral_wand_core	1010	712	0.625	2.15	1.2	0CA4EE4CE77FDF1E	['0366151CC305FABE']	['tnc:astral_wand_core']	1
+M5	原协会	圣级 · 协会记载	真实 FTB	tnc:dark_wand_4	1570	745	7.625	2.5625	1.5	0B5A6D8E3298F863	['0CA4EE4CE77FDF1E']	['tnc:ftb_origin/guild_rank_4']	1
+M5	旁3	星髓晶 ×8	静态提示，无任务	tnc:star_marrow	568	682	-4.9	1.775					
+M5	旁4	暗影魔力结晶 ×4	静态提示，无任务	tnc:shadow_mana_crystal	732	787	-2.85	3.0875					
+M5	旁5	下界之星	静态提示，无任务	nether_star	857	806	-1.2875	3.325					
+M5	蓝金水渊兽	蓝金水渊兽	静态提示，无任务	prismarine_shard	1322	255	4.525	-3.5625					
+M5	翠岚武尊	翠岚武尊	静态提示，无任务	feather	1485	215	6.5625	-4.0625					
+M5	巨兽人领主	巨兽人领主	静态提示，无任务	golden_axe	1630	298	8.375	-3.025					
+M5	主4	以同系法术完成一次试场仪式	静态提示，无任务	blaze_powder	1503	435	6.7875	-1.3125					
+M5	主5	带回元素见证	静态提示，无任务	tnc:water_boss_runestone_1	1450	576	6.125	0.45					
+M5	主2	获得本人选定试场的有效入场凭据	静态提示，无任务	enchanted_book	1215	245	3.1875	-3.6875					
+M5	主3	完成水渊兽、翠岚武尊或巨兽人领主之一	静态提示，无任务	iron_sword	1500	357	6.75	-2.2875					
+M5	王印	王印	静态提示，无任务	tnc:wind_wand_3	1240	119	3.5	-5.2625					
+M5	主6	圣级法师授印	静态提示，无任务	tnc:astral_wand_core	1770	745	10.125	2.5625					
+M5	试场纹石	试场纹石	静态提示，无任务	tnc:water_boss_runestone_1	994	139	0.425	-5.0125					
+M5	产能花	产能花	静态提示，无任务	tnc:mana_root_seed	97	207	-10.7875	-4.1625					
+M5	集露盏	集露盏	静态提示，无任务	tnc:dew_collector	226	244	-9.175	-3.7					
+M5	晶纤	晶纤	静态提示，无任务	tnc:mana_thread	340	182	-7.75	-4.475					
+M5	魔力池	魔力池	静态提示，无任务	tnc:mana_basin	449	228	-6.3875	-3.9					
+M5	魔力炉	魔力炉	静态提示，无任务	tnc:magic_forge	544	157	-5.2	-4.7875					
+M5	钻石×8	钻石×8	静态提示，无任务	diamond	186	368	-9.675	-2.15					
+M5	暗影生物	暗影生物	静态提示，无任务	ender_eye	96	545	-10.8	0.0625					
+M5	约束装置	约束装置	静态提示，无任务	iron_bars	229	515	-9.1375	-0.3125					
+M5	日照镜面	日照镜面	静态提示，无任务	tnc:mana_mirror	346	579	-7.675	0.4875					
+M5	凋灵骷髅头×3	凋灵骷髅头×3	静态提示，无任务	wither_skeleton_skull	135	778	-10.3125	2.975					
+M5	召唤凋灵	召唤凋灵	静态提示，无任务	soul_sand	282	819	-8.475	3.4875					
+M5	圣级研究凭证	圣级研究凭证	静态提示，无任务	writable_book	1170	765	2.625	2.8125					
+M6	仅正式包	传说订单的第一份材料	真实 FTB	tnc:astral_wand_core	300	762	-8.25	2.775	1.15	0C3473E7C0601702	['0B5A6D8E3298F863']	['tnc:astral_wand_core']	1
+M6	主2	经得住烈火的杖材	真实 FTB	minecraft:netherite_ingot	592	680	-4.6	1.75	1.1	017FB7303B603D25	['0C3473E7C0601702']	['minecraft:netherite_ingot']	1
+M6	旁3	暗色法器研究	真实 FTB	tnc:forbidden_scroll	485	859	-5.9375	3.9875	1.01	03859CD0D27A3791	['0C3473E7C0601702']	['tnc:forbidden_scroll']	1
+M6	主4	传说法杖	真实 FTB	tnc:textures/quest/origin_miracle_review/dark_wand_4_icon.png	795	520	-2.0625	-0.25	2	030F1EC6E7FD0C07	['017FB7303B603D25']	['tnc:ftb_origin/wand_4']	1
+M6	原协会	神级 · 协会记载	真实 FTB	tnc:fire_wand_4	1570	745	7.625	2.5625	1.5	07D681BFB25B3908	['030F1EC6E7FD0C07']	['tnc:ftb_origin/guild_rank_5']	1
+M6	材1	木棍 ×4	静态提示，无任务	stick	1001	341	0.5125	-2.4875					
+M6	材2	铜锭 ×2	静态提示，无任务	copper_ingot	1010	687	0.625	1.8375					
+M6	主1	钻石 ×3	静态提示，无任务	diamond	580	337	-4.75	-2.5375					
+M6	主3	同系 ×8	静态提示，无任务	ender_pearl	792	252	-2.1	-3.6					
+M6	远古残骸×4	远古残骸×4	静态提示，无任务	ancient_debris	150	407	-10.125	-1.6625					
+M6	合金碎片×4	合金碎片×4	静态提示，无任务	netherite_scrap	314	486	-8.075	-0.675					
+M6	冒险50级	冒险50级	静态提示，无任务	experience_bottle	1339	255	4.7375	-3.5625					
+M6	阿波罗参战	阿波罗参战	静态提示，无任务	golden_sword	1464	427	6.3	-1.4125					
+M6	火山巨龟参战	火山巨龟参战	静态提示，无任务	magma_cream	1644	413	8.55	-1.5875					
+M6	圣印	圣印	静态提示，无任务	tnc:astral_wand_core	1254	146	3.675	-4.925					
+M6	主5	阿波罗或火山巨龟有效参战	静态提示，无任务	fire_charge	1510	562	6.875	0.275					
+M6	主6	神级法师授印	静态提示，无任务	tnc:dark_wand_4	1770	745	10.125	2.5625					
+M6	铁镐	铁镐	静态提示，无任务	iron_pickaxe	132	206	-10.35	-4.175					
+M6	深层矿道	深层矿道	静态提示，无任务	deepslate	317	244	-8.0375	-3.7					
+M6	钻石镐	钻石镐	静态提示，无任务	diamond_pickaxe	92	352	-10.85	-2.35					
+M6	下界深处	下界深处	静态提示，无任务	flint_and_steel	209	324	-9.3875	-2.7					
+M6	金矿	金矿	静态提示，无任务	nether_gold_ore	106	610	-10.675	0.875					
+M6	金锭×4	金锭×4	静态提示，无任务	gold_ingot	253	603	-8.8375	0.7875					
+M6	回看七系源头	回看七系源头	静态提示，无任务	ender_eye	690	141	-3.375	-4.9875					
+M6	旁1	避火绯露	静态提示，无任务	tnc:elixir_cinder	1300	940	4.25	5.0					
+M6	旁2	学院封存的那页	静态提示，无任务	enchanted_book	118	920	-10.525	4.75					
+M6	诅咒之笼	诅咒之笼	静态提示，无任务	goety:cursed_cage	248	938	-8.9	4.975					
+M6	黑暗祭坛	黑暗祭坛	静态提示，无任务	goety:dark_altar	360	891	-7.5	4.3875					
+M6	旁4	寄存一缕魂光	静态提示，无任务	goety:arca	643	911	-3.9625	4.6375					
+M6	旁5	狱火之后	静态提示，无任务	nether_star	778	965	-2.275	5.3125					
+M6	旁6	日冕聚焦巨镜	静态提示，无任务	tnc:corona_focusing_mirror	1490	907	6.625	4.5875					
+M6	材3	冒险 Lv.50	复用 冒险50级 画位，无任务	experience_bottle	1339	255	4.7375	-3.5625					
+M7	主1	传说杖的下一步	真实 FTB	tnc:dark_wand_4	187	733	-9.6625	2.4125	1.08	0697C13D46328914	['07D681BFB25B3908']	['tnc:ftb_origin/wand_4']	1
+M7	主4	下界之星	真实 FTB	minecraft:nether_star	602	694	-4.475	1.925	1.12	0B275EFDE5CF3DFB	['0697C13D46328914']	['minecraft:nether_star']	1
+M7	旁1	极光双翼	真实 FTB	tnc:aurora_wings	490	862	-5.875	4.025	1.01	02D9487E0C96249F	['0697C13D46328914']	['tnc:aurora_wings']	1
+M7	主6	元素神杖	真实 FTB	tnc:lightning_wand_5	795	520	-2.0625	-0.25	2	034CD9D5A07B8E25	['0B275EFDE5CF3DFB']	['tnc:ftb_origin/wand_5']	1
+M7	原协会	传奇 · 协会记载	真实 FTB	tnc:water_wand_5	1570	745	7.625	2.5625	1.5	0D6A450244BAE933	['034CD9D5A07B8E25']	['tnc:ftb_origin/guild_rank_6']	1
+M7	材1	木棍 ×4	静态提示，无任务	stick	1001	342	0.5125	-2.475					
+M7	材2	铜锭 ×2	静态提示，无任务	copper_ingot	1010	687	0.625	1.8375					
+M7	主2	钻石 ×4	静态提示，无任务	diamond	582	330	-4.725	-2.625					
+M7	主3	下界合金锭 ×2	静态提示，无任务	netherite_ingot	790	250	-2.125	-3.625					
+M7	主5	同系 ×10	静态提示，无任务	amethyst_shard	970	243	0.125	-3.7125					
+M7	凋灵骷髅头×3	凋灵骷髅头×3	静态提示，无任务	wither_skeleton_skull	170	516	-9.875	-0.3					
+M7	召唤凋灵	召唤凋灵	静态提示，无任务	soul_sand	340	594	-7.75	0.675					
+M7	冒险85级	冒险85级	静态提示，无任务	experience_bottle	1340	238	4.75	-3.775					
+M7	终试资格	终试资格	静态提示，无任务	enchanted_book	1485	332	6.5625	-2.6					
+M7	圣堂前殿	圣堂前殿	静态提示，无任务	tnc:effects/sanctum/seal	1633	377	8.4125	-2.0375					
+M7	天使初相	天使初相	静态提示，无任务	feather	1640	494	8.5	-0.575					
+M7	主7	完成无昼圣堂终战	静态提示，无任务	totem_of_undying	1460	582	6.25	0.525					
+M7	神印	神印	静态提示，无任务	tnc:dark_wand_4	1231	130	3.3875	-5.125					
+M7	主8	传奇法师授印	静态提示，无任务	tnc:lightning_wand_5	1770	745	10.125	2.5625					
+M7	铁镐	铁镐	静态提示，无任务	iron_pickaxe	108	152	-10.65	-4.85					
+M7	深层矿道	深层矿道	静态提示，无任务	deepslate	309	206	-8.1375	-4.175					
+M7	钻石镐	钻石镐	静态提示，无任务	diamond_pickaxe	94	293	-10.825	-3.0875					
+M7	远古残骸×8	远古残骸×8	静态提示，无任务	ancient_debris	240	333	-9.0	-2.5875					
+M7	合金碎片×8	合金碎片×8	静态提示，无任务	netherite_scrap	390	286	-7.125	-3.175					
+M7	金矿	金矿	静态提示，无任务	nether_gold_ore	114	427	-10.575	-1.4125					
+M7	金锭×8	金锭×8	静态提示，无任务	gold_ingot	305	427	-8.1875	-1.4125					
+M7	下界要塞	下界要塞	静态提示，无任务	nether_bricks	95	591	-10.8125	0.6375					
+M7	灵魂沙×4	灵魂沙×4	静态提示，无任务	soul_sand	265	532	-8.6875	-0.1					
+M7	回看七系源头	回看七系源头	静态提示，无任务	amethyst_cluster	959	139	-0.0125	-5.0125					
+M7	旁2	定向魔力喷射环	静态提示，无任务	tnc:sky_mana_launch_ring	662	959	-3.725	5.2375					
+M7	旁3	魔力导流中继环	静态提示，无任务	tnc:sky_mana_relay_ring	832	914	-1.6	4.675					
+M7	旁4	奇点魔力核心	静态提示，无任务	tnc:singularity_mana_core	958	970	-0.025	5.375					
+M7	旁5	七系各持任一阶杖	静态提示，无任务	tnc:wind_wand_1	1110	905	1.875	4.5625					
+M7	旁6	收藏七根神杖	静态提示，无任务	tnc:lightning_wand_5	1267	964	3.8375	5.3					
+M7	材3	冒险 Lv.85	复用 冒险85级 画位，无任务	experience_bottle	1340	238	4.75	-3.775					

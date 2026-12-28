@@ -1,0 +1,228 @@
+{
+  "id": "084BFC25433B2CE1",
+  "filename": "om_travel_01",
+  "group": "AD5962B50FAB5339",
+  "title": "&601  &f踏上旅途",
+  "icon": "minecraft:compass",
+  "order_index": 1,
+  "disable_toast": true,
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "DEBD7E4F864E088B",
+      "icon": "minecraft:lantern",
+      "title": "杯子还温着",
+      "description": [
+        "在酒馆听 Self 说完，跳过演出也能接着走。跟随剧情追踪去协会典籍馆最里面那一格，找庄鹊让。这里记录抵达，人物剧情由个人日志推进。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "95BFB1FB84D82EC4",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/academy_arrival",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "5D03D0E0878C20E9",
+      "icon": "minecraft:book",
+      "title": "让协会记住你的名字",
+      "description": [
+        "找艾琳登记。顺路问清公孙衍翻过的书，再去看熙永槐那面没打完的盾。入夜上山，白天可先备战。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 2,
+      "y": 0,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "4A61CAA4442BA4A5",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/registered",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "DEBD7E4F864E088B"
+      ]
+    },
+    {
+      "id": "925B15B30B79D442",
+      "icon": "minecraft:emerald",
+      "title": "带回第一份报酬",
+      "description": [
+        "从酒馆委托栏挑能完成的一单，留意区域与目标。做完回交，结算才算完成。优先留返程补给，不急着买房。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 4,
+      "y": 0,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "0981B7C31466AC82",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/bounties_1",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "5D03D0E0878C20E9"
+      ]
+    },
+    {
+      "id": "CD1FCC941F2CE582",
+      "icon": "minecraft:spyglass",
+      "title": "今晚的天有些不同",
+      "description": [
+        "夜里沿山径找瑟兰。看完后用魔力视野键自由切换，默认 F8。白天可先去协会，不必空等。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 2,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "A72FAA1CA6A844C6",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/academy_stargaze",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "ED6AB80CD9315E49",
+      "icon": "minecraft:bell",
+      "title": "风敲门的顺序",
+      "description": [
+        "去听风鞍部找岚。开魔力视野，看同一缕风经过哪三只铃，按经过顺序右键。错了等下一阵。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 2,
+      "y": 2,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "4F4320E012268D1B",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/academy_wind",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "CD1FCC941F2CE582"
+      ]
+    },
+    {
+      "id": "5F0D344DB5D5CF30",
+      "icon": "minecraft:wheat",
+      "title": "一朵花和一只兽",
+      "description": [
+        "找莉禾。集露盏放在帆草同高的相邻格。牧务杖先点跃泉蹄兽，再点集息器。两项都完成才结课。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 4,
+      "y": 2,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "8651A79595A81DF6",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/academy_farm",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "ED6AB80CD9315E49"
+      ]
+    },
+    {
+      "id": "93A92413799F8328",
+      "icon": "minecraft:redstone_lamp",
+      "title": "第三盏也亮了",
+      "description": [
+        "去南门灯渠找诺恩。开启魔力视野，沿浅魔池查到光流停下的地方，按课堂要求补上缺口。接下来可去工坊页自己供能。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 6,
+      "y": 2,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "1701F6FF13887821",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/academy_workshop",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "5F0D344DB5D5CF30"
+      ]
+    },
+    {
+      "id": "C310AA5F289A4DED",
+      "icon": "minecraft:enchanted_book",
+      "title": "带一种本事出门",
+      "description": [
+        "先学一种喜欢的法术。习武的旅人可以直接去看委托和远征，不需要为出城特地学法术。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 4,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "67E2FF8AE6FF22EB",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/learned",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "E4C1A67F5BF8F81C",
+      "icon": "minecraft:blaze_rod",
+      "title": "第一次回应",
+      "description": [
+        "装配已学法术并在安全处成功释放。语音是可选输入，没开麦也能完成。之后按个人剧情指引出城。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 2,
+      "y": 4,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "EF18D29E5BD97EBE",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/cast",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "C310AA5F289A4DED"
+      ]
+    }
+  ]
+}

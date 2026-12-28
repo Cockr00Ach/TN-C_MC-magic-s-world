@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/dawn/mist_loom"
+  },
+  "base": {
+    "parent": "tnc:item/dawn_held/mist_loom"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/dawn/mist_loom"
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/dawn/arcane_observatory"
+  },
+  "base": {
+    "parent": "tnc:item/dawn_held/arcane_observatory"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/dawn/arcane_observatory"
+      }
+    }
+  }
+}

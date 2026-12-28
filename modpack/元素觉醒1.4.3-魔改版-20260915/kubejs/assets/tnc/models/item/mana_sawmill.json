@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/dawn/mana_sawmill"
+  },
+  "base": {
+    "parent": "tnc:item/dawn_held/mana_sawmill"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/dawn/mana_sawmill"
+      }
+    }
+  }
+}

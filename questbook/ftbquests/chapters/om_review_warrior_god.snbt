@@ -1,0 +1,135 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "om_review_warrior_god"
+	group: "0CD9C219B610574C"
+	icon: "tnc:fine_forge_hammer"
+	id: "0CBA331EC5EF822A"
+	order_index: 5
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["0C59C2F292D6DE64"]
+			description: ["从坯料的火候开始练习，准备好末段的装柄工位。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:forge_assembly_stand"
+			id: "088849BEC9137031"
+			shape: "hexagon"
+			size: 2.2d
+			tasks: [{
+				consume_items: false
+				id: "03BE85C14D384D00"
+				item: "tnc:forge_assembly_stand"
+				type: "item"
+			}]
+			title: "把每一步做稳"
+			x: -3.8d
+			y: 0.0d
+		}
+		{
+			dependencies: ["088849BEC9137031"]
+			description: [
+				"从 JEI 查询精制锻锤的取得方式，整理你的工匠装备。"
+				""
+				"&7可选支线"
+			]
+			entity_vis_size: 1.0f
+			icon: "tnc:fine_forge_hammer"
+			id: "056143276C3B5973"
+			shape: "circle"
+			size: 1.07d
+			tasks: [{
+				consume_items: false
+				id: "0BE8A3C0DD37B5EE"
+				item: "tnc:fine_forge_hammer"
+				type: "item"
+			}]
+			title: "换一柄趁手的工匠锤"
+			x: -0.3d
+			y: -2.0d
+		}
+		{
+			dependencies: ["088849BEC9137031"]
+			description: [
+				"在铁匠铺选环首刀，通过原有工序完成一柄。"
+				""
+				"&7可选支线"
+			]
+			entity_vis_size: 1.0f
+			icon: {
+				Count: 1
+				id: "tnc:ring_pommel_dao"
+				tag: {
+					Damage: 0
+				}
+			}
+			id: "06F7A1BD1B0102D4"
+			shape: "circle"
+			size: 1.07d
+			tasks: [{
+				consume_items: false
+				id: "0411978F001F6E0D"
+				item: {
+					Count: 1
+					id: "tnc:ring_pommel_dao"
+					tag: {
+						Damage: 0
+					}
+				}
+				type: "item"
+			}]
+			title: "试一柄环首刀"
+			x: -0.4d
+			y: 2.4d
+		}
+		{
+			dependencies: ["088849BEC9137031"]
+			description: ["领一柄不同攻势的重锤，与刀、剑的出手节奏对照练习。"]
+			entity_vis_size: 1.0f
+			icon: {
+				Count: 1
+				id: "tnc:ring_flange_hammer"
+				tag: {
+					Damage: 0
+				}
+			}
+			id: "01623DA0AD998535"
+			shape: "diamond"
+			size: 1.83d
+			tasks: [{
+				consume_items: false
+				id: "09C1BF5AEA19A99E"
+				item: {
+					Count: 1
+					id: "tnc:ring_flange_hammer"
+					tag: {
+						Damage: 0
+					}
+				}
+				type: "item"
+			}]
+			title: "试一柄重锤"
+			x: 3.4d
+			y: -0.3d
+		}
+		{
+			dependencies: ["01623DA0AD998535"]
+			description: ["达到冒险 Lv.36 和 650 声望后，到酒馆找艾琳审核晋升。此处读取协会登记。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:fine_forge_hammer"
+			id: "0BC8A7553CAE45AA"
+			shape: "hexagon"
+			size: 1.44d
+			tasks: [{
+				advancement: "tnc:ftb_origin/guild_rank_5"
+				criterion: ""
+				id: "064B3C64DA612D7A"
+				type: "advancement"
+			}]
+			title: "神级 · 协会记载"
+			x: 6.2d
+			y: -0.3d
+		}
+	]
+	title: "&c&l神级 · 名匠的作业台"
+}

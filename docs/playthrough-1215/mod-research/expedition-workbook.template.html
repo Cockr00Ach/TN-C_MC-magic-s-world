@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>起源奇迹 · 远征验收手册</title>
+<style>
+:root{--paper:#f0e9d9;--ink:#262c23;--muted:#5d5f50;--moss:#36463b;--green:#273f32;--light:#fbf7ed;--line:#c8bca0;--rust:#83472b;--gold:#e9c187;--accent:#735029;--serif:Georgia,"Songti SC","Noto Serif CJK SC","SimSun",serif;--sans:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 96% 15%,#d9d0b8 0%,transparent 48%),var(--paper);color:var(--ink);font:15px/1.65 var(--sans)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #a46c2c;outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.28}
+.sheet{width:min(1240px,calc(100% - 72px));margin-inline:auto}
+.hero{color:#f8edd5;background:#202c25;overflow:hidden;position:relative;border-bottom:5px solid #b78c54}
+.hero::before{content:"";position:absolute;inset:0 0 0 38%;background:linear-gradient(90deg,#202c25 0%,#202c25af 33%,#202c2560 100%),url("data:image/webp;base64,<!-- OAK ART -->") center/cover;opacity:.78;pointer-events:none}
+.hero .sheet{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:36px;padding-block:42px 35px}
+.mark{font:700 12px/1.3 Georgia,serif;letter-spacing:.24em;color:#ebcc9d;margin-bottom:13px}
+.hero h1{font:700 clamp(37px,5vw,70px)/1.06 var(--serif);letter-spacing:.06em}
+.hero p{margin-top:17px;color:#eadcc1;font-size:15px;max-width:42em}
+.ledger{display:flex;gap:26px;padding:6px 0 5px;white-space:nowrap}
+.ledger div{padding-left:14px;border-left:1px solid #dab5808c;min-width:68px}
+.ledger strong{display:block;color:#f1d19c;font:400 39px/1 Georgia,serif;font-variant-numeric:tabular-nums}
+.ledger span{font-size:13px;color:#f6ecda}
+.nav-shell{background:#e8dfca;border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:24px;min-height:55px}
+.nav button{border:0;background:none;padding:14px 4px 12px;font-weight:700;border-bottom:3px solid transparent;white-space:nowrap}
+.nav button[aria-selected="true"]{border-color:#7c4d2e;color:#5d361f}
+.nav .build{margin-left:auto;font:12px/1.4 ui-monospace,Consolas,monospace;color:var(--muted)}
+main{padding-block:27px 52px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:14px}
+.section-head h2{font:700 32px/1.2 var(--serif)}
+.sub{color:var(--muted);margin-top:5px}
+.quiet,.action,.pagebtn{background:var(--light);border:1px solid var(--line);border-radius:3px;padding:7px 12px;text-align:center}
+.quiet:hover,.pagebtn:hover{background:#e8ddc5;border-color:#998662}
+.action{background:var(--green);color:#fff6df;border-color:var(--green)}
+.action:hover{background:#405748}
+.action:disabled,.pagebtn:disabled{cursor:default;opacity:.55}
+.filters{padding:13px 14px;border:1px solid var(--line);border-radius:4px;background:#f8f1e3;display:grid;grid-template-columns:minmax(210px,2.1fr) repeat(5,minmax(93px,1fr));gap:9px;margin-bottom:12px}
+.filters label,.statusfield{display:grid;gap:4px;font-size:12px;font-weight:700;color:#615239}
+.filters input,.filters select,.statusfield select,.statusfield textarea{width:100%;min-width:0;border:1px solid #b7aa8d;background:#fffaf0;border-radius:2px;padding:7px 8px;font-size:14px;color:var(--ink)}
+.filters input::placeholder{color:#665f53}
+.readout{display:flex;justify-content:space-between;gap:14px;align-items:center;margin:10px 0 14px;font-size:13px;color:var(--muted)}
+.readout button{font-size:13px;padding:2px 7px;background:none;border:0;text-decoration:underline;text-underline-offset:3px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.notice{display:grid;gap:7px;position:relative;text-align:left;min-height:175px;padding:15px 16px 13px;background:linear-gradient(135deg,#fff8e9,#f4e8ce);border:1px solid #c9b691;border-top:3px solid var(--seal,#94714c);border-radius:4px;box-shadow:0 3px 10px #62492912;transition:transform .15s,box-shadow .15s}
+.notice:hover{transform:translateY(-2px);box-shadow:0 7px 14px #6249292c}
+.notice-top,.notice-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.notice .rank{font:bold 29px/1 Georgia,serif;color:var(--seal)}
+.notice h3{font:700 21px/1.28 var(--serif);align-self:start}
+.mod{color:#575243;font-size:12px;overflow-wrap:anywhere}
+.notice .goal{color:#4d5145;font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.notice-foot{border-top:1px solid #d5c6a8;padding-top:7px;font-size:12px;color:#5d4129;align-self:end}
+.skulls{color:#7c402f;font-size:14px;letter-spacing:.10em}
+.rank-F{--seal:#66594c}.rank-E{--seal:#785234}.rank-D{--seal:#46603c}.rank-C{--seal:#1a6864}.rank-B{--seal:#385482}.rank-A{--seal:#8c442c}.rank-S{--seal:#785019}.rank-SS{--seal:#68417d}.rank-SSS{--seal:#862444}
+.flag{display:inline-block;background:#e0e8d9;border:1px solid #b5c3aa;color:#334d36;padding:0 6px;font-size:11px;border-radius:2px;white-space:nowrap}
+.flag.partial{background:#f2e6c9;color:#624626;border-color:#d4bc90}
+.flag.issue{background:#f4dfd6;color:#763626;border-color:#d4a699}
+.pages{display:flex;justify-content:center;align-items:center;gap:12px;margin:19px 0 0}
+.empty{grid-column:1/-1;padding:30px;border:1px dashed var(--line);text-align:center;color:var(--muted)}
+.fold{background:#f9f3e7;border:1px solid var(--line);border-radius:3px;padding:11px 13px;margin:0 0 12px}
+.fold summary{font-weight:700;cursor:pointer}
+.fold p{margin-top:7px}
+.commands{display:grid;gap:8px}
+.command{display:flex;align-items:center;gap:10px;background:#e9e3d3;border:1px solid #d4cab0;border-radius:3px;padding:6px 8px;min-width:0}
+.command code{font:13px/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;flex:1;min-width:0;user-select:all}
+.command button{font-size:12px;padding:3px 8px;flex:none}
+dialog{border:1px solid #8d7750;padding:0;width:min(770px,calc(100% - 30px));max-height:90dvh;box-shadow:0 24px 70px #10140dad;background:#fcf6e8;color:var(--ink);border-radius:5px}
+dialog::backdrop{background:#19221cd2}
+dialog .inner{padding:22px 25px 27px}
+.detail-head{position:sticky;top:0;background:#33453a;color:#fff2d9;display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:16px 25px;z-index:1;border-bottom:3px solid #b89462}
+.detail-head h2{font:700 30px/1.15 var(--serif)}
+.detail-head p{font-size:13px;color:#f0d9ae;margin-top:6px}
+.detail-head button{background:none;color:#fff2d9;border:1px solid #aaad95;border-radius:3px;padding:4px 10px;flex:none}
+.detail-block+.detail-block{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.detail-block h3{font-size:16px;margin-bottom:5px}
+.detail-block p+p{margin-top:5px}
+.detail-block .commands,.detail-block .fold{margin-top:10px}
+.detail-block code.inline{font:13px/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.label{color:#704c2a;font-weight:700}
+.tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
+.tags button{background:#eae4cc;border:1px solid #c3b589;border-radius:2px;padding:2px 8px;font-size:13px}
+.notes{display:grid;grid-template-columns:minmax(115px,150px) 1fr;gap:10px;margin-top:8px}
+.statusfield textarea{resize:vertical;min-height:69px}
+.callout{border-left:3px solid #967447;background:#eae0c8;padding:10px 13px;color:#494b3d;margin:0 0 14px}
+.material-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.material-tools select{background:var(--light);border:1px solid var(--line);padding:6px 8px;border-radius:3px}
+.material-tools label{font-weight:700}
+.materials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.material,.compat{border:1px solid var(--line);background:#fbf5e6;padding:16px 17px;border-radius:4px}
+.material .top,.compat .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:7px}
+.material h3,.compat h3{font:700 21px/1.22 var(--serif)}
+.material p+p,.compat p+p{margin-top:5px}
+.material .command{margin-top:10px}
+.material .choose{white-space:nowrap;font-size:13px;margin-top:7px}
+.material .flag{margin-block:2px 7px}
+.compatibility{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:23px}
+.compat p{font-size:14px}
+.compat .log{overflow-wrap:anywhere;color:var(--muted);margin-top:7px;font-size:11px}
+.table-wrap{overflow:auto;background:#fbf5e6;border:1px solid var(--line);border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}
+th,td{border-bottom:1px solid #ded3bb;vertical-align:top;padding:9px 12px}
+th{background:#e9dfc8;color:#3d4438}
+tr:last-child td{border-bottom:0}
+td:nth-child(1){width:22%;font-weight:700;min-width:145px}
+td:nth-child(2){white-space:nowrap}
+footer{color:var(--muted);font-size:12px;padding-block:16px 28px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.toast{position:fixed;z-index:2;bottom:20px;left:50%;transform:translateX(-50%);background:#273f32;color:#fff4da;border-radius:3px;padding:8px 14px;box-shadow:0 3px 14px #2227}
+@media(max-width:1000px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.sheet{width:calc(100% - 24px)}.hero .sheet{grid-template-columns:1fr;gap:19px;padding-block:24px 21px}.hero::before{inset:0 0 0 10%}.hero h1{font-size:40px}.ledger{gap:16px}.ledger strong{font-size:28px}.nav{gap:13px}.nav .build{display:none}.nav button{font-size:13px}.section-head{align-items:start}.section-head h2{font-size:25px}.section-head .quiet{font-size:12px}.filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:7px}.cards,.materials,.compatibility{grid-template-columns:1fr}.hero p{font-size:13px}.notice{min-height:149px}.detail-head,.dialog .inner{padding-inline:14px}.detail-head h2{font-size:25px}.notes{grid-template-columns:1fr}.callout{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="sheet">
+    <div>
+      <div class="mark">ORIGIN MIRACLE</div>
+      <h1>远征验收手册</h1>
+      <p>查酒馆委托怎么做，比较哪些材料适合主线，再按兼容清单和同伙逐项试玩。</p>
+    </div>
+    <div class="ledger" aria-label="本轮目录统计">
+      <div><strong id="new-count"></strong><span>本轮新增</span></div>
+      <div><strong id="all-count"></strong><span>全部委托</span></div>
+      <div><strong id="material-count"></strong><span>材料候选</span></div>
+    </div>
+  </div>
+</header>
+<div class="nav-shell">
+  <nav class="sheet nav" aria-label="手册章节" role="tablist">
+    <button type="button" role="tab" id="nav-quests" aria-controls="quests" data-panel="quests" aria-selected="true">酒馆委托</button>
+    <button type="button" role="tab" id="nav-materials" aria-controls="materials" data-panel="materials" aria-selected="false">主线材料</button>
+    <button type="button" role="tab" id="nav-compat" aria-controls="compat" data-panel="compat" aria-selected="false">兼容与模组</button>
+    <span class="build" id="build"></span>
+  </nav>
+</div>
+<main class="sheet">
+  <section id="quests" role="tabpanel" aria-labelledby="nav-quests">
+    <div class="section-head">
+      <div><h2>酒馆告示墙</h2><p class="sub">先查接单等级，再用详情中的流程测试。页面默认显示本轮新增。</p></div>
+      <button id="export-quests" class="quiet" type="button">导出试玩记录</button>
+    </div>
+    <details class="fold">
+      <summary>试玩前准备</summary>
+      <p>在同一个 PCL 实例新建开启作弊的测试世界，或让服务器管理员协助。以生存模式向艾琳登记，右键酒馆委托栏接单。最多同时接三单，冒险等级与原版经验等级是两套数值。测试高等级委托，请用达到对应冒险等级的测试角色。</p>
+      <p>有定位或准备指令的先复制，再按游戏内行程达成。没有定位入口的目标按原生路线走。观察、狩猎、繁育等需要生存模式。回到委托栏交付，核对计数、铜币、经验和首通归档。</p>
+      <p>为避免污染正在玩的存档，发物品、定位、召唤和强制进度都在测试世界使用。强制进度只走委托后半段，详情里单列。</p>
+    </details>
+    <div class="filters">
+      <label>搜索<input id="search" type="search" placeholder="标题、任务 ID、模组或材料" autocomplete="off"></label>
+      <label>范围<select id="scope"><option value="new">本轮新增</option><option value="all">全部委托</option><option value="base">原有委托</option></select></label>
+      <label>模组或玩法<select id="mod"><option value="">全部</option></select></label>
+      <label>类型<select id="kind"><option value="">全部</option></select></label>
+      <label>等级<select id="rank"><option value="">全部</option></select></label>
+      <label>试玩状态<select id="qa"><option value="">全部</option><option value="pending">未测</option><option value="pass">通过</option><option value="issue">有问题</option></select></label>
+    </div>
+    <div class="readout"><span id="results" role="status"></span><button id="reset" type="button">恢复默认筛选</button></div>
+    <div class="cards" id="quest-cards"></div>
+    <div class="pages" id="pagination">
+      <button type="button" class="pagebtn" id="prev">上一页</button>
+      <span id="page-info"></span>
+      <button type="button" class="pagebtn" id="next">下一页</button>
+    </div>
+  </section>
+  <section id="materials" role="tabpanel" aria-labelledby="nav-materials" hidden>
+    <div class="section-head">
+      <div><h2>主线材料评审</h2><p class="sub">这里的物品来自原生玩法。酒馆委托本身发铜币和经验，FTB 尚未采用这些候选材料。</p></div>
+      <button id="export-materials" type="button" class="quiet">导出已选材料</button>
+    </div>
+    <div class="material-tools">
+      <label for="material-track">用途</label><select id="material-track"><option value="">全部</option></select>
+      <label><input id="only-shortlist" type="checkbox"> 只看已选</label><span id="shortlist-count" aria-live="polite"></span>
+    </div>
+    <div class="materials" id="material-cards"></div>
+  </section>
+  <section id="compat" role="tabpanel" aria-labelledby="nav-compat" hidden>
+    <div class="section-head"><div><h2>兼容核验</h2><p class="sub">每项列出处理方法、已经看见的结果，以及还要怎样复测。</p></div></div>
+    <p class="callout">正式客户端和联调服务端均成功启动。已知的主要接入冲突已处理，完整多人、阶段掉落和少数原包兼容警告仍在复测范围。以下记录以安装指纹为准。这批目前装在本机 PCL，团队发行尚未同步。</p>
+    <div id="compatibility" class="compatibility"></div>
+    <div class="section-head"><div><h2>24 项候选去向</h2><p class="sub">18 项新增安装，2 项原包已有，3 项替代接入，1 项按要求排除。</p></div></div>
+    <div class="table-wrap">
+      <table><thead><tr><th scope="col">候选模组</th><th scope="col">状态</th><th scope="col">接入内容与验收边界</th></tr></thead><tbody id="mod-rows"></tbody></table>
+    </div>
+  </section>
+</main>
+<footer class="sheet"><span id="footer-version"></span> · 试玩状态和材料选择保存在当前浏览器。与同伙讨论可导出 CSV。</footer>
+<dialog id="quest-dialog" aria-labelledby="detail-title"><div id="detail"></div></dialog>
+<div id="toast" class="toast" aria-live="polite" hidden></div>
+<noscript><p class="sheet">请启用浏览器脚本以使用筛选、详情和试玩记录。</p></noscript>
+<script type="application/json" id="expedition-data">/* EMBEDDED DATA */</script>
+<script>
+"use strict";
+const data = JSON.parse(document.querySelector("#expedition-data").textContent);
+const el = id => document.getElementById(id);
+const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const qaLabels = {pending:"未测", pass:"通过", issue:"有问题"};
+const storageKey = "origin-miracle-expedition-" + data.review_schema;
+function readState() {
+  try { return JSON.parse(localStorage.getItem(storageKey) || "{}") || {}; }
+  catch { return {}; }
+}
+const state = readState();
+const notes = state.notes || {};
+const shortlist = new Set(state.shortlist || []);
+const byId = new Map(data.quests.map(q => [q.id, q]));
+const byMaterial = new Map(data.materials.map(m => [m[1], m]));
+const materialsByQuest = new Map(data.quests.map(q => [q.id, []]));
+for (const material of data.materials) {
+  for (const id of material[6].split(" ")) materialsByQuest.get(id).push(material);
+}
+function saveState() {
+  try { localStorage.setItem(storageKey, JSON.stringify({notes, shortlist:[...shortlist]})); }
+  catch { notify("当前浏览器无法保存，请导出记录。"); }
+}
+function unique(values) { return [...new Set(values)].sort((a,b) => a.localeCompare(b, "zh-CN")); }
+function options(select, pairs) {
+  for (const [value,label] of pairs) select.add(new Option(label,value));
+}
+options(el("mod"),unique(data.quests.map(q => q.module)).map(v => [v,v]));
+const kinds = new Map(data.quests.map(q => [q.kind,q.label]));
+options(el("kind"),[...kinds.entries()]);
+options(el("rank"),data.ranks.map(rank => [rank,rank + " 级"]));
+options(el("material-track"),unique(data.materials.map(m => m[2])).map(v => [v,v]));
+el("new-count").textContent = data.quests.filter(q => q.new).length;
+el("all-count").textContent = data.quests.length;
+el("material-count").textContent = data.materials.length;
+el("build").textContent = "Forge " + data.forge + " / " + data.sha.slice(0,12);
+el("footer-version").textContent = "数据快照 " + data.snapshot + " · 正式 TN-C SHA-256 " + data.sha;
+
+let page = 1;
+let currentQuest = null;
+let openedFromQuestList = false;
+const pageSize = 12;
+let toastTimer;
+function notify(message) {
+  el("toast").textContent = message;
+  el("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el("toast").hidden = true; }, 2400);
+}
+function currentStatus(id) { return notes[id]?.status || "pending"; }
+function pill(text, css="") { return '<span class="flag ' + css + '">' + safe(text) + '</span>'; }
+function command(text, label="复制") {
+  return '<div class="command"><code>' + safe(text) + '</code><button class="quiet" type="button" data-copy="' +
+    safe(text) + '">' + safe(label) + '</button></div>';
+}
+function goal(q) { return q.goal || q.story; }
+function list() {
+  const [search,scope,mod,kind,rank,qa] = ["search","scope","mod","kind","rank","qa"].map(id => el(id).value);
+  const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return data.quests.filter(q => {
+    if ((scope === "new" && !q.new) || (scope === "base" && q.new)) return false;
+    if ((mod && mod !== q.module) || (kind && kind !== q.kind) || (rank && rank !== q.rank) ||
+        (qa && qa !== currentStatus(q.id))) return false;
+    const related = materialsByQuest.get(q.id).flatMap(m => m.slice(0,2));
+    const searchable = [q.id,q.title,q.story,q.target,q.module,q.goal,q.label,...related,
+      ...q.loot.flatMap(([,items]) => items)].join(" ").toLowerCase();
+    return words.every(word => searchable.includes(word));
+  });
+}
+function renderQuests() {
+  const items = list();
+  const last = Math.max(1,Math.ceil(items.length / pageSize));
+  page = Math.min(page,last);
+  el("results").textContent = '找到 ' + items.length + ' 条 · 已记录 ' +
+    items.filter(q => currentStatus(q.id) !== "pending").length + ' 条';
+  el("quest-cards").innerHTML = items.slice((page-1)*pageSize,page*pageSize).map(q => {
+    const status = currentStatus(q.id);
+    return '<button type="button" class="notice rank-' + q.rank + '" data-quest="' + q.id + '">' +
+      '<div class="notice-top"><span class="rank">' + q.rank + '</span><span class="skulls" aria-label="危险 ' +
+      q.danger + ' 级">' + "☠".repeat(q.danger) + '</span></div><div><h3>' + safe(q.title) + '</h3><div class="mod">' +
+      safe(q.module) + ' · ' + safe(q.label) + ' · Lv.' + q.level + '</div></div><div class="goal">' +
+      safe(goal(q)) + '</div><div class="notice-foot"><span>' + q.coins + ' 铜 · ' + q.xp + ' 经验</span>' +
+      (status === "pending" ? '<span>查看详情 ›</span>' : pill(qaLabels[status],status === "issue" ? "issue" : "")) + '</div></button>';
+  }).join("") || '<p class="empty">当前条件下没有委托。可清空搜索或扩大范围。</p>';
+  el("pagination").hidden = !items.length;
+  el("page-info").textContent = page + " / " + last + " 页";
+  el("prev").disabled = page <= 1;
+  el("next").disabled = page >= last;
+}
+
+function switchTab(id) {
+  for (const tab of document.querySelectorAll("[data-panel]")) {
+    const active = tab.dataset.panel === id;
+    tab.setAttribute("aria-selected", String(active));
+    tab.tabIndex = active ? 0 : -1;
+    el(tab.dataset.panel).hidden = !active;
+  }
+}
+function openQuest(id, fromQuestList) {
+  const q = byId.get(id);
+  if (!q) return;
+  currentQuest = q;
+  openedFromQuestList = fromQuestList;
+  const record = notes[id] || {};
+  const materialLinks = materialsByQuest.get(id).map(m =>
+    '<button type="button" data-material="' + safe(m[1]) + '">' + safe(m[0]) + '</button>').join("");
+  const commands = [q.command,...q.prep].filter(Boolean);
+  const buttons = commands.length ? '<div class="commands">' + commands.map(c => command(c, "复制指令")).join("") + '</div>' :
+    '<p class="sub">这条委托按上面的原生路线操作。</p>';
+  const loot = q.loot.length ? '<details class="fold"><summary>查看安装包中可直接查到的掉落条目</summary>' +
+    '<p>这些条目来自原生数据表，可能受概率和阶段条件影响。代码发放、战利品子表和标签内容未展开。</p>' +
+    q.loot.map(([table,items]) => '<p><span class="label">' + safe(table) + '</span><br><code class="inline">' +
+      safe(items.join(" · ")) + '</code></p>').join("") + '</details>' : "";
+  const shortcut = q.kind === "advancement" ?
+    '<details class="fold"><summary>诊断 · 只验证委托识别与领奖</summary>' +
+    '<p>请在测试存档先接单再执行。这会授予原生凭证，跳过实际玩法。需完整复测时优先换测试角色或新测试存档。</p>' +
+    '<div class="commands">' + command('/advancement grant @s only ' + q.target) + '</div></details>' : "";
+  const first = ["boss","advancement"].includes(q.kind);
+  el("detail").innerHTML =
+    '<header class="detail-head"><div><h2 id="detail-title">' + safe(q.title) + '</h2><p>' +
+    safe(q.module) + ' · ' + safe(q.label) + ' · ' + q.rank + ' 级 · 冒险 Lv.' + q.level + ' · 危险 ' + q.danger +
+    ' 级</p></div><button type="button" id="close-detail" aria-label="关闭任务详情">关闭</button></header><div class="inner">' +
+    '<section class="detail-block"><h3>要做什么</h3><p>' + safe(q.story) + '</p>' +
+    (q.goal ? '<p><span class="label">结案目标 </span>' + safe(q.goal) + '</p>' : "") +
+    '<p><span class="label">判定 </span><code class="inline">' + safe(q.target) + '</code> × ' + q.count +
+    '　<span class="label">委托 ID </span><code class="inline">tnc:' + safe(q.id) + '</code></p>' +
+    '<p><span class="label">报酬 </span>' + q.coins + ' 铜 · ' + q.xp + ' 冒险经验 · ' +
+    (first ? "每角色首通一次" : "可重复 · " + Number((q.cooldown_seconds/3600).toFixed(2)) + " 小时冷却") + '</p></section>' +
+    '<section class="detail-block"><h3>怎么测试</h3><p>' + safe(q.test) + '</p>' + buttons +
+    '<p><span class="label">预期结果 </span>' + safe(q.expect) + '</p>' + shortcut + '</section>' +
+    '<section class="detail-block"><h3>材料与主线关联</h3><p>' +
+    (materialLinks ? '这些物品来自对应玩法或共享路线，点名称看来源和用途。' : '本条暂未提名主线材料。原生物品与掉落按对应模组获取。') +
+    '</p><div class="tags">' + materialLinks + '</div>' + loot + '</section>' +
+    '<section class="detail-block"><h3>试玩记录</h3><div class="notes">' +
+    '<label class="statusfield">验收状态<select id="detail-status"><option value="pending">未测</option><option value="pass">通过</option>' +
+    '<option value="issue">有问题</option></select></label><label class="statusfield">复现或讨论备注' +
+    '<textarea id="detail-note" maxlength="2000" placeholder="可记录版本、种子、队伍、触发与结果。"></textarea></label></div></section></div>';
+  el("detail-status").value = record.status || "pending";
+  el("detail-note").value = record.note || "";
+  if (!el("quest-dialog").open) el("quest-dialog").showModal();
+  el("close-detail").focus();
+}
+function saveQuest() {
+  if (!currentQuest) return;
+  notes[currentQuest.id] = {status:el("detail-status").value,note:el("detail-note").value};
+  saveState();
+}
+
+function renderMaterials() {
+  const track = el("material-track").value;
+  const only = el("only-shortlist").checked;
+  el("shortlist-count").textContent = "已选 " + shortlist.size + " 项";
+  el("export-materials").disabled = !shortlist.size;
+  el("material-cards").innerHTML = data.materials.filter(m => (!track || track === m[2]) && (!only || shortlist.has(m[1])))
+    .map(([name,id,track,type,source,use,quests]) => {
+      const links = quests.split(" ").map(q => '<button type="button" data-quest="' + q + '">' + safe(byId.get(q).title) + '</button>').join("");
+      return '<article class="material" id="material-' + safe(id) + '"><div class="top"><h3>' + safe(name) +
+        '</h3><label class="choose"><input type="checkbox" data-shortlist="' + safe(id) + '"' +
+        (shortlist.has(id) ? " checked" : "") + '> 加入备选</label></div>' +
+        pill(track + " · " + type,type.startsWith("待") ? "partial" : "") +
+        '<p><span class="label">获取 </span>' + safe(source) + '</p><p><span class="label">用法 </span>' + safe(use) +
+        '</p>' + command('/give @s ' + id + ' 1',"复制物品指令") + '<div class="tags">' + links + '</div></article>';
+    }).join("") || '<p class="empty">当前筛选下没有材料。</p>';
+}
+function showMaterial(id) {
+  if (!byMaterial.has(id)) return;
+  if (el("quest-dialog").open) el("quest-dialog").close();
+  switchTab("materials");
+  el("material-track").value = "";
+  el("only-shortlist").checked = false;
+  renderMaterials();
+  el("material-" + id).scrollIntoView({block:"center"});
+  el("material-" + id).querySelector("input").focus({preventScroll:true});
+}
+function renderCompatibility() {
+  el("compatibility").innerHTML = data.compatibility.map(([name,state,fix,proof,retest,log]) =>
+    '<article class="compat"><div class="top"><h3>' + safe(name) + '</h3>' +
+    pill(state,state === "仍有警告" ? "issue" : state === "已实测" ? "" : "partial") +
+    '</div><p>' + safe(fix) + '</p><p><span class="label">已验证 </span>' + safe(proof) +
+    '</p><p><span class="label">复测 </span>' + safe(retest) + '</p><div class="log">' + safe(log) + '</div></article>'
+  ).join("");
+  el("mod-rows").innerHTML = data.modules.map(row => '<tr><td>' + safe(row.name) + '</td><td>' +
+    pill(row.category,row.category === "按要求排除" ? "issue" : row.category === "替代接入" ? "partial" : "") +
+    '</td><td>' + safe(row.usage) + '</td></tr>').join("");
+}
+
+function csvCell(value) {
+  let text = String(value ?? "");
+  if (/^[=+\-@\t\r\n]/.test(text)) text = "'" + text;
+  return '"' + text.replaceAll('"','""') + '"';
+}
+function exportCsv(name, headings, rows) {
+  const str = [headings,...rows].map(row => row.map(csvCell).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob(["\ufeff",str],{type:"text/csv;charset=utf-8"}));
+  const a = Object.assign(document.createElement("a"),{href:url,download:name});
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+}
+async function copy(text, button) {
+  try { await navigator.clipboard.writeText(text); notify("已复制"); return; }
+  catch {
+    const input = document.createElement("textarea");
+    const parent = el("quest-dialog").open ? el("quest-dialog") : document.body;
+    input.value = text;
+    input.style.position = "fixed";
+    input.style.opacity = "0";
+    parent.append(input);
+    input.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } finally { input.remove(); }
+    if (ok) { button.focus(); notify("已复制"); }
+    else { window.getSelection().selectAllChildren(button.previousElementSibling); notify("已选中指令，可手动复制"); }
+  }
+}
+
+document.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  if (button.dataset.panel) switchTab(button.dataset.panel);
+  else if (button.dataset.quest) openQuest(button.dataset.quest,Boolean(button.closest("#quest-cards")));
+  else if (button.dataset.copy) copy(button.dataset.copy,button);
+  else if (button.dataset.material) showMaterial(button.dataset.material);
+  else if (button.id === "close-detail") el("quest-dialog").close();
+});
+document.querySelector(".nav").addEventListener("keydown", event => {
+  const buttons = [...document.querySelectorAll("[data-panel]")];
+  const index = buttons.indexOf(event.target);
+  if (index < 0 || !["ArrowLeft","ArrowRight","Home","End"].includes(event.key)) return;
+  const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length-1 :
+    (index + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
+  event.preventDefault();
+  switchTab(buttons[next].dataset.panel);
+  buttons[next].focus();
+});
+el("quest-dialog").addEventListener("input", event => {
+  if (["detail-status","detail-note"].includes(event.target.id)) saveQuest();
+});
+el("quest-dialog").addEventListener("close", () => {
+  const id = currentQuest?.id;
+  currentQuest = null;
+  renderQuests();
+  if (id && openedFromQuestList && !el("quests").hidden) {
+    const card = el("quest-cards").querySelector('[data-quest="' + CSS.escape(id) + '"]');
+    (card || el("search")).focus({preventScroll:true});
+  }
+});
+for (const id of ["search","scope","mod","kind","rank","qa"]) {
+  el(id).addEventListener(id === "search" ? "input" : "change", () => { page = 1; renderQuests(); });
+}
+el("reset").addEventListener("click", () => {
+  for (const id of ["search","mod","kind","rank","qa"]) el(id).value = "";
+  el("scope").value = "new";
+  page = 1;
+  renderQuests();
+});
+el("prev").addEventListener("click", () => { page--; renderQuests(); });
+el("next").addEventListener("click", () => { page++; renderQuests(); });
+el("material-track").addEventListener("change", renderMaterials);
+el("only-shortlist").addEventListener("change", renderMaterials);
+el("material-cards").addEventListener("change", event => {
+  const id = event.target.dataset.shortlist;
+  if (!id) return;
+  if (event.target.checked) shortlist.add(id);
+  else shortlist.delete(id);
+  saveState();
+  if (el("only-shortlist").checked) renderMaterials();
+  else {
+    el("shortlist-count").textContent = "已选 " + shortlist.size + " 项";
+    el("export-materials").disabled = !shortlist.size;
+  }
+});
+el("export-quests").addEventListener("click", () => exportCsv("origin-miracle-quests.csv",
+  ["委托ID","标题","范围","模组","类型","等级","冒险等级","条件","目标ID","行程","测试步骤","定位或准备指令","预期结果","相关材料","可直接查到的原生掉落条目","铜币","经验","状态","备注"],
+  list().map(q => ["tnc:"+q.id,q.title,q.new?"新增":"原有",q.module,q.label,q.rank,q.level,goal(q),q.target,q.story,q.test,
+    [q.command,...q.prep].filter(Boolean).join("\n"),q.expect,materialsByQuest.get(q.id).map(m => m[0]).join(" / "),
+    q.loot.flatMap(([,items]) => items).join(" / "),q.coins,q.xp,qaLabels[currentStatus(q.id)],notes[q.id]?.note])));
+el("export-materials").addEventListener("click", () => exportCsv("origin-miracle-materials.csv",
+  ["材料","物品 ID","阶段","建议用法类别","获取途径","主线用途","关联任务"],
+  data.materials.filter(m => shortlist.has(m[1])).map(m => [...m.slice(0,6),m[6].split(" ").map(q => byId.get(q).title).join(" / ")])));
+switchTab("quests");
+renderQuests();
+renderMaterials();
+renderCompatibility();
+</script>
+</body>
+</html>

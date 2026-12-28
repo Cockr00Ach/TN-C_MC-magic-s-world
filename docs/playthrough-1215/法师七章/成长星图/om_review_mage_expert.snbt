@@ -1,0 +1,201 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "om_review_mage_expert"
+	group: "0C9AEE79324D0698"
+	icon: "tnc:lightning_wand_2"
+	id: "0CBBC70FA49696EE"
+	images: [{
+		height: 15.75d
+		image: "tnc:textures/quest/origin_miracle_review/route_m2.png"
+		rotation: 0.0d
+		width: 28.0d
+		x: 0.0d
+		y: 0.0d
+	}]
+	order_index: 1
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["05E19A8362D0A33A"]
+			description: ["在 V 中学习已解锁的元素法术。杖与法术同属一个元素时能获得伤害共鸣。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:water_wand_1"
+			id: "0BB1F3C3E7189C39"
+			shape: "hexagon"
+			size: 1.12d
+			tasks: [{
+				advancement: "tnc:ftb_origin/wand_1"
+				criterion: ""
+				id: "0BF8114D7C79FE5A"
+				type: "advancement"
+			}]
+			title: "同源法术练习"
+			x: -8.9375d
+			y: -3.4375d
+		}
+		{
+			dependencies: ["0BB1F3C3E7189C39"]
+			description: ["参见委托「封在砂里的旧世」。去沙漠和恶地找裸露化石，沿岩层寻找琥珀。到访即可交差，采得的材料留给自己。"]
+			entity_vis_size: 1.0f
+			icon: "ec_ad:amber"
+			id: "0E7D1D86F9671056"
+			shape: "circle"
+			size: 1.12d
+			tasks: [{
+				consume_items: false
+				id: "06389FA29B22C608"
+				item: "ec_ad:amber"
+				type: "item"
+			}]
+			title: "陨坑里的琥珀"
+			x: -7.0875d
+			y: -2.5375d
+		}
+		{
+			dependencies: ["0BB1F3C3E7189C39"]
+			description: [
+				"沿 JEI 配方制一枚矿语耳饰，探索路线可以顺手推进这条支线。"
+				""
+				"&7可选支线"
+			]
+			entity_vis_size: 1.0f
+			icon: "tnc:ore_whisper_earring"
+			id: "0415BC68E1130449"
+			shape: "circle"
+			size: 1.12d
+			tasks: [{
+				consume_items: false
+				id: "04AFEAC4FE7A9115"
+				item: "tnc:ore_whisper_earring"
+				type: "item"
+			}]
+			title: "矿语随身"
+			x: 6.5d
+			y: 2.225d
+		}
+		{
+			dependencies: ["0BB1F3C3E7189C39", "02A84F6BD7C48835"]
+			description: ["持有任一元素的同阶法杖。先取得精锐职称。带基础杖料与 4 份该元素素材找莉娅下单。元素材料和加工费以制杖界面为准。另带灵纹铁 ×1。可订二阶精良杖 · 法强 25。先提升一阶术的伤害，勇者再学二阶。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:fire_wand_2"
+			id: "03065EE23563B9F1"
+			shape: "diamond"
+			size: 1.85d
+			tasks: [{
+				advancement: "tnc:ftb_origin/wand_2"
+				criterion: ""
+				id: "0A36C7EF15060292"
+				type: "advancement"
+			}]
+			title: "精良法杖"
+			x: -0.875d
+			y: -0.25d
+		}
+		{
+			dependencies: ["0BB1F3C3E7189C39"]
+			description: ["冒险 Lv.10 · 声望 100。回艾琳处申请晋升。讨伐可快速积累经验，长单给更多声望。可订二阶精良杖 · 法强 25。先提升一阶术的伤害，勇者再学二阶。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:lightning_wand_2"
+			id: "02A84F6BD7C48835"
+			shape: "hexagon"
+			size: 1.42d
+			tasks: [{
+				advancement: "tnc:ftb_origin/guild_rank_1"
+				criterion: ""
+				id: "0866ED10F69A0D52"
+				type: "advancement"
+			}]
+			title: "精锐 · 协会记载"
+			x: 8.1d
+			y: -1.925d
+		}
+		{
+			description: ["雷系可选四枚紫水晶碎片。其他元素可跳过这份雷系样本，按莉娅的对应订单备料。"]
+			entity_vis_size: 1.0f
+			icon: "minecraft:amethyst_shard"
+			id: "07ED880702525478"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				count: 4L
+				id: "050D290A71DCBD01"
+				item: "minecraft:amethyst_shard"
+				type: "item"
+			}]
+			title: "一系的材料样本"
+			x: 1.625d
+			y: -2.25d
+		}
+		{
+			description: ["采集矿梦植物的产物，带一份给工坊备料。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:ore_dream_flake"
+			id: "05A4871364FDDF59"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				id: "0C85CED522B8C598"
+				item: "tnc:ore_dream_flake"
+				type: "item"
+			}]
+			title: "矿梦留下的叶片"
+			x: -10.3875d
+			y: -0.6625d
+		}
+		{
+			description: ["载魔锻造炉以180魔力加工金锭，得到曜纹金。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:radiant_gold"
+			id: "039B94DC83DC6004"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				id: "0549F9E92F1F5C32"
+				item: "tnc:radiant_gold"
+				type: "item"
+			}]
+			title: "辉金"
+			x: -7.7125d
+			y: 0.775d
+		}
+		{
+			description: ["把秘银矿或粗秘银放进熔炉或高炉。"]
+			entity_vis_size: 1.0f
+			icon: "dwarfs_tyranny:mythril_ingot"
+			id: "00741FDFF1D18A9A"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				id: "0D1D3F6632E955C9"
+				item: "dwarfs_tyranny:mythril_ingot"
+				type: "item"
+			}]
+			title: "地下盟镇的金属"
+			x: -8.25d
+			y: 3.4d
+		}
+		{
+			description: ["将荧石粉放在工作台中心，四边各放一枚琥珀。"]
+			entity_vis_size: 1.0f
+			icon: "ec_ad:amber_lamp"
+			id: "0518AF0906C7B4E8"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				id: "0BC869A6EE7ACACF"
+				item: "ec_ad:amber_lamp"
+				type: "item"
+			}]
+			title: "用琥珀留一盏灯"
+			x: -5.2d
+			y: 3.0d
+		}
+	]
+	title: "&d&l精锐 · 共鸣的学徒"
+}

@@ -88,6 +88,38 @@
       "size": 242139,
       "sha256": "fc715f7d782011cf3161075cc147c501fb8aa673f3e6da44ba298228de30493a",
       "url": "https://cdn.modrinth.com/data/lP9Yrr1E/versions/Z915LCkR/runes-0.9.13%2B1.20.1.jar"
+    },
+    {
+      "id": "ae2",
+      "folder": "mods",
+      "name": "appliedenergistics2-forge-15.4.12.jar",
+      "sha256": "b9c5928893a20d3feb0b4393e2c23d756a16d9abee24d9c14c98e6096d53844d",
+      "url": "https://cdn.modrinth.com/data/XxWD5pD3/versions/QRpVsqDI/appliedenergistics2-forge-15.4.12.jar",
+      "size": 8501298
+    },
+    {
+      "id": "guideme",
+      "folder": "mods",
+      "name": "guideme-20.1.15.jar",
+      "sha256": "cf8052ab3da121012efc59a20e731c24bfe7488dfa556c9b88809f42dea3b24a",
+      "url": "https://cdn.modrinth.com/data/Ck4E7v7R/versions/i7Tp1AHw/guideme-20.1.15.jar",
+      "size": 9414827
+    },
+    {
+      "id": "the_illusioner",
+      "folder": "mods",
+      "name": "the-illusioner-1.5.3-1.20.1-forge.jar",
+      "sha256": "1ebe7bcdb09c2a0b93415913cc5c31f4b64faccd9e3a6df869018ae91428b6d6",
+      "url": "https://edge.forgecdn.net/files/10490/169/the-illusioner-1.5.3-1.20.1-forge.jar",
+      "size": 9953069
+    },
+    {
+      "id": "bossesunleashed",
+      "folder": "mods",
+      "name": "bossesunleashed-1.0.4-hotfix.jar",
+      "sha256": "e761e801caaae56d11be5481b27fc6edf1007b4f7484855aca9161c04e1609a1",
+      "url": "https://edge.forgecdn.net/files/7704/181/bossesunleashed-1.0.4-hotfix.jar",
+      "size": 8925048
     }
   ]
 }

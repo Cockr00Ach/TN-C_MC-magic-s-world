@@ -1,0 +1,1269 @@
+{
+	default_hide_dependency_lines: true
+	default_quest_shape: ""
+	filename: "om_realm"
+	group: "0A48B151D1EC2098"
+	icon: "tnc:artificial_sun"
+	id: "0F9FA82A81C58818"
+	images: [{
+		height: 23.77666666666667d
+		image: "tnc:textures/quest/paths/om_realm.png"
+		rotation: 0.0d
+		width: 47.92666666666668d
+		x: 0.0d
+		y: 0.0d
+	}]
+	order_index: 3
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["04A2182A11EAD097"]
+			description: ["一颗钻石放进载魔炉，以600 M锻造十六秒。先留出两份，一份走魔物熔核，一份走储能。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:star_marrow"
+			id: "0BE3F1E18E6EEF7D"
+			shape: "rsquare"
+			size: 1.53d
+			tasks: [{
+				consume_items: false
+				id: "0A49F4FFAB7F009E"
+				item: "tnc:star_marrow"
+				type: "item"
+			}]
+			title: "星髓晶"
+			x: -18.24d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0BE3F1E18E6EEF7D"]
+			description: [
+				"六锭灵纹铁、两锭曜纹金和一枚兽鸣脉核锻成拘束笼。从双域斗场带回缩水捕捉魔药。将烈焰人或史莱姆打到四分之一血以下，持药右击，十秒内由同一人用空笼右击捕捉。"
+				"先搭好储池与晶纤，再放装填过的笼。每秒维持3 M，断供十秒会越狱。"
+			]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:ecology_restraint_cage"
+			id: "0584210023BC0E1E"
+			shape: "rsquare"
+			size: 1.53d
+			tasks: [{
+				consume_items: false
+				id: "0C45370F2ECEC360"
+				item: "tnc:ecology_restraint_cage"
+				type: "item"
+			}]
+			title: "魔力生态拘束笼"
+			x: -15.2d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0584210023BC0E1E"]
+			description: ["把压电踏板垫在拘束笼正下方，捕捉史莱姆。每次落地收20 M，踏板侧面紧贴锻压机。保持输出畅通。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:mana_pressure_tread"
+			id: "025EEA3811F4E93F"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "00D2C1F7A39FC9DA"
+				item: "tnc:mana_pressure_tread"
+				type: "item"
+			}]
+			title: "魔力压电踏板"
+			x: -15.2d
+			y: -2.68d
+		}
+		{
+			dependencies: ["077FBF9C85A85557"]
+			description: ["烈焰人路线独立于史莱姆。挑衅器紧邻水源，距自己的烈焰人不超过六格，每五秒耗5 M。主世界可先布置水槽。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:mana_spray_provoker"
+			id: "0D11F71409975402"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "0C24FA0EDEDFF85C"
+				item: "tnc:mana_spray_provoker"
+				type: "item"
+			}]
+			title: "喷水挑衅器"
+			x: -15.2d
+			y: -5.36d
+		}
+		{
+			dependencies: ["0584210023BC0E1E"]
+			description: ["距拘束笼六格内放罩。烈焰人受喷水挑衅且有目标时每秒供24 M。吸魔罩与踏板二选一即可供给锻压机。两台机器要共用一个面，别在中间留线缆间隙。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:living_mana_hood"
+			id: "077FBF9C85A85557"
+			shape: "rsquare"
+			size: 1.53d
+			tasks: [{
+				consume_items: false
+				id: "01DFB9DEA49A85DC"
+				item: "tnc:living_mana_hood"
+				type: "item"
+			}]
+			title: "活体吸魔罩"
+			x: -12.16d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0584210023BC0E1E"]
+			description: [
+				"让吸魔罩或压电踏板贴住共鸣锻压机。第一格星髓晶，第二格兽鸣脉核，第三格留空。"
+				"另接晶纤供给4500 M。熔核还要截取1500 M新生魔物魔力，旧池里的余量不能替代。每炉两枚。"
+			]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:fiend_core"
+			id: "0DE2C0FF71ADB17B"
+			shape: "rsquare"
+			size: 1.53d
+			tasks: [{
+				consume_items: false
+				id: "0A657B94B74CB614"
+				item: "tnc:fiend_core"
+				type: "item"
+			}]
+			title: "魔物熔核"
+			x: -9.12d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0DE2C0FF71ADB17B"]
+			description: ["用三色玻璃折射自然日光培育虹折冠。星髓晶、术式卷轴、虹折片和响绒线轴各一，载魔炉消耗240 M，成对出炉。为聚能塔、枢纽和太阳各留一批。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:stellar_pinion"
+			id: "00CA8785485C6239"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "0E5907A22E03AE80"
+				item: "tnc:stellar_pinion"
+				type: "item"
+			}]
+			title: "星髓擒纵轮"
+			x: -9.12d
+			y: -2.68d
+		}
+		{
+			dependencies: ["00CA8785485C6239"]
+			description: ["备齐二十四块聚能砖，先围出三乘三空心底圈，预留中心位置。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:abyss_tower_brick"
+			id: "0FD24F46A9249A09"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "04FBAB699AA0E89D"
+				item: "tnc:abyss_tower_brick"
+				type: "item"
+			}]
+			title: "深渊聚能砖"
+			x: -9.12d
+			y: -5.36d
+		}
+		{
+			dependencies: [
+				"00CA8785485C6239"
+				"0FD24F46A9249A09"
+			]
+			description: [
+				"炉主先使用禁忌古卷解锁。星髓储池一、星髓晶八、下界之星一和星髓擒纵轮一消耗1000 M。"
+				"在底圈中心放塔芯，外圈垒满三层，塔芯正上方留两格空气。正常运行盯紧320 M/s警戒线。主世界的塔留给跨界棱镜。"
+			]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:abyss_mana_tower"
+			id: "02C7E61FC6B84968"
+			shape: "rsquare"
+			size: 1.53d
+			tasks: [{
+				consume_items: false
+				id: "02878B7FD60A72F8"
+				item: "tnc:abyss_mana_tower"
+				type: "item"
+			}]
+			title: "深渊魔力聚能塔"
+			x: -6.08d
+			y: 0.0d
+		}
+		{
+			dependencies: ["00CA8785485C6239"]
+			description: ["距聚能塔三格内安装，潜行空手右击。成功时阀轮旋转，塔消耗5000 M，过载降低20点。准备挑战吞噬者前，将高压试验塔与日常工坊隔开。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:mana_relief_valve"
+			id: "0F7BBD28DE3BA8B8"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "0A90DB0FAF4273AE"
+				item: "tnc:mana_relief_valve"
+				type: "item"
+			}]
+			title: "魔力泄压阀"
+			x: -6.08d
+			y: -2.68d
+		}
+		{
+			dependencies: ["0BE3F1E18E6EEF7D"]
+			description: ["虹星晶纤单路128 M/s，适合给地脉枢纽布线。跨界大流量尽量让输出口直接贴奇点核心。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:star_thread"
+			id: "0D6E42CFC030318F"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "018B54CE510CE73F"
+				item: "tnc:star_thread"
+				type: "item"
+			}]
+			title: "虹星导魔晶纤"
+			x: -6.08d
+			y: -5.36d
+		}
+		{
+			dependencies: ["0D6E42CFC030318F"]
+			description: ["每只储池用三颗星髓晶、一份昼夜砂和一块石砖。每组深渊阵要四只星髓储池。合成前先用完池内余量。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:star_basin"
+			id: "0694880FA9A5CD4A"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "0BC6BBE7ECF83A31"
+				item: "tnc:star_basin"
+				type: "item"
+			}]
+			title: "星髓储池"
+			x: -6.08d
+			y: -8.04d
+		}
+		{
+			dependencies: [
+				"0694880FA9A5CD4A"
+				"0F7BBD28DE3BA8B8"
+			]
+			description: [
+				"四池、四颗星髓晶加泄压阀，容量256000 M。留一座专门凝根，另备枢纽与日核的用量。"
+				"晶纤接入底面或东西两侧的青色接口，顶部留空。"
+			]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:deep_bank"
+			id: "07007D7D52641696"
+			shape: "rsquare"
+			size: 1.53d
+			tasks: [{
+				consume_items: false
+				id: "0AD3E9DEDEC76F1F"
+				item: "tnc:deep_bank"
+				type: "item"
+			}]
+			title: "深渊蓄魔阵"
+			x: -3.04d
+			y: 0.0d
+		}
+		{
+			dependencies: ["02C7E61FC6B84968"]
+			description: [
+				"开启魔力视野，保持理智高于80，在八格内与自己的维度精灵交易。第一项会扣去当前九成生命，在安全处换两次，注意冷却。"
+				"主世界棱镜放在成型塔四格内。检流尺潜行选中它，再去下界或末地选第二枚。维持费100 M/s，绿洲半径48格。两端保持加载。高维链路只供给临时绿洲，首次点火前不要拆塔。"
+			]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:dimensional_mana_prism"
+			id: "0003C4474310E18C"
+			shape: "rsquare"
+			size: 1.53d
+			tasks: [{
+				consume_items: false
+				id: "0F5AC7EE857F383F"
+				item: "tnc:dimensional_mana_prism"
+				type: "item"
+			}]
+			title: "高维魔力棱镜"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["02C7E61FC6B84968"]
+			description: ["另建试验塔，持续越过320 M/s警戒线，观察过载读数。备好武装，击败魔力吞噬者，带回坍缩奇点。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:collapsed_mana_singularity"
+			id: "0135DEA814F07670"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "0EF401551CB55954"
+				item: "tnc:collapsed_mana_singularity"
+				type: "item"
+			}]
+			title: "坍缩魔力奇点"
+			x: -3.04d
+			y: -2.68d
+		}
+		{
+			dependencies: ["0135DEA814F07670"]
+			description: ["用另一座塔铸造核心，别拆正在维持绿洲的供能塔。把核心埋在预定主锚下方，给棱镜留侧向输入。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:singularity_mana_core"
+			id: "00AF4DD6E45A832B"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "01B9F186056C4341"
+				item: "tnc:singularity_mana_core"
+				type: "item"
+			}]
+			title: "奇点魔力核心"
+			x: -3.04d
+			y: -5.36d
+		}
+		{
+			description: ["在主世界种下昼夜砂穗，让它分别经历白昼和夜晚各60秒。采收昼夜砂，分别为凝根、日冕和月华准备透镜。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:cycle_sandgrain"
+			id: "003BA84521AAE64C"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "0CD1E226CBE6725D"
+				item: "tnc:cycle_sandgrain"
+				type: "item"
+			}]
+			title: "昼夜砂"
+			x: 0.0d
+			y: -2.68d
+		}
+		{
+			dependencies: ["003BA84521AAE64C"]
+			description: ["载魔炉中将折叶膜、昼夜砂、琥珀灵漆与曜纹金各一投入，120 M制成两面透镜。凝根时透镜放副手。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:eclipse_lens"
+			id: "0CEAAF7787657BAA"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "022621FC3DC171C9"
+				item: "tnc:eclipse_lens"
+				type: "item"
+			}]
+			title: "昼夜透镜"
+			x: 0.0d
+			y: -5.36d
+		}
+		{
+			dependencies: [
+				"0003C4474310E18C"
+				"0CEAAF7787657BAA"
+			]
+			description: [
+				"主手魔物熔核，副手昼夜透镜，背包放两颗星髓晶。右击蓄足24000 M的深渊蓄魔阵。"
+				"将根锚放在异界通电绿洲里，正下方奇点核心，正上方留给太阳。"
+			]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:world_root"
+			id: "026888CD47F2E19F"
+			shape: "rsquare"
+			size: 1.53d
+			tasks: [{
+				consume_items: false
+				id: "0D99658672EB8CA6"
+				item: "tnc:world_root"
+				type: "item"
+			}]
+			title: "世界根锚"
+			x: 3.04d
+			y: 0.0d
+		}
+		{
+			dependencies: ["026888CD47F2E19F"]
+			description: [
+				"将深渊蓄魔阵、星髓擒纵轮和四段霞金晶纤合成枢纽。贴住主锚，接入晶纤，给两座副锚各送12000 M。"
+				"晶纤接入底面或东西两侧的青色接口，顶部留空。"
+			]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:root_junction"
+			id: "0D79C34DA1B5FAF7"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "07C357048BE7C8D4"
+				item: "tnc:root_junction"
+				type: "item"
+			}]
+			title: "地脉分流枢纽"
+			x: 3.04d
+			y: -2.68d
+		}
+		{
+			dependencies: ["0D79C34DA1B5FAF7"]
+			description: [
+				"制作两座副锚。检流尺点主锚，再点两座副锚。与主锚相距64至96格，夹角至少60度。低模拟距离优先选64格并留人驻守。"
+				"晶纤接入底面或东西两侧的青色接口，顶部留空。"
+			]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:root_satellite"
+			id: "0BD1B35FC72ABE9A"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "079C2700CE73F3B2"
+				item: "tnc:root_satellite"
+				type: "item"
+			}]
+			title: "地脉副锚"
+			x: 3.04d
+			y: -5.36d
+		}
+		{
+			dependencies: [
+				"026888CD47F2E19F"
+				"0BD1B35FC72ABE9A"
+			]
+			description: ["让两副锚充满，棱镜保持通电。主锚把临时绿洲拓宽至128格，断供后会收缩。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:world_root"
+			id: "02845A7D2170C754"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				advancement: "tnc:life_routes/realm/field"
+				criterion: ""
+				id: "0E941B3772B44B32"
+				type: "advancement"
+			}]
+			title: "绿洲之外"
+			x: 6.08d
+			y: -2.68d
+		}
+		{
+			dependencies: ["02845A7D2170C754"]
+			description: ["在本界绿洲里种下产魔植物，收集器紧邻植株，接上持续耗魔的设备。实际收取一次新魔力。单台集露盏上限4 M/s，单靠植物试炼至少要四台同时吃满。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:spirit_nurture_altar"
+			id: "0A133C1259B2EF81"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				advancement: "tnc:life_routes/realm/garden"
+				criterion: ""
+				id: "07A89A9ED68B7CE3"
+				type: "advancement"
+			}]
+			title: "界外苗圃"
+			x: 6.08d
+			y: -5.36d
+		}
+		{
+			dependencies: ["02845A7D2170C754"]
+			description: [
+				"在主锚周围128格内备好自己名下的植物或魔物产魔。潜行空手右击主锚，附近跨界输入隔离180秒。"
+				"每秒需新产16 M。保持副锚和产魔区加载。中断可重试，通过后得到点火资格。"
+				"晶纤接入底面或东西两侧的青色接口，顶部留空。"
+			]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:root_junction"
+			id: "069BB387FF9D5776"
+			shape: "rsquare"
+			size: 1.53d
+			tasks: [{
+				advancement: "tnc:life_routes/realm/proof"
+				criterion: ""
+				id: "04BCB98435B75460"
+				type: "advancement"
+			}]
+			title: "孤网试炼"
+			x: 6.08d
+			y: 0.0d
+		}
+		{
+			dependencies: ["00AF4DD6E45A832B"]
+			description: ["备两面巨镜，与太阳底座同高，正东和正西各隔四格中心距。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:corona_focusing_mirror"
+			id: "0BF13B1B280E3E8F"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "0EC5C6464A4E54B4"
+				item: "tnc:corona_focusing_mirror"
+				type: "item"
+			}]
+			title: "日冕聚焦巨镜"
+			x: 9.12d
+			y: -2.68d
+		}
+		{
+			description: ["另备两座月华水盘，与太阳底座同高，正北和正南各距四格。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:moon_tide_basin"
+			id: "056879009ED6FA8C"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "00396CC11D034314"
+				item: "tnc:moon_tide_basin"
+				type: "item"
+			}]
+			title: "月华潮汐水盘"
+			x: 9.12d
+			y: -5.36d
+		}
+		{
+			dependencies: ["0BF13B1B280E3E8F"]
+			description: ["纯金晶、魔物熔核、余烬釉、昼夜透镜与下界之星。为底座和火种各制一颗。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:solar_heart"
+			id: "0691488901D7D675"
+			shape: "rsquare"
+			size: 1.53d
+			tasks: [{
+				consume_items: false
+				id: "0D061FE215BFA0E2"
+				item: "tnc:solar_heart"
+				type: "item"
+			}]
+			title: "日冕心脏"
+			x: 9.12d
+			y: 0.0d
+		}
+		{
+			dependencies: ["056879009ED6FA8C"]
+			description: ["月光树脂、兽鸣脉核、潮息珠、昼夜透镜、星髓晶。预备两枚冠冕。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:lunar_crown"
+			id: "099F2226678DC296"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "0894C3D887AB2526"
+				item: "tnc:lunar_crown"
+				type: "item"
+			}]
+			title: "月华冠冕"
+			x: 9.12d
+			y: -8.04d
+		}
+		{
+			dependencies: [
+				"069BB387FF9D5776"
+				"0691488901D7D675"
+				"099F2226678DC296"
+			]
+			description: [
+				"日心、月冠、深渊蓄魔阵各一，星髓擒纵轮、魔物熔核、星髓晶各二。底座置于通过试炼的主锚上。"
+				"上方五乘五，高六格保持净空。校准四方日镜与月盘，空手潜行右击启动。"
+			]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:artificial_sun"
+			id: "0A1ABB6BAFAB7464"
+			shape: "rsquare"
+			size: 1.53d
+			tasks: [{
+				consume_items: false
+				id: "0C3078F093DBC279"
+				item: "tnc:artificial_sun"
+				type: "item"
+			}]
+			title: "人造太阳"
+			x: 12.16d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0A1ABB6BAFAB7464"]
+			description: ["储备跟随维度保存。奇点核心只输出保留量以上的魔力。到1200万 M首次自动暂停，容量80亿 M。点火后余量可补回原核心的保留量。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:solar_heart"
+			id: "0ACF1DD8A8FFE61A"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				advancement: "tnc:life_routes/realm/charged"
+				criterion: ""
+				id: "0FDE4794E5AE9A60"
+				type: "advancement"
+			}]
+			title: "一千二百万缕光"
+			x: 12.16d
+			y: -2.68d
+		}
+		{
+			dependencies: ["0A1ABB6BAFAB7464"]
+			description: ["日心、月冠、龙息与孢冠心核凝成火种。每界各一枚。副手留空，主手持火种右击底座，松开，八秒内按换手键再右击。确认后永久生效。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:dawn_spark"
+			id: "0555ADD300C153E4"
+			shape: "rsquare"
+			size: 1.53d
+			tasks: [{
+				consume_items: false
+				id: "0BC640F5B6D67182"
+				item: "tnc:dawn_spark"
+				type: "item"
+			}]
+			title: "初曦火种"
+			x: 15.2d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0F6AB2A8898176CF"]
+			description: ["在下界单独完成地脉试炼、储能和点火。日核消耗1200万 M，此界魔植从此可以离开绿洲。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:artificial_sun"
+			id: "01D1DFC5E40EAE16"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				advancement: "tnc:life_routes/realm/nether"
+				criterion: ""
+				id: "0B3B8FCDEF4032AE"
+				type: "advancement"
+			}]
+			title: "下界长明"
+			x: 15.2d
+			y: -2.68d
+		}
+		{
+			dependencies: ["0F6AB2A8898176CF"]
+			description: ["在末地单独完成地脉试炼、储能和点火。日核消耗1200万 M，此界魔植从此可以离开绿洲。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:artificial_sun"
+			id: "017AC84C8329432A"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				advancement: "tnc:life_routes/realm/end"
+				criterion: ""
+				id: "0452F12248067AE8"
+				type: "advancement"
+			}]
+			title: "末地破晓"
+			x: 18.24d
+			y: -2.68d
+		}
+		{
+			dependencies: [
+				"01D1DFC5E40EAE16"
+				"017AC84C8329432A"
+			]
+			description: ["两界均已复苏。可以撤下临时供能，保留太阳和奇点核心作为归航站。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:eclipse_lens"
+			id: "0103EC2821C6BFFE"
+			shape: "rsquare"
+			size: 1.53d
+			tasks: [{
+				advancement: "tnc:life_routes/realm/world"
+				criterion: ""
+				id: "0E542AAA4B758D99"
+				type: "advancement"
+			}]
+			title: "两界复魔"
+			x: 18.24d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0103EC2821C6BFFE"]
+			description: ["星髓擒纵轮、远折镜和魔物熔核制成信标。在主世界右击自己的深渊蓄魔阵登记营地，旁边留出两格高的落脚处。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:return_pinion"
+			id: "0FEBF81F6234DE4D"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "06E75B92D416EB43"
+				item: "tnc:return_pinion"
+				type: "item"
+			}]
+			title: "折跃信标"
+			x: 3.04d
+			y: 2.68d
+		}
+		{
+			dependencies: ["0FEBF81F6234DE4D"]
+			description: ["脱战十秒，离开坐骑，持信标右击原点火太阳。主世界目的地蓄魔阵消耗4000 M，落点受阻不会扣费。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:return_pinion"
+			id: "084D0CA784F1410C"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				advancement: "tnc:life_routes/realm/return_home"
+				criterion: ""
+				id: "08EEEED3576FC520"
+				type: "advancement"
+			}]
+			title: "循星归家"
+			x: 3.04d
+			y: 5.36d
+		}
+		{
+			description: ["在下界绿洲内架设载魔炉，以星髓晶八、下界合金锭二、烈焰棒四、雾布八和1600 M锻造。穿戴后先充能再试盾。创造版不计入生存路线。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: {
+				Count: 1
+				id: "tnc:mana_mech"
+				tag: {
+					Damage: 0
+				}
+			}
+			id: "0B46B58838F00D23"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "067A7EA1FA5D1EC5"
+				item: {
+					Count: 1
+					id: "tnc:mana_mech"
+					tag: {
+						Damage: 0
+					}
+				}
+				type: "item"
+			}]
+			title: "天穹式魔导铠"
+			x: -15.2d
+			y: 2.68d
+		}
+		{
+			dependencies: ["0B46B58838F00D23"]
+			description: ["星幕护盾放在副手，启动机铠护盾消耗300 M。前三秒正面约120度拦截来袭伤害，留意侧翼。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:star_aegis"
+			id: "0C12FABE589E3081"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "00818BA8C4E7C50D"
+				item: "tnc:star_aegis"
+				type: "item"
+			}]
+			title: "星幕护盾"
+			x: -15.2d
+			y: 5.36d
+		}
+		{
+			dependencies: ["0B46B58838F00D23"]
+			description: ["下界通魔地带用星髓晶四、下界合金锭一、烈焰棒四、灵纹铁八和1200 M锻造。将副手留给专用枪膛或晶轨，盾与枪要择机切换。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:mech_spellgun"
+			id: "07BA107EDB8118EB"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "0C66B5139C7E4BAA"
+				item: "tnc:mech_spellgun"
+				type: "item"
+			}]
+			title: "六联晶铳"
+			x: -12.16d
+			y: 2.68d
+		}
+		{
+			dependencies: ["07BA107EDB8118EB"]
+			description: ["远征之前备齐零式，在末地通魔地带，或主世界极光夜露天星锻，炉边紧贴一台存有200 M星能的自有设备。另需1800 M与星髓晶八、下界合金锭二、龙息一、紫颂果八。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:zero_spellgun"
+			id: "0989BC394E5AD823"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "0661839E7BFC27B1"
+				item: "tnc:zero_spellgun"
+				type: "item"
+			}]
+			title: "零式"
+			x: -12.16d
+			y: 5.36d
+		}
+		{
+			description: ["为引雷晶轨留两份雷冠尖、一颗星髓晶和两段虹星晶纤。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:storm_crown_tip"
+			id: "039F08C4792F6077"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "06054767E9EA4BF2"
+				item: "tnc:storm_crown_tip"
+				type: "item"
+			}]
+			title: "雷冠尖"
+			x: -9.12d
+			y: 2.68d
+		}
+		{
+			dependencies: [
+				"039F08C4792F6077"
+				"07BA107EDB8118EB"
+			]
+			description: ["副手引雷晶轨，潜行蓄力一秒。强化射击耗80 M，瞄准前后排成一直线的敌人，可穿至第二只。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:lightning_rail"
+			id: "0197FCC9DB91FA13"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "0CD11AEB323CCFF6"
+				item: "tnc:lightning_rail"
+				type: "item"
+			}]
+			title: "引雷晶轨"
+			x: -9.12d
+			y: 5.36d
+		}
+		{
+			dependencies: ["0D6E42CFC030318F"]
+			description: ["在出发平台放喷射环，每段航路消耗8 M/s。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:sky_mana_launch_ring"
+			id: "008931E24CCFA8CE"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "0E8250561D416ED9"
+				item: "tnc:sky_mana_launch_ring"
+				type: "item"
+			}]
+			title: "定向魔力喷射环"
+			x: -6.08d
+			y: 2.68d
+		}
+		{
+			dependencies: ["008931E24CCFA8CE"]
+			description: ["单段不超过20格。末端预留平整落脚面。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:sky_mana_relay_ring"
+			id: "06E9F1391C02181A"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "0EC6082DDB68AFB5"
+				item: "tnc:sky_mana_relay_ring"
+				type: "item"
+			}]
+			title: "魔力导流中继环"
+			x: -6.08d
+			y: 5.36d
+		}
+		{
+			dependencies: ["06E9F1391C02181A"]
+			description: ["用星路标记杖沿飞行方向选环，先检查短程航线。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:symbiosis_marker"
+			id: "02BB9951E73F810B"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "0C57BE065E21BA5F"
+				item: "tnc:symbiosis_marker"
+				type: "item"
+			}]
+			title: "星路标记杖"
+			x: -3.04d
+			y: 2.68d
+		}
+		{
+			dependencies: ["02BB9951E73F810B"]
+			description: ["一枚中继环与两束露丝合成刹车环。副手佩持，抵达终点由起点多付12 M消除前冲。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:wind_brake"
+			id: "0FD6A505186CE520"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "0C804DD21A2D2841"
+				item: "tnc:wind_brake"
+				type: "item"
+			}]
+			title: "逆风刹车环"
+			x: -3.04d
+			y: 5.36d
+		}
+		{
+			dependencies: ["02BB9951E73F810B"]
+			description: [
+				"在终点旁另放一枚喷射环，反向铺设第二条航路。两头的起终点分别相距不超过六格，整条航线首尾相隔超过六格。"
+				"亲自乘去程，再搭另一条线回来。两条三段航线同时运行需48 M/s。"
+			]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:sky_mana_relay_ring"
+			id: "0043C3CC27E03018"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				advancement: "tnc:life_routes/realm/home"
+				criterion: ""
+				id: "0D639EA388C0E5E5"
+				type: "advancement"
+			}]
+			title: "落在家门前"
+			x: -3.04d
+			y: 8.04d
+		}
+		{
+			dependencies: ["008931E24CCFA8CE"]
+			description: ["星界杖心、鞘翅和六颗星髓晶星锻。禁忌古卷解锁后，在极光夜露天或通魔末地锻造，贴炉设备另备200 M星能。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:aurora_wings"
+			id: "056EBBA6117A4473"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "08C47AFF5FCA4A9D"
+				item: "tnc:aurora_wings"
+				type: "item"
+			}]
+			title: "极光羽翼"
+			x: 0.0d
+			y: 2.68d
+		}
+		{
+			dependencies: ["07007D7D52641696"]
+			description: ["三颗星髓晶、虹折片和石砖合成远折镜。保留一枚用于两界复苏后的折跃信标。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:star_mirror"
+			id: "021E9FC9B9C25D6A"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "0225E6C815552F6C"
+				item: "tnc:star_mirror"
+				type: "item"
+			}]
+			title: "远折镜"
+			x: 6.08d
+			y: 2.68d
+		}
+		{
+			dependencies: ["0CEAAF7787657BAA"]
+			description: ["把观星台布置在自有成型塔十六格内。改写天象需要300000 M，避开点火蓄能高峰。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:arcane_observatory"
+			id: "07FA1E59D988473A"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "0D61EFD1ED52AFDC"
+				item: "tnc:arcane_observatory"
+				type: "item"
+			}]
+			title: "观星台"
+			x: 6.08d
+			y: 5.36d
+		}
+		{
+			description: ["织机支线可独立推进，为界外工坊储备织物。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:mist_loom"
+			id: "0A13B93B2ED757E6"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "0D61483B9AC45FDA"
+				item: "tnc:mist_loom"
+				type: "item"
+			}]
+			title: "雾纱织机"
+			x: -18.24d
+			y: 2.68d
+		}
+		{
+			dependencies: ["0A13B93B2ED757E6"]
+			description: ["星髓晶四、饰品充能台一、哭泣的黑曜石二、纯净药粉二在载魔炉中消耗160 M。用于法杖温养，界外试育另需共生培养罐。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:spirit_nurture_altar"
+			id: "0A222BD0B93CF2A0"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "010C6835FF23D689"
+				item: "tnc:spirit_nurture_altar"
+				type: "item"
+			}]
+			title: "魔力温养祭坛"
+			x: -18.24d
+			y: 5.36d
+		}
+		{
+			description: ["用铁镐或更好的工具采回钻石，准备载魔炉和600 M。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "minecraft:diamond"
+			id: "04A2182A11EAD097"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "0A4BF43B0C07643C"
+				item: "minecraft:diamond"
+				type: "item"
+			}]
+			title: "第一枚星髓的原石"
+			x: -18.24d
+			y: -2.68d
+		}
+		{
+			description: [
+				"开启魔力视野并保持理智高于80。与自己的维度精灵交易，第二项需要三级经验。"
+				"让载魔炉主人亲自右击古卷。禁忌技术同时用于聚能塔、奇点核心和星锻。已解锁时不必为主线重复交换。"
+			]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:forbidden_scroll"
+			id: "038AC4A02638F143"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "06709893ADD54777"
+				item: "tnc:forbidden_scroll"
+				type: "item"
+			}]
+			title: "禁忌古卷"
+			x: -18.24d
+			y: 8.04d
+		}
+		{
+			dependencies: ["02C7E61FC6B84968"]
+			description: ["保持实际进流超过320 M/s，读数超过40%记录第一次警报。超过75%先疏散，再决定泄压或挑战。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:abyss_mana_tower"
+			id: "04DB032C0BC7BE9E"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				advancement: "tnc:life_routes/realm/tower_warning"
+				criterion: ""
+				id: "08D8C82C5BF833EF"
+				type: "advancement"
+			}]
+			title: "第一声警报"
+			x: -12.16d
+			y: -2.68d
+		}
+		{
+			dependencies: ["0135DEA814F07670"]
+			description: ["成型聚能塔满压、场内没有同塔首领且冷却结束时迎战吞噬者。亲自取得击杀归属才会留下讨伐记录，拾取战利品走独立判定。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:collapsed_mana_singularity"
+			id: "05CFBEE13251A9E8"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				advancement: "tnc:life_routes/realm/beast"
+				criterion: ""
+				id: "0C4331F7681E64B4"
+				type: "advancement"
+			}]
+			title: "吞噬者降临"
+			x: -12.16d
+			y: -5.36d
+		}
+		{
+			dependencies: ["0003C4474310E18C"]
+			description: ["下界通电棱镜48格内，给自有魔导灯接晶纤或储池，实际点亮。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:mana_lantern"
+			id: "09E18335AEC06A3B"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				advancement: "tnc:life_routes/realm/first_lamp"
+				criterion: ""
+				id: "020980D6A0EC7176"
+				type: "advancement"
+			}]
+			title: "下界第一盏灯"
+			x: 15.2d
+			y: -5.36d
+		}
+		{
+			dependencies: ["0A133C1259B2EF81"]
+			description: ["沿用一对棱镜要先解除旧配对。同时维持两界至少预留200 M/s维护费。在末地已通电棱镜48格内铺设灌溉过的魔法土，培育产魔植物。紧贴集露盏并留出储量，实际收一次魔力。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:dew_collector"
+			id: "096DAA482F394C7A"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				advancement: "tnc:life_routes/realm/first_bud"
+				criterion: ""
+				id: "0AC9D6E6B1CDEEF1"
+				type: "advancement"
+			}]
+			title: "末地第一株芽"
+			x: 18.24d
+			y: -5.36d
+		}
+		{
+			dependencies: [
+				"0ACF1DD8A8FFE61A"
+				"0555ADD300C153E4"
+			]
+			description: ["完成任意一界的孤网试炼后仍要点火。升起第一轮人造太阳，再将下一套设备运往另一界。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:world_root"
+			id: "0F6AB2A8898176CF"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				advancement: "tnc:life_routes/realm/bloom"
+				criterion: ""
+				id: "053CEADA5DDB5B95"
+				type: "advancement"
+			}]
+			title: "世界初醒"
+			x: 18.24d
+			y: -8.04d
+		}
+		{
+			dependencies: ["0F6AB2A8898176CF"]
+			description: [
+				"复魔后，在当地空闲共生培养罐用一桶水、骨粉和海带各一配1000 mB生长液。主手空培养皿，副手下界用岩浆膏、末地用紫颂果。"
+				"罐底正下方或水平两格放自有储池，保持每秒32 M，满60秒空手收两株。"
+			]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:vine_culture"
+			id: "0078D24A4EC8E1EC"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				advancement: "tnc:life_routes/realm/nursery"
+				criterion: ""
+				id: "04B3D44FD44E8B2F"
+				type: "advancement"
+			}]
+			title: "界外试育"
+			x: 9.12d
+			y: 2.68d
+		}
+		{
+			dependencies: ["0078D24A4EC8E1EC"]
+			description: ["下界以岩浆膏试育。手持右击，获得一分钟抗火并迟滞周围四格视野内的敌怪四秒。每株用一次，冷却三十秒。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:ember_briar"
+			id: "0A9043971C489550"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "09422DB19E8D31C7"
+				item: "tnc:ember_briar"
+				type: "item"
+			}]
+			title: "耐火荆棘"
+			x: 9.12d
+			y: 5.36d
+		}
+		{
+			dependencies: ["0078D24A4EC8E1EC"]
+			description: ["末地以紫颂果试育。瞄准八格内的平坦地面右击，沿视线折跃。没有合适落点会保留藤蔓。冷却六秒。"]
+			entity_vis_size: 1.0f
+			hide_dependency_lines: true
+			icon: "tnc:blink_vine"
+			id: "0DF37749D595E0DB"
+			shape: "rsquare"
+			size: 1.36d
+			tasks: [{
+				consume_items: false
+				id: "057908E634EB29E7"
+				item: "tnc:blink_vine"
+				type: "item"
+			}]
+			title: "短距折跃藤"
+			x: 9.12d
+			y: 8.04d
+		}
+	]
+	title: "&6&l无魔之地 · 人造太阳"
+}

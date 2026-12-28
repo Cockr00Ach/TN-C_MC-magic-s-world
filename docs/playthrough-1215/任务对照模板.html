@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三包 FTB 任务对照册</title>
+<style>
+:root{color-scheme:dark;--ink:#f1e5cb;--mute:#b2c8bb;--line:#3c5855;--accent:#efc97e;--panel:#17292b;--bg:#0e1a20}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Microsoft YaHei",system-ui,sans-serif}
+header{border-bottom:1px solid var(--line);padding:22px 28px 17px;background:#152929}
+h1,h2,h3{font-family:"STSong","SimSun",serif;line-height:1.35}
+h1{font-size:29px;margin:0 0 5px;color:var(--accent)}
+h2{font-size:25px;margin:.5em 0}
+h3{margin:1.4em 0 .4em;color:var(--accent)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+input,select,button{font:inherit;color:var(--ink);background:#1c3335;border:1px solid var(--line);border-radius:4px;padding:6px 9px}
+button{cursor:pointer}button:hover,button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+select{max-width:min(440px,100%)}input{min-width:190px;flex:1}
+small,.hint{color:var(--mute)}
+.workspace{display:grid;grid-template-columns:minmax(340px,1fr) minmax(375px,.82fr);align-items:start}
+.map-area{border-right:1px solid var(--line);min-height:70vh}
+.toolbar{padding:12px 16px;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+#map{height:67vh;overflow:auto;background:radial-gradient(ellipse,#294044,#14252d);border-top:1px solid var(--line)}
+svg{display:block}.node{cursor:pointer}.node:focus circle,.node:hover circle{stroke:#fff5ac;stroke-width:.1}
+#detail{padding:16px 22px;max-height:80vh;overflow:auto}
+.reading{white-space:pre-wrap;border-left:2px solid var(--line);padding:3px 0 3px 12px;margin:.4em 0 1em}
+.block{margin:7px 0;padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:5px;overflow-wrap:anywhere}
+.result{display:block;width:100%;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:10px 14px;background:#16272b}
+.result strong{display:block}.result[aria-pressed=true]{background:#344742;color:var(--accent)}
+#list{height:67vh;overflow:auto;border-top:1px solid var(--line)}
+.links button{margin:3px 6px 3px 0;text-align:left}
+a{color:var(--accent)} code{color:#b9dbd6;overflow-wrap:anywhere}pre{white-space:pre-wrap;word-break:break-word;font-size:12px;color:#c2d8d0}summary{cursor:pointer}
+footer{padding:10px 24px;color:var(--mute);border-top:1px solid var(--line)}
+@media(max-width:850px){.workspace{display:block}#map,#list{height:48vh}#detail{max-height:none}.map-area{border-right:0}}
+</style>
+<header>
+<h1>三包 FTB 任务对照册</h1>
+<div class="hint">愚者 · 落幕曲 · 香草纪元　｜　点击任务查看完整说明、完成条件和奖励</div>
+<nav aria-label="资料筛选">
+<select id="pack" aria-label="整合包"></select>
+<select id="chapter" aria-label="章节"></select>
+<input id="query" type="search" placeholder="搜任务、说明、物品、实体或任务 ID" aria-label="搜索任务">
+</nav>
+</header>
+<main class="workspace">
+<section class="map-area">
+<div class="toolbar"><button id="diagram" aria-pressed="true">布局</button><button id="listButton" aria-pressed="false">任务列表</button><button id="less">−</button><button id="more">＋</button><button id="fit">全页</button><small id="count"></small></div>
+<div id="map"></div><div id="list" hidden></div>
+</section>
+<article id="detail"></article>
+</main>
+<footer id="source"></footer>
+<script>
+const packs=DATASET;
+const $=name=>document.getElementById(name);
+const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+const clean=value=>String(value??'').replace(/(?:&|§)[0-9a-fklmnor]/gi,'');
+const kinds={item:'物品',checkmark:'确认阅读',advancement:'进度',kill:'击杀',entity:'实体',dimension:'维度',biome:'群系',structure:'结构',location:'地点',xp:'经验',custom:'自定义判定',stat:'统计',observation:'观察',fluid:'流体',energy:'能量',command:'命令',random:'随机奖励',choice:'自选奖励',loot:'战利品',xp_levels:'经验等级',quest:'任务进度'};
+const formatType=t=>kinds[t]||t||'未指定';
+const nativeName=value=>typeof value==='string'?value:value?.id||value?.item||'';
+function recordName(q){
+ return clean(q.title)||nativeName(q.tasks?.[0]?.item)||q.tasks?.[0]?.entity||q.tasks?.[0]?.advancement||q.tasks?.[0]?.structure||nativeName(q.icon)||formatType(q.tasks?.[0]?.type)||q.id;
+}
+function jsonBlock(value){return '<pre>'+esc(JSON.stringify(value,null,2))+'</pre>'}
+function detailBlock(title,value){
+ return '<details><summary>'+esc(title)+'</summary>'+jsonBlock(value)+'</details>';
+}
+let pi=0,ci=0,active=null,layout=true,scale=1,flat=[],byId=new Map(),chapterIds=new Map(),reverse=new Map(),queryMatches=[];
+packs.forEach((p,i)=>$('pack').add(new Option(p.name,i)));
+function selectPack(i){
+ pi=i;ci=0;active=null;scale=1;flat=[];byId=new Map();reverse=new Map();chapterIds=new Map();
+ const pack=packs[pi];
+ pack.chapters.forEach((c,j)=>{
+  chapterIds.set(String(c.id),j);
+  for(const q of c.quests||[]){const row={q,c,j};flat.push(row);byId.set(String(q.id),row)}
+ });
+ for(const row of flat)for(const id of row.q.dependencies||[]){
+  const key=String(id);
+  if(!reverse.has(key))reverse.set(key,[]);
+  reverse.get(key).push(row);
+ }
+ $('pack').value=i;$('chapter').replaceChildren();
+ for(const [j,c] of pack.chapters.entries()){
+  const label=clean(c.groupName)+' · '+clean(c.title||c.filename||c.file)+' ('+(c.quests||[]).length+')';
+  $('chapter').add(new Option(label,j));
+ }
+ const priority=pack.chapters.findIndex(c=>['主线','冒险之旅'].includes(clean(c.groupName)));
+ ci=priority>=0?priority:0;$('chapter').value=ci;
+ $('source').textContent='本机原始章节　'+pack.source+'　·　'+pack.chapters.length+' 章 / '+flat.length+' 条任务 / '+Object.keys(pack.rewardTables).length+' 张奖励表';
+}
+function activate(id,follow=false){
+ const row=byId.get(String(id));if(!row)return;
+ if(follow&&row.j!==ci){ci=row.j;scale=1;$('chapter').value=ci;}
+ active=row;
+ draw();
+ $('detail').scrollTop=0;
+}
+function targetLink(id){
+ const row=byId.get(String(id));
+ if(row)return '<button data-task="'+esc(id)+'">'+esc(clean(row.c.title||row.c.filename))+' › '+esc(recordName(row.q))+'</button>';
+ if(chapterIds.has(String(id))){
+  const index=chapterIds.get(String(id));
+  return '<button data-chapter="'+index+'">'+esc(clean(packs[pi].chapters[index].title))+'</button>';
+ }
+ return '<span class="block"><code>'+esc(id)+'</code>（未在这份原档中找到）</span>';
+}
+function describe(entry){
+ const item=nativeName(entry.item)||nativeName(entry.item_filter)||nativeName(entry.entity)||entry.advancement||entry.structure||entry.dimension||entry.biome||entry.fluid||entry.stat||entry.quest||'';
+ const count=entry.count??entry.amount??entry.value??entry.levels??entry.item?.Count;
+ const line=[formatType(entry.type||(item?'item':null)),item,count===undefined?'':'×'+count,entry.consume_items===1?'提交并扣除':entry.consume_items===0?'检查持有':null,entry.optional_task===1?'可选':null].filter(Boolean).map(esc).join('　');
+ return '<div class="block"><b>'+line+'</b>'+(entry.title?'<div>'+esc(clean(entry.title))+'</div>':'')+detailBlock('判定或奖励参数',entry)+'</div>';
+}
+function matchTable(raw){
+ if(raw===undefined)return null;
+ const tables=packs[pi].rewardTables;const id=String(raw).toUpperCase();
+ return tables[id]||tables[id.padStart(16,'0')]||null;
+}
+function showDetail(){
+ const d=$('detail');
+ if(!active){
+  const c=packs[pi].chapters[ci];
+  d.innerHTML='<small>章节原档</small><h2>'+esc(clean(c.title||c.file))+'</h2><p>从左侧选择任务。列表适合逐条阅读，布局保留原档坐标和连线。</p>'+detailBlock('章节配置与插画引用',Object.fromEntries(Object.entries(c).filter(([k])=>k!=='quests')));return;
+ }
+ const {q,c}=active;
+ const description=Array.isArray(q.description)?q.description:[q.description].filter(Boolean);
+ const links=q.dependencies||[];
+ const after=reverse.get(String(q.id))||[];
+ const flags=[q.optional===1?'可选任务':null,q.hide_dependency_lines===1?'原页隐藏连线':null,q.dependency_requirement?'前置规则 '+q.dependency_requirement:null,q.min_required_dependencies?'至少完成 '+q.min_required_dependencies+' 项前置':null,q.min_required_tasks?'至少完成 '+q.min_required_tasks+' 项判定':null].filter(Boolean);
+ d.innerHTML='<small>'+esc(clean(c.groupName))+' / '+esc(clean(c.title||c.file))+'</small><h2>'+esc(recordName(q))+'</h2>'
+  +(q.subtitle?'<p>'+esc(clean(q.subtitle))+'</p>':'')+(flags.length?'<p class="hint">'+esc(flags.join('　·　'))+'</p>':'')
+  +'<h3>任务原文</h3>'+(description.length?'<div class="reading">'+esc(description.map(clean).join('\n'))+'</div>':'<p class="hint">原档没有独立说明。</p>')
+  +'<h3>完成条件</h3>'+((q.tasks||[]).map(describe).join('')||'<p class="hint">原档没有判定条目。</p>')
+  +'<h3>奖励</h3>'+((q.rewards||[]).map(r=>{
+    const table=matchTable(r.table_id??r.table);
+    return describe(r)+(table?'<details class="block"><summary>展开原奖励池 · '+esc(clean(table.title||table.file))+'</summary>'+((table.rewards||[]).map(v=>describe(v.reward||v)+(v.weight!=null?'<small>权重 '+esc(v.weight)+'</small>':'')).join(''))+detailBlock('完整奖励池配置',table)+'</details>':'');
+   }).join('')||'<p class="hint">原档未配置直接奖励。</p>')
+  +'<h3>前置任务</h3><div class="links">'+(links.map(targetLink).join('')||'<small>无</small>')+'</div>'
+  +'<h3>后续任务</h3><div class="links">'+(after.map(a=>targetLink(a.q.id)).join('')||'<small>无</small>')+'</div>'
+  +'<p><code>'+esc(q.id)+'</code> · '+esc(c.file)+'</p>'+detailBlock('完整任务配置',q);
+}
+function drawMap(){
+ const c=packs[pi].chapters[ci],a=c.quests||[],links=c.quest_links||[];
+ const coords=[...a,...links].filter(q=>Number.isFinite(q.x)&&Number.isFinite(q.y));
+ if(!coords.length){$('map').textContent='本页原档没有任务坐标。可以切换任务列表。';return}
+ const minX=Math.min(...coords.map(q=>q.x))-2,minY=Math.min(...coords.map(q=>q.y))-2;
+ const w=Math.max(...coords.map(q=>q.x))-minX+2,h=Math.max(...coords.map(q=>q.y))-minY+2;
+ const viewport=$('map');
+ const unit=scale*Math.min(viewport.clientWidth/w,viewport.clientHeight/h);
+ const local=new Map(a.map(q=>[String(q.id),q]));
+ let s='<svg role="group" aria-label="章节布局" width="'+w*unit+'" height="'+h*unit+'" viewBox="'+[minX,minY,w,h].join(' ')+'">';
+ for(const q of a)for(const id of q.dependencies||[]){
+  const src=local.get(String(id));if(!src)continue;
+  const highlight=active&&(active.q===src||active.q===q);
+  s+='<path d="M'+src.x+' '+src.y+' L'+q.x+' '+q.y+'" stroke="'+(highlight?'#f6c777':'#698e84')+'" stroke-width="'+(highlight?.10:.05)+'"/>';
+ }
+ a.forEach((q,i)=>{
+  if(!Number.isFinite(q.x)||!Number.isFinite(q.y))return;
+  const r=Math.max(.22,Math.min(.65,Number(q.size||1)*.33));
+  const selected=active?.q===q;
+  s+='<g class="node" tabindex="0" role="button" aria-label="'+esc(recordName(q))+'" data-task="'+esc(q.id)+'" transform="translate('+q.x+' '+q.y+')"><title>'+esc(recordName(q))+'</title><circle r="'+r+'" fill="'+(selected?'#c69148':'#1c3b42')+'" stroke="#d7b979" stroke-width=".045"/><text text-anchor="middle" font-size=".24" y=".08" fill="#fff4da">'+(i+1)+'</text>';
+  if(unit>39)s+='<text text-anchor="middle" font-size=".20" y="'+(r+.26)+'" fill="#fae5b7">'+esc(recordName(q).slice(0,13))+'</text>';
+  s+='</g>';
+ });
+ for(const q of links){
+  const id=q.linked_quest??q.quest??q.link;
+  if(!byId.has(String(id)))continue;
+  s+='<g class="node" tabindex="0" role="button" data-task="'+esc(id)+'" transform="translate('+q.x+' '+q.y+')"><title>'+esc(recordName(byId.get(String(id)).q))+'</title><circle r=".3" fill="#38675b" stroke="#98dacc" stroke-width=".07"/><path d="M-.13 .04L.08 -.15M-.02 -.15H.08V-.04" stroke="#fff4da" fill="none" stroke-width=".04"/></g>';
+ }
+ viewport.innerHTML=s+'</svg>';
+}
+function draw(){
+ const q=$('query').value.toLowerCase().trim();
+ const c=packs[pi].chapters[ci];
+ queryMatches=q?flat.filter(row=>JSON.stringify(row.q).toLowerCase().includes(q)||recordName(row.q).toLowerCase().includes(q)):flat.filter(row=>row.j===ci);
+ const showMap=layout&&!q;
+ $('map').hidden=!showMap;$('list').hidden=showMap;
+ $('diagram').setAttribute('aria-pressed',String(showMap));
+ $('listButton').setAttribute('aria-pressed',String(!showMap));
+ $('count').textContent=q?'当前整合包匹配 '+queryMatches.length+' 条':queryMatches.length+' 条原档任务';
+ if(showMap)drawMap();else $('list').innerHTML=queryMatches.map(({q,c},i)=>'<button class="result" data-task="'+esc(q.id)+'" aria-pressed="'+String(active?.q===q)+'"><strong>'+esc(recordName(q))+'</strong><small>'+esc(clean(c.title||c.file))+'　·　'+esc(q.subtitle?clean(q.subtitle):((q.tasks||[]).map(t=>formatType(t.type)).join('、')||'见任务原文'))+'</small></button>').join('')||'<p class="hint">没有匹配任务。</p>';
+ showDetail();
+}
+$('pack').onchange=()=>{selectPack(+$('pack').value);$('query').value='';draw()};
+$('chapter').onchange=()=>{ci=+$('chapter').value;active=null;scale=1;$('query').value='';draw()};
+$('query').oninput=draw;
+$('diagram').onclick=()=>{layout=true;$('query').value='';draw()};
+$('listButton').onclick=()=>{layout=false;draw()};
+$('fit').onclick=()=>{scale=1;draw()};
+$('more').onclick=()=>{scale=Math.min(8,scale*1.28);draw()};
+$('less').onclick=()=>{scale=Math.max(.55,scale/1.28);draw()};
+document.addEventListener('click',e=>{
+ const task=e.target.closest('[data-task]');
+ if(task){activate(task.dataset.task,true);if(innerWidth<=850)$('detail').scrollIntoView();return;}
+ const chapter=e.target.closest('[data-chapter]');
+ if(chapter){ci=+chapter.dataset.chapter;$('chapter').value=ci;active=null;draw();}
+});
+document.addEventListener('keydown',e=>{if(e.target.classList.contains('node')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();activate(e.target.dataset.task,true)}});
+window.addEventListener('resize',()=>{if(!$('map').hidden)drawMap()});
+selectPack(0);draw();
+</script>
+</html>

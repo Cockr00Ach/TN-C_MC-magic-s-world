@@ -1,0 +1,33 @@
+<!doctype html><html lang=zh><meta charset=utf-8><title>云溪 · 任务书编排室</title><style>
+*{box-sizing:border-box}body{margin:0;background:#0d1b24;color:#f8ecd1;font:15px/1.7 "Microsoft YaHei",sans-serif}nav{width:264px;position:fixed;inset:0 auto 0 0;overflow:auto;background:#102b30;padding:22px 13px;border-right:1px solid #877554}main{margin-left:264px;padding:30px 4vw;max-width:1450px}button,input{font:inherit;color:inherit;background:transparent;border:1px solid #617271;cursor:pointer;padding:5px 10px;border-radius:5px}nav button{display:block;border:0;width:100%;text-align:left;font-size:14px}button:hover,button.sel{background:#debd7e;color:#172728}input{width:100%;margin:12px 0}h1,h2,b{font-family:'STSong','SimSun',serif;color:#e9ca8a}h1{font-size:33px;margin:5px 0}h2{font-size:18px;margin:16px 5px 6px}small{color:#95b8ad}section{background:radial-gradient(ellipse at 50% 45%,#24464e,#10252d);border:1px solid #776b50;margin:18px 0;padding:18px 8px}article{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;padding:12px}article button{max-width:150px;background:#18333c;color:#e9ca8a;border-color:#ad915d}article+article button{font-size:13px;color:#adddce;border-color:#54877f}article button:nth-child(even){transform:translateY(6px)}details{border-bottom:1px solid #36505b;padding:10px 4px}summary{cursor:pointer}i{font-style:normal;color:#7bcdba;padding-right:10px}code{color:#aec5cc;overflow-wrap:anywhere}p{max-width:54em}footer button{margin:4px}a{color:#ffd990}@media(max-width:750px){nav{position:static;height:190px;width:100%}main{margin:0;padding:16px}}
+.gem{cursor:pointer}.gem:hover path{fill:#855828}</style><nav><b>ORIGIN MIRACLE</b><br>35 页 · 双线第四稿<br><a href="../三包主线对照.html">查看三包原档</a><input id="query" placeholder="搜索房屋、首领、物品 ID"><div id="index"></div></nav><main id="page"></main>
+<script>
+const pages=DATASET, groups={A:'启程',M:'魔法师',W:'战士',T:'魔法科技',H:'家庭',F:'饮食',P:'魔药',D:'异乡远征',X:'试炼与终章'};
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const el=id=>document.getElementById(id);
+function chart(p){
+const xy=t=>[500+p.pos[t][0]*55,350+p.pos[t][1]*55];
+let s='<svg viewBox="0 0 1000 720" style="width:100%;display:block" text-anchor="middle">';
+if(p.id==='T2'){
+ for(const x of [500,610,720])for(const y of [295,405,515])s+='<rect x="'+(x-53)+'" y="'+(y-53)+'" width="106" height="106" rx="9" fill="#243e45" stroke="#9a8050"/>';
+ for(const x of [500,720])s+='<text x="'+x+'" y="412" fill="#b3cdcf">✧ 星髓</text>';
+}
+if(p.reel){
+for(const r of [115,175,190,202])s+='<circle cx="280" cy="350" r="'+r+'" fill="none" stroke="#caa669" opacity=".43"/>';
+for(let i=0;i<8;i++)s+='<path d="M280 162 L413 483 L92 350 Z M273 140 L280 123 L287 140 Z" transform="rotate('+i*45+' 280 350)" fill="none" stroke="#ccaf77" opacity=".25"/>'
+}
+for(let [a,b] of p.edges){let [x,y]=xy(a),[u,v]=xy(b);s+='<path d="M'+x+' '+y+' L'+u+' '+v+'" stroke="#bb995a" opacity=".72" stroke-width="2" stroke-dasharray="5 4"/>'}
+p.nodes.forEach(([a,b,c],i)=>{let [x,y]=xy(a),col=a[0]==='旁'?'#97e6dd':a[0]==='材'?'#ffbd89':'#f8d38a';
+s+='<g transform="translate('+x+' '+y+')" style="cursor:pointer" onclick="showNode('+i+')"><title>'+esc(b)+'</title><circle r="22" fill="#0c2029" stroke="'+col+'"/><path d="M0 -27L27 0 0 27 -27 0Z" stroke="'+col+'" fill="none"/><text y="5" fill="'+col+'">'+a+'</text><text y="44" fill="'+col+'" font-size="15" stroke="#10252d" stroke-width="4" paint-order="stroke">'+esc(b.length>7?b.slice(0,6)+'…':b)+'</text></g>'})
+return s+'</svg>'}
+
+FLOWJS
+function draw(){
+const p=pages.find(t=>t.id===location.hash.slice(1))||pages[0];
+el('index').innerHTML=Object.entries(groups).map(([k,g])=>{let l=pages.filter(t=>t.id.startsWith(k)&&JSON.stringify(t).toLowerCase().includes(el('query').value.toLowerCase()));return l.length?'<h2>'+g+'</h2>'+l.map(t=>'<button class="'+(p===t?'sel':'')+'" onclick="location.hash=this.value" value="'+t.id+'">'+t.title+'</button>').join(''):''}).join('');
+const lane=k=>'<article>'+p.nodes.map(([a,b],i)=>a.startsWith(k)?'<button onclick="showNode('+i+')">'+esc(b)+'</button>':'').join('')+'</article>';
+el('page').innerHTML='<small>'+groups[p.id[0]]+'　/　'+p.id+'　·　'+p.nodes.length+' 个编排位</small><h1>'+p.title+'</h1><p>'+p.intro+'</p><section><small>材料与试炼 · 点击节点查阅详情</small>'+'<h2>'+p.motif+'</h2>'+(p.logic?flow(p):chart(p))+'<p>'+p.gate+'</p>'+(p.logic?'':lane('主')+lane('旁'))+'</section><b>章末奖励提案　</b>'+p.reward+'<footer>关联页　'+p.links.map(id=>'<button onclick="location.hash=this.value" value="'+id+'">'+pages.find(t=>t.id===id).title+'</button>').join('')+'</footer><h2>节点明细</h2><small>阅读顺序和硬前置分别见本页与交接手册。事件设计需服务端核实，委托只作链接。</small>'+p.nodes.map(([a,b,c,d,e],i)=>'<details id="n'+i+'"><summary><i>'+a+'</i>'+esc(b)+'　<small>'+c+'</small></summary><code>'+esc(d)+'</code><p>'+esc(e||'见交接手册中的事件验收与回退规则。')+'</p></details>').join('');
+}
+function showNode(i){let n=el('n'+i);n.open=true;n.scrollIntoView({block:'center'})}
+el('query').oninput=draw;window.onhashchange=()=>{draw();window.scrollTo(0,0)};draw()
+</script></html>

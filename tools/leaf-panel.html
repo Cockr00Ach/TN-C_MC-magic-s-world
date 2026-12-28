@@ -1,0 +1,37 @@
+<style>
+#tree{text-align:center;background:#0a1016;padding:20px 0;margin:16px 0}#terminal{width:194px;margin:auto;position:relative;zoom:2;image-rendering:pixelated;color:#333;font:9px SimSun;text-align:left}#terminal div{position:relative}#terminal button{border:0;padding:0;color:white;background:transparent;font:8px Arial;position:absolute;width:18px;height:18px}#terminal button:hover{background:#ffffff60}#terminal i{width:16px;height:16px;display:block;margin:1px;background-size:contain;image-rendering:pixelated}#terminal b{color:white;position:absolute;right:1px;bottom:0;text-shadow:1px 1px #222}#queryT{background:#222;border:1px solid #666;color:white;font:8px SimSun;width:89px;height:12px;padding:1px 2px;position:absolute;top:6px;left:78px}#terminal .tab{background:#506949;border:1px solid #263723;right:100%;color:#fff7cd;font:10px SimSun}#terminal .tab:hover{background:#788850}#tree footer{margin-top:12px;color:#c2cbbd}#tree footer button{font-size:14px}#notice{font-size:14px;color:#e7c18a}#twig{position:absolute;left:6px;top:4px;width:16px;height:16px}#statusT{position:absolute;left:24px;top:6px;font:8px Arial;color:#164525}#terminal .cursor{background:#777;border:1px outset #e6e6e6;left:174px;width:12px;height:15px}#gridT,#bagT{background-repeat:no-repeat}
+</style>
+<div id=tree><div id=terminal><div style="height:24px;background-image:url(@top_base@)"><img id=twig src="@leaf@"><span id=statusT></span><input id=queryT placeholder="搜索物品"><button class=tab style="top:4px" id=sortT title="按数量排序">序</button><button class=tab style="top:24px" id=craftT title="合成区">合</button><button class=tab style="top:44px" id=leafT title="随身树叶">叶</button></div>
+<div id=gridT style="height:116px;background-image:url(@top_slots@),url(@bottom_slots@),url(@mid_slots@);background-position:top,bottom,0 18px;background-repeat:no-repeat,no-repeat,repeat-y"></div>
+<div id=craftPane style="height:62px;width:176px;background-image:url(@craft_slots@)" title="预览仅展示合成位置，实际合成沿用维度网络"></div>
+<div id=bagT style="height:89px;width:176px;background-image:url(@player_inv@)"></div></div>
+<footer>演示供魔　<button data-tier="0">2 M/s</button><button data-tier="1">8 M/s</button><button data-tier="2">32 M/s</button><button data-tier="3">128 M/s</button><button id=offT>断电</button></footer>
+<div id=notice></div><small>维度网络原版槽位 · 本地交互预览　/　点击物品存取一组，滚轮翻行。合成仅展示位置。</small></div>
+<script>
+window.addEventListener('load',()=>{
+const el=id=>document.getElementById(id),keys=Object.keys(items).filter(t=>typeof items[t][3]=='string').slice(0,72),cap=[54,216,864,3456],rate=[2,8,32,128]
+let n=keys.map((k,i)=>i%5==0?169:32+i%24),bag=keys.map((k,i)=>i>=54&&i<63?64:0),tier=1,on=true,sort=false,row=0,leaf=false
+function used(){return n.reduce((s,a)=>s+Math.ceil(a/64),0)}
+function slot(i,x,y,a){return '<button style="left:'+x+'px;top:'+y+'px" data-idx="'+i+'" title="'+items[keys[i]][0]+'">'+pic(keys[i])+'<b>'+a+'</b></button>'}
+function render(note){
+let ix=keys.map((k,i)=>i).filter(i=>n[i]&&items[keys[i]][0].includes(el('queryT').value.trim()))
+if(sort)ix.sort((a,b)=>n[b]-n[a])
+let max=Math.max(0,Math.ceil(ix.length/9)-6);row=Math.min(max,Math.max(0,row))
+el('gridT').innerHTML=ix.slice(row*9,row*9+54).map((i,j)=>slot(i,7+j%9*18,Math.floor(j/9)*18,n[i])).join('')+'<button class=cursor style="top:'+row/Math.max(1,max)*92+'px"></button>'
+let bar=[];bag.forEach((v,i)=>{while(v>0){let j=bar.length;bar.push(slot(i,7+j%9*18,6+Math.floor(j/9)*18+(j>=27?4:0),Math.min(64,v)));v-=64}})
+el('bagT').innerHTML=bar.join('');el('statusT').textContent=used()+'/'+cap[tier]+' · '+(on?rate[tier]+'M':'OFF');el('statusT').style.color=on?'#17442c':'#a00'
+el('notice').textContent=(leaf?'随身树叶':'生命之树')+'　'+(note||(on?(used()>cap[tier]?'超容，只能取出':'已连接'):'断电，禁止取出'));el('offT').textContent=on?'断电':'恢复'
+}
+el('gridT').onwheel=e=>{e.preventDefault();row+=Math.sign(e.deltaY);render()}
+el('queryT').oninput=()=>{row=0;render()};el('sortT').onclick=()=>{sort=!sort;render()}
+el('craftT').onclick=()=>el('craftPane').hidden=!el('craftPane').hidden
+el('leafT').onclick=()=>{leaf=!leaf;render()};el('offT').onclick=()=>{on=!on;render()}
+el('tree').onclick=e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.tier!==undefined){tier=+b.dataset.tier;on=true;render();return}
+if(!b.dataset.idx)return;let i=+b.dataset.idx,out=el('gridT').contains(b),src=out?n:bag,dst=out?bag:n,x=Math.min(64,src[i])
+if(out&&!on)return render('断电，库存未改变')
+if(!out&&used()-Math.ceil(n[i]/64)+Math.ceil((n[i]+x)/64)>cap[tier])return render('容量不足')
+if(out&&bag.reduce((s,v)=>s+Math.ceil(v/64),0)>=36)return render('背包已满')
+src[i]-=x;dst[i]+=x;render((out?'取出':'存入')+items[keys[i]][0]+' ×'+x)}
+render()
+})
+</script>

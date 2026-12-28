@@ -47,6 +47,24 @@ route=[]
 materials=[('torch',32,'照亮营地'),('shield',1,'挡住第一击'),('iron_pickaxe',1,'深入矿层'),('water_bucket',1,'随身水源'),('oak_boat',1,'水路出发'),('compass',1,'记住归路'),('white_bed',1,'夜间营地'),('bread',16,'一周口粮'),('cooked_beef',8,'远行蛋白'),('golden_apple',2,'危急储备'),('diamond',4,'钻石矿脉'),('obsidian',10,'点亮地狱门'),('flint_and_steel',1,'火种'),('blaze_rod',4,'烈焰堡垒'),('ghast_tear',2,'灵魂谷的眼泪'),('nether_wart',8,'酿造储备'),('ender_pearl',8,'末影的线索'),('ender_eye',12,'寻找要塞'),('prismarine_shard',8,'海底远征'),('sponge',1,'潮水退去'),('echo_shard',2,'深暗之声'),('recovery_compass',1,'失落的坐标'),('netherite_ingot',2,'远古锻材'),('shulker_shell',2,'末地行囊'),('elytra',1,'天空归途'),('dragon_breath',1,'龙息采集'),('totem_of_undying',1,'林地战利品'),('nether_star',1,'凋零试炼')]
 for i,(it,n,title) in enumerate(materials):route.append(node(title,'minecraft:'+it,-12+(i%7)*4,(i//7)*4,'为下一段旅程准备真实物资。持有检测不消耗；任务路线是可选旅行建议，不要求购买不存在的服务。',item='minecraft:'+it,count=n))
 for i,(goal,title,icon) in enumerate([('entered_nether','踏入下界','minecraft:netherrack'),('entered_end','末地星空','minecraft:end_stone'),('kills_25','二十五次实战','minecraft:iron_sword'),('kills_100','百战巡猎','minecraft:diamond_sword'),('bosses_1','首领初战','tnc:boss_ingredient_1'),('bosses_8','八次首领远征','tnc:boss_ingredient_2')]):route.append(node(title,icon,-10+i*4,18,'检测生存玩家实际到达维度/参与击杀；首领目标沿用已有八类首领名单。',goal=goal))
+# Stable IDs keep existing FTB progress intact while the expedition branch grows.
+expedition_relics = [
+    ('544E455200000001', '海沟的礼物', 'alexscaves:gazing_pearl', -9, [],
+     '在深黯海沟寻找深潜者，带珍珠或海洋之心交换。可以交换到凝视珍珠。酒馆另有易物和友善委托，FTB 只检测持有。'),
+    ('544E455200000002', '潮声号角', 'alexscaves:magic_conch', -5, ['544E455200000001'],
+     '通过深潜者骑士的交易获取魔法海螺。交易按原生好感和物品池运行；玩家仍可从其他正常途径获取。'),
+    ('544E455200000003', '塔顶的王冠', 'twilightforest:lich_trophy', 3, [],
+     '完成巫妖塔首领战后收藏战利品。酒馆追踪实际参战，FTB 归档背包里的作品。'),
+    ('544E455200000004', '冰雪女王的印记', 'twilightforest:snow_queen_trophy', 8, ['544E455200000003'],
+     '按暮色森林的区域进度，从雪怪洞窟走到极光宫殿。持有女王战利品可归档远征成果。'),
+]
+for quest_id, title, item, x, dependencies, description in expedition_relics:
+    route.append({
+        'id': quest_id, 'title': title, 'icon': item, 'x': x, 'y': 24, 'size': 1.2, 'shape': 'hexagon',
+        'description': ['&b&l' + title, '', '&f' + description], 'dependencies': dependencies, 'rewards': [],
+        'tasks': [{'id': quest_id.replace('544E4552', '544E4553', 1), 'type': 'item',
+                   'item': item, 'count': 1, 'consume_items': False}],
+    })
 chapter(4,'expedition','&6&l远行 · 补给与遗迹','minecraft:compass',route)
 route=[]
 for i,n in enumerate([1,5,10,25,50,100]):route.append(node(f'酒馆履历 · {n}次','bountiful:bounty',-10+i*4,0,'完成实际Bountiful城镇纸张交付。账户奖励只在原生结算时发放；本任务书不重复送钱。',goal=f'bounties_{n}'))

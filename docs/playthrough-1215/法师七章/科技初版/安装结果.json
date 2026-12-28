@@ -1,0 +1,16 @@
+{
+  "chapter_files": [
+    "om_review_workshop.snbt",
+    "om_review_workshop_storage.snbt",
+    "om_review_workshop_arcana.snbt",
+    "om_review_workshop_flight.snbt"
+  ],
+  "texture_files": [
+    "route_t1.png",
+    "route_t2.png",
+    "route_t3.png",
+    "route_t4.png"
+  ],
+  "other_chapters_verified": 64,
+  "progress_files_verified": 7
+}

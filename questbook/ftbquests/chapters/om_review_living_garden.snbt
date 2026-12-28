@@ -1,0 +1,97 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "om_review_living_garden"
+	group: "0F59672B51CF3A50"
+	icon: "tnc:mana_root_seed"
+	id: "003CC55CEE6BA757"
+	images: [{
+		height: 2.19d
+		image: "tnc:textures/guide/seasons-banner.png"
+		rotation: 0.0d
+		width: 6.2d
+		x: 0.0d
+		y: -3.65d
+	}]
+	order_index: 1
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["07ED5EA4AC46712C"]
+			description: ["按魔植图鉴安排种子和水源，给第一片花圃留空间。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:magic_garden_book"
+			id: "08B0025AB9B42D63"
+			shape: "hexagon"
+			size: 2.2d
+			tasks: [{
+				consume_items: false
+				id: "0908CEFAB924507F"
+				item: "tnc:magic_garden_book"
+				type: "item"
+			}]
+			title: "翻开魔植图鉴"
+			x: -1.5d
+			y: -1.4d
+		}
+		{
+			dependencies: ["08B0025AB9B42D63"]
+			description: ["沿本包配方取得归巢花种，收获后可以做护符和药水。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:homeward_flower_seed"
+			id: "02E0A6562A337A7A"
+			shape: "circle"
+			size: 1.07d
+			tasks: [{
+				consume_items: false
+				id: "0FD010AC2B75CB97"
+				item: "tnc:homeward_flower_seed"
+				type: "item"
+			}]
+			title: "给归巢花留一片地"
+			x: -4.0d
+			y: 1.7d
+		}
+		{
+			dependencies: ["08B0025AB9B42D63"]
+			description: [
+				"查看魔导工坊的种源分拣器配方，管理花田种子。"
+				""
+				"&7可选支线"
+			]
+			entity_vis_size: 1.0f
+			icon: "tnc:seed_sorter"
+			id: "0EFCC6B7D629DFB3"
+			shape: "circle"
+			size: 1.07d
+			tasks: [{
+				consume_items: false
+				id: "0F577F3417F59F22"
+				item: "tnc:seed_sorter"
+				type: "item"
+			}]
+			title: "把多余花种分开"
+			x: 3.9d
+			y: 0.9d
+		}
+		{
+			dependencies: ["02E0A6562A337A7A"]
+			description: ["查蓄魔根种的取得方式，给花园补一条可持续的产能线。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:mana_root_seed"
+			id: "0F6D63C7190CE759"
+			shape: "diamond"
+			size: 1.83d
+			tasks: [{
+				consume_items: false
+				id: "0AEC262DA10CF777"
+				item: "tnc:mana_root_seed"
+				type: "item"
+			}]
+			title: "给下个季节留一份蓄魔根"
+			x: 0.2d
+			y: 4.0d
+		}
+	]
+	title: "&a&l进阶 · 家里的花园"
+}

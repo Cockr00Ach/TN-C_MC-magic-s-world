@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/dawn/forge_exhaust"
+  },
+  "base": {
+    "parent": "tnc:item/dawn_held/forge_exhaust"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/dawn/forge_exhaust"
+      }
+    }
+  }
+}

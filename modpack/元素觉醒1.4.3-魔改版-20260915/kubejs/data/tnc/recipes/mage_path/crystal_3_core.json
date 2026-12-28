@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "kubejs:war_drop_mowziesmobs_ferrous_wroughtnaut"
+    },
+    {
+      "item": "kubejs:war_drop_mowziesmobs_frostmaw"
+    },
+    {
+      "item": "kubejs:war_drop_twilightforest_naga"
+    },
+    {
+      "item": "tnc:resonance_gel"
+    },
+    {
+      "item": "tnc:rune_vellum"
+    }
+  ],
+  "result": {
+    "item": "tnc:mana_crystal_3"
+  }
+}

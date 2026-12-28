@@ -1,0 +1,31 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>魔力工坊 · Origin Miracle</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1018;color:#ede4d6;font:15px/1.7 "Microsoft Yahei",sans-serif}main{max-width:1540px;margin:auto;padding:2vw}header,nav,section{display:flex;align-items:center;gap:18px;flex-wrap:wrap}header{justify-content:space-between}b,small{color:#e9bc7a}h1{font: bold 30px SimSun;margin:5px 0}small{letter-spacing:3px}button,input{background:none;color:#bcb7b4;border:none;cursor:pointer;font:inherit;padding:8px}button:hover,.on{color:#ffda97;border-bottom:2px solid}#wrap{overflow:auto}#sky{position:relative;min-width:950px;aspect-ratio:1400/580;background:radial-gradient(ellipse at 42% 0%,#7c392c80,transparent 66%),linear-gradient(#191626,#381f20 42%,#0e101b);isolation:isolate;border:1px solid #765238}svg{width:100%;height:100%;position:absolute;inset:0;z-index:-1}.node{position:absolute;transform:translate(-50%,-50%);width:4%;aspect-ratio:1;border-radius:23%;border:1px solid #a78f74;background:linear-gradient(140deg,#514843,#19191f 75%);box-shadow:inset 0 0 9px #c2a57b44,0 4px 8px #0009;padding:0;display:grid;place-items:center}.node i,#info i{display:block;width:78%;aspect-ratio:1;image-rendering:pixelated;background-repeat:no-repeat}.node span{position:absolute;top:100%;white-space:nowrap;color:#ffeed6;font-size:clamp(11px,1vw,15px);text-shadow:1px 2px 3px black}.core{border:2px solid #eabd7a;background:radial-gradient(#754626,#21191b)}.node:hover,.active{outline:2px solid #fed293;box-shadow:0 0 23px #ffac4e99}#info{min-height:125px;border-bottom:1px solid #524237;padding:18px 0}#info i{width:68px}article{flex:1;min-width:280px}strong{font: bold 23px SimSun}p{margin:9px 0;color:#bbb6b6}table{width:100%;border-collapse:collapse}td,th{text-align:left;border-bottom:1px solid #34343d;padding:9px}td:first-child{color:#efc686;min-width:135px}input{border:1px solid #65554b;width:280px}summary{cursor:pointer;color:#ffddad;margin:14px 0;font-size:18px}
+</style>
+<main><header><div><small>ORIGIN MIRACLE　 /　工坊札记</small><h1>魔力科技</h1></div><nav id=tabs></nav></header><p id=sub></p><div id=wrap><div id=sky></div></div><section id=info></section>
+<details open><summary>开工备料　·　从空地到第一批六块木板</summary>
+<table><tr><td>一座完整炉</td><td>红砖 10、圆石 10、熔炉 1、紫水晶碎片 4、铜锭 1。自制熔炉再加圆石 8。炉砖做十批，留一块。</td></tr>
+<tr><td>采样与灌溉</td><td>剪刀 1、玻璃 1、铜锭 2、石头 3、玻璃瓶 1、铁桶 1、泥土 8。取两粒绿脉种，给集露盏留一粒。</td></tr>
+<tr><td>收集到加工</td><td>铁锭 12 炼成灵纹铁 12，另备石砖 4、线 1、黏土球 1、铁斧 1、原木 1。得到集露盏、晶纤 4 段、浅魔池、锯台。</td></tr>
+<tr><td>预算</td><td>剪刀、铁桶、铁斧也自制共 20 铁锭。另做检流尺再加一铁、一玻璃、一木棍。炼铁 720 M，灌溉 500 M，可分次注入。锯木的 12 M 交给植物。</td></tr></table></details>
+<details open><summary>材料索引　·　点击图标看操作，搜索材料查用途</summary><input id=query placeholder="检索设备、配方、植物、饲料"><div id=list></div></details>
+<p>设计审阅版　·　连线表示教学分组，不写入 FTB 前置。配方取自实例 TN-C 包内数据，未套用运行时脚本。图标混用候选美术与实例资源。魔法土源借用泥土示意。生态表来自内置图鉴，非全部物种均可直接供能。</p></main>
+<script>
+const [pages,items,bio]=/*DATA*/;
+const pic=t=>{let a=items[t][3],s=Array.isArray(a);return '<i style="background-image:url(data:image/png;base64,'+(s?a[0]:a)+');background-size:'+(s?'400% 400%;background-position:'+a[1][0]/12*100+'% '+a[1][1]/12*100+'%':'contain')+'"></i>'};
+function choose(t){let [n,r,a,b,[c,v]]=items[t];info.innerHTML=pic(t)+'<article><strong>'+n+'</strong>　'+(v?'上限 '+v+' M/s　容量 '+c+' M':'')+'<br><b>'+r+'</b></article><article>'+a+'</article>';document.querySelectorAll('.node').forEach(e=>e.classList.toggle('active',e.id=='n'+t))}
+function draw(k){
+let [title,desc,N]=pages[k];sub.textContent=desc+'　／　金线为建议阅读顺序，竖线为材料与选修。';
+tabs.innerHTML=pages.map(([s],i)=>'<button class="'+(i==k?'on':'')+'" onclick="draw('+i+')">0'+(i+1)+'　'+s+'</button>').join('');
+let X=x=>85+x*154,Y=y=>332+y*96,svg='<svg viewBox="0 0 1400 580"><defs><filter id="gas"><feTurbulence baseFrequency=".004 .012" numOctaves="6" seed="19"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 .43 0 0 0 0 .13 1.6 0 0 0 -.76"/></filter></defs><rect width="1400" height="580" opacity=".55" filter="url(#gas)"/>';
+for(let j=1;j<420;j++)svg+='<circle cx="'+(j*239.2%1400)+'" cy="'+(j*j*3.27%580)+'" r="'+(.3+j%5*.18)+'" fill="#ffdfaa" opacity=".64"/>';
+for(let j=0;j<3;j++){let d='M0 580';for(let x=0;x<=1410;x+=10)d+=' L'+x+' '+(467+44*j+25*Math.sin(x/69+j)+12*Math.cos(x*.24+j));svg+='<path d="'+d+'V580Z" fill="#090d1a" opacity=".5"/>'}
+let buttons='';
+for(let [t,x,y,u,v] of N){
+if(u>=0)svg+='<path d="M'+X(u)+' '+Y(v)+' L'+X(x)+' '+Y(y)+'" stroke="'+(y?'#b8a795':'#edb777')+'" stroke-width="'+(y?2:4)+'" stroke-dasharray="'+(y?'3 5':'9 3')+'"/>';
+if(!y&&x)svg+='<path d="M'+(X(x)-84)+' 324l9 8 -9 8" fill="none" stroke="#ffdf94" stroke-width="4"/>';
+buttons+='<button class="node '+(y?'':'core')+'" id="n'+t+'" style="left:'+X(x)/14+'%;top:'+Y(y)/5.8+'%" onclick="choose(\''+t+'\')">'+pic(t)+'<span>'+items[t][0]+'</span></button>'}
+sky.innerHTML=svg+'</svg>'+buttons;sky.style.filter='none';choose(['magic_forge','breath_collector','star_basin'][k])}
+function show(){let q=query.value.trim().toLowerCase();list.innerHTML=[Object.entries(items).map(([t,[n,r,a]])=>[n,r||a,t]),bio].map((rows,i)=>'<h3>'+['工坊 · 材料与产出','生态 · 魔植产物与异兽饲料'][i]+'</h3><table>'+rows.filter(r=>r.join(' ').toLowerCase().includes(q)).map(r=>'<tr><td>'+r.join('</td><td>')+'</td></tr>').join('')+'</table>').join('')}
+query.oninput=show;show();draw(0)
+</script>

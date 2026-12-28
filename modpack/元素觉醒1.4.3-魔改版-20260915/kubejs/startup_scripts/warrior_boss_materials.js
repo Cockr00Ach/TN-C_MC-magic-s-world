@@ -103,7 +103,7 @@ StartupEvents.registry('item',function(e) {
       .tooltip('§7工作台精炼为'+usage).tooltip('§8查看用途可查战士饰品配方')
   })
   e.create('kubejs:war_magic_prism').displayName('魔·棱晶').maxStackSize(64).fireResistant().rarity('epic')
-    .texture('kubejs:item/war_magic_prism').tooltip('§d七元素终局首领任选其一 · 每次掉落 '+global.tncPrismCount+' 枚')
+    .texture('kubejs:item/war_magic_prism').tooltip('§d七元素首领共用掉落，神杖另验七战 · 每次掉落 '+global.tncPrismCount+' 枚')
     .tooltip('§7七系通用 · 每把五级神杖消耗 1 枚')
   var names=['','精英锋钉','史诗魂钢','霸主王髓']
   var uses=['','二、三级制胚与二星饰品','四至五级制胚、三星及以上饰品','五级制胚、四星饰品与传说护符']

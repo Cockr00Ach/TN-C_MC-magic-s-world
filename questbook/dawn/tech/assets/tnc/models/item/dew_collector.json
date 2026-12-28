@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/aurum/dew_collector"
+  },
+  "base": {
+    "parent": "tnc:item/aurum_held/dew_collector"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/aurum/dew_collector"
+      }
+    }
+  }
+}

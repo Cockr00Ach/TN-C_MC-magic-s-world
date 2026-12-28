@@ -1,0 +1,126 @@
+{
+  "om_review_mage.snbt": {
+    "sha256": "190566441a4c4d2209c42ee110ce26aa1721d22b4b58189733b7607d481463c7",
+    "positions": {
+      "04E182260F8BDC6B": {
+        "x": -2.075,
+        "y": -0.35,
+        "size": 1.975
+      },
+      "09FE66499A995B29": {
+        "x": -4.25,
+        "y": 1.8125,
+        "size": 1.1
+      },
+      "04A51FFEF4A23C95": {
+        "x": -9.75,
+        "y": 3.7,
+        "size": 1.025
+      },
+      "0A82E53073168A25": {
+        "x": -7.475,
+        "y": 3.7,
+        "size": 0.975
+      },
+      "05E19A8362D0A33A": {
+        "x": 7.375,
+        "y": 2.4375,
+        "size": 1.4
+      }
+    },
+    "image": {
+      "image": "origin_miracle:textures/quest/m1.png",
+      "x": 0,
+      "y": 0,
+      "width": 24,
+      "height": 13.5,
+      "rotation": 0,
+      "corner": false,
+      "dev": false,
+      "click": "",
+      "hover": [],
+      "order": 0
+    }
+  },
+  "om_review_mage_king.snbt": {
+    "sha256": "cf9ef28296e013f8f0f6898f0a52ae837df85c2d24d5911e86d6ecb92860cdce",
+    "positions": {
+      "0AF04493140C160E": {
+        "x": -2.075,
+        "y": -0.35,
+        "size": 1.975
+      },
+      "0A6AFED086C133F6": {
+        "x": -4.25,
+        "y": 1.8125,
+        "size": 1.1
+      },
+      "099279AF9A4F3A6B": {
+        "x": -10.05,
+        "y": 3.6625,
+        "size": 1.05
+      },
+      "05A239DEB85B9593": {
+        "x": -7.7375,
+        "y": 3.6625,
+        "size": 1.05
+      },
+      "03E55A349574DD63": {
+        "x": 7.375,
+        "y": 2.4375,
+        "size": 1.4
+      }
+    },
+    "image": {
+      "image": "origin_miracle:textures/quest/m4.png",
+      "x": 0,
+      "y": 0,
+      "width": 24,
+      "height": 13.5,
+      "rotation": 0,
+      "corner": false,
+      "dev": false,
+      "click": "",
+      "hover": [],
+      "order": 0
+    }
+  },
+  "om_review_workshop_storage.snbt": {
+    "sha256": "2c59fb5ce50a5c4b00943944e17a00cfe119972caab744e771383c44e1a6e20b",
+    "positions": {
+      "0B3AC3395441E048": {
+        "x": -10.325,
+        "y": -1.125,
+        "size": 1.25
+      },
+      "0212C2EEFF27ACF0": {
+        "x": -5.4125,
+        "y": 3.5375,
+        "size": 1.05
+      },
+      "06AE0EBBCED77EA0": {
+        "x": 0.875,
+        "y": -2.15,
+        "size": 0.9
+      },
+      "0A18FC5455BD55AD": {
+        "x": 8.55,
+        "y": -0.25,
+        "size": 2.1
+      }
+    },
+    "image": {
+      "image": "origin_miracle:textures/quest/t2.png",
+      "x": 0,
+      "y": 0,
+      "width": 24,
+      "height": 13.5,
+      "rotation": 0,
+      "corner": false,
+      "dev": false,
+      "click": "",
+      "hover": [],
+      "order": 0
+    }
+  }
+}

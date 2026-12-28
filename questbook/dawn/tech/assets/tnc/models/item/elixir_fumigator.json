@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/aurum/elixir_fumigator"
+  },
+  "base": {
+    "parent": "tnc:item/aurum_held/elixir_fumigator"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/aurum/elixir_fumigator"
+      }
+    }
+  }
+}

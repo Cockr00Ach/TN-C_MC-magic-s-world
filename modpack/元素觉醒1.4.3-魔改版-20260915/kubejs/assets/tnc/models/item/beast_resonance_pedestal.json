@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/dawn/beast_resonance_pedestal"
+  },
+  "base": {
+    "parent": "tnc:item/dawn_held/beast_resonance_pedestal"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/dawn/beast_resonance_pedestal"
+      }
+    }
+  }
+}

@@ -1,0 +1,206 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "om_review_mage_hero"
+	group: "0C9AEE79324D0698"
+	icon: "tnc:wind_wand_2"
+	id: "097D8A25D3A072F9"
+	images: [{
+		click: ""
+		height: 15.75d
+		image: "tnc:textures/quest/origin_miracle_review/route_m3.png"
+		order: 0
+		rotation: 0.0d
+		width: 28.0d
+		x: 0.0d
+		y: 0.0d
+	}]
+	order_index: 2
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["02A84F6BD7C48835"]
+			description: ["带上精良法杖和补给，用 J 从协会委托确认门口、危险程度与原生进入条件。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:fire_wand_2"
+			id: "02028997250EFF12"
+			shape: "hexagon"
+			size: 1.85d
+			tasks: [{
+				advancement: "tnc:ftb_origin/wand_2"
+				criterion: ""
+				id: "061BD12E6877CED8"
+				type: "advancement"
+			}]
+			title: "带精良杖进遗迹"
+			x: -0.875d
+			y: -0.25d
+		}
+		{
+			dependencies: ["02028997250EFF12"]
+			description: ["在教团迷宫搜集九枚信仰碎片并合成精华。可同时做教团的材料交付委托。"]
+			entity_vis_size: 1.0f
+			icon: "netherman:faith_essence"
+			id: "0713AC82E739B8C3"
+			shape: "circle"
+			size: 1.12d
+			tasks: [{
+				consume_items: false
+				id: "04F9B92955B52695"
+				item: "netherman:faith_essence"
+				type: "item"
+			}]
+			title: "教团迷宫的信仰精华"
+			x: -4.0d
+			y: -2.725d
+		}
+		{
+			dependencies: ["02028997250EFF12"]
+			description: [
+				"在 Goety 的研究手册查看天系仪式。寻找烈风神龛，收集或加工共振晶体。"
+				""
+				"&7可选支线"
+			]
+			entity_vis_size: 1.0f
+			icon: "goety:resonance_crystal"
+			id: "079E6B70B76732F1"
+			shape: "circle"
+			size: 1.12d
+			tasks: [{
+				consume_items: false
+				id: "080F8979C628B734"
+				item: "goety:resonance_crystal"
+				type: "item"
+			}]
+			title: "风暴里的晶体"
+			x: -4.025d
+			y: 1.375d
+		}
+		{
+			dependencies: ["02028997250EFF12"]
+			description: [
+				"在 JEI 查看净世护符的材料和佩戴槽位，下一次深入遗迹前把它备好。"
+				""
+				"&7可选支线"
+			]
+			entity_vis_size: 1.0f
+			icon: "tnc:purity_amulet"
+			id: "0B48B640C71473DA"
+			shape: "diamond"
+			size: 1.12d
+			tasks: [{
+				consume_items: false
+				id: "0EACF8AD46C4EB7F"
+				item: "tnc:purity_amulet"
+				type: "item"
+			}]
+			title: "为深入遗迹备下净化护符"
+			x: 6.125d
+			y: 2.1875d
+		}
+		{
+			dependencies: ["02028997250EFF12"]
+			description: ["达到冒险 Lv.16 和 180 声望后，到酒馆找艾琳审核晋升。此处读取协会登记。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:wind_wand_2"
+			id: "0B3620E547701743"
+			shape: "hexagon"
+			size: 1.42d
+			tasks: [{
+				advancement: "tnc:ftb_origin/guild_rank_2"
+				criterion: ""
+				id: "0EC37E6A2A988E10"
+				type: "advancement"
+			}]
+			title: "勇者 · 协会记载"
+			x: 7.625d
+			y: -1.9d
+		}
+		{
+			description: ["在远古城市的箱子中寻找回响碎片。"]
+			icon: "minecraft:echo_shard"
+			id: "076BFC58EFCFA028"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				count: 1L
+				id: "0BCD130193806CFD"
+				item: "minecraft:echo_shard"
+				type: "item"
+			}]
+			title: "深暗处的回响"
+			x: -10.25d
+			y: -3.05d
+		}
+		{
+			description: ["到教团迷宫搜寻补给，九枚可合成一份信仰精华。"]
+			icon: "netherman:faith_part"
+			id: "0D044CD94C0B55D2"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				count: 9L
+				id: "0AA65699732EBFB7"
+				item: "netherman:faith_part"
+				type: "item"
+			}]
+			title: "教团留下的碎片"
+			x: -8.5625d
+			y: -0.4625d
+		}
+		{
+			description: ["完成诡厄巫法天系仪式。以空白核心激活，备羽毛、荧石粉、音符盒、甘蔗和草。"]
+			icon: "goety:wind_core"
+			id: "0D2F172F62636E42"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				count: 1L
+				id: "0613EC6D2D17239D"
+				item: "goety:wind_core"
+				type: "item"
+			}]
+			title: "从风中取得核心"
+			x: -7.2875d
+			y: 1.625d
+		}
+		{
+			description: ["走黄沙遗庭远征，查看对应地牢的奖励与商人。"]
+			icon: "tnc:sunwheel_shard"
+			id: "0787905810D5E11A"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				count: 1L
+				id: "0403808AD0472CDD"
+				item: "tnc:sunwheel_shard"
+				type: "item"
+			}]
+			title: "黄沙遗庭的战利品"
+			x: -10.5d
+			y: 3.3375d
+		}
+		{
+			description: ["走锁钟地牢远征，查看该地牢的奖励与商人。"]
+			icon: "tnc:old_bell_bronze"
+			id: "0832E1D3559E8C6B"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				count: 1L
+				id: "01F531E5C2996249"
+				item: "tnc:old_bell_bronze"
+				type: "item"
+			}]
+			title: "锁钟地牢的战利品"
+			x: -8.2d
+			y: 4.1d
+		}
+	]
+	title: "&d&l勇者 · 从遗迹带回的火种"
+}

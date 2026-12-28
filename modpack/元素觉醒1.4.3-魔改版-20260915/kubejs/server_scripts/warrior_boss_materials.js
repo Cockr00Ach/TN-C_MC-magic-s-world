@@ -16,6 +16,8 @@ EntityEvents.death(function(e) {
   if (!p) p = mob.getKillCredit()
   if (!p || !p.isPlayer() || p.isSpectator() || p.isCreative()) return
   mob.persistentData.putBoolean('tncWarSalvaged',true)
+  var seal = {"mowziesmobs:ferrous_wroughtnaut": "ferrous_wroughtnaut", "mowziesmobs:frostmaw": "frostmaw", "twilightforest:naga": "naga", "twilightforest:lich": "lich", "cataclysm:amethyst_crab": "amethyst_crab", "cataclysm:netherite_monstrosity": "netherite_monstrosity", "block_factorys_bosses:kraken": "kraken", "cataclysm:ignis": "ignis", "torchesbecomesunlight:frost_nova": "frost_nova", "tnc:void_devourer": "void_devourer", "tnc:flame_titan": "flame_titan", "tnc:water_leviathan": "water_leviathan", "tnc:dark_mage": "dark_mage", "tnc:apollo": "apollo", "tnc:yan_dark": "yan_dark", "tnc:stone_lancer": "stone_lancer", "tnc:canglan_warlord": "canglan_warlord", "bossesunleashed:celestial_jellyfish": "celestial_jellyfish"}[key]
+  if (seal) p.server.runCommandSilent("advancement grant "+p.username+" only tnc:mage_path/"+seal)
   var count = prism ? global.tncPrismCount : 1
   p.give(Item.of(prism ? 'kubejs:war_magic_prism' : mat.id, count))
   p.tell('§6首领战利品 · '+(prism || mat.source)+' §f掉落 §b'+(prism ? '魔·棱晶' : mat.name)+' ×'+count)

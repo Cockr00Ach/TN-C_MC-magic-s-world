@@ -1,0 +1,218 @@
+{
+ default_hide_dependency_lines: 0b, 
+ default_quest_shape: "", 
+ filename: "om_review_workshop_storage", 
+ group: "0A48B151D1EC2098", 
+ icon: "tnc:star_basin", 
+ id: "059A7D9A54300D90", 
+ images: [
+  {
+   click: "", 
+   image: "tnc:textures/quest/origin_miracle_review/route_t2.png", 
+   width: 28.0d, 
+   height: 15.75d, 
+   x: 0.0d, 
+   y: 0.0d, 
+   order: 0
+  }
+ ], 
+ order_index: 1, 
+ quest_links: [], 
+ quests: [
+  {
+   dependencies: ["07D2D5287335FB92"], 
+   description: ["用检流尺接触工坊设备，学会看产出、储量与消耗。"], 
+   entity_vis_size: 1.0f, 
+   icon: "tnc:mana_meter", 
+   id: "0B3AC3395441E048", 
+   shape: "hexagon", 
+   size: 1.1d, 
+   tasks: [
+    {
+     consume_items: 0b, 
+     id: "0064057F62513C27", 
+     item: "tnc:mana_meter", 
+     type: "item"
+    }
+   ], 
+   title: "量清楚剩余魔力", 
+   x: -9.525d, 
+   y: -1.075d
+  }, 
+  {
+   dependencies: ["0B3AC3395441E048"], 
+   description: ["在 JEI 查看熔炉加工星髓晶需要的魔力与材料。"], 
+   entity_vis_size: 1.0f, 
+   icon: "tnc:star_marrow", 
+   id: "06AE0EBBCED77EA0", 
+   shape: "circle", 
+   size: 1.1d, 
+   tasks: [
+    {
+     consume_items: 0b, 
+     id: "04D604E9E6F8BDEA", 
+     item: "tnc:star_marrow", 
+     type: "item"
+    }
+   ], 
+   title: "星髓的储量", 
+   x: -0.4375d, 
+   y: -2.6375d
+  }, 
+  {
+   dependencies: ["0B3AC3395441E048"], 
+   description: ["找地下盟镇取得秘银，供后续气动旁路研究。", "", "&7可选支线"], 
+   entity_vis_size: 1.0f, 
+   icon: "dwarfs_tyranny:mythril_ingot", 
+   id: "0212C2EEFF27ACF0", 
+   shape: "circle", 
+   size: 1.1d, 
+   tasks: [
+    {
+     consume_items: 0b, 
+     id: "0F94931E5BDE9856", 
+     item: "dwarfs_tyranny:mythril_ingot", 
+     type: "item"
+    }
+   ], 
+   title: "盟镇的秘银", 
+   x: -6.3625d, 
+   y: 2.9625d
+  }, 
+  {
+   dependencies: ["06AE0EBBCED77EA0"], 
+   description: ["用星髓升级储量，再用检流尺确认储能网上的用量。"], 
+   entity_vis_size: 1.0f, 
+   icon: "tnc:star_basin", 
+   id: "0A18FC5455BD55AD", 
+   shape: "diamond", 
+   size: 1.72d, 
+   tasks: [
+    {
+     consume_items: 0b, 
+     id: "0A4A816745576822", 
+     item: "tnc:star_basin", 
+     type: "item"
+    }
+   ], 
+   title: "星髓储池", 
+   x: 7.0d, 
+   y: -0.3125d
+  }, 
+  {
+   id: "059C85750828FFD0", 
+   title: "低耗试炉", 
+   icon: "tnc:spirit_iron", 
+   shape: "hexagon", 
+   description: ["从铁锭开始。载魔锻造炉用60魔力、120刻制成灵纹铁，该材料不进入星髓配方。"], 
+   tasks: [
+    {
+     id: "01A747589A18F598", 
+     type: "item", 
+     item: "tnc:spirit_iron", 
+     count: 1L, 
+     consume_items: 0b
+    }
+   ], 
+   x: -7.0625d, 
+   y: -3.5d, 
+   size: 1.04d
+  }, 
+  {
+   id: "091BA4BFEB631651", 
+   title: "给工坊备线圈", 
+   icon: "tnc:mana_copper_coil", 
+   shape: "hexagon", 
+   description: ["取得载魔线圈。可在 JEI 查看后续装置对线圈的用法。"], 
+   tasks: [
+    {
+     id: "0A3C9C09ADE854A4", 
+     type: "item", 
+     item: "tnc:mana_copper_coil", 
+     count: 1L, 
+     consume_items: 0b
+    }
+   ], 
+   x: -9.1875d, 
+   y: 3.1875d, 
+   size: 1.04d
+  }, 
+  {
+   id: "09DD9755EBB957F9", 
+   title: "注能台", 
+   icon: "tnc:mana_infuser", 
+   shape: "hexagon", 
+   description: ["按 JEI 制作注能台，熟悉物品与魔力输入后再试储能装置。"], 
+   tasks: [
+    {
+     id: "0F0903CC0F700CC3", 
+     type: "item", 
+     item: "tnc:mana_infuser", 
+     count: 1L, 
+     consume_items: 0b
+    }
+   ], 
+   x: -7.1875d, 
+   y: -0.3625d, 
+   size: 1.04d
+  }, 
+  {
+   id: "0AF5C7BE0C150049", 
+   title: "蓄能匣", 
+   icon: "tnc:mana_battery", 
+   shape: "hexagon", 
+   description: ["按 JEI 制作蓄能匣，留一份可独立查看的储能。它不作为星池的制成材料。"], 
+   tasks: [
+    {
+     id: "01CB9FB77C696935", 
+     type: "item", 
+     item: "tnc:mana_battery", 
+     count: 1L, 
+     consume_items: 0b
+    }
+   ], 
+   x: 4.25d, 
+   y: -3.5375d, 
+   size: 1.04d
+  }, 
+  {
+   id: "077ED7FB76ED7F55", 
+   title: "铜环魔力瓶", 
+   icon: "tnc:mana_bottle", 
+   shape: "hexagon", 
+   description: ["准备可携的魔力瓶，带往户外。"], 
+   tasks: [
+    {
+     id: "069B9B82C2730AD9", 
+     type: "item", 
+     item: "tnc:mana_bottle", 
+     count: 1L, 
+     consume_items: 0b
+    }
+   ], 
+   x: 6.2d, 
+   y: 2.725d, 
+   size: 1.04d
+  }, 
+  {
+   id: "0BDA309719A7270F", 
+   title: "饰品充能台", 
+   icon: "tnc:accessory_charger", 
+   shape: "hexagon", 
+   description: ["制作饰品充能台，供饰品充能及后来的法器温养路线使用。"], 
+   tasks: [
+    {
+     id: "0BADF6B5D75241AA", 
+     type: "item", 
+     item: "tnc:accessory_charger", 
+     count: 1L, 
+     consume_items: 0b
+    }
+   ], 
+   x: 8.525d, 
+   y: 3.825d, 
+   size: 1.04d
+  }
+ ], 
+ title: "&b&l进阶 · 星髓与储能"
+}

@@ -1,0 +1,749 @@
+{
+  default_hide_dependency_lines: 0b,
+  default_quest_shape: "",
+  filename: "om_review_mage_legend",
+  group: "0C9AEE79324D0698",
+  icon: "tnc:mana_crystal_7",
+  id: "0CF955ECC4636239",
+  images: [
+    {
+      height: 22.522499999999997d,
+      image: "tnc:textures/quest/dawn/forge.png",
+      rotation: 0.0d,
+      width: 40.04d,
+      x: 0.0d,
+      y: 0.0d
+    },
+    {
+      image: "tnc:textures/quest/paths/om_review_mage_legend.png",
+      height: 22.522499999999997d,
+      width: 40.04d,
+      x: 0.0d,
+      y: 0.0d,
+      rotation: 0.0d
+    }
+  ],
+  order_index: 7,
+  quest_links: [],
+  quests: [
+    {
+      dependencies: ["0D77000000000101", "0D77000000000301", "0D77000000000501", "0D77000000000701", "0D77000000000901", "0D77000000000B01", "0D77000000000D01"],
+      description: ["每位首领都须真实参战并取胜。按玩家和实体类型分别记录，重复击杀不补别的印记。现有掉落每次两枚，七战只扣一枚，其他留作团队资源。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "kubejs:war_magic_prism",
+      id: "0D77000000000001",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          consume_items: 0b,
+          id: "0D77000000000002",
+          item: "kubejs:war_magic_prism",
+          type: "item"
+        }
+      ],
+      title: "七道刻印 ＋ 魔·棱晶 ×1",
+      x: -4.49429d,
+      y: -0.9295d
+    },
+    {
+      dependencies: ["0D77000000000201"],
+      description: ["烬日熔炉。非和平难度，右击焚日祭坛。 图标为对应元素杖，判定为首领战绩。 生存模式亲自取得击杀归属，开启生物战利品。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:fire_wand_5",
+      id: "0D77000000000101",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          advancement: "tnc:mage_path/flame_titan",
+          criterion: "",
+          id: "0D77000000000102",
+          type: "advancement"
+        }
+      ],
+      title: "火焰巨人",
+      x: -8.60043d,
+      y: -7.54836d
+    },
+    {
+      description: ["非和平难度，右击焚日祭坛。  &7阅毕或练习后手动勾选。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:forge_guide",
+      id: "0D77000000000201",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          id: "0D77000000000202",
+          type: "checkmark"
+        }
+      ],
+      title: "烬日熔炉",
+      x: -13.99358d,
+      y: -7.54836d
+    },
+    {
+      dependencies: ["0D77000000000401"],
+      description: ["水系战场。tnc:water_arena 的中央水下区域。 图标为对应元素杖，判定为首领战绩。 生存模式亲自取得击杀归属，开启生物战利品。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:water_wand_5",
+      id: "0D77000000000301",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          advancement: "tnc:mage_path/water_leviathan",
+          criterion: "",
+          id: "0D77000000000302",
+          type: "advancement"
+        }
+      ],
+      title: "蓝金水渊兽",
+      x: -9.27458d,
+      y: -5.42379d
+    },
+    {
+      description: ["tnc:water_arena 的中央水下区域。  &7阅毕或练习后手动勾选。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "minecraft:heart_of_the_sea",
+      id: "0D77000000000401",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          id: "0D77000000000402",
+          type: "checkmark"
+        }
+      ],
+      title: "水系战场",
+      x: -14.52471d,
+      y: -5.42379d
+    },
+    {
+      dependencies: ["0D77000000000601"],
+      description: ["黑魔法师本体。分身不计。未核实正常生存入口，实装前必须补通。 图标为对应元素杖，判定为首领战绩。 生存模式亲自取得击杀归属，开启生物战利品。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:dark_wand_5",
+      id: "0D77000000000501",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          advancement: "tnc:mage_path/dark_mage",
+          criterion: "",
+          id: "0D77000000000502",
+          type: "advancement"
+        }
+      ],
+      title: "黑魔法师",
+      x: -9.94872d,
+      y: -3.29922d
+    },
+    {
+      description: ["分身不计。未核实正常生存入口，实装前必须补通。  &7阅毕或练习后手动勾选。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:forbidden_scroll",
+      id: "0D77000000000601",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          id: "0D77000000000602",
+          type: "checkmark"
+        }
+      ],
+      title: "黑魔法师本体",
+      x: -15.05586d,
+      y: -3.29922d
+    },
+    {
+      dependencies: ["0D77000000000801"],
+      description: ["哥特大教堂。接近结构，在已加载的内部落脚点寻找阿波罗。 图标为对应元素杖，判定为首领战绩。 生存模式亲自取得击杀归属，开启生物战利品。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:light_wand_5",
+      id: "0D77000000000701",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          advancement: "tnc:mage_path/apollo",
+          criterion: "",
+          id: "0D77000000000702",
+          type: "advancement"
+        }
+      ],
+      title: "阿波罗",
+      x: -10.62286d,
+      y: -1.17464d
+    },
+    {
+      description: ["接近结构，在已加载的内部落脚点寻找阿波罗。  &7阅毕或练习后手动勾选。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "minecraft:sunflower",
+      id: "0D77000000000801",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          id: "0D77000000000802",
+          type: "checkmark"
+        }
+      ],
+      title: "哥特大教堂",
+      x: -15.587d,
+      y: -1.17464d
+    },
+    {
+      dependencies: ["0D77000000000A01"],
+      description: ["晦雷祭界。右击祭坛唤醒公孙衍，序章演员不计。 图标为对应元素杖，判定为首领战绩。 生存模式亲自取得击杀归属，开启生物战利品。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:lightning_wand_5",
+      id: "0D77000000000901",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          advancement: "tnc:mage_path/yan_dark",
+          criterion: "",
+          id: "0D77000000000902",
+          type: "advancement"
+        }
+      ],
+      title: "公孙衍（迷失）",
+      x: -9.94872d,
+      y: 0.94993d
+    },
+    {
+      description: ["右击祭坛唤醒公孙衍，序章演员不计。  &7阅毕或练习后手动勾选。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:storm_crystal",
+      id: "0D77000000000A01",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          id: "0D77000000000A02",
+          type: "checkmark"
+        }
+      ],
+      title: "晦雷祭界",
+      x: -15.05586d,
+      y: 0.94993d
+    },
+    {
+      dependencies: ["0D77000000000C01"],
+      description: ["磐岳战阵。《岩枪指向山口》对应岩枪古像。具体入场道具待核。 图标为对应元素杖，判定为首领战绩。 生存模式亲自取得击杀归属，开启生物战利品。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:earth_wand_5",
+      id: "0D77000000000B01",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          advancement: "tnc:mage_path/stone_lancer",
+          criterion: "",
+          id: "0D77000000000B02",
+          type: "advancement"
+        }
+      ],
+      title: "磐岳 · 岩枪古像",
+      x: -9.27458d,
+      y: 3.0745d
+    },
+    {
+      description: ["《岩枪指向山口》对应岩枪古像。具体入场道具待核。  &7阅毕或练习后手动勾选。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "minecraft:pointed_dripstone",
+      id: "0D77000000000C01",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          id: "0D77000000000C02",
+          type: "checkmark"
+        }
+      ],
+      title: "磐岳战阵",
+      x: -14.52471d,
+      y: 3.0745d
+    },
+    {
+      dependencies: ["0D77000000000E01"],
+      description: ["风系战场。tnc:wind_arena 中央平台。《风暴后的第二把长枪》必须打完最终相。 图标为对应元素杖，判定为首领战绩。 生存模式亲自取得击杀归属，开启生物战利品。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:wind_wand_5",
+      id: "0D77000000000D01",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          advancement: "tnc:mage_path/canglan_warlord",
+          criterion: "",
+          id: "0D77000000000D02",
+          type: "advancement"
+        }
+      ],
+      title: "苍岚战将",
+      x: -8.60043d,
+      y: 5.19908d
+    },
+    {
+      description: ["tnc:wind_arena 中央平台。《风暴后的第二把长枪》必须打完最终相。  &7阅毕或练习后手动勾选。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "minecraft:feather",
+      id: "0D77000000000E01",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          id: "0D77000000000E02",
+          type: "checkmark"
+        }
+      ],
+      title: "风系战场",
+      x: -13.99358d,
+      y: 5.19908d
+    },
+    {
+      dependencies: ["0D77000000001101"],
+      description: ["天界水母 · Lv.41《星海垂钓者》。末地高地的巡游者见过一扇悬空的虫洞。备足远程弹药，等同伴到齐再穿行，首人进入十秒后入口便会消失。彼端的小水母看似无害，击中它才会显出真身。分身齐射时命中本体可破除幻象，终局别停手，及时击中它打断攻势。胜后从虫洞折返，恢复原重生点。带回的天界凝胶可用于制作水母护甲或伞。 击杀记录与掉落分开检查。 生存模式亲自取得击杀归属，开启生物战利品。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "kubejs:war_drop_bossesunleashed_celestial_jellyfish",
+      id: "0D77000000000F01",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          advancement: "tnc:mage_path/celestial_jellyfish",
+          criterion: "",
+          id: "0D77000000000F02",
+          type: "advancement"
+        },
+        {
+          consume_items: 0b,
+          id: "0D77000000000F03",
+          item: "kubejs:war_drop_bossesunleashed_celestial_jellyfish",
+          type: "item"
+        }
+      ],
+      title: "星海浮珠 ×1",
+      x: 0.18386d,
+      y: -4.15722d
+    },
+    {
+      description: ["备好远程武器，在末地高地寻找悬空虫洞。  &7阅毕或练习后手动勾选。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "minecraft:ender_eye",
+      id: "0D77000000001001",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          id: "0D77000000001002",
+          type: "checkmark"
+        }
+      ],
+      title: "末地高地",
+      x: -6.292d,
+      y: -7.85478d
+    },
+    {
+      dependencies: ["0D77000000001001"],
+      description: ["首人进入十秒后关闭。集合后进入，攻击小水母显出真身。  &7阅毕或练习后手动勾选。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "minecraft:compass",
+      id: "0D77000000001101",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          id: "0D77000000001102",
+          type: "checkmark"
+        }
+      ],
+      title: "穿过虫洞",
+      x: -2.574d,
+      y: -7.85478d
+    },
+    {
+      dependencies: ["0D77000000001401"],
+      description: ["喂养镜瓣夜蛾并收集四片镜鳞。浮珠和镜鳞都要交。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:mirror_scale",
+      id: "0D77000000001201",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          consume_items: 0b,
+          count: 4L,
+          id: "0D77000000001202",
+          item: "tnc:mirror_scale",
+          type: "item"
+        }
+      ],
+      title: "镜鳞 ×4",
+      x: -3.06429d,
+      y: 3.31964d
+    },
+    {
+      description: ["从圣级牧场继续饲养。  &7阅毕或练习后手动勾选。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:pasture_book",
+      id: "0D77000000001301",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          id: "0D77000000001302",
+          type: "checkmark"
+        }
+      ],
+      title: "镜瓣夜蛾",
+      x: -8.866d,
+      y: 7.05807d
+    },
+    {
+      dependencies: ["0D77000000001301"],
+      description: ["按异兽手册喂养，图标仅指饲育。  &7阅毕或练习后手动勾选。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:star_dew_fruit",
+      id: "0D77000000001401",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          id: "0D77000000001402",
+          type: "checkmark"
+        }
+      ],
+      title: "喂养与收鳞",
+      x: -5.82214d,
+      y: 7.05807d
+    },
+    {
+      dependencies: ["0D77000000001801"],
+      description: ["主线要求完成锻造。已有精灵契约可以补发成品，不取代锻造战绩。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:astral_wand_core",
+      id: "0D77000000001501",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          consume_items: 0b,
+          id: "0D77000000001502",
+          item: "tnc:astral_wand_core",
+          type: "item"
+        }
+      ],
+      title: "星界杖心 ×1",
+      x: 2.34929d,
+      y: 3.70779d
+    },
+    {
+      description: ["三颗凋灵骷髅头与四块灵魂沙。远离住宅召唤凋灵。  &7阅毕或练习后手动勾选。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "minecraft:wither_skeleton_skull",
+      id: "0D77000000001601",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          id: "0D77000000001602",
+          type: "checkmark"
+        }
+      ],
+      title: "凋灵试场",
+      x: -1.87942d,
+      y: 7.73221d
+    },
+    {
+      dependencies: ["0D77000000001601"],
+      description: ["只给杖心使用，订单不再另扣。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "minecraft:nether_star",
+      id: "0D77000000001701",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          consume_items: 0b,
+          id: "0D77000000001702",
+          item: "minecraft:nether_star",
+          type: "item"
+        }
+      ],
+      title: "下界之星 ×1",
+      x: 1.12358d,
+      y: 7.73221d
+    },
+    {
+      dependencies: ["0D77000000001701", "0D77000000001A01", "0D77000000001901"],
+      description: ["星髓晶八枚、暗影魔力结晶四枚、下界之星一颗，载魔炉消耗 1000 M。  &7阅毕或练习后手动勾选。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:magic_forge",
+      id: "0D77000000001801",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          id: "0D77000000001802",
+          type: "checkmark"
+        }
+      ],
+      title: "星界锻造",
+      x: 4.12658d,
+      y: 7.73221d
+    },
+    {
+      description: ["取神级阶段预留的八枚。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:star_marrow",
+      id: "0D77000000001901",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          consume_items: 0b,
+          count: 8L,
+          id: "0D77000000001902",
+          item: "tnc:star_marrow",
+          type: "item"
+        }
+      ],
+      title: "星髓晶 ×8",
+      x: 7.96714d,
+      y: 5.03564d
+    },
+    {
+      description: ["四枚结晶和八枚星髓晶一起送炉。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:shadow_mana_crystal",
+      id: "0D77000000001A01",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          consume_items: 0b,
+          count: 4L,
+          id: "0D77000000001A02",
+          item: "tnc:shadow_mana_crystal",
+          type: "item"
+        }
+      ],
+      title: "暗影魔力结晶 ×4",
+      x: 7.96714d,
+      y: 8.12036d
+    },
+    {
+      dependencies: ["0D77000000000001", "0D77000000000F01", "0D77000000001201", "0D77000000001501"],
+      description: ["工作台无序合成。魔·棱晶 ×1 ＋ 星海浮珠 ×1 ＋ 镜鳞 ×4 ＋ 星界杖心 ×1。七项战绩另由莉娅核验。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:mana_crystal_7",
+      id: "0D77000000001B01",
+      shape: "hexagon",
+      size: 1.13d,
+      tasks: [
+        {
+          consume_items: 0b,
+          id: "0D77000000001B02",
+          item: "tnc:mana_crystal_7",
+          type: "item"
+        }
+      ],
+      title: "传奇魔力水晶",
+      x: -2.2451d,
+      y: 0.0d
+    },
+    {
+      description: ["优先接本页标出的委托。若未轮换到，先做同级委托积累资历。  &7阅毕或练习后手动勾选。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:season_handbook",
+      id: "0D77000000001C01",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          id: "0D77000000001C02",
+          type: "checkmark"
+        }
+      ],
+      title: "酒馆委托",
+      x: 13.299d,
+      y: -6.721d
+    },
+    {
+      dependencies: ["0D77000000001C01"],
+      description: ["等级与声望都达标后再申请。金币图标仅作委托标志，不需要缴费。  &7阅毕或练习后手动勾选。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:gold_coin",
+      id: "0D77000000001D01",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          id: "0D77000000001D02",
+          type: "checkmark"
+        }
+      ],
+      title: "冒险 Lv.41 · 声望 900",
+      x: 8.58d,
+      y: -6.721d
+    },
+    {
+      dependencies: ["0D77000000001D01"],
+      description: ["向艾琳申请。允许提前准备水晶，持杖不会自动晋升。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:adventure_handbook",
+      id: "0D6A450244BAE933",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          advancement: "tnc:ftb_origin/guild_rank_6",
+          criterion: "",
+          id: "0E523F07C4D36C95",
+          type: "advancement"
+        }
+      ],
+      title: "传奇 · 协会授衔",
+      x: 4.147d,
+      y: -4.576d
+    },
+    {
+      dependencies: ["0D6A450244BAE933", "0D77000000001B01", "0D77000000002301", "030F1EC6E7FD0C07"],
+      description: ["向莉娅交本阶水晶一枚、魔法木棍两根。法强 70 → 100。沿用现有工费与等待时间，不重复扣晶体内材料。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:dark_wand_5",
+      id: "034CD9D5A07B8E25",
+      shape: "hexagon",
+      size: 1.91d,
+      tasks: [
+        {
+          advancement: "tnc:ftb_origin/wand_5",
+          criterion: "",
+          id: "04081BE72284D423",
+          type: "advancement"
+        }
+      ],
+      title: "神杖",
+      x: 0.0d,
+      y: 0.0d
+    },
+    {
+      dependencies: ["034CD9D5A07B8E25"],
+      description: ["检查主修亲和与已学五阶术，神杖不自动授予法术。  &7阅毕或练习后手动勾选。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:forbidden_scroll",
+      id: "0D77000000002001",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          id: "0D77000000002002",
+          type: "checkmark"
+        }
+      ],
+      title: "五阶装配",
+      x: 8.294d,
+      y: 0.0d
+    },
+    {
+      dependencies: ["0D77000000002001"],
+      description: ["用自己的主修五阶术完成一次有效施法，记录为传奇终点。  &7阅毕或练习后手动勾选。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:storm_crystal",
+      id: "0D77000000002101",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          id: "0D77000000002102",
+          type: "checkmark"
+        }
+      ],
+      title: "领域实战",
+      x: 12.87d,
+      y: 0.0d
+    },
+    {
+      description: ["原木与魔法丝线各一，载魔炉 20 M 得两坯。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:arcwood_blank",
+      id: "0D77000000002201",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          consume_items: 0b,
+          id: "0D77000000002202",
+          item: "tnc:arcwood_blank",
+          type: "item"
+        }
+      ],
+      title: "复用浸魔木坯",
+      x: 14.09571d,
+      y: 5.66893d
+    },
+    {
+      dependencies: ["0D77000000002201"],
+      description: ["魔导锯台锯一坯得四根。一次只用两根，余下的可留给下一把杖。"],
+      entity_vis_size: 1.0f,
+      hide_dependency_lines: 1b,
+      icon: "tnc:arcwood_rod",
+      id: "0D77000000002301",
+      shape: "circle",
+      size: 1.13d,
+      tasks: [
+        {
+          consume_items: 0b,
+          count: 2L,
+          id: "0D77000000002302",
+          item: "tnc:arcwood_rod",
+          type: "item"
+        }
+      ],
+      title: "魔法木棍 ×2",
+      x: 10.92929d,
+      y: 5.66893d
+    }
+  ],
+  title: "&d&l传奇 · 七印归一"
+}

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>起源奇迹 · 任务界面样稿</title>
+<style>
+:root{--bg:#0c171b;--line:#766345;--gold:#e0bd82;--cream:#f6ebd6;--muted:#a9b9b2;--green:#81ccba;--serif:"Microsoft YaHei","PingFang SC",serif}
+*{box-sizing:border-box} body{margin:0;color:var(--cream);background:#0a1619;font:15px/1.55 var(--serif);min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 82% 8%,#2a473d 0,transparent 42%),radial-gradient(ellipse at 15% 98%,#263422,transparent 63%),#0a1519}
+button{font:inherit;cursor:pointer;color:inherit} button:focus-visible{outline:2px solid #e8ca7f;outline-offset:4px} button:disabled{cursor:default}
+h1,h2,h3,p{margin:0} .serif,h1,h2,h3{font-family:"Songti SC","SimSun","Noto Serif CJK SC",serif} h1{font-size:clamp(28px,4vw,48px);line-height:1.12} h2{font-size:29px;line-height:1.15}
+.top{display:flex;justify-content:space-between;align-items:center;gap:22px;max-width:1392px;margin:auto;padding:22px 34px 16px}
+.brand{display:flex;align-items:center;gap:14px;white-space:nowrap;font:700 15px Georgia,serif;letter-spacing:3px}.brand b{font-size:24px;color:var(--gold)}.brand small{display:block;letter-spacing:3px;color:#a8b6a9;font:11px var(--serif);margin-top:4px}
+.nav{display:flex;gap:20px;flex-wrap:wrap}.nav button{border:0;border-bottom:1px solid transparent;background:none;color:#c1c9bd;padding:7px 3px}.nav .on{color:var(--gold);border-color:var(--gold)}
+main{max-width:1392px;margin:0 auto;padding:0 34px 26px}.frame{overflow:hidden;position:relative;border:1px solid #6b654e;box-shadow:0 14px 54px #0009,inset 0 0 0 4px #101a18;border-radius:8px;background:#132323}
+.frame::before{content:"";position:absolute;inset:5px;z-index:6;border:1px solid #dfbc7928;pointer-events:none}
+.eyebrow{color:#e7c58f;font:14px Georgia,var(--serif);letter-spacing:3px}.small{font-size:13px;color:var(--muted)}.foot{padding:12px 3px;color:#aeb9ac;font-size:12px;display:flex;justify-content:space-between;gap:20px}
+.pixels{width:33px;height:33px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 6px #0007);vertical-align:middle}.fallback{color:#dbba82;font-size:23px}
+.cover{min-height:604px;display:grid;grid-template-columns:1.24fr .86fr;align-items:center;position:relative;isolation:isolate}
+.island-art{position:absolute;z-index:-1;right:2%;top:7%;width:62%;height:73%;object-fit:contain;filter:drop-shadow(0 14px 32px #08151a);pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 16%)}.sky{position:absolute;inset:0;width:100%;height:100%;z-index:-2}.cover::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0b1d24 0%,#12232b46 39%,transparent 62%)}
+.covercopy{padding:62px 16px 60px 60px}.cover h1{font-size:clamp(32px,6vw,74px);font-weight:600;letter-spacing:.08em;margin:18px 0 20px;text-shadow:0 5px 28px #07141b}.cover p{max-width:370px;color:#d4ddd3;font-size:16px}
+.coverkit{align-self:end;position:relative;margin:0 50px 42px 0;padding:19px 23px;background:#101c1ded;border:1px solid #ba9a65;box-shadow:0 10px 25px #000a}.coverkit::before{content:"✧";position:absolute;top:-15px;left:calc(50% - 15px);background:#14242a;width:30px;text-align:center;color:var(--gold)}
+.slots{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.slot{border:1px solid #a3834c7d;background:#53463132;padding:7px;min-width:51px;text-align:center;font-size:11px}.slot span:not(.fallback){display:block;font-size:11px}.btn{border:1px solid #ab8b54;background:#e2c287;color:#1d261f;padding:7px 15px;font-weight:700}.btn:hover{background:#f0d6a6}.btn.ghost{background:transparent;color:#f1d6a3}.btn:disabled{filter:grayscale(.7);opacity:.66}
+.jump{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap}.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;color:#b6c8bd;font-size:12px}
+.bookhead{padding:20px 24px 17px;background:#132721;display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:1px solid #7b7358}
+.bookhead h1{font-size:32px;margin-top:4px}.bookhead .tabs{display:flex;gap:5px;flex-wrap:wrap}.tabs button,.chips button{border:1px solid #8b947057;background:#12231f;padding:7px 11px;color:#dbddcc}.tabs .on,.chips .on{background:#dfcd9c;color:#1e2e28;border-color:#dfcd9c}
+.book{display:grid;grid-template-columns:1fr 1.65fr;min-height:490px;background:linear-gradient(90deg,#ded2ae 0%,#efe4c9 36.75%,#c3a879 37.74%,#f6edda 40%,#e9dab6 100%);color:#28312c;padding:22px 30px 28px;position:relative}
+.book::after{content:"";pointer-events:none;position:absolute;inset:10px;border:1px solid #76654b72;box-shadow:inset 0 0 18px #70502d22}
+.paperleft{padding:24px 18px 0 15px}.paperright{padding:20px 18px 0 30px;border-left:1px solid #81634145}.book h2{margin:6px 0 13px}.book h3{font-size:23px}.book .small{color:#505c50}.book .label{color:#5a6150;font-size:12px;letter-spacing:2px}
+.entry{display:grid;grid-template-columns:30px 1fr auto;gap:10px;text-align:left;align-items:center;width:100%;color:#24352d;background:transparent;border:0;border-bottom:1px solid #77674e40;padding:10px 6px}.entry img{width:24px;height:24px}.entry small{color:#5b6a5d}.entry.on{background:#9d8a522c;border-left:2px solid #8e6a3c}.entry:hover{background:#ad985a3c}.book p{font-size:14px;max-width:530px}
+.feature{display:grid;grid-template-columns:1fr 76px;gap:10px;align-items:start;border-bottom:1px solid #746a4359;padding:1px 0 13px;margin-bottom:15px}.seal{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;outline:1px solid #9e7b45;outline-offset:4px;border:3px double #c6a163;background:radial-gradient(ellipse,#175857,#283c30 66%);box-shadow:0 0 15px #37857933;color:#f5dfad;font-size:32px}.seal img{width:38px;height:38px}.paperfacts{margin:17px 0;background:#c7af762c;padding:10px 14px;border-left:2px solid #a28755}.paperfacts b{display:block;font-size:12px;color:#4c5d4c}.paperfacts div{margin:0 0 7px}.paperfacts div:last-child{margin:0}.book .btn{background:#273f34;color:#f5e7c5;border-color:#526246}.book .btn:hover{background:#37564a}.book .btn.ghost{background:transparent;color:#293b30}.note{margin-top:12px;font-size:12px!important;color:#596051}
+.atlastop{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:19px 25px;border-bottom:1px solid #7b73584a}.atlastop h1{font-size:33px;margin-top:4px}.chips{display:flex;gap:6px;flex-wrap:wrap}.atlaslayout{display:grid;grid-template-columns:minmax(0,1fr) 264px;min-height:495px}.atlas-scroll{overflow:auto;min-width:0}.atlasstage{min-width:620px;position:relative;min-height:495px;isolation:isolate;background:radial-gradient(ellipse at 58% 36%,#32534c52,transparent 61%),#0d2025;overflow:hidden}.atlasstage::before{position:absolute;z-index:-1;inset:0;content:"";background:radial-gradient(#d0b88450 .8px,transparent 1px) 0 0/27px 27px;opacity:.32}.atlasstage .hint{position:absolute;bottom:22px;left:24px;color:#a8c1b8;font-size:12px}
+.lattice{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.atlasnode{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;min-width:80px;display:grid;justify-items:center;gap:10px;color:#e3e2cb;text-shadow:0 2px 4px #000;font-size:13px;line-height:1.1}.sigil{position:relative;display:grid;place-items:center;border-radius:50%;width:55px;height:55px;border:1px solid #95a59b;background:radial-gradient(ellipse,#354e48,#142d32 65%);box-shadow:inset 0 0 0 3px #0d2328}.atlasnode .sigil::after{content:"";position:absolute;inset:-7px;border:1px dotted #9ab9a68a;border-radius:50%}.atlasnode.major .sigil{width:79px;height:79px;background:radial-gradient(ellipse,#3a655c,#163634 63%);border:3px double #dec68b;box-shadow:0 0 19px #8fe9c642,inset 0 0 0 3px #1c352f}.atlasnode.major .sigil::after{border-radius:0;transform:rotate(45deg);inset:1px;border:1px solid #d8b87d5a}.atlasnode.major img{width:43px;height:43px}.atlasnode.on .sigil,.atlasnode:hover .sigil{outline:2px solid #ffd481;outline-offset:4px}.atlasnode span:last-child{max-width:9em}.atlasnode.major>span:last-child{color:#ffe2a2;font-weight:700}
+.details{background:#182721;border-left:1px solid #8b7f593f;padding:28px 19px;line-height:1.65}.details .sigil{margin:2px 0 16px}.details p{font-size:14px;margin:12px 0}.details dl{font-size:13px}.details dt{color:#cdb17b;margin-top:16px}.details dd{margin-left:0;color:#b9c9ba}.details code{font-size:11px;color:#c2daca;overflow-wrap:anywhere}
+.ref-grid{display:grid;grid-template-columns:282px minmax(0,1fr);min-height:584px}.ref-index{padding:23px 15px;background:#142621;border-right:1px solid #585641}.ref-index h2{font-size:26px;margin:0 8px 10px}.ref-index .entry{color:#efdec0;border-bottom-color:#a88b532e}.ref-index .entry small{color:#b3c0aa}.ref-index .entry.on{background:#8f7c4844}.ref-content{padding:24px 25px;color:#dedfcb}.ref-content h1{font-size:33px}.ref-content p{margin:8px 0 14px}.ref-count{color:#adcdbe;font-size:13px}.refmap{scrollbar-width:thin;scrollbar-color:#987b52 #152721;position:relative;height:326px;overflow:auto;border:1px solid #8a8e594a;background:radial-gradient(ellipse,#2d4844,#102127 95%);margin:14px 0}.refplane{position:relative;min-width:100%;min-height:100%}.reficon{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);background:#233933;border:1px solid #a09e7d;border-radius:5px;padding:3px}.reficon:focus,.reficon:hover{background:#6f6341;border-color:#ffe0a0;z-index:2}.reficon img{width:100%;height:100%;max-width:30px;max-height:30px}.ref-label{min-height:45px;color:#ddc08d;font-size:13px}.scale{padding:1px 8px;background:#213d35;border:1px solid #667760;border-radius:3px;color:#dbcaa3}
+@media (max-width:900px){.top{padding:13px;align-items:flex-start}.nav{gap:9px}.nav button{font-size:12px} main{padding:0 10px}.cover{min-height:560px}.covercopy{padding:31px 14px}.coverkit{margin:0 14px 22px 0}.atlaslayout{grid-template-columns:1fr}.details{border-left:0}.ref-grid{grid-template-columns:198px minmax(0,1fr)}.book{padding:14px}.bookhead{padding:13px}.paperright{padding-left:14px}.paperleft{padding-left:4px}}
+@media (max-width:560px){.island-art{width:96%;right:0;top:10%;opacity:.53}.top{flex-direction:column;gap:3px}.brand small{display:none}.cover{grid-template-columns:1fr}.covercopy{padding:38px 24px}.coverkit{margin:0 23px 24px}.bookhead,.atlastop{display:block}.bookhead .tabs,.chips{margin-top:12px}.book{display:block;background:#eadcbc}.paperright{border:0}.ref-grid{display:block}.ref-index{display:grid;grid-template-columns:1fr 1fr}.ref-index h2,.ref-index p{grid-column:1/-1}.atlasnode{min-width:auto;font-size:11px}.atlasnode .sigil,.atlasnode.major .sigil{width:41px;height:41px}.atlasnode .pixels{width:25px;height:25px}}
+/* REVISION_CSS */
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><b>✧</b><div>ORIGIN MIRACLE<small>起源奇迹 · 界面审阅</small></div></div><nav class="nav" aria-label="样稿页面"><button data-page="cover">FTB 首页</button><button data-page="atlas">物品路线</button><button data-page="book">Whisper 手册</button><button data-page="contracts">酒馆委托</button><button data-page="ref">《愚者》对照</button></nav></header>
+<main><section id="view" class="frame"></section><footer class="foot"><span>起源奇迹 · 可交互样稿</span><span id="caption"></span></footer></main>
+<script>
+const DATA = /* PAYLOAD */;
+const view = document.querySelector('#view');
+const state = {page:'cover',path:0,stage:0,node:0,obtained:new Set(),tab:'story',line:0,ref:0,scale:1,details:'',tracked:'',claimed:false,contractTier:'全部',contractKind:'全部',contractId:'',bossTier:'全部'};
+const escapeHTML = s => String(s??'').replace(/[&<>"']/g, a=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[a]));
+const id = k => k.includes(':')?k:'minecraft:'+k;
+function icon(key){key=id(key||''); return DATA.icons[key] ? '<img class="pixels" draggable="false" alt="" src="'+DATA.icons[key]+'">' : '<span aria-hidden="true" class="fallback">✧</span>';}
+/* CAREER_DATA */
+const journal={
+ story:{label:'剧情', list:[
+  ['book','第二杯酒','酒馆老板 · Self','回酒馆找 Self','到酒馆找 Self。他似乎一直留着对面的那只杯子。','云溪界 · 酒馆','剧情记录'],
+  ['feather','典籍馆最里面那一格','庄鹊让 · 典籍馆','去典籍馆的书架尽头','顺着 Self 的口信，去问庄鹊让那个人把哪本书带走了。','云溪界 · 魔法协会','剧情记录']
+ ]},
+ field:{label:'引导', list:[
+  ['spyglass','今夜，看看世界的另一面','观星人 · 瑟兰','等到入夜，去观星山找瑟兰','沿山径走到看台。带上耳机，在夜色里等瑟兰把话讲完。初次开眼过后，可以用魔力视野键自由开关。','云溪界 · 观星山','解锁魔力视野的使用提示'],
+  ['bell','三只听风铃','遗迹向导 · 岚','去听风鞍部找岚','打开魔力视野，看同一阵风从哪只铃经过。依先后轻触三座风铃。','云溪界 · 听风鞍部','实地研习'],
+  ['wheat','田庄里的两种呼吸','田庄园丁 · 莉禾','让两条收集线路工作','用集露盏接花，用牧务杖让跃泉蹄兽接入集息器。','云溪界 · 露汀牧圃','实地研习'],
+  ['redstone_lamp','让灯渠重新亮起来','工坊导师 · 诺恩','找到魔力停下的那一格','打开魔力视野，从浅魔池沿光流追到缺口。连回晶纤后，留意三盏灯依次亮起。','云溪界 · 南门灯渠','实地研习']
+ ]},
+ jobs:{label:'委托'},
+ rank:{label:'职称',list:[
+  ['book','初级冒险者','魔法协会 · 艾琳','当前职称','完成冒险者登记后获授。职称会影响可接委托的难度。','协会授予','已登记 · 样稿数据'],
+  ['shield','精锐冒险者','魔法协会 · 艾琳','冒险等级 10 · 声望 100','达到两项要求后，找艾琳申请晋升。职称变化会反映在可接委托上。','协会晋升','Lv.10 与 100 声望'],
+  ['tnc:water_wand_1','初级魔法师','职业 · 魔法师','准备勇者授印','备好一阶法杖和铜环魔力瓶。勇者授印的详细准备项可以在 FTB 主线查看。','晋升试场 · 样稿','下一阶为勇者魔法师'],
+  ['tnc:bronze_greatsword','初级战士','职业 · 战士','准备战士试场','备好入门兵器和盾。通过格挡、闪避与破绽反击的考核后晋升。','晋升试场 · 样稿','下一阶为精锐战士']
+ ]},
+ titles:{label:'称号',list:[
+  ['amethyst_shard','云上第一眼','探索称号 · 样稿','完成初次开眼','完成后可在手册里佩戴或摘下。称号独立于协会职称。','云溪界 · 观星山','外观展示'],
+  ['lantern','灯渠守望者','研习称号 · 样稿','完成南门灯渠研习','面板显示获取条件，当地人仍按玩家原有剧情身份称呼。','云溪界 · 南门灯渠','外观展示']
+ ]}
+};
+const toolset=[['stone_pickaxe','石镐'],['stone_axe','石斧'],['bread','面包 ×6'],['torch','火把 ×12']];
+function cover(){
+return '<div class="cover"><canvas class="sky" aria-hidden="true"></canvas><img class="island-art" src="'+DATA.island+'" alt=""><div class="covercopy"><div class="eyebrow">云溪界 · 旅人手札</div><h1>启程之前</h1><p>推开酒馆的门，沿着云走。把工具带上，等你回来时，再把见到的东西写进这本书。</p><div class="jump"><button class="btn" data-go="atlas">查看职业与成长 →</button><button class="btn ghost" data-go="book">查看旅途指引</button></div></div><div class="coverkit"><div class="eyebrow">起步行囊</div><div class="slots">'+toolset.map(([k,t])=>'<div class="slot">'+icon(k)+'<span>'+t+'</span></div>').join('')+'</div><button class="btn" data-kit '+(state.claimed?'disabled':'')+'>'+(state.claimed?'已领取 · 预览':'领取行囊')+'</button></div></div>';
+}
+/* CAREER_UI */
+const refNotes={
+ '7BA957E576BB57B0.snbt':'中心是一枚介绍节点，实用键位、性能、入门说明分别向外展开。本机这页发放的是钱币。',
+ '59AF9A5143582D0A.snbt':'序章把说明、道具和仪式拆成几个视觉组，主路位置和说明节点大小有所区分。',
+ '11.snbt':'从基础资源走向传送、存储与身份分支。沿主路径前进时，支用系统仍各有自己的位置。',
+ '0EE944EA56F99BC9.snbt':'按区域分路，有远行、召唤与报酬。横向分支的形状比统一方格更容易扫读。',
+ '3A855596DC1654F2.snbt':'同类仪式在同一小组，以关键物品作为起点或目标，步骤可以藏在详情里。',
+ '3_2.snbt':'极北、极西、极南、极东等区域承担不同挑战，从章节位置就能辨认。',
+ '3.snbt':'本机只有一个节点，是可见的高难维度占位。',
+ '25BECC5B8EFE8BB5.snbt':'商店与首领图鉴挂在主线分组，实际是独立工具页。',
+ '1ACE725C0348842E.snbt':'补充游玩知识的学院页。与主要进展并存，玩家需要时再打开。',
+ '5B764D98B7C27D7E.snbt':'制作与鸣谢页，列出以物品为图标的阅读节点。'
+};
+function reference(){
+ const c=DATA.chapters[state.ref], items=c.nodes.filter(q=>q.types.split(',').includes('item')).length;
+ return '<div class="ref-grid"><aside class="ref-index"><h2>愚者与它的路线</h2><p class="small" style="margin:0 8px 13px">本机任务树 · 引言与主线</p>'+DATA.chapters.map((c,i)=>'<button class="entry '+(i===state.ref?'on':'')+'" data-ref="'+i+'">'+icon(c.icon)+'<span>'+escapeHTML(c.title)+'</span><small>'+c.nodes.length+'</small></button>').join('')+'</aside><div class="ref-content"><div class="eyebrow">FTB · '+c.group+'</div><h1>'+escapeHTML(c.title)+'</h1><p>'+escapeHTML(refNotes[c.file])+'</p><div class="ref-count">'+c.nodes.length+' 个节点　/　'+items+' 个含物品检测　/　'+escapeHTML(c.file)+'　<button class="scale" data-scale="-">−</button> <button class="scale" data-scale="+">＋</button></div><div class="refmap"><div class="refplane"></div></div><div class="ref-label" aria-live="polite">'+(state.details||'点击图标查看节点名称、类型和前置。')+'</div><div class="small">保留 SNBT 节点坐标和本章可见连线。闪星表示没有可用图标。物品缩略图来自本机资源。</div></div></div>';
+}
+function canvasContext(canvas){
+ const b=canvas.getBoundingClientRect(), d=window.devicePixelRatio||1;
+ canvas.width=b.width*d;canvas.height=b.height*d;
+ const ctx=canvas.getContext('2d');ctx.scale(d,d);return [ctx,b.width,b.height];
+}
+function sky(canvas) {
+ const [c,w,h]=canvasContext(canvas);
+ const fr=(a,b)=>{const v=Math.sin(a*12.9898+b*78.233)*43758.5453;return v-Math.floor(v);};
+ const grad=c.createLinearGradient(0,0,w*.8,h);grad.addColorStop(0,'#101f2b');grad.addColorStop(.52,'#345563');grad.addColorStop(.8,'#8b8264');grad.addColorStop(1,'#152e36');c.fillStyle=grad;c.fillRect(0,0,w,h);
+ const sx=w*.75,sy=h*.32,R=Math.min(w,h)*.166;
+ for(let i=0;i<1100;i++){const x=fr(i,1)*w,y=fr(i,2)*h; c.fillStyle=i%9===0?'#e5c28d8c':'#c4e4d12a';c.fillRect(x,y,i%13===0?2:1,i%13===0?2:1);}
+ for(const v of [1,1.12,1.39]){c.beginPath();c.strokeStyle='#ffe4aa75';c.lineWidth=v===1?1.3:.65;c.arc(sx,sy,R*v,0,Math.PI*2);c.stroke();}
+ for(let i=0;i<64;i++){let a=i*Math.PI/32;c.beginPath();c.strokeStyle=i%8===0?'#ffddabbb':'#ffe0a960';c.moveTo(sx+Math.cos(a)*R*1.12,sy+Math.sin(a)*R*1.12);c.lineTo(sx+Math.cos(a)*R*(i%8===0?1.39:1.19),sy+Math.sin(a)*R*(i%8===0?1.39:1.19));c.stroke();}
+ const glow=c.createRadialGradient(sx,sy,3,sx,sy,R*1.64);glow.addColorStop(0,'#ffd6aa8c');glow.addColorStop(.26,'#efc69c36');glow.addColorStop(1,'#efc69c00');c.fillStyle=glow;c.fillRect(0,0,w,h);
+ for(let band=0;band<8;band++){
+   const off=h*(.53+band*.061); c.beginPath();c.moveTo(0,h);
+   for(let x=0;x<=w+5;x+=5){const p=x/w;const y=off-(Math.abs(Math.sin(p*8+band))*h*.09+Math.sin(p*41+band*2)*h*.024+Math.sin(p*61+band)*h*.02+fr(x,band)*h*.008);c.lineTo(x,y);}
+   c.lineTo(w,h);c.closePath();c.fillStyle=['#64736c','#536d6a','#496266','#3c5a60','#2c4b50','#223c46','#1b323c','#162b34'][band];c.fill();
+ }
+
+}
+function refmap(){
+ const c=DATA.chapters[state.ref], plane=document.querySelector('.refplane'), a=c.nodes;
+ const xs=a.map(q=>q.x), ys=a.map(q=>q.y), minx=Math.min(...xs), miny=Math.min(...ys), maxx=Math.max(...xs),maxy=Math.max(...ys);
+ const zoom=state.scale*Math.min(37,Math.min((plane.clientWidth-44)/Math.max(1,maxx-minx),270/Math.max(1,maxy-miny)));
+ const viewport=plane.parentElement;
+ const h=Math.max(viewport.clientHeight,(maxy-miny)*zoom+48),w=Math.max(viewport.clientWidth,(maxx-minx)*zoom+48);
+ plane.style.width=w+'px';plane.style.height=h+'px';
+ const coord=q=>[(w-(maxx-minx)*zoom)/2+(q.x-minx)*zoom,(h-(maxy-miny)*zoom)/2+(q.y-miny)*zoom];
+ plane.innerHTML='<canvas class="lattice" aria-hidden="true"></canvas>'+a.map((q,i)=>{
+  const [x,y]=coord(q),size=Math.min(46,Math.max(13,zoom*.82*q.size));
+  return '<button class="reficon" style="width:'+size+'px;height:'+size+'px;left:'+x+'px;top:'+y+'px" title="'+escapeHTML(q.title||q.icon||q.types)+'" aria-label="'+escapeHTML(q.title||q.icon||'查看节点')+'" data-q="'+i+'">'+icon(q.icon)+'</button>';
+ }).join('');
+ const [ctx]=canvasContext(plane.querySelector('canvas')), byId=Object.fromEntries(a.map(q=>[q.id,q]));
+ ctx.strokeStyle='#bb9b7275';ctx.lineWidth=1;
+ for(const q of a) if(!q.hidden) for(const dep of q.deps){if(!byId[dep])continue;const [x,y]=coord(byId[dep]),[u,v]=coord(q);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke();}
+}
+const captions={cover:'首页 · 领取仅模拟界面反馈',atlas:'职业与模块 · 晋升仪式和虚线成果待实装',book:'冒险手册 · 预览数据，不读取存档',ref:'愚者 · 本机任务配置与图标',contracts:'本轮委托提案 · 当前报酬与等级待实测',bosses:'实体与原图鉴已核对 · 擂台兼容待验证'};
+function render(){
+ view.innerHTML=({cover,atlas,book,contracts,bosses:bossRoster,ref:reference})[state.page]();
+ document.querySelector('#caption').textContent=captions[state.page];
+ document.querySelectorAll('[data-page]').forEach(b=>{b.classList.toggle('on',b.dataset.page===state.page);b.setAttribute('aria-pressed',b.dataset.page===state.page);});
+ if(state.page==='cover')sky(view.querySelector('canvas'));
+ if(state.page==='atlas')mesh(view.querySelector('canvas'));
+ if(state.page==='ref')refmap();
+ if(state.page==='contracts'&&state.contractId){
+  const selected=view.querySelector('.order-row.on');
+  const list=view.querySelector('.boardlist');
+  if(selected&&list){
+   const y=selected.getBoundingClientRect().top-list.getBoundingClientRect().top;
+   if(y<0||y+selected.offsetHeight>list.clientHeight)list.scrollTop+=y-list.clientHeight*.31;
+  }
+ }
+ document.documentElement.dataset.ready='true';
+}
+const pathSlugs=['mage','warrior','food','alchemy','home','arcana'];
+function saveLocation(){
+ const detail=state.page==='atlas'?'/'+pathSlugs[state.path]+'/'+(state.stage+1):state.page==='book'?'/'+state.tab:state.page==='contracts'&&state.contractId?'/'+state.contractId:'';
+ history.replaceState(null,'','#'+state.page+detail);
+}
+function navigate(page){state.page=page;saveLocation();render();}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.page||d.go){navigate(d.page||d.go);return;}
+ if('kit' in d)state.claimed=true;
+ if('path' in d){state.path=+d.path;state.stage=0;state.node=0;}
+ if('stage' in d){state.stage=+d.stage;state.node=0;}
+ if('node' in d)state.node=+d.node;
+ if('obtain' in d){
+  if(state.obtained.has(d.obtain))state.obtained.delete(d.obtain);
+  else state.obtained.add(d.obtain);
+ }
+ if('tab' in d){state.tab=d.tab;state.line=0;}
+ if('line' in d)state.line=+d.line;
+ if('track' in d){const name=(state.tab==='jobs'?commissionPreview:journal[state.tab].list)[state.line][1];state.tracked=state.tracked===name?'':name;}
+ if('contractTier' in d){state.contractTier=d.contractTier;state.contractId='';}
+ if('contractKind' in d){state.contractKind=d.contractKind;state.contractId='';}
+ if('contractId' in d)state.contractId=d.contractId;
+ if('bossTier' in d)state.bossTier=d.bossTier;
+ if('ref' in d){state.ref=+d.ref;state.details='';state.scale=1;}
+ if('scale' in d)state.scale=Math.min(4,Math.max(.6,state.scale*(d.scale==='+'?1.28:.78)));
+ if('q' in d){
+  const c=DATA.chapters[state.ref],q=c.nodes[+d.q], names=q.deps.map(k=>c.nodes.find(it=>it.id===k)?.title||'其他页或未命名节点');
+  state.details=escapeHTML((q.title||q.icon||'未命名节点')+'　·　'+(q.types||'无任务')+(q.items?'　物品 '+q.items:'')+(names.length?'　前置 '+names.join(' / '):'')+(q.rewards?'　奖励 '+q.rewards.replace(/\/(?=,|$)/g,''):''));
+  view.querySelector('.ref-label').innerHTML=state.details;return;
+ }
+ saveLocation();
+ render();
+});
+window.addEventListener('resize',render);
+const [initial, section, step]=location.hash.slice(1).split('/');
+if(initial in captions)state.page=initial;
+if(initial==='atlas'&&pathSlugs.includes(section)){
+ state.path=pathSlugs.indexOf(section);
+ state.stage=Math.max(0,Math.min(paths[state.path].tiers.length-1,(parseInt(step,10)||1)-1));
+}
+if(initial==='book'&&section in journal)state.tab=section;
+if(initial==='contracts'&&DATA.orders.some(row=>row['编号']===section))state.contractId=section;
+render();
+</script></body></html>

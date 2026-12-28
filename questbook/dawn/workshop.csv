@@ -1,0 +1,95 @@
+﻿篇,ID,列,行,引导起列,引导起行,名称,材料与产量,玩法,资源
+炉火与绿脉,iron_ingot,0,0,-1,0,铁锭,,先留两锭打剪刀。另备十二锭炼灵纹铁，三锭做桶、三锭做铁斧。若做检流尺再加一锭。,
+炉火与绿脉,forge_firebrick,1,0,0,0,耐火炉砖,红砖 ×1 + 圆石 ×1 ｜工作台 → 4,红砖用黏土球烧。炉身用 24，炉口用 8，排烟顶用 7。做十批共 40 块，余一块。,data/tnc/recipes/forge_firebrick.json
+炉火与绿脉,magic_forge,2,0,1,0,载魔锻造炉,耐火炉砖 ×8 + 熔炉 ×1 ｜工作台 → 1,按三层搭 3×3。底层铺满九砖。中层中心炉核，正面中间炉口，其余七砖。顶层中心排烟顶，周围八砖。右键炉口，先用自身魔力，每次最多 25 M。,data/tnc/recipes/magic_forge.json
+炉火与绿脉,spirit_iron,3,0,2,0,灵纹铁,铁锭 ×1 ｜炉炼 60 M · 6 秒 → 1,首炉放铁锭，空炉至少按三次注魔，累计够 60 M。第一批做十二枚，四台设备各用三枚。检流尺另算。,data/tnc/recipes/mana_forge_spirit_iron.json
+炉火与绿脉,dew_collector,4,0,3,0,集露盏,灵纹铁 ×3 + 绿脉枝种子 ×1 + 石砖 ×1 ｜工作台 → 1,同一玩家种植并放盏。盏检查周围 3×3×3，根贴盏最稳。收集上限 4 M/s。留一株常年不剪，另一片再取枝。,data/tnc/recipes/dew_collector.json
+炉火与绿脉,mana_thread,5,0,4,0,青辉导魔晶纤,灵纹铁 ×3 + 线 ×1 + 石砖 ×1 ｜工作台 → 4,盏、晶纤、浅魔池、晶纤、锯台依次贴面。晶纤可转弯，分叉用阀。接回炉口才能替代手动注魔。,data/tnc/recipes/mana_thread.json
+炉火与绿脉,mana_basin,6,0,5,0,浅魔池,灵纹铁 ×3 + 黏土球 ×1 + 石砖 ×1 ｜工作台 → 1,先不放原木，观察池中余额上升。若一直为零，依次查植株成熟、灌溉、归属、盏和线路。,data/tnc/recipes/mana_basin.json
+炉火与绿脉,mana_sawmill,7,0,6,0,魔导锯台,灵纹铁 ×3 + 铁斧 ×1 + 石砖 ×1 ｜工作台 → 1,放一根橡木原木，耗 12 M，工作四秒出六块木板。单株从零攒够这笔魔力理论上需要 24 秒，慢在供给时加种比换线更有用。,data/tnc/recipes/mana_sawmill.json
+炉火与绿脉,oak_planks,8,0,7,0,橡木木板,,验收建议采用锯台真实加工记录。原版木板也能手搓，不能用背包里有木板代替验收。,
+炉火与绿脉,shears,0,-1,0,0,剪刀,,两铁锭斜放成剪刀。进森林找矮蕨，选下雨淋到的，或蕨下方土块侧面贴水的。,
+炉火与绿脉,fern,0,-2,0,-1,蕨,,手持剪刀右键蕨，每隔两秒试一次。有效采样每次一成机会，第十次保底。看不到计数时检查群系和水位。,
+炉火与绿脉,verdant_vein_seed,0,-3,0,-2,绿脉枝种子,,一次取两粒。一粒留作集露盏，另一粒种在灌溉的魔法土上。成株每两秒存 1 M，最多 40 M。剪枝会取走两根导魔枝和一粒种子，植株回到生长期。,
+炉火与绿脉,brick,1,-1,1,0,红砖,,,
+炉火与绿脉,cobblestone,1,-2,1,-1,圆石,,,
+炉火与绿脉,forge_core,2,-1,2,0,魔力炉核,紫水晶碎片 ×4 + 铜锭 ×1 ｜工作台 → 1,,data/tnc/recipes/forge_core.json
+炉火与绿脉,amethyst_shard,2,-2,2,-1,紫水晶碎片,,,
+炉火与绿脉,copper_ingot,2,-3,2,-2,铜锭,,,
+炉火与绿脉,mana_meter,3,-1,3,0,检流尺,玻璃 ×1 + 灵纹铁 ×1 + 木棍 ×1 ｜工作台 → 1,先看盏，再看储池，最后看设备。盏有余量而池不涨，查线路。池空而机器间歇工作，先扩产。,data/tnc/recipes/mana_meter.json
+炉火与绿脉,glass,3,-2,3,-1,玻璃,,,
+炉火与绿脉,mana_infuser,4,-1,4,0,注能台,玻璃 ×1 + 铜锭 ×2 + 石头 ×3 ｜工作台 → 1,潜行右键开面板，分次放玻璃瓶和空桶。空手按住右键，每秒转入 5 M。做一瓶一桶共需 500 M，可以分段恢复后再注。,data/tnc/recipes/mana_infuser.json
+炉火与绿脉,mana_bottle,4,-2,4,-1,铜环魔力瓶,玻璃 ×3 + 铜锭 ×2 + 紫水晶碎片 ×1 ｜工作台 → 1,玻璃瓶在注能台充入 100 M。先把这瓶留给土源。,data/tnc/recipes/pasture_bottle.json
+炉火与绿脉,magic_soil_source,4,-3,4,-2,魔法土源,,工作台中间一瓶满魔力，外围八块泥土。放在田边，约十秒后检查周围土壤。此图以泥土示意。,
+炉火与绿脉,string,5,-1,5,0,线,,,
+炉火与绿脉,clay_ball,6,-1,6,0,黏土球,,,
+炉火与绿脉,iron_axe,7,-1,7,0,铁斧,,,
+炉火与绿脉,oak_log,8,-1,8,0,橡木原木,,,
+炉火与绿脉,furnace,1,1,1,0,熔炉,,,
+炉火与绿脉,forge_exhaust,2,1,2,0,排烟顶,耐火炉砖 ×7 ｜工作台 → 1,,data/tnc/recipes/forge_exhaust.json
+炉火与绿脉,flowing_mana_bucket,4,1,4,0,流动魔力桶,,空桶在注能台充 400 M。倒在土源旁，土层同高或高一格，水平各方向八格内有效。普通水只用于湿林采样。,
+炉火与绿脉,bucket,4,2,4,1,铁桶,,,
+炉火与绿脉,stone_bricks,5,1,5,0,石砖,,,
+炉火与绿脉,mana_lantern,6,1,6,0,魔导灯,灵纹铁 ×3 + minecraft:torch ×1 + 石砖 ×1 ｜工作台 → 1,,data/tnc/recipes/mana_lantern.json
+炉火与绿脉,mana_pulp_press,7,1,7,0,纸皮压机,灵纹铁 ×3 + 旋页丝 ×1 + 石砖 ×1 ｜工作台 → 1,紧贴清水，放两根甘蔗或潮苇茎，16 M、四秒出三张纸。 旋页丝取自旋页蕨。,data/tnc/recipes/mana_pulp_press.json
+炉火与绿脉,paper,7,2,7,1,纸,纸皮 ×2 ｜工作台 → 3 / 听潮苇茎 ×3 ｜工作台 → 3, 纸皮取自墨信树。古道、旧驿站遗址附近；种＋产 听潮苇茎取自听潮苇。河岸、湖湾；种＋产,data/tnc/recipes/botanical_paper.json;data/tnc/recipes/tide_reed_paper.json
+炉火与绿脉,mist_loom,8,1,8,0,雾纱织机,曜纹金 ×3 + 雾棉 ×1 + 石砖 ×1 ｜工作台 → 1,两份雾棉纤维、帆纤维或草木魔力丝，选同一种。30 M、六秒织出雾布。 雾棉取自雾织棉。河谷雾地；种＋产,data/tnc/recipes/mist_loom.json
+牧场与工坊,pasture_staff,0,0,-1,0,牧务杖,木棍 ×3 + 纸 ×1 ｜工作台 → 1 / 木棍 ×2 + 碗角粉 ×1 ｜工作台 → 1,先安置并亲喂自己的异兽，用杖选兽再点集息器。下方图鉴可查每种饲料。,data/tnc/recipes/pasture_staff.json;data/tnc/recipes/pasture_staff_horn.json
+牧场与工坊,empty_breath_jar,1,0,0,0,空暖息罐,玻璃 ×1 + 铜锭 ×1 ｜工作台 → 1,,data/tnc/recipes/pasture_jar.json
+牧场与工坊,breath_collector,2,0,1,0,集息器,灵纹铁 ×3 + 空暖息罐 ×1 + 石砖 ×1 ｜工作台 → 1,绑定的异兽需在十二格内。检查采集方向，给兽充能时线路方向相反。储魔鲸不能当无限魔源。,data/tnc/recipes/breath_collector.json
+牧场与工坊,radiant_gold,3,0,2,0,曜纹金,金锭 ×1 ｜炉炼 180 M · 10 秒 → 1,,data/tnc/recipes/mana_forge_radiant_gold.json
+牧场与工坊,beast_resonance_pedestal,4,0,3,0,灵兽共鸣台,曜纹金 ×2 + 灵纹铁 ×4 + 梦腐质 ×1 ｜炉炼 160 M · 6 秒 → 1,贴集息器或色靶放置。亲手喂食后等异兽实际供魔，一次照料对应一份凝结。 梦腐质取自沤梦菌。,data/tnc/recipes/arcana/beast_resonance_pedestal.json
+牧场与工坊,radiant_thread,5,0,4,0,霞金导魔晶纤,曜纹金 ×3 + 露丝 ×1 + 石砖 ×1 ｜工作台 → 4, 露丝取自垂露丝草。,data/tnc/recipes/radiant_thread.json
+牧场与工坊,radiant_basin,6,0,5,0,曜纹储池,曜纹金 ×3 + 折叶膜 ×1 + 石砖 ×1 ｜工作台 → 1, 折叶膜取自温差折叶。,data/tnc/recipes/radiant_basin.json
+牧场与工坊,mana_valve,7,0,6,0,分流阀,灵纹铁 ×3 + 影时瓣 ×1 + 石砖 ×1 ｜工作台 → 1, 影时瓣取自影漏兰。,data/tnc/recipes/mana_valve.json
+牧场与工坊,carved_mana_platter,8,0,7,0,雕花魔力餐盘,曜纹金 ×2 + 下界石英 ×4 ｜炉炼 160 M · 5 秒 → 1,摆入二至九味食材，按 F8 看五行生克，空手装盘。建议以做出一餐收尾，保留独立的料理发展线。,data/tnc/recipes/arcana/carved_mana_platter.json
+牧场与工坊,pasture_cage,0,-1,0,0,搬迁兽笼,灵纹铁 ×5 + 玻璃瓶 ×1 + #minecraft:logs ×2 ｜工作台 → 1,,data/tnc/recipes/pasture_cage.json
+牧场与工坊,mana_incubator,1,-1,1,0,暖卵台,灵纹铁 ×3 + 柔茸 ×1 + 石砖 ×1 ｜工作台 → 1,,data/tnc/recipes/mana_incubator.json
+牧场与工坊,color_target,2,-1,2,0,色靶,灵纹铁 ×3 + minecraft:red_dye ×1 + 石砖 ×1 ｜工作台 → 1 / 曳彩角片 ×1 + 灵纹铁 ×1 + 石砖 ×1 ｜工作台 → 1,曳彩角羚走色靶支线，单独布置接收端。,data/tnc/recipes/color_target.json;data/tnc/recipes/prism_horn_target.json
+牧场与工坊,mana_feed_plate,4,-1,4,0,自动投料器,灵纹铁 ×3 + 梦腐质 ×1 + 石砖 ×1 ｜工作台 → 1, 梦腐质取自沤梦菌。,data/tnc/recipes/mana_feed_plate.json
+牧场与工坊,gold_ingot,3,-1,3,0,金锭,,,
+牧场与工坊,dewgrass_thread,5,-1,5,0,露丝,, 露丝取自垂露丝草。,
+牧场与工坊,mana_mirror,5,-2,5,-1,折光镜,灵纹铁 ×3 + 镜鳞 ×1 + 石砖 ×1 ｜工作台 → 1,用检流尺潜行右键依次选两面镜，直线无遮挡。普通十二格，远折二十四格，混搭按短的一端。,data/tnc/recipes/mana_mirror.json
+牧场与工坊,foldleaf_film,6,-1,6,0,折叶膜,, 折叶膜取自温差折叶。,
+牧场与工坊,climate_lantern,6,-2,6,-1,护候灯,灵纹铁 ×3 + 露丝 ×1 + 石砖 ×1 ｜工作台 → 1,围出九乘九封闭温室，检查墙面和屋顶，再看护候状态。 露丝取自垂露丝草。,data/tnc/recipes/climate_lantern.json
+牧场与工坊,gentle_irrigator,6,-3,6,-2,轻灌器,灵纹铁 ×3 + 铁桶 ×1 + 石砖 ×1 ｜工作台 → 1,,data/tnc/recipes/gentle_irrigator.json
+牧场与工坊,shadow_hour_petal,7,-1,7,0,影时瓣,, 影时瓣取自影漏兰。,
+牧场与工坊,seed_sorter,7,-2,7,-1,种源分拣器,灵纹铁 ×3 + minecraft:wheat_seeds ×1 + 石砖 ×1 ｜工作台 → 1,,data/tnc/recipes/seed_sorter.json
+牧场与工坊,harvest_arm,7,-3,7,-2,收获臂,灵纹铁 ×3 + minecraft:iron_hoe ×1 + 石砖 ×1 ｜工作台 → 1,,data/tnc/recipes/harvest_arm.json
+牧场与工坊,meal_dryer,8,-1,8,0,远行烘食器,灵纹铁 ×3 + minecraft:smoker ×1 + 石砖 ×1 ｜工作台 → 1,放一份饱食值至少六的食物，旁放纸，24 M、六秒制旅粮。,data/tnc/recipes/meal_dryer.json
+牧场与工坊,ward_bell,1,1,1,0,守望铃,灵纹铁 ×3 + 警路苔孢子 ×1 + 石砖 ×1 ｜工作台 → 1,,data/tnc/recipes/ward_bell.json
+牧场与工坊,mana_cart_track,2,1,2,0,魔导运货轨,灵纹铁 ×3 + minecraft:rail ×1 + 石砖 ×1 ｜工作台 → 1,,data/tnc/recipes/mana_cart_track.json
+牧场与工坊,mana_extractor,3,1,3,0,魔力剥离台,灵纹铁 ×3 + 紫水晶碎片 ×1 + 石砖 ×1 ｜工作台 → 1,一份原料，15 M、三秒提纯。把草木魔力丝送到织机，或将药材送到药房。,data/tnc/recipes/mana_extractor.json
+牧场与工坊,elemental_igniter,3,2,3,1,元素引火桩,灵纹铁 ×2 + 铜锭 ×2 + 魔力炉核 ×1 ｜工作台 → 1,贴药锅放，左拍加火，右拍降温，每次 5 M，温度变化六十。,data/tnc/recipes/elemental_igniter.json
+牧场与工坊,elixir_fumigator,4,1,4,0,药雾熏蒸釜,曜纹金 ×4 + 铜锭 ×4 + 折叶膜 ×2 ｜炉炼 160 M · 6 秒 → 1,一份药消耗 40 M，十秒作用于三乘三范围。 折叶膜取自温差折叶。,data/tnc/recipes/arcana/elixir_fumigator.json
+牧场与工坊,leyline_compass,5,1,5,0,地脉寻迹仪,灵纹铁 ×3 + minecraft:compass ×1 + 紫水晶碎片 ×2 ｜工作台 → 1,存够 200 M 再寻迹，F8 看三十秒指引。,data/tnc/recipes/leyline_compass.json
+牧场与工坊,bright_mana_lantern,6,1,6,0,庭院明灯,灵纹铁 ×3 + minecraft:glowstone_dust ×1 + 石砖 ×1 ｜工作台 → 1,,data/tnc/recipes/bright_mana_lantern.json
+牧场与工坊,arcane_sprinkler,7,1,7,0,魔力农田喷灌塔,轻灌器 ×1 + 曜纹金 ×2 + 玻璃瓶 ×3 ｜炉炼 160 M · 5 秒 → 1,,data/tnc/recipes/arcana/arcane_sprinkler.json
+牧场与工坊,quartz,8,1,8,0,下界石英,,,
+星髓与远境,diamond,0,0,-1,0,钻石,,,
+星髓与远境,star_marrow,1,0,0,0,星髓晶,钻石 ×1 ｜炉炼 600 M · 16 秒 → 1,,data/tnc/recipes/mana_forge_star_marrow.json
+星髓与远境,star_thread,2,0,1,0,虹星导魔晶纤,星髓晶 ×3 + 雷冠尖 ×1 + 石砖 ×1 ｜工作台 → 4, 雷冠尖取自雷纹冠。,data/tnc/recipes/star_thread.json
+星髓与远境,star_basin,3,0,2,0,星髓储池,星髓晶 ×3 + 昼夜砂 ×1 + 石砖 ×1 ｜工作台 → 1, 昼夜砂取自昼夜砂穗。,data/tnc/recipes/star_basin.json
+星髓与远境,elemental_phase_shifter,4,0,3,0,元素折射转相仪,星髓晶 ×2 + 远折镜 ×1 + 虹折片 ×2 ｜炉炼 160 M · 6 秒 → 1,左槽放元素信物，太阳或太阴魔力等量转为对应元素，信物不消耗。 虹折片取自虹折冠。,data/tnc/recipes/arcana/elemental_phase_shifter.json
+星髓与远境,spirit_nurture_altar,5,0,4,0,魔力温养祭坛,星髓晶 ×4 + 饰品充能台 ×1 + minecraft:crying_obsidian ×2 + 纯净药粉 ×2 ｜炉炼 160 M · 6 秒 → 1,放入王杖，供给匹配元素至一万 M，持下界之星、龙息或突破核右键觉醒。仅法师选修。,data/tnc/recipes/arcana/spirit_nurture_altar.json
+星髓与远境,abyss_mana_tower,6,0,5,0,深渊魔力聚能塔,星髓储池 ×1 + 星髓晶 ×8 + minecraft:nether_star ×1 ｜炉炼 1000 M · 5 秒 → 1,预留每秒 100 M 维护费，再考虑跨维输出。目标是在无魔区维持半径 48 格的绿洲。,data/tnc/recipes/arcana/abyss_mana_tower.json
+星髓与远境,dimensional_mana_prism,7,0,6,0,高维魔力棱镜,,契约选项消耗当前生命的九成换棱镜。主世界塔旁四格内放一面，检流尺潜行选中后再点异界另一面。,
+星髓与远境,singularity_mana_core,8,0,7,0,奇点魔力核心,坍缩魔力奇点 ×1 + 深渊魔力聚能塔 ×1 + 星髓晶 ×8 ｜炉炼 160 M · 5 秒 → 1,,data/tnc/recipes/arcana/singularity_mana_core.json
+星髓与远境,star_mirror,1,-1,1,0,远折镜,星髓晶 ×3 + 虹折片 ×1 + 石砖 ×1 ｜工作台 → 1, 虹折片取自虹折冠。,data/tnc/recipes/star_mirror.json
+星髓与远境,storm_crown_tip,2,-1,2,0,雷冠尖,, 雷冠尖取自雷纹冠。,
+星髓与远境,geothermal_mana_core,2,-2,2,-1,地热魔力核心,灵纹铁 ×4 + minecraft:magma_block ×1 + 紫水晶碎片 ×2 ｜炉炼 160 M · 5 秒 → 1,,data/tnc/recipes/arcana/geothermal_mana_core.json
+星髓与远境,cycle_sandgrain,3,-1,3,0,昼夜砂,, 昼夜砂取自昼夜砂穗。,
+星髓与远境,corona_focusing_mirror,3,-2,3,-1,日冕聚焦巨镜,折光镜 ×1 + 曜纹金 ×4 + minecraft:daylight_detector ×1 ｜炉炼 160 M · 5 秒 → 1,,data/tnc/recipes/arcana/corona_focusing_mirror.json
+星髓与远境,arcane_observatory,4,-1,4,0,观星台,minecraft:spyglass ×1 + 灵纹铁 ×2 + 紫水晶碎片 ×4 ｜炉炼 160 M · 5 秒 → 1,,data/tnc/recipes/arcana/arcane_observatory.json
+星髓与远境,moon_tide_basin,5,-1,5,0,月华潮汐水盘,浅魔池 ×1 + 星髓晶 ×2 + minecraft:prismarine_crystals ×4 ｜炉炼 160 M · 5 秒 → 1,,data/tnc/recipes/arcana/moon_tide_basin.json
+星髓与远境,abyss_tower_brick,6,-1,6,0,深渊聚能砖,minecraft:deepslate_bricks ×8 + 星髓晶 ×1 ｜炉炼 160 M · 5 秒 → 8,,data/tnc/recipes/arcana/abyss_tower_brick.json
+星髓与远境,sky_mana_launch_ring,7,-1,7,0,定向魔力喷射环,星髓晶 ×4 + 远折镜 ×1 + minecraft:phantom_membrane ×4 ｜炉炼 160 M · 5 秒 → 1,,data/tnc/recipes/arcana/sky_mana_launch_ring.json
+星髓与远境,sky_mana_relay_ring,7,-2,7,-1,魔力导流中继环,曜纹金 ×4 + 紫水晶碎片 ×4 ｜炉炼 160 M · 5 秒 → 1,,data/tnc/recipes/arcana/sky_mana_relay_ring.json
+星髓与远境,aurora_wings,8,-1,8,0,极光羽翼,星界杖心 ×1 + minecraft:elytra ×1 + 星髓晶 ×6 ｜炉炼 1000 M · 5 秒 → 1,,data/tnc/recipes/arcana/aurora_wings.json
+星髓与远境,ecology_restraint_cage,1,1,1,0,魔力生态拘束笼,灵纹铁 ×6 + 曜纹金 ×2 + 紫水晶碎片 ×1 ｜炉炼 160 M · 5 秒 → 1,,data/tnc/recipes/arcana/ecology_restraint_cage.json
+星髓与远境,mana_pressure_tread,2,1,2,0,魔力压电踏板,灵纹铁 ×2 + minecraft:slime_block ×1 ｜炉炼 160 M · 5 秒 → 1,,data/tnc/recipes/arcana/mana_pressure_tread.json
+星髓与远境,mana_spray_provoker,3,1,3,0,喷水挑衅器,灵纹铁 ×2 + 铁桶 ×1 + minecraft:dispenser ×1 ｜炉炼 160 M · 5 秒 → 1,,data/tnc/recipes/arcana/mana_spray_provoker.json
+星髓与远境,living_mana_hood,4,1,4,0,活体吸魔罩,曜纹金 ×3 + minecraft:hopper ×1 ｜炉炼 160 M · 5 秒 → 1,,data/tnc/recipes/arcana/living_mana_hood.json
+星髓与远境,accessory_charger,5,1,5,0,饰品充能台,曜纹金 ×3 + 矿眠屑 ×1 + 石砖 ×1 ｜工作台 → 1,普通饰品最高每秒 16 M，机铠最高 128 M。检查全程最窄的一段线路。 矿眠屑取自矿眠苔。,data/tnc/recipes/accessory_charger.json
+星髓与远境,mana_relief_valve,6,1,6,0,魔力泄压阀,分流阀 ×1 + 曜纹金 ×4 ｜炉炼 160 M · 5 秒 → 1,,data/tnc/recipes/arcana/mana_relief_valve.json
+星髓与远境,collapsed_mana_singularity,7,1,7,0,坍缩魔力奇点,,查虚空吞噬者的掉落逻辑。不要把普通熔炼或任意击杀写成获取条件。,

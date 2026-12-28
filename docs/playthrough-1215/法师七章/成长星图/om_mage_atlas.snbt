@@ -1,0 +1,545 @@
+{
+  "filename": "om_mage_atlas",
+  "title": "&6&l星途 · 魔法师与异世界生活",
+  "group": "0C9AEE79324D0698",
+  "id": "0B561B60DE39D681",
+  "order_index": -1,
+  "icon": "tnc:astral_wand_core",
+  "default_hide_dependency_lines": true,
+  "quests": [
+    {
+      "title": "初级魔法师",
+      "icon": "tnc:textures/quest/origin_miracle_review/seal0.png",
+      "description": [
+        "向云溪酒馆的艾琳登记。一阶冒险者杖 · 法强 10。首单免工费。"
+      ],
+      "id": "058F611DF9F8C2EE",
+      "shape": "hexagon",
+      "size": 1.55,
+      "x": -9.75,
+      "y": 0.3125,
+      "tasks": [
+        {
+          "type": "advancement",
+          "advancement": "tnc:ftb_origin/guild_rank_0",
+          "criterion": "",
+          "id": "0065105CBC11AFDB"
+        }
+      ]
+    },
+    {
+      "title": "精锐魔法师",
+      "icon": "tnc:textures/quest/origin_miracle_review/seal1.png",
+      "description": [
+        "冒险 Lv.10 · 声望 100。可订二阶精良杖 · 法强 25。先提升一阶术的伤害，勇者再学二阶。"
+      ],
+      "id": "03FE22A92EE63A58",
+      "shape": "hexagon",
+      "size": 1.55,
+      "x": -6.5,
+      "y": -0.3125,
+      "tasks": [
+        {
+          "type": "advancement",
+          "advancement": "tnc:ftb_origin/guild_rank_1",
+          "criterion": "",
+          "id": "0CEE74D102BA6DF6"
+        }
+      ],
+      "dependencies": [
+        "058F611DF9F8C2EE"
+      ],
+      "hide_dependency_lines": true
+    },
+    {
+      "title": "勇者魔法师",
+      "icon": "tnc:textures/quest/origin_miracle_review/seal2.png",
+      "description": [
+        "冒险 Lv.16 · 声望 180。主修开放二阶。翻开魔法石，沿已学分支向上研习。"
+      ],
+      "id": "06FF4546AA71BCF6",
+      "shape": "hexagon",
+      "size": 1.55,
+      "x": -3.25,
+      "y": 0.3125,
+      "tasks": [
+        {
+          "type": "advancement",
+          "advancement": "tnc:ftb_origin/guild_rank_2",
+          "criterion": "",
+          "id": "07B199653DFC051F"
+        }
+      ],
+      "dependencies": [
+        "03FE22A92EE63A58"
+      ],
+      "hide_dependency_lines": true
+    },
+    {
+      "title": "王级魔法师",
+      "icon": "tnc:textures/quest/origin_miracle_review/seal3.png",
+      "description": [
+        "冒险 Lv.23 · 声望 300。主修三阶，旁系二阶。可订王杖 · 法强 45。"
+      ],
+      "id": "0A2414DC885FFC6C",
+      "shape": "hexagon",
+      "size": 1.85,
+      "x": 0.0,
+      "y": -0.375,
+      "tasks": [
+        {
+          "type": "advancement",
+          "advancement": "tnc:ftb_origin/guild_rank_3",
+          "criterion": "",
+          "id": "09E929CB990AEF89"
+        }
+      ],
+      "dependencies": [
+        "06FF4546AA71BCF6"
+      ],
+      "hide_dependency_lines": true
+    },
+    {
+      "title": "圣级魔法师",
+      "icon": "tnc:textures/quest/origin_miracle_review/seal4.png",
+      "description": [
+        "冒险 Lv.30 · 声望 450。主修四阶，旁系三阶。先研习四阶术，备齐星界杖心和星髓。"
+      ],
+      "id": "0C400600F9E0466E",
+      "shape": "hexagon",
+      "size": 1.55,
+      "x": 3.25,
+      "y": 0.3125,
+      "tasks": [
+        {
+          "type": "advancement",
+          "advancement": "tnc:ftb_origin/guild_rank_4",
+          "criterion": "",
+          "id": "05A60421B5BE08E2"
+        }
+      ],
+      "dependencies": [
+        "0A2414DC885FFC6C"
+      ],
+      "hide_dependency_lines": true
+    },
+    {
+      "title": "神级魔法师",
+      "icon": "tnc:textures/quest/origin_miracle_review/seal5.png",
+      "description": [
+        "冒险 Lv.36 · 声望 650。主修五阶，旁系四阶。传说杖承载四阶 · 法强 70。"
+      ],
+      "id": "09273307AD320EC3",
+      "shape": "hexagon",
+      "size": 1.55,
+      "x": 6.5,
+      "y": -0.3125,
+      "tasks": [
+        {
+          "type": "advancement",
+          "advancement": "tnc:ftb_origin/guild_rank_5",
+          "criterion": "",
+          "id": "015AB20B2AC15F2C"
+        }
+      ],
+      "dependencies": [
+        "0C400600F9E0466E"
+      ],
+      "hide_dependency_lines": true
+    },
+    {
+      "title": "传奇魔法师",
+      "icon": "tnc:textures/quest/origin_miracle_review/seal6.png",
+      "description": [
+        "冒险 Lv.41 · 声望 900。神杖承载五阶 · 法强 100。转向领域专精，或把工坊交给自动装置。"
+      ],
+      "id": "0F01C1E8F6EA0839",
+      "shape": "hexagon",
+      "size": 1.55,
+      "x": 9.75,
+      "y": 0.3125,
+      "tasks": [
+        {
+          "type": "advancement",
+          "advancement": "tnc:ftb_origin/guild_rank_6",
+          "criterion": "",
+          "id": "075158CC21C66B86"
+        }
+      ],
+      "dependencies": [
+        "09273307AD320EC3"
+      ],
+      "hide_dependency_lines": true
+    },
+    {
+      "title": "第一笔报酬",
+      "icon": "tnc:copper_coin",
+      "description": [
+        "在酒馆接讨伐。先赚铜币和声望，余钱交给米洛，制杖工费留在钱袋。"
+      ],
+      "id": "06CBCA2F4472CA86",
+      "shape": "circle",
+      "size": 1.13,
+      "x": -10.0625,
+      "y": -2.5625,
+      "tasks": [
+        {
+          "type": "item",
+          "item": "tnc:copper_coin",
+          "consume_items": false,
+          "id": "07C0FEA28B727BF6"
+        }
+      ],
+      "dependencies": [
+        "058F611DF9F8C2EE"
+      ],
+      "hide_dependency_lines": true
+    },
+    {
+      "title": "回家的灯",
+      "icon": "tnc:homeward_lamp",
+      "description": [
+        "从钱行看房，选好住所再添置迎归灯。家庭线可独立推进。"
+      ],
+      "id": "00A30222B829487F",
+      "shape": "circle",
+      "size": 1.13,
+      "x": -7.9375,
+      "y": -4.5625,
+      "tasks": [
+        {
+          "type": "item",
+          "item": "tnc:homeward_lamp",
+          "consume_items": false,
+          "id": "0A2BF38B8A61924F"
+        }
+      ],
+      "dependencies": [
+        "06CBCA2F4472CA86"
+      ],
+      "hide_dependency_lines": true
+    },
+    {
+      "title": "把花圃带回家",
+      "icon": "tnc:magic_garden_book",
+      "description": [
+        "翻图鉴挑选产魔植物。先观察昼夜差异，再决定在哪儿接集露盏。"
+      ],
+      "id": "02F8F60DC6408B73",
+      "shape": "circle",
+      "size": 1.13,
+      "x": -8.375,
+      "y": 2.8,
+      "tasks": [
+        {
+          "type": "item",
+          "item": "tnc:magic_garden_book",
+          "consume_items": false,
+          "id": "0EF43E5AA4637B9D"
+        }
+      ],
+      "dependencies": [
+        "058F611DF9F8C2EE"
+      ],
+      "hide_dependency_lines": true
+    },
+    {
+      "title": "接住第一滴魔力",
+      "icon": "tnc:dew_collector",
+      "description": [
+        "沿魔力科技第一章连接花圃和集露盏，打开魔力视野检查流向。"
+      ],
+      "id": "0186B7C37BF4CDD2",
+      "shape": "circle",
+      "size": 1.13,
+      "x": -5.9375,
+      "y": 4.35,
+      "tasks": [
+        {
+          "type": "item",
+          "item": "tnc:dew_collector",
+          "consume_items": false,
+          "id": "0AAA33B16604CDD9"
+        }
+      ],
+      "dependencies": [
+        "02F8F60DC6408B73"
+      ],
+      "hide_dependency_lines": true
+    },
+    {
+      "title": "牧场里的新伙伴",
+      "icon": "tnc:beast_ranch_book",
+      "description": [
+        "从牧场图鉴查栖息地和食性。夜蛾吃糖，产出的镜鳞可以留给最后一把杖。"
+      ],
+      "id": "0AB8C963C70C4337",
+      "shape": "circle",
+      "size": 1.13,
+      "x": -5.4,
+      "y": -2.875,
+      "tasks": [
+        {
+          "type": "item",
+          "item": "tnc:beast_ranch_book",
+          "consume_items": false,
+          "id": "0320DEEE031B8406"
+        }
+      ],
+      "dependencies": [
+        "03FE22A92EE63A58"
+      ],
+      "hide_dependency_lines": true
+    },
+    {
+      "title": "鳞片里的月光",
+      "icon": "tnc:mirror_scale",
+      "description": [
+        "照料镜瓣夜蛾，或在商店购入。神杖要用四枚。"
+      ],
+      "id": "04A9090F1DFBD60C",
+      "shape": "circle",
+      "size": 1.13,
+      "x": -3.425,
+      "y": -4.7875,
+      "tasks": [
+        {
+          "type": "item",
+          "item": "tnc:mirror_scale",
+          "consume_items": false,
+          "id": "08ACD75C56EA68DF"
+        }
+      ],
+      "dependencies": [
+        "0AB8C963C70C4337"
+      ],
+      "hide_dependency_lines": true
+    },
+    {
+      "title": "从花圃到工坊",
+      "icon": "tnc:mana_basin",
+      "description": [
+        "把零散产能汇入魔力池，接出第一条供能支路。"
+      ],
+      "id": "07FBF72667C286DA",
+      "shape": "circle",
+      "size": 1.13,
+      "x": -2.8875,
+      "y": 2.9625,
+      "tasks": [
+        {
+          "type": "item",
+          "item": "tnc:mana_basin",
+          "consume_items": false,
+          "id": "0222BAAD23A9350E"
+        }
+      ],
+      "dependencies": [
+        "06FF4546AA71BCF6"
+      ],
+      "hide_dependency_lines": true
+    },
+    {
+      "title": "蓄能与星髓",
+      "icon": "tnc:star_marrow",
+      "description": [
+        "见魔力科技第二章。为传说法杖另留一枚星髓晶。"
+      ],
+      "id": "0267342FDBDF799E",
+      "shape": "circle",
+      "size": 1.13,
+      "x": -0.75,
+      "y": 4.675,
+      "tasks": [
+        {
+          "type": "item",
+          "item": "tnc:star_marrow",
+          "consume_items": false,
+          "id": "04E303847E60B73E"
+        }
+      ],
+      "dependencies": [
+        "07FBF72667C286DA"
+      ],
+      "hide_dependency_lines": true
+    },
+    {
+      "title": "同住的日子",
+      "icon": "tnc:homecoming_tea",
+      "description": [
+        "有了住所再探索村民交往、婚姻和家庭。这里只记一杯迎归茶，独行者也能完成。"
+      ],
+      "id": "0D99A6249E8C527B",
+      "shape": "circle",
+      "size": 1.13,
+      "x": -0.75,
+      "y": -3.3125,
+      "tasks": [
+        {
+          "type": "item",
+          "item": "tnc:homecoming_tea",
+          "consume_items": false,
+          "id": "00A8302A7BC9EC80"
+        }
+      ],
+      "dependencies": [
+        "0A2414DC885FFC6C"
+      ],
+      "hide_dependency_lines": true
+    },
+    {
+      "title": "带一份家常菜",
+      "icon": "tnc:packed_meal",
+      "description": [
+        "在食物篇准备便携餐，把家里多余的食材变成远行补给。"
+      ],
+      "id": "06D227F5573F07E5",
+      "shape": "circle",
+      "size": 1.13,
+      "x": 1.6875,
+      "y": -4.75,
+      "tasks": [
+        {
+          "type": "item",
+          "item": "tnc:packed_meal",
+          "consume_items": false,
+          "id": "0B959428272532D7"
+        }
+      ],
+      "dependencies": [
+        "0D99A6249E8C527B"
+      ],
+      "hide_dependency_lines": true
+    },
+    {
+      "title": "出发前先点药火",
+      "icon": "tnc:spellflame_cauldron",
+      "description": [
+        "沿魔药篇准备照明和净化，深入遗迹前给队友留一份。"
+      ],
+      "id": "022784D5F2E97612",
+      "shape": "circle",
+      "size": 1.13,
+      "x": 3.125,
+      "y": 2.75,
+      "tasks": [
+        {
+          "type": "item",
+          "item": "tnc:spellflame_cauldron",
+          "consume_items": false,
+          "id": "04DCFF31F70D4B6C"
+        }
+      ],
+      "dependencies": [
+        "0C400600F9E0466E"
+      ],
+      "hide_dependency_lines": true
+    },
+    {
+      "title": "洗去诅咒",
+      "icon": "tnc:elixir_cleanse",
+      "description": [
+        "带上净化药，和护符搭配，给长途探索留出容错。"
+      ],
+      "id": "0CBED403CDF74B0B",
+      "shape": "circle",
+      "size": 1.13,
+      "x": 5.375,
+      "y": 4.525,
+      "tasks": [
+        {
+          "type": "item",
+          "item": "tnc:elixir_cleanse",
+          "consume_items": false,
+          "id": "073F97BDCE667833"
+        }
+      ],
+      "dependencies": [
+        "022784D5F2E97612"
+      ],
+      "hide_dependency_lines": true
+    },
+    {
+      "title": "星火炉场",
+      "icon": "tnc:magic_forge",
+      "description": [
+        "沿工坊篇接通注能器与魔力锻炉，为星界杖心准备生产线。"
+      ],
+      "id": "04178AF9F3D6E5CB",
+      "shape": "circle",
+      "size": 1.13,
+      "x": 5.75,
+      "y": -3.0625,
+      "tasks": [
+        {
+          "type": "item",
+          "item": "tnc:magic_forge",
+          "consume_items": false,
+          "id": "070721139DC8CD8C"
+        }
+      ],
+      "dependencies": [
+        "09273307AD320EC3"
+      ],
+      "hide_dependency_lines": true
+    },
+    {
+      "title": "铸星为心",
+      "icon": "tnc:astral_wand_core",
+      "description": [
+        "在魔力锻炉查看星界杖心配方，成品交给莉娅制作神杖。"
+      ],
+      "id": "08461DE45E728AD7",
+      "shape": "circle",
+      "size": 1.13,
+      "x": 8.4375,
+      "y": -4.725,
+      "tasks": [
+        {
+          "type": "item",
+          "item": "tnc:astral_wand_core",
+          "consume_items": false,
+          "id": "068E981AEB31F8F5"
+        }
+      ],
+      "dependencies": [
+        "04178AF9F3D6E5CB"
+      ],
+      "hide_dependency_lines": true
+    },
+    {
+      "title": "云海之外",
+      "icon": "tnc:aurora_wings",
+      "description": [
+        "把工坊的产能转向飞行装备，再沿飞行篇布设航线。"
+      ],
+      "id": "01436A2FF59DCA14",
+      "shape": "circle",
+      "size": 1.13,
+      "x": 9.3125,
+      "y": 3.0,
+      "tasks": [
+        {
+          "type": "item",
+          "item": "tnc:aurora_wings",
+          "consume_items": false,
+          "id": "0896E2EBF0A03CD8"
+        }
+      ],
+      "dependencies": [
+        "0F01C1E8F6EA0839"
+      ],
+      "hide_dependency_lines": true
+    }
+  ],
+  "images": [
+    {
+      "image": "tnc:textures/quest/origin_miracle_review/mage_atlas.png",
+      "width": 28.0,
+      "height": 15.75,
+      "x": 0.0,
+      "y": 0.0,
+      "rotation": 0.0
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "om_review_mage_king"
+	group: "0C9AEE79324D0698"
+	icon: "tnc:light_wand_3"
+	id: "02D278739B4C7014"
+	images: [{
+		click: ""
+		height: 15.75d
+		image: "tnc:textures/quest/origin_miracle_review/route_m4.png"
+		order: 0
+		rotation: 0.0d
+		width: 28.0d
+		x: 0.0d
+		y: 0.0d
+	}]
+	order_index: 3
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["0B3620E547701743"]
+			description: ["将教团信仰精华收进进阶素材栏。这一章并列记录遗迹探索和高阶制杖。"]
+			entity_vis_size: 1.0f
+			icon: "netherman:faith_essence"
+			id: "099279AF9A4F3A6B"
+			shape: "hexagon"
+			size: 1.12d
+			tasks: [{
+				consume_items: false
+				id: "03352950D9C23AB0"
+				item: "netherman:faith_essence"
+				type: "item"
+			}]
+			title: "带回遗迹的共鸣"
+			x: -8.525d
+			y: -3.375d
+		}
+		{
+			dependencies: ["099279AF9A4F3A6B"]
+			description: ["莉娅的三阶订单使用该元素素材和钻石。带两颗钻石来审查材料。"]
+			entity_vis_size: 1.0f
+			icon: "minecraft:diamond"
+			id: "0A6AFED086C133F6"
+			shape: "circle"
+			size: 1.12d
+			tasks: [{
+				consume_items: false
+				id: "0A190D7FF3B5EE3A"
+				item: "minecraft:diamond"
+				type: "item"
+			}]
+			title: "准备王级订单"
+			x: -3.4375d
+			y: 1.4375d
+		}
+		{
+			dependencies: ["099279AF9A4F3A6B"]
+			description: [
+				"制作魔力温养祭坛，按祭坛界面准备魔力和待温养法器。"
+				""
+				"&7可选支线"
+			]
+			entity_vis_size: 1.0f
+			icon: "tnc:spirit_nurture_altar"
+			id: "05A239DEB85B9593"
+			shape: "circle"
+			size: 1.12d
+			tasks: [{
+				consume_items: false
+				id: "06C8523F92D3E263"
+				item: "tnc:spirit_nurture_altar"
+				type: "item"
+			}]
+			title: "开始温养法器"
+			x: 6.1125d
+			y: 1.85d
+		}
+		{
+			dependencies: ["0A6AFED086C133F6"]
+			description: ["持有任一元素的同阶法杖。当前制杖需要冒险 Lv.25。备 6 份该元素素材、2 颗钻石与基础杖料。三阶能承载已学的前三阶法术。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:textures/quest/origin_miracle_review/wind_wand_3_icon.png"
+			id: "0AF04493140C160E"
+			shape: "diamond"
+			size: 1.85d
+			tasks: [{
+				advancement: "tnc:ftb_origin/wand_3"
+				criterion: ""
+				id: "01F83E45F6EB7A11"
+				type: "advancement"
+			}]
+			title: "王级法杖"
+			x: -0.875d
+			y: -0.25d
+		}
+		{
+			dependencies: ["0AF04493140C160E"]
+			description: ["达到冒险 Lv.23 和 300 声望后，到酒馆找艾琳审核晋升。此处读取协会登记。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:light_wand_3"
+			id: "03E55A349574DD63"
+			shape: "hexagon"
+			size: 1.42d
+			tasks: [{
+				advancement: "tnc:ftb_origin/guild_rank_3"
+				criterion: ""
+				id: "0BAB6D3BAE5F0860"
+				type: "advancement"
+			}]
+			title: "王级 · 协会记载"
+			x: 8.0d
+			y: -2.0d
+		}
+		{
+			description: ["从废弃传送门、堡垒遗迹箱或猪灵以物易物取得。"]
+			icon: "minecraft:crying_obsidian"
+			id: "04416D283549EB07"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				count: 2L
+				id: "09FD12B0D49F14E7"
+				item: "minecraft:crying_obsidian"
+				type: "item"
+			}]
+			title: "温养祭坛的底座"
+			x: -10.3375d
+			y: -1.375d
+		}
+		{
+			description: ["从星眠幻庭的奖励或地牢商人处取得。"]
+			icon: "tnc:star_dream_shard"
+			id: "02C0A2760B0E1D81"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				count: 1L
+				id: "07BC84F94C2A7B55"
+				item: "tnc:star_dream_shard"
+				type: "item"
+			}]
+			title: "幻庭的纪念"
+			x: -8.6125d
+			y: 0.875d
+		}
+		{
+			description: ["载魔锻造炉以600魔力加工一枚钻石，得到一枚星髓晶。"]
+			icon: "tnc:star_marrow"
+			id: "0BAD7E4B17F0868B"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				count: 4L
+				id: "0E2D4EFC150D48AA"
+				item: "tnc:star_marrow"
+				type: "item"
+			}]
+			title: "储备温养所需星髓"
+			x: -6.3125d
+			y: 1.85d
+		}
+		{
+			description: ["按 JEI 制作充能台。它也是魔力温养祭坛的组件。"]
+			icon: "tnc:accessory_charger"
+			id: "0AE75B3898AD39D3"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				count: 1L
+				id: "013173DE5BEB2B91"
+				item: "tnc:accessory_charger"
+				type: "item"
+			}]
+			title: "备好饰品充能台"
+			x: -7.8625d
+			y: 3.725d
+		}
+		{
+			description: ["按 JEI 准备两份粉末。与四枚星髓晶、充能台和两块哭泣黑曜石一起用于温养祭坛。"]
+			icon: "tnc:pure_medicinal_powder"
+			id: "08943B8D28E54A2C"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				count: 2L
+				id: "0F6D8CCA5605CC01"
+				item: "tnc:pure_medicinal_powder"
+				type: "item"
+			}]
+			title: "备好净化粉末"
+			x: -4.6875d
+			y: 3.875d
+		}
+	]
+	title: "&d&l王级 · 铸一根能够长大的杖"
+}

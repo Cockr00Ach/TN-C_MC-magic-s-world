@@ -1,0 +1,51 @@
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10191b;color:#f7ebd1;font:16px/1.6 "Microsoft Yahei";text-align:center}header{padding:4vh 0 1vh;letter-spacing:5px;color:#ceaa70;font:14px Georgia}h1{margin:8px;font:30px SimSun;letter-spacing:5px}main{display:flex;max-width:1500px;margin:auto}article{flex:1;min-width:0;background:radial-gradient(ellipse,#364844,transparent 68%)}canvas{width:100%;display:block;cursor:grab;touch-action:none}button{font:inherit;cursor:pointer;touch-action:none;user-select:none;padding:10px 26px;background:#1e3332;border:1px solid #a0895f;color:#ffe3ae}button:hover,button:active{background:#39605a}p{color:#c1c9bc;margin:8px}footer{color:#94aca5;font-size:13px;margin:24px}@media(max-width:720px){main{display:block}}
+</style><title>初火工坊 · 动作试制</title><header>ORIGIN MIRACLE　 /　 ATELIER　 I</header><h1>初火工坊</h1>
+<main><article><canvas></canvas><h1>魔导锯台</h1><p id=s>浸魔木坯 × 1　·　消耗 12 M</p><button id=cut>放入木坯</button></article><article><canvas></canvas><h1>手摇榨魔磨</h1><p id=m>每圈 2 秒　·　每份腐肉产 4 M</p><button id=hold>按住手摇</button> <button id=take>取走魔力</button></article><article><canvas></canvas><h1>归泉雕像</h1><p id=mode>疗愈　·　12 M 恢复 1 点生命</p><button id=switcher>切换光环</button></article></main><footer>拖动可绕看　·　滚轮缩放　·　石磨支持按住右键　 /　交互样机</footer>
+<script>
+let T=THREE,start=-10,turn=0,pressed=false,amount=0,last=performance.now(),cutting=false
+cut.onclick=()=>{if(!cutting){start=performance.now()/1000;cutting=true}}
+hold.onpointerdown=e=>{hold.setPointerCapture(e.pointerId);pressed=true}
+hold.onpointerup=()=>pressed=false;hold.oncontextmenu=e=>e.preventDefault()
+hold.onlostpointercapture=window.onblur=()=>pressed=false
+take.onclick=()=>{amount=0}
+function build(model,i){
+let canvas=document.querySelectorAll('canvas')[i],renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true}),scene=new T.Scene(),cam=new T.OrthographicCamera(-15,15,11,-11,.1,150),obj={},root=new T.Group()
+renderer.setSize(1200,880,false);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
+scene.add(root,new T.HemisphereLight(0xfff5de,0x9db6e7,1.7))
+let sun=new T.DirectionalLight(0xffeed0,2.4);sun.position.set(-15,30,16);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-17,right:17,top:17,bottom:-17,far:85});sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.06;scene.add(sun)
+let rim=new T.DirectionalLight(0x7fffff,2);rim.position.set(5,9,-20);scene.add(rim)
+let plane=new T.Mesh(new T.PlaneGeometry(70,70),new T.ShadowMaterial({opacity:.4}));plane.rotation.x=-Math.PI/2;plane.receiveShadow=true;scene.add(plane)
+let tex=new T.TextureLoader().load(model.textures[0].source);tex.magFilter=tex.minFilter=T.NearestFilter;tex.colorSpace=T.SRGBColorSpace
+for(let {name,origin,children} of model.outliner){
+let group=obj[name]=new T.Group();root.add(group);group.position.set(...origin)
+for(let b of model.elements.filter(e=>children.includes(e.uuid))){
+let g=new T.BoxGeometry(...b.to.map((a,j)=>a-b.from[j])),uv=g.attributes.uv,[u,v]=b.faces.up.uv
+for(let j=0;j<uv.count;j++)uv.setXY(j,(u+.5+15*uv.getX(j))/64,1-(v+.5+15*(1-uv.getY(j)))/64)
+let mesh=new T.Mesh(g,new T.MeshStandardMaterial({map:tex,roughness:.65,metalness:.12,emissive:u===16&&v===32?0x17ae9b:0}))
+mesh.position.set(...b.origin);mesh.position.sub(group.position);mesh.rotation.set(...b.rotation.map(x=>x*Math.PI/180),'ZYX');mesh.castShadow=mesh.receiveShadow=true;group.add(mesh)
+}}
+function cube(w,h,d,c){let b=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshLambertMaterial({color:c}));root.add(b);b.castShadow=true;return b}
+let bars=i?[]:Array.from({length:4},()=>cube(5,.6,.6,0xc88844)),chips=i?[]:Array.from({length:24},()=>cube(.24,.16,.13,0xffcc75)),liquid=i?cube(3.92,.1,2.9,0x64ffcf):null
+let yaw=i===2?.32:i?.65:-.63,pitch=.53
+canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId)
+canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){yaw-=e.movementX*.012;pitch=Math.max(.03,Math.min(1.5,pitch+e.movementY*.009))}}
+canvas.onwheel=e=>{e.preventDefault();cam.zoom=Math.max(.6,Math.min(2,cam.zoom-e.deltaY*.001));cam.updateProjectionMatrix()}
+return t=>{
+cam.position.set(Math.sin(yaw)*38*Math.cos(pitch),7+38*Math.sin(pitch),38*Math.cos(yaw)*Math.cos(pitch));cam.lookAt(0,7,0)
+if(i===2){obj.spring.position.y=9.64+.24*Math.sin(t*2);obj.spring.rotation.y=t;obj.spring.children[0].material.emissive.setHex(focusMode?0x995cff:0x17ae9b);obj.spring.children[0].material.color.setHex(focusMode?0x5014aa:0xffffff);liquid.visible=false}else if(i){obj.wheel.rotation.y=-turn*Math.PI*2;liquid.visible=amount>0;liquid.position.set(0,1.16+.69*amount/60,6)}
+else{let a=t-start,k=Math.max(0,Math.min(1,(a-.45)/2.6))
+obj.blade.rotation.z=-(a<.45?a*a/.9:a<3.05?a-.225:2.825+Math.min(.75,a-3.05)-Math.min(.75,a-3.05)**2/1.5)*Math.PI*5
+obj.stock.visible=a<3.06||a>6;obj.stock.position.x=(a>6?0:k*14.6)-2.6
+bars.forEach((b,j)=>{b.visible=a>=3.06&&a<=6;let v=Math.max(0,a-3.06-j*.07);b.position.set(6.8+Math.min(5.2,v*8),Math.max(.4,9.7+v*2-26*v*v),j*1.1-1.7);b.rotation.y=v*.1*j})
+chips.forEach((b,j)=>{let v=(a+j*.034)%.8;b.visible=a>.86&&a<2.7;b.position.set(2-v*8,10+v*(11+j%4)-18*v*v,Math.sin(j)*v*5)})
+if(cutting){s.textContent=a<.45?'锯片起转':a<3.06?'进料切割中': '魔法木棍 × 4　·　已落料';if(a>4){cutting=false;cut.textContent='再次进料'}}}
+renderer.render(scene,cam)
+}}
+let focusMode=false;switcher.onclick=()=>{focusMode=!focusMode;mode.textContent=focusMode?"冥想　·　10 M 回复 8 M":"疗愈　·　12 M 恢复 1 点生命"};let views=models.map(build)
+function frame(now){let dt=Math.min(.1,(now-last)/1000);last=now
+if(pressed&&amount<60){let old=Math.floor(turn);turn+=dt/2;if(Math.floor(turn)>old)amount+=4}
+m.textContent='磨腔 '+amount+' / 60 M　·　'+(amount>=60?'已满':Math.floor(turn%1*100)+'%　每圈 4 M')
+views.forEach(f=>f(now/1000));requestAnimationFrame(frame)}
+requestAnimationFrame(frame)
+</script>

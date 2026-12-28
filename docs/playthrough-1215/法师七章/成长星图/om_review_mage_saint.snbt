@@ -1,0 +1,206 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "om_review_mage_saint"
+	group: "0C9AEE79324D0698"
+	icon: "tnc:dark_wand_4"
+	id: "043D42F02F1D83B7"
+	images: [{
+		height: 15.75d
+		image: "tnc:textures/quest/origin_miracle_review/route_m5.png"
+		rotation: 0.0d
+		width: 28.0d
+		x: 0.0d
+		y: 0.0d
+	}]
+	order_index: 4
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["03E55A349574DD63"]
+			description: ["把王级杖带在身上，准备从法器调养迈向星界仪轨。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:textures/quest/origin_miracle_review/wind_wand_3_icon.png"
+			id: "0366151CC305FABE"
+			shape: "hexagon"
+			size: 1.85d
+			tasks: [{
+				advancement: "tnc:ftb_origin/wand_3"
+				criterion: ""
+				id: "0E01C908332740DF"
+				type: "advancement"
+			}]
+			title: "王杖行过长夜"
+			x: -0.875d
+			y: -0.25d
+		}
+		{
+			dependencies: ["0366151CC305FABE"]
+			description: [
+				"沿水渊试场来源寻找蓝金鳞纹石。具体来源可用 JEI 查阅。"
+				""
+				"&7可选支线"
+			]
+			entity_vis_size: 1.0f
+			icon: "tnc:water_boss_runestone_1"
+			id: "0AC7D37AEF452DAA"
+			shape: "circle"
+			size: 1.12d
+			tasks: [{
+				consume_items: false
+				id: "0D605C9814480CC8"
+				item: "tnc:water_boss_runestone_1"
+				type: "item"
+			}]
+			title: "元素试场的纹石"
+			x: -4.3375d
+			y: -2.475d
+		}
+		{
+			dependencies: ["0366151CC305FABE"]
+			description: [
+				"获得次元魔力棱镜。向星界灵体查看交换，或沿魔导配方寻找材料。"
+				""
+				"&7可选支线"
+			]
+			entity_vis_size: 1.0f
+			icon: "tnc:dimensional_mana_prism"
+			id: "08DFADCABE8C0826"
+			shape: "circle"
+			size: 1.12d
+			tasks: [{
+				consume_items: false
+				id: "0D9E80CDE6306FB1"
+				item: "tnc:dimensional_mana_prism"
+				type: "item"
+			}]
+			title: "异维间的棱面"
+			x: 2.525d
+			y: -2.3125d
+		}
+		{
+			dependencies: ["0366151CC305FABE"]
+			description: ["星界杖心可由部分地脉奖励或星界灵体交换取得。把它带回来登记星界研究。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:astral_wand_core"
+			id: "0CA4EE4CE77FDF1E"
+			shape: "diamond"
+			size: 1.12d
+			tasks: [{
+				consume_items: false
+				id: "061D47E098BE8BD9"
+				item: "tnc:astral_wand_core"
+				type: "item"
+			}]
+			title: "星界杖心"
+			x: 1.1d
+			y: 1.75d
+		}
+		{
+			dependencies: ["0CA4EE4CE77FDF1E"]
+			description: ["冒险 Lv.30 · 声望 450。回艾琳处申请晋升。讨伐可快速积累经验，长单给更多声望。主修四阶，旁系三阶。先研习四阶术，备齐星界杖心和星髓。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:dark_wand_4"
+			id: "0B5A6D8E3298F863"
+			shape: "hexagon"
+			size: 1.42d
+			tasks: [{
+				advancement: "tnc:ftb_origin/guild_rank_4"
+				criterion: ""
+				id: "01F9CE265CC9562E"
+				type: "advancement"
+			}]
+			title: "圣级 · 协会记载"
+			x: 8.0d
+			y: -1.8875d
+		}
+		{
+			description: ["酒馆若挂出「废矿里的第三颗头」，先接再打。四块灵魂沙摆成 T 形，顶排放三颗凋灵骷髅头颅。讨伐登记击杀，留下星作材料。凋灵掉落下界之星，为星界杖心备一枚。"]
+			entity_vis_size: 1.0f
+			icon: "minecraft:nether_star"
+			id: "06C5A7C9A8E2F086"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				id: "0BE3AFE058CF4578"
+				item: "minecraft:nether_star"
+				type: "item"
+			}]
+			title: "试场之外的星核"
+			x: -3.325d
+			y: 1.7125d
+		}
+		{
+			description: ["从潮汐主题地牢的奖励或商人处取得。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:tidal_shell_crystal"
+			id: "03A9E7A993654138"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				id: "0D8E14B313E283E9"
+				item: "tnc:tidal_shell_crystal"
+				type: "item"
+			}]
+			title: "潮汐地牢试样"
+			x: -9.975d
+			y: -2.7625d
+		}
+		{
+			description: ["用暗影生物、供能约束装置与见日光的镜面收集，地脉假箱或透镜房奖励也可取得。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:shadow_mana_crystal"
+			id: "05BB719CF4589964"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				count: 4L
+				id: "00C47B58C54FE685"
+				item: "tnc:shadow_mana_crystal"
+				type: "item"
+			}]
+			title: "约束光影"
+			x: -9.7375d
+			y: 0.2625d
+		}
+		{
+			description: ["备八枚星髓晶。与暗影结晶和下界之星一起进载魔锻造炉。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:star_marrow"
+			id: "00B340B413006E0F"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				count: 8L
+				id: "044AB7B5F7FCF4B8"
+				item: "tnc:star_marrow"
+				type: "item"
+			}]
+			title: "支撑星界杖心"
+			x: -7.3875d
+			y: 1.0375d
+		}
+		{
+			description: ["用三枚星髓晶、循环砂粒与石砖按 JEI 制作储池，为高耗能仪式准备。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:star_basin"
+			id: "0E5C3075C0187620"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				id: "0065551DE0094EAE"
+				item: "tnc:star_basin"
+				type: "item"
+			}]
+			title: "扩建星髓储池"
+			x: 4.5d
+			y: 3.7625d
+		}
+	]
+	title: "&d&l圣级 · 仪轨与星界"
+}

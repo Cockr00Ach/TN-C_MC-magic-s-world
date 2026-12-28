@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/dawn/refined_mana_bottle_4"
+  },
+  "base": {
+    "parent": "tnc:item/dawn_held/refined_mana_bottle_4"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/dawn/refined_mana_bottle_4"
+      }
+    }
+  }
+}

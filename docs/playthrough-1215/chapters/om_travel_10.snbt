@@ -1,0 +1,600 @@
+{
+  "id": "26BFA5604013DF7B",
+  "filename": "om_travel_10",
+  "group": "AD5962B50FAB5339",
+  "title": "&610  &f四条下行路",
+  "icon": "minecraft:ladder",
+  "order_index": 10,
+  "disable_toast": true,
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "061FF0421BB5B045",
+      "icon": "minecraft:sandstone",
+      "title": "黄沙遗庭 · 5 层",
+      "description": [
+        "先探路，确认能回去。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "D030C68BE55DD703",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/desert_5",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "A9A61C49448912FB",
+      "icon": "minecraft:sandstone",
+      "title": "黄沙遗庭 · 10 层",
+      "description": [
+        "回看前五层最缺的消耗品。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 2,
+      "y": 0,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "5C4E397A74460792",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/desert_10",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "061FF0421BB5B045"
+      ]
+    },
+    {
+      "id": "C2270F7903526AA7",
+      "icon": "minecraft:sandstone",
+      "title": "黄沙遗庭 · 15 层",
+      "description": [
+        "带一套处理不同距离的手段。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 4,
+      "y": 0,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "824D22730E1F7AB8",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/desert_15",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "A9A61C49448912FB"
+      ]
+    },
+    {
+      "id": "8CEE19B32E5CB375",
+      "icon": "minecraft:sandstone",
+      "title": "黄沙遗庭 · 20 层",
+      "description": [
+        "给队友和自己留撤退空间。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 6,
+      "y": 0,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "0AD975D2C05A2697",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/desert_20",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "C2270F7903526AA7"
+      ]
+    },
+    {
+      "id": "B08E8876DD2B8387",
+      "icon": "minecraft:sandstone",
+      "title": "黄沙遗庭 · 25 层",
+      "description": [
+        "检查耐久与剩余补给再继续。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 8,
+      "y": 0,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "9C73149AE881E081",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/desert_25",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "8CEE19B32E5CB375"
+      ]
+    },
+    {
+      "id": "C55EBD77AEADE362",
+      "icon": "minecraft:sandstone",
+      "title": "黄沙遗庭 · 30 层",
+      "description": [
+        "这一条路线走到了尽头，其他三路各自记录。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 10,
+      "y": 0,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "E56574F96FF82876",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/desert_30",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "B08E8876DD2B8387"
+      ]
+    },
+    {
+      "id": "05786C36AD118A10",
+      "icon": "minecraft:iron_bars",
+      "title": "锁钟地牢 · 5 层",
+      "description": [
+        "先探路，确认能回去。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 2,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "92DFEB1C6B915F92",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/crypt_5",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "A8CFC2503440EA28",
+      "icon": "minecraft:iron_bars",
+      "title": "锁钟地牢 · 10 层",
+      "description": [
+        "回看前五层最缺的消耗品。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 2,
+      "y": 2,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "D8930412C6B24848",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/crypt_10",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "05786C36AD118A10"
+      ]
+    },
+    {
+      "id": "A0BA15DFF05F36A9",
+      "icon": "minecraft:iron_bars",
+      "title": "锁钟地牢 · 15 层",
+      "description": [
+        "带一套处理不同距离的手段。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 4,
+      "y": 2,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "4E1E9FF73D0390F2",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/crypt_15",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "A8CFC2503440EA28"
+      ]
+    },
+    {
+      "id": "AE0EFA52E352E4E0",
+      "icon": "minecraft:iron_bars",
+      "title": "锁钟地牢 · 20 层",
+      "description": [
+        "给队友和自己留撤退空间。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 6,
+      "y": 2,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "8952C150D9D6DF2E",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/crypt_20",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "A0BA15DFF05F36A9"
+      ]
+    },
+    {
+      "id": "1E1214C84F4FA57C",
+      "icon": "minecraft:iron_bars",
+      "title": "锁钟地牢 · 25 层",
+      "description": [
+        "检查耐久与剩余补给再继续。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 8,
+      "y": 2,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "C5F2331E5EA33960",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/crypt_25",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "AE0EFA52E352E4E0"
+      ]
+    },
+    {
+      "id": "97B31DCB6F17BA92",
+      "icon": "minecraft:iron_bars",
+      "title": "锁钟地牢 · 30 层",
+      "description": [
+        "这一条路线走到了尽头，其他三路各自记录。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 10,
+      "y": 2,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "3B8CC2F2F0402777",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/crypt_30",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "1E1214C84F4FA57C"
+      ]
+    },
+    {
+      "id": "A8E778B678B55086",
+      "icon": "minecraft:prismarine",
+      "title": "沉潮回廊 · 5 层",
+      "description": [
+        "先探路，确认能回去。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 4,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "D671FC69B460FAB5",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/tide_5",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "A2839C49CA58C1C5",
+      "icon": "minecraft:prismarine",
+      "title": "沉潮回廊 · 10 层",
+      "description": [
+        "回看前五层最缺的消耗品。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 2,
+      "y": 4,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "33381F6C61F8073F",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/tide_10",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "A8E778B678B55086"
+      ]
+    },
+    {
+      "id": "DB6EDAFB5C374AB0",
+      "icon": "minecraft:prismarine",
+      "title": "沉潮回廊 · 15 层",
+      "description": [
+        "带一套处理不同距离的手段。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 4,
+      "y": 4,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "CFB8F40FC9F63E33",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/tide_15",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "A2839C49CA58C1C5"
+      ]
+    },
+    {
+      "id": "FC09CC2D8B584714",
+      "icon": "minecraft:prismarine",
+      "title": "沉潮回廊 · 20 层",
+      "description": [
+        "给队友和自己留撤退空间。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 6,
+      "y": 4,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "B7EF7575F0002CAB",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/tide_20",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "DB6EDAFB5C374AB0"
+      ]
+    },
+    {
+      "id": "AFD2EBCE89022C03",
+      "icon": "minecraft:prismarine",
+      "title": "沉潮回廊 · 25 层",
+      "description": [
+        "检查耐久与剩余补给再继续。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 8,
+      "y": 4,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "1AA31332B97D4107",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/tide_25",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "FC09CC2D8B584714"
+      ]
+    },
+    {
+      "id": "584A38DC71521DA3",
+      "icon": "minecraft:prismarine",
+      "title": "沉潮回廊 · 30 层",
+      "description": [
+        "这一条路线走到了尽头，其他三路各自记录。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 10,
+      "y": 4,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "F46B79C1BC8FB05D",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/tide_30",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "AFD2EBCE89022C03"
+      ]
+    },
+    {
+      "id": "4F623426A873A970",
+      "icon": "minecraft:amethyst_shard",
+      "title": "星眠幻庭 · 5 层",
+      "description": [
+        "先探路，确认能回去。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 6,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "464A368AD18DED89",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/astral_5",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "AEB1C00351ED00E1",
+      "icon": "minecraft:amethyst_shard",
+      "title": "星眠幻庭 · 10 层",
+      "description": [
+        "回看前五层最缺的消耗品。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 2,
+      "y": 6,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "BD303E8A51DBE879",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/astral_10",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "4F623426A873A970"
+      ]
+    },
+    {
+      "id": "CCC5DA361EE4A7EE",
+      "icon": "minecraft:amethyst_shard",
+      "title": "星眠幻庭 · 15 层",
+      "description": [
+        "带一套处理不同距离的手段。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 4,
+      "y": 6,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "B373E8488D376546",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/astral_15",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "AEB1C00351ED00E1"
+      ]
+    },
+    {
+      "id": "FFE590D3186732AB",
+      "icon": "minecraft:amethyst_shard",
+      "title": "星眠幻庭 · 20 层",
+      "description": [
+        "给队友和自己留撤退空间。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 6,
+      "y": 6,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "23960E0F6232F4A1",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/astral_20",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "CCC5DA361EE4A7EE"
+      ]
+    },
+    {
+      "id": "160CA0BE00E7B537",
+      "icon": "minecraft:amethyst_shard",
+      "title": "星眠幻庭 · 25 层",
+      "description": [
+        "检查耐久与剩余补给再继续。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 8,
+      "y": 6,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "326F21A4238E0E52",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/astral_25",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "FFE590D3186732AB"
+      ]
+    },
+    {
+      "id": "332221091832730D",
+      "icon": "minecraft:amethyst_shard",
+      "title": "星眠幻庭 · 30 层",
+      "description": [
+        "这一条路线走到了尽头，其他三路各自记录。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 10,
+      "y": 6,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "86B4279274007C51",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/astral_30",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "160CA0BE00E7B537"
+      ]
+    }
+  ]
+}

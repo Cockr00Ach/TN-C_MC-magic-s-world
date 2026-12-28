@@ -1,0 +1,222 @@
+{
+  "id": "5F70F6F38F90D55A",
+  "filename": "om_travel_07",
+  "group": "AD5962B50FAB5339",
+  "title": "&607  &f溪畔的工场",
+  "icon": "minecraft:water_bucket",
+  "order_index": 7,
+  "disable_toast": true,
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "F4491B9F7125015C",
+      "icon": "minecraft:campfire",
+      "title": "把锅架起来",
+      "description": [
+        "在热源上放锅，准备碗。出发前先练会做一顿能带走的饭。",
+        "",
+        "&7随身持有即可，不消耗。"
+      ],
+      "x": 0,
+      "y": 0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "4751B33E9EA76BD5",
+          "type": "item",
+          "item": "farmersdelight:cooking_pot",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0987806E0738F109",
+      "icon": "minecraft:cod",
+      "title": "沿溪的一碗汤",
+      "description": [
+        "把溪边捕获的鱼做成鱼汤。打开配方页核对鱼种与配菜。",
+        "",
+        "&7随身持有即可，不消耗。"
+      ],
+      "x": 2,
+      "y": 0,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "7278BD4C484AA327",
+          "type": "item",
+          "item": "farmersdelight:fish_stew",
+          "consume_items": false
+        }
+      ],
+      "dependencies": [
+        "F4491B9F7125015C"
+      ]
+    },
+    {
+      "id": "3356E82348073117",
+      "icon": "minecraft:bread",
+      "title": "不生火的午餐",
+      "description": [
+        "准备鸡肉三明治，给远行留一份不占用碗的补给。",
+        "",
+        "&7随身持有即可，不消耗。"
+      ],
+      "x": 0,
+      "y": 2,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "8EB642305977E0D5",
+          "type": "item",
+          "item": "farmersdelight:chicken_sandwich",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "F88F8D607BFFEBBE",
+      "icon": "minecraft:water_bucket",
+      "title": "借一道水流",
+      "description": [
+        "准备水轮。让水推动轮缘，在轴端观察转动。这里的转速和魔力是两套指标。",
+        "",
+        "&7随身持有即可，不消耗。"
+      ],
+      "x": 0,
+      "y": 4,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "E1887B2D1DD67947",
+          "type": "item",
+          "item": "create:water_wheel",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "CC71958CEF9542A5",
+      "icon": "minecraft:stick",
+      "title": "转一个弯",
+      "description": [
+        "准备齿轮，观察相邻轮的转向。加工线留在营地，避免占用公共工位。",
+        "",
+        "&7随身持有即可，不消耗。"
+      ],
+      "x": 2,
+      "y": 4,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "B4EC13ECE69C043A",
+          "type": "item",
+          "item": "create:cogwheel",
+          "consume_items": false
+        }
+      ],
+      "dependencies": [
+        "F88F8D607BFFEBBE"
+      ]
+    },
+    {
+      "id": "1DCCF465464E27AE",
+      "icon": "minecraft:anvil",
+      "title": "为工坊备料",
+      "description": [
+        "准备辊压机，用动力加工金属板材。要锻出自己的兵器，回铁匠铺走手工流程。",
+        "",
+        "&7随身持有即可，不消耗。"
+      ],
+      "x": 4,
+      "y": 4,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "891927D9737C66AD",
+          "type": "item",
+          "item": "create:mechanical_press",
+          "consume_items": false
+        }
+      ],
+      "dependencies": [
+        "CC71958CEF9542A5"
+      ]
+    },
+    {
+      "id": "1249F6D651C04ECE",
+      "icon": "minecraft:chest",
+      "title": "第一次打包",
+      "description": [
+        "准备基础背包。先分好路上要用的和带回去的，给战利品留空位。",
+        "",
+        "&7随身持有即可，不消耗。"
+      ],
+      "x": 0,
+      "y": 6,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "0447F1528D627ED1",
+          "type": "item",
+          "item": "sophisticatedbackpacks:backpack",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "9608CC9DBE67CDCC",
+      "icon": "minecraft:iron_ingot",
+      "title": "一次更远的旅行",
+      "description": [
+        "升级到铁背包。扩容后再进长线地牢，先把贵重材料放回家。",
+        "",
+        "&7随身持有即可，不消耗。"
+      ],
+      "x": 2,
+      "y": 6,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "17C9F29224C0897D",
+          "type": "item",
+          "item": "sophisticatedbackpacks:iron_backpack",
+          "consume_items": false
+        }
+      ],
+      "dependencies": [
+        "1249F6D651C04ECE"
+      ]
+    },
+    {
+      "id": "754A0528C1A8AEE1",
+      "icon": "minecraft:compass",
+      "title": "回程留一块路标",
+      "description": [
+        "准备一块指路石，在允许放置的地方登记。出发前确认返程消耗。",
+        "",
+        "&7随身持有即可，不消耗。"
+      ],
+      "x": 0,
+      "y": 8,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "C22CE4ACFD34CD7A",
+          "type": "item",
+          "item": "waystones:waystone",
+          "consume_items": false
+        }
+      ]
+    }
+  ]
+}

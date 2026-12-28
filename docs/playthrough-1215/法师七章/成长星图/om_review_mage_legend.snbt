@@ -1,0 +1,213 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "om_review_mage_legend"
+	group: "0C9AEE79324D0698"
+	icon: "tnc:water_wand_5"
+	id: "0CF955ECC4636239"
+	images: [{
+		height: 15.75d
+		image: "tnc:textures/quest/origin_miracle_review/route_m7.png"
+		rotation: 0.0d
+		width: 28.0d
+		x: 0.0d
+		y: 0.0d
+	}]
+	order_index: 6
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["07D681BFB25B3908"]
+			description: ["带上一根四阶法杖，确定要走的神杖元素，再筹集最后的远征材料。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:dark_wand_4"
+			id: "0697C13D46328914"
+			shape: "hexagon"
+			size: 1.12d
+			tasks: [{
+				advancement: "tnc:ftb_origin/wand_4"
+				criterion: ""
+				id: "0121D7973224B2D4"
+				type: "advancement"
+			}]
+			title: "传说杖的下一步"
+			x: -8.2d
+			y: -3.2875d
+		}
+		{
+			dependencies: ["0697C13D46328914"]
+			description: ["酒馆若挂出「废矿里的第三颗头」，先接再打。四块灵魂沙摆成 T 形，顶排放三颗凋灵骷髅头颅。讨伐登记击杀，留下星作材料。击败凋灵获得下界之星；神杖订单需要一颗。"]
+			entity_vis_size: 1.0f
+			icon: "minecraft:nether_star"
+			id: "0B275EFDE5CF3DFB"
+			shape: "circle"
+			size: 1.12d
+			tasks: [{
+				consume_items: false
+				id: "003471DDECDCEEAD"
+				item: "minecraft:nether_star"
+				type: "item"
+			}]
+			title: "下界之星"
+			x: -3.4875d
+			y: 1.9625d
+		}
+		{
+			dependencies: ["0697C13D46328914"]
+			description: [
+				"在 JEI 展开星穹锻造的极光之翼配方条件。适合和魔法科技并行发展。"
+				""
+				"&7可选支线"
+			]
+			entity_vis_size: 1.0f
+			icon: "tnc:aurora_wings"
+			id: "02D9487E0C96249F"
+			shape: "circle"
+			size: 1.12d
+			tasks: [{
+				consume_items: false
+				id: "08B605F7F00A444E"
+				item: "tnc:aurora_wings"
+				type: "item"
+			}]
+			title: "极光双翼"
+			x: 6.725d
+			y: 2.425d
+		}
+		{
+			dependencies: ["0B275EFDE5CF3DFB", "0D6A450244BAE933"]
+			description: ["持有任一元素的同阶法杖。先取得传奇职称。备 10 份该元素素材、4 颗钻石、2 枚下界合金锭、1 颗下界之星与基础杖料。领到神杖之后，仍要去学对应的高阶法术。另带星界杖心 ×1 与镜鳞 ×4。喂养镜瓣夜蛾可得镜鳞。神杖承载五阶 · 法强 100。转向领域专精，或把工坊交给自动装置。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:lightning_wand_5"
+			id: "034CD9D5A07B8E25"
+			shape: "diamond"
+			size: 1.85d
+			tasks: [{
+				advancement: "tnc:ftb_origin/wand_5"
+				criterion: ""
+				id: "04081BE72284D423"
+				type: "advancement"
+			}]
+			title: "元素神杖"
+			x: -0.875d
+			y: -0.25d
+		}
+		{
+			dependencies: ["0697C13D46328914"]
+			description: ["冒险 Lv.41 · 声望 900。回艾琳处申请晋升。讨伐可快速积累经验，长单给更多声望。神杖承载五阶 · 法强 100。转向领域专精，或把工坊交给自动装置。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:water_wand_5"
+			id: "0D6A450244BAE933"
+			shape: "hexagon"
+			size: 1.42d
+			tasks: [{
+				advancement: "tnc:ftb_origin/guild_rank_6"
+				criterion: ""
+				id: "0E523F07C4D36C95"
+				type: "advancement"
+			}]
+			title: "传奇 · 协会记载"
+			x: 7.75d
+			y: -2.05d
+		}
+		{
+			description: ["在末地船取得一对鞘翅，为极光羽翼备料。"]
+			entity_vis_size: 1.0f
+			icon: {
+				Count: 1
+				id: "minecraft:elytra"
+				tag: {
+					Damage: 0
+				}
+			}
+			id: "0D65459E441ED5EC"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				id: "06B24C57AB5E0278"
+				item: {
+					Count: 1
+					id: "minecraft:elytra"
+					tag: {
+						Damage: 0
+					}
+				}
+				type: "item"
+			}]
+			title: "抵达末地船"
+			x: -10.4d
+			y: -1.275d
+		}
+		{
+			description: ["保留星界杖心用于极光羽翼。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:astral_wand_core"
+			id: "0CCEA0683A88FF28"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				id: "0219244BC8301142"
+				item: "tnc:astral_wand_core"
+				type: "item"
+			}]
+			title: "传承星界技术"
+			x: -8.3125d
+			y: 0.05d
+		}
+		{
+			description: ["备六枚星髓晶，与鞘翅、星界杖心和1000魔力制作极光羽翼。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:star_marrow"
+			id: "00044E106F1E63F2"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				count: 6L
+				id: "0AC2A42502C53E92"
+				item: "tnc:star_marrow"
+				type: "item"
+			}]
+			title: "翼骨的储能"
+			x: -6.7625d
+			y: 1.25d
+		}
+		{
+			description: ["镜瓣夜蛾吃糖，牧场图鉴可查栖息地。神杖要另备四枚镜鳞。饲养镜瓣夜蛾，从产物中取得镜鳞。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:mirror_scale"
+			id: "0F14C5ED7C8053E5"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				id: "0D435AF128A2CF16"
+				item: "tnc:mirror_scale"
+				type: "item"
+			}]
+			title: "镜瓣夜蛾的鳞"
+			x: -8.5625d
+			y: 3.1d
+		}
+		{
+			description: ["从地牢奖励或商人取得纪念物，记录曾走过的远征。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:dungeon_memento"
+			id: "08715437DA09FA64"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				id: "02797F0C001CF825"
+				item: "tnc:dungeon_memento"
+				type: "item"
+			}]
+			title: "远征见证"
+			x: -5.4375d
+			y: 4.3125d
+		}
+	]
+	title: "&d&l传奇 · 凡人持神杖"
+}

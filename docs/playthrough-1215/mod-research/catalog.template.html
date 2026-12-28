@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>起源奇迹 · 模组与委托对照</title>
+<style>
+:root{color-scheme:dark;--ink:#e9dfc4;--muted:#b4c7bb;--gold:#e9c989;--edge:#a48a535e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 82% 2%,#284e47,transparent 45%),#112120;color:var(--ink);font:15px/1.65 "Microsoft YaHei",serif}button,input,select{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #d6c087;outline-offset:2px}a{color:#e9c989}h1,h2,h3,p{margin:0}h1,h2,h3{font-family:"SimSun","Songti SC",serif}
+header,main,footer{max-width:1280px;margin:auto}.mast{padding:24px 25px 16px;display:flex;justify-content:space-between;align-items:end;gap:18px}.mast small,.subtitle{color:#e2bf82;letter-spacing:2px}.mast h1{font-size:clamp(28px,4vw,44px)}.mast p{color:var(--muted);font-size:13px}.mastlinks{display:flex;flex-wrap:wrap;gap:12px;font-size:13px}
+.frame{margin:0 25px 14px;border:1px solid var(--edge);background:#102623;box-shadow:0 12px 40px #030b0b}
+.toolbar{display:flex;gap:9px;padding:12px 17px;border-bottom:1px solid var(--edge);align-items:center;background:#203933}.toolbar input,.toolbar select{min-width:0;background:#142b27;color:#eae2c6;border:1px solid var(--edge);padding:7px 10px}.toolbar input{flex:1}.toolbar select{width:auto}.toolbar span{color:var(--muted);font-size:12px}
+.columns{display:grid;grid-template-columns:minmax(230px,.68fr) minmax(0,1.6fr);min-height:555px}.list{padding:13px 12px 18px;border-right:1px solid var(--edge);overflow:auto;max-height:645px;scrollbar-width:thin;scrollbar-color:#a79056 #1b3430}.entry{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #bba0663e;background:transparent;padding:10px 13px;line-height:1.35}.entry:hover,.entry[aria-pressed="true"]{background:linear-gradient(90deg,#dfbe8040,#7b996313);box-shadow:inset 2px 0 var(--gold)}.entry strong{font-size:14px;display:block}.entry small{font-size:11px;color:#c6bb91;display:block;margin-top:4px}
+.article{padding:22px 22px 24px;min-width:0}.module{padding:17px 18px 18px;border:1px dashed #b9a07480;background:linear-gradient(110deg,#284138,#172a33)}.mod-title{font-size:clamp(23px,3.2vw,36px);line-height:1.22;margin:6px 0 8px}.version{font-size:12px;color:#d0dec2;margin-bottom:7px}.module p{font-size:14px;color:#e1e5d6}.module a{white-space:normal}.orders-title{margin:18px 2px 9px;font-size:23px}
+.quest{padding:12px 15px;margin-bottom:8px;border:1px solid #827651;background:#ebddad;color:#24342f;box-shadow:inset 0 0 0 3px #f7e9c26c}.quest h3{font-size:17px;font-weight:bold}.quest p{font-size:13px;margin-top:6px}.quest b{color:#725334}.quest .reward{border-top:1px solid #8d744d4b;padding-top:5px}.quest span{font-family:Georgia,serif;color:#795530;margin-right:.5em}
+.empty{color:#caceb0;margin:16px 2px}footer{padding:0 25px 16px;color:#b4c7bb;font-size:12px}
+@media(max-width:740px){.columns{grid-template-columns:1fr}.list{max-height:220px;border-right:0;border-bottom:1px solid var(--edge)}.mast{display:block}.mastlinks{margin-top:12px}.frame{margin:0 10px 12px}.toolbar{padding:9px}.article{padding:12px}}
+</style>
+</head>
+<body><header class="mast"><div><small>ORIGIN MIRACLE · 审阅</small><h1>新模组与酒馆委托</h1><p>按模组看玩法、版本和委托。已装、候选和渲染选项分开查。</p></div><nav class="mastlinks"><a href="模组接入审核.md">接入审核</a><a href="委托设计册.md">设计原稿</a><a href="静态核验.md">文件证据</a></nav></header>
+<main><section class="frame"><div class="toolbar"><input id="query" type="search" aria-label="搜索模组或委托" placeholder="搜索模组、Boss、饰品、食物…" autocomplete="off"><select id="status" aria-label="筛选接入状态"><option>全部状态</option><option>已在正式包</option><option>优先候选</option><option>后续候选</option><option>版本待处理</option><option>体验与渲染</option><option>设计参考</option></select><span id="count" aria-live="polite"></span></div><div class="columns"><aside class="list" id="modules" aria-label="模组"></aside><article class="article" id="detail"></article></div></section></main><footer>审核稿 · 委托为拟议内容 · 正式 PCL 保持原配置</footer>
+<script>
+const mods=/* DATA */;
+const list=document.querySelector('#modules'), detail=document.querySelector('#detail');
+const query=document.querySelector('#query'), status=document.querySelector('#status');
+let selected=Math.max(0,Math.min(mods.length-1,Number(location.hash.slice(1))||0));
+function element(tag,cls,text){const node=document.createElement(tag);node.className=cls;if(text!==undefined)node.textContent=text;return node;}
+const indexed=mods.map((row,i)=>({row,i}));
+function draw(){
+ const word=query.value.trim().toLocaleLowerCase();
+ const shown=indexed.filter(({row})=>(status.selectedIndex===0||row.status===status.value)&&Object.values(row).flat(2).join(' ').toLocaleLowerCase().includes(word));
+ if(!shown.some(({i})=>i===selected))selected=shown[0]?.i??-1;
+ list.replaceChildren();detail.replaceChildren();
+ document.querySelector('#count').textContent=shown.length+' / '+mods.length;
+ for(const {row,i} of shown){
+   const b=element('button','entry');b.setAttribute('aria-pressed',i===selected);
+   b.append(element('strong','',row.name),element('small','',row.status+'　·　'+row.orders.length+' 项'));
+   b.onclick=()=>{selected=i;location.replace('#'+i);draw();list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});};
+   list.append(b);
+ }
+ const row=mods[selected];
+ if(!row){detail.append(element('p','empty','没有符合条件的项目。'));return;}
+ const heading=element('section','module');heading.append(element('div','subtitle',row.status),element('h2','mod-title',row.name));
+ const version=element('p','version');const info=element('p','');version.innerHTML=row.version;info.innerHTML=row.note;
+ heading.append(version,info);detail.append(heading);
+ if(!row.orders.length){detail.append(element('p','empty','这一项放在体验与渲染对照，细节见设计原稿。'));return;}
+ detail.append(element('h2','orders-title','委托玩法'));
+ for(const [id,name,task,reward] of row.orders){
+  const card=element('div','quest');const title=element('h3','');title.innerHTML='<span>'+id+'</span>'+name;
+  const step=element('p','');step.innerHTML=task;
+  const pay=element('p','reward');pay.innerHTML='<b>结案报酬　</b>'+reward;
+  card.append(title,step,pay);detail.append(card);
+ }
+}
+query.oninput=draw;status.onchange=draw;draw();
+document.documentElement.dataset.ready='true';
+</script>
+</body></html>

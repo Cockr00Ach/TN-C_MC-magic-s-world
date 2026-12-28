@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$GameDir,
     [switch]$VerifyOnly,
     [ValidateRange(0, 1440)][int]$WaitMinutes = 60
@@ -222,6 +222,82 @@ function Sync-TeamQuestChapter([string]$dir, [string]$chapter) {
     if ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -ne $wanted) { throw "Quest chapter verification failed: $target" }
 }
 
+function Sync-OriginProfile([string]$dir) {
+    $profile = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'tnc-origin-profile.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    $sourceRoot = Join-Path $TncRepoRoot "modpack/$($profile.instance)"
+    $archive = Join-Path $dir 'backups/tnc-origin'
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    foreach ($relative in $profile.files) {
+        if ($relative -notmatch '^kubejs/[a-zA-Z0-9_./-]+$' -or $relative -match '(^|/)\.\.(/|$)') {
+            throw "Invalid Origin profile path: $relative"
+        }
+        $source = Join-Path $sourceRoot $relative
+        $target = Join-Path $dir $relative
+        $wanted = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash
+        $current = if ([IO.File]::Exists($target)) { (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash }
+        if ($wanted -eq $current) { continue }
+        if ($VerifyOnly) { throw "Origin profile file is out of sync: $relative" }
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target))
+        $stage = "$target.$([guid]::NewGuid().ToString('N')).tmp"
+        try {
+            [IO.File]::Copy($source, $stage)
+            if ($current) {
+                $backup = Join-Path $archive "$relative.$current"
+                [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($backup))
+                [IO.File]::Replace($stage, $target, $backup)
+            } else { [IO.File]::Move($stage, $target) }
+        } finally { if ([IO.File]::Exists($stage)) { [IO.File]::Delete($stage) } }
+    }
+    $legacyStorage = @(Get-ChildItem -LiteralPath (Join-Path $dir 'mods') -Filter 'beyonddimensions-*.jar' -File)
+    foreach ($jar in $legacyStorage) {
+        if ($VerifyOnly) { throw "Legacy Beyond Dimensions mod is still active: $($jar.Name)" }
+        $destination = "$($jar.FullName).disabled"
+        if ([IO.File]::Exists($destination)) {
+            [void][IO.Directory]::CreateDirectory($archive)
+            $destination = Join-Path $archive "$($jar.Name).$([guid]::NewGuid().ToString('N')).disabled"
+        }
+        [IO.File]::Move($jar.FullName, $destination)
+    }
+    if (!(Get-ChildItem -LiteralPath (Join-Path $dir 'mods') -Filter 'ftb-quests*.jar' -File)) { return }
+    foreach ($chapter in $profile.chapters) {
+        if ($chapter -notmatch '^om_[a-z_]+$') { throw "Invalid Origin chapter: $chapter" }
+        Sync-TeamQuestChapter $dir $chapter
+    }
+    $groupPath = Join-Path $dir 'config/ftbquests/quests/chapter_groups.snbt'
+    $groups = Get-Content -LiteralPath (Join-Path $TncRepoRoot 'questbook/ftbquests/origin_groups.snbt') -Raw -Encoding UTF8 | ConvertFrom-Json
+    $existing = if ([IO.File]::Exists($groupPath)) { [IO.File]::ReadAllText($groupPath, $utf8) } else { "{chapter_groups: []}" }
+    $missing = @($groups.chapter_groups | Where-Object { $existing -notmatch ('"' + $_.id + '"') })
+    if ($missing.Count) {
+        if ($VerifyOnly) { throw 'Origin chapter groups are missing.' }
+        $slot = [regex]::Match($existing, '"?chapter_groups"?\s*:\s*\[')
+        if (!$slot.Success) { throw "Could not locate chapter_groups in $groupPath" }
+        $offset = $slot.Index + $slot.Length
+        $rows = @($missing | ForEach-Object { "{id: `"$($_.id)`", title: `"$($_.title)`"}" })
+        $tail = $existing.Substring($offset)
+        $separator = if ($tail -match '^\s*\]') { '' } else { ',' }
+        $updated = $existing.Insert($offset, ($rows -join ',') + $separator)
+        $stage = "$groupPath.$([guid]::NewGuid().ToString('N')).tmp"
+        try {
+            [IO.File]::WriteAllText($stage, $updated, $utf8)
+            if ([IO.File]::Exists($groupPath)) {
+                [void][IO.Directory]::CreateDirectory($archive)
+                [IO.File]::Replace($stage, $groupPath, (Join-Path $archive "chapter_groups-$([guid]::NewGuid().ToString('N')).snbt"))
+            } else { [IO.File]::Move($stage, $groupPath) }
+        } finally { if ([IO.File]::Exists($stage)) { [IO.File]::Delete($stage) } }
+    }
+    foreach ($chapter in $profile.retired) {
+        if ($chapter -notmatch '^[a-zA-Z0-9_]+\.snbt$') { throw "Invalid retired chapter: $chapter" }
+        $active = Join-Path $dir "config/ftbquests/quests/chapters/$chapter"
+        if (![IO.File]::Exists($active)) { continue }
+        if ($VerifyOnly) { throw "Retired Origin chapter is still active: $chapter" }
+        $destination = Join-Path $archive "retired/$chapter.$((Get-FileHash -LiteralPath $active -Algorithm SHA256).Hash)"
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($destination))
+        if ([IO.File]::Exists($destination)) { [IO.File]::Delete($active) }
+        else { [IO.File]::Move($active, $destination) }
+    }
+    Write-Host "Verified Origin profile: $($profile.chapters.Count) chapters and $($profile.files.Count) KubeJS files."
+}
+
 $lock = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $PSScriptRoot 'tnc-client-release.lock.json') | ConvertFrom-Json
 Confirm-ReleaseSource $lock
 $dir = Resolve-TeamInstance $GameDir
@@ -252,6 +328,7 @@ if (!$?) { throw 'Team magic data verification failed.' }
 & (Join-Path $PSScriptRoot 'sync-team-jewelry.ps1') -GameDir $dir -VerifyOnly:$VerifyOnly
 if (!$?) { throw 'Elemental jewelry verification failed.' }
 Sync-ModernFix $dir
+Sync-OriginProfile $dir
 Move-OldWarriorOverlays $dir
 Move-OldWarriorModels $dir
 Move-RetiredSpellOverrides $dir

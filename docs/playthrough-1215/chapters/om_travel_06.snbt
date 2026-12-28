@@ -1,0 +1,147 @@
+{
+  "id": "CAE6BE70CA3E0A5E",
+  "filename": "om_travel_06",
+  "group": "AD5962B50FAB5339",
+  "title": "&606  &f越过地平线",
+  "icon": "minecraft:map",
+  "order_index": 6,
+  "disable_toast": true,
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "30EA3A432F02C6CC",
+      "icon": "minecraft:water_bucket",
+      "title": "下矿前的准备",
+      "description": [
+        "带一桶水。留意洞壁会对脚步作出反应的花，没遇到也可以继续远征。",
+        "",
+        "&7随身持有即可，不消耗。"
+      ],
+      "x": 0,
+      "y": 0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "8534643E113769C4",
+          "type": "item",
+          "item": "minecraft:water_bucket",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "5DB9CB27C99CD852",
+      "icon": "minecraft:oak_boat",
+      "title": "沿河出发",
+      "description": [
+        "带一艘橡木船沿溪流调查。沿岸和水面会给出不同线索。",
+        "",
+        "&7随身持有即可，不消耗。"
+      ],
+      "x": 0,
+      "y": 2,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "0D80907475C47707",
+          "type": "item",
+          "item": "minecraft:oak_boat",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "88E5306345095671",
+      "icon": "minecraft:obsidian",
+      "title": "炽热的另一侧",
+      "description": [
+        "记录门的位置，带能挡住远程攻击的装备。找堡垒时留意桥下和转角。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 4,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "B31601104AE79C86",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/entered_nether",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "A982204DDD8A197B",
+      "icon": "minecraft:blaze_rod",
+      "title": "带回一截火",
+      "description": [
+        "拿到烈焰棒，回家再安排酿造和长途补给。",
+        "",
+        "&7随身持有即可，不消耗。"
+      ],
+      "x": 2,
+      "y": 4,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "B1CFD40DEF584FB2",
+          "type": "item",
+          "item": "minecraft:blaze_rod",
+          "consume_items": false
+        }
+      ],
+      "dependencies": [
+        "88E5306345095671"
+      ]
+    },
+    {
+      "id": "5BECC47598362971",
+      "icon": "minecraft:end_stone",
+      "title": "越过最后一道门",
+      "description": [
+        "先在配方页确认本包末地传送门的眼睛要求。带上建筑方块，别把所有贵重物品带去。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 6,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "5ED970FF84B71D05",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/entered_end",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "DC8025A540884A49",
+      "icon": "minecraft:nether_star",
+      "title": "八次强敌远征",
+      "description": [
+        "把挑战目录当作地图。优先挑战没有见过的对手，按冒险履历累计次数。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 8,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "C3A69043AB3846D3",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/bosses_8",
+          "criterion": ""
+        }
+      ]
+    }
+  ]
+}

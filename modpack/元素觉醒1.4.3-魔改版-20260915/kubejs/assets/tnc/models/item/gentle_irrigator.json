@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/dawn/gentle_irrigator"
+  },
+  "base": {
+    "parent": "tnc:item/dawn_held/gentle_irrigator"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/dawn/gentle_irrigator"
+      }
+    }
+  }
+}

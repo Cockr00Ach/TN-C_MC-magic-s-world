@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/aurum/star_mirror"
+  },
+  "base": {
+    "parent": "tnc:item/aurum_held/star_mirror"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/aurum/star_mirror"
+      }
+    }
+  }
+}

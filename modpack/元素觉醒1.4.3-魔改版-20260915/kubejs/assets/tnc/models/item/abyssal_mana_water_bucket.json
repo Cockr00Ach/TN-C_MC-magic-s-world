@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/dawn/abyssal_mana_water_bucket"
+  },
+  "base": {
+    "parent": "tnc:item/dawn_held/abyssal_mana_water_bucket"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/dawn/abyssal_mana_water_bucket"
+      }
+    }
+  }
+}

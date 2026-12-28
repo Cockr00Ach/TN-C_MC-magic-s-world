@@ -1,0 +1,1460 @@
+{
+  "filename": "om_rootworks",
+  "id": "0769EA9F7913EECA",
+  "group": "0A48B151D1EC2098",
+  "title": "&a&l根脉与生纹",
+  "icon": "tnc:life_tree",
+  "order_index": -1,
+  "images": [
+    {
+      "image": "tnc:textures/quest/rootworks.png",
+      "x": 0.0,
+      "y": 0.0,
+      "width": 32.0,
+      "height": 20.0,
+      "rotation": 0.0
+    }
+  ],
+  "quests": [
+    {
+      "id": "0E26909B0B043160",
+      "title": "剪刀",
+      "icon": "minecraft:shears",
+      "description": [
+        "带剪刀去林下，等雨水浸湿蕨叶。留一把给成熟的绿脉枝。"
+      ],
+      "x": -14.0,
+      "y": -2.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [],
+      "tasks": [
+        {
+          "id": "017D5643301190A8",
+          "type": "item",
+          "item": "minecraft:shears",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "02E7016258A4805F",
+      "title": "蕨",
+      "icon": "minecraft:shears",
+      "description": [
+        "在湿润的森林里找蕨，用剪刀右击试采绿脉枝种子。这里确认认得植株即可，不必把蕨挖走。",
+        "§6实操自查 · 确认后手动勾选"
+      ],
+      "x": -14.0,
+      "y": -4.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "0E26909B0B043160"
+      ],
+      "tasks": [
+        {
+          "id": "07BDF7B1094DB0A1",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "0106731132D8449E",
+      "title": "绿脉枝种子",
+      "icon": "tnc:verdant_vein_seed",
+      "description": [
+        "雨里剪取湿蕨上的种子，留出湿润地块育苗。第一株成熟后先留种，别把整片绿脉枝都拿去剥漆。"
+      ],
+      "x": -14.0,
+      "y": 0.0,
+      "size": 1.18,
+      "shape": "hexagon",
+      "dependencies": [
+        "0E26909B0B043160"
+      ],
+      "tasks": [
+        {
+          "id": "00AE36E5FD3EC6EC",
+          "type": "item",
+          "item": "tnc:verdant_vein_seed",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "00AFC0D64D893B21",
+      "title": "集露盏",
+      "icon": "tnc:dew_collector",
+      "description": [
+        "让成熟的绿脉枝留在盏旁，上下左右各一格内找位置。接上晶纤，检查每秒4M的出力。"
+      ],
+      "x": -12.0,
+      "y": 0.0,
+      "size": 1.18,
+      "shape": "hexagon",
+      "dependencies": [
+        "0106731132D8449E"
+      ],
+      "tasks": [
+        {
+          "id": "06529D30AAD43BAF",
+          "type": "item",
+          "item": "tnc:dew_collector",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "00BF847A32804F96",
+      "title": "青辉导魔晶纤",
+      "icon": "tnc:mana_thread",
+      "description": [
+        "三锭灵纹铁围住魔法丝线，下垫封魔瓷板，一次得四根。青辉晶纤每秒可送8M。让集露盏与调和釜直连，给蓄水的浅魔池另留支路。"
+      ],
+      "x": -10.0,
+      "y": 0.0,
+      "size": 1.18,
+      "shape": "hexagon",
+      "dependencies": [],
+      "tasks": [
+        {
+          "id": "07139578724F858C",
+          "type": "item",
+          "item": "tnc:mana_thread",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0F22A63545932087",
+      "title": "检流尺",
+      "icon": "tnc:mana_meter",
+      "description": [
+        "沿线检查流量。机器不转时，先看源头有没有产魔，再查接收端是否已满。"
+      ],
+      "x": -10.0,
+      "y": -2.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "00BF847A32804F96"
+      ],
+      "tasks": [
+        {
+          "id": "063582A95CCA1DCB",
+          "type": "item",
+          "item": "tnc:mana_meter",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "030464551E151C7B",
+      "title": "折光镜",
+      "icon": "tnc:mana_mirror",
+      "description": [
+        "两点之间留出视线，潜行选定镜端。普通折光先从十二格内试起，别让屋檐挡住光路。"
+      ],
+      "x": -10.0,
+      "y": -4.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "0F22A63545932087"
+      ],
+      "tasks": [
+        {
+          "id": "09CC564E4516CE2B",
+          "type": "item",
+          "item": "tnc:mana_mirror",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0AEA6CA7790CC6F1",
+      "title": "浅魔池",
+      "icon": "tnc:mana_basin",
+      "description": [
+        "浅池可蓄1000M。留一池应付锻造的瞬时消耗，调和凝胶所需的鲜露另走直线。"
+      ],
+      "x": -10.0,
+      "y": 2.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "00BF847A32804F96"
+      ],
+      "tasks": [
+        {
+          "id": "0A908121FB091BA5",
+          "type": "item",
+          "item": "tnc:mana_basin",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0DD4C67BF0FC2E37",
+      "title": "注能台",
+      "icon": "tnc:mana_infuser",
+      "description": [
+        "潜行打开注能台，放入空瓶或空桶。瓶装适合改土，桶装适合布置水路。"
+      ],
+      "x": -10.0,
+      "y": 4.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "0AEA6CA7790CC6F1"
+      ],
+      "tasks": [
+        {
+          "id": "0B8F7071D8E85E67",
+          "type": "item",
+          "item": "tnc:mana_infuser",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "05E97463CCA9FF81",
+      "title": "铜环魔力瓶",
+      "icon": "tnc:mana_bottle",
+      "description": [
+        "玻璃瓶灌入100M。第一瓶先留给苗圃，周围八格填泥土。"
+      ],
+      "x": -12.0,
+      "y": 4.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "0DD4C67BF0FC2E37"
+      ],
+      "tasks": [
+        {
+          "id": "07D5D44106E5BCF2",
+          "type": "item",
+          "item": "tnc:mana_bottle",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "09D3884DA20C621A",
+      "title": "魔法土源",
+      "icon": "tnc:magic_soil_source",
+      "description": [
+        "用八份泥土围住满瓶魔力，制成魔法土源。生命之树的落脚处还要在土旁留水。"
+      ],
+      "x": -14.0,
+      "y": 4.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "05E97463CCA9FF81"
+      ],
+      "tasks": [
+        {
+          "id": "04C117B07C7983A5",
+          "type": "item",
+          "item": "tnc:magic_soil_source",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "03D1FAB4A162786F",
+      "title": "铁桶",
+      "icon": "minecraft:bucket",
+      "description": [
+        "三锭铁打成空桶，送进注能台。不要先打水。"
+      ],
+      "x": -8.0,
+      "y": 4.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [],
+      "tasks": [
+        {
+          "id": "0040BDB60A21BBEA",
+          "type": "item",
+          "item": "minecraft:bucket",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "059F3A55C65D4171",
+      "title": "流动魔力桶",
+      "icon": "tnc:flowing_mana_bucket",
+      "description": [
+        "一桶需400M。先备下足够池量，再把空桶交给注能台。"
+      ],
+      "x": -8.0,
+      "y": 6.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "03D1FAB4A162786F",
+        "0DD4C67BF0FC2E37"
+      ],
+      "tasks": [
+        {
+          "id": "0B918FDC69B1A57E",
+          "type": "item",
+          "item": "tnc:flowing_mana_bucket",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0BC9EC19D0F608EE",
+      "title": "导魔枝",
+      "icon": "tnc:verdant_branch",
+      "description": [
+        "成熟枝条可剪收。留两枝给树苗，其余拿去剥离灵漆。"
+      ],
+      "x": -8.0,
+      "y": -2.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [],
+      "tasks": [
+        {
+          "id": "0480CEC2BA16E607",
+          "type": "item",
+          "item": "tnc:verdant_branch",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0BB93E1283ACB925",
+      "title": "魔力剥离台",
+      "icon": "tnc:mana_extractor",
+      "description": [
+        "在剥离台旁分别备导魔枝与雾棉纤维。前者出漆，后者出丝，分批投料。"
+      ],
+      "x": -8.0,
+      "y": 0.0,
+      "size": 1.18,
+      "shape": "hexagon",
+      "dependencies": [
+        "00BF847A32804F96"
+      ],
+      "tasks": [
+        {
+          "id": "062CFB2BA5AC3C2C",
+          "type": "item",
+          "item": "tnc:mana_extractor",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "022201A06E3FC872",
+      "title": "琥珀灵漆",
+      "icon": "tnc:amber_varnish",
+      "description": [
+        "一根导魔枝耗15M，得三份琥珀灵漆。卷轴用一份，余下两份正好调一锅凝胶。"
+      ],
+      "x": -6.0,
+      "y": 0.0,
+      "size": 1.18,
+      "shape": "hexagon",
+      "dependencies": [
+        "0BB93E1283ACB925",
+        "0BC9EC19D0F608EE"
+      ],
+      "tasks": [
+        {
+          "id": "0C3254FEC6562B01",
+          "type": "item",
+          "item": "tnc:amber_varnish",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "050619658933C3DE",
+      "title": "草木魔力丝",
+      "icon": "tnc:botanical_mana_filament",
+      "description": [
+        "两份雾棉纤维交给剥离台，耗30M，六秒得到两束草木魔力丝。它和载魔炉里的魔法丝线用途不同。"
+      ],
+      "x": -6.0,
+      "y": 2.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "0BB93E1283ACB925"
+      ],
+      "tasks": [
+        {
+          "id": "062ACB66AB9B6992",
+          "type": "item",
+          "item": "tnc:botanical_mana_filament",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0B9CFD1D9B8235DE",
+      "title": "纸皮压机",
+      "icon": "tnc:mana_pulp_press",
+      "description": [
+        "备好纸皮和书页蕨纤维，再给压机接上晶纤。这批纸要拿来承载釜上的术式。"
+      ],
+      "x": -4.0,
+      "y": -6.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [],
+      "tasks": [
+        {
+          "id": "02BDBE1C217F5D00",
+          "type": "item",
+          "item": "tnc:mana_pulp_press",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0BF369615DB9F26D",
+      "title": "铭纹纸",
+      "icon": "tnc:rune_vellum",
+      "description": [
+        "纸皮与书页蕨纤维合压，耗16M，四秒出四张铭纹纸。留一张给树心封印。"
+      ],
+      "x": -4.0,
+      "y": -4.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "0B9CFD1D9B8235DE"
+      ],
+      "tasks": [
+        {
+          "id": "094B9B9469BD9C74",
+          "type": "item",
+          "item": "tnc:rune_vellum",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0F6E885FEAAF4DFB",
+      "title": "露丝",
+      "icon": "tnc:dewgrass_thread",
+      "description": [
+        "采集露草取得露丝。卷轴留一束，准备远程树叶时再多留两束。"
+      ],
+      "x": -4.0,
+      "y": -2.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [],
+      "tasks": [
+        {
+          "id": "0CFBE1ACD75EB05B",
+          "type": "item",
+          "item": "tnc:dewgrass_thread",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0DD6160CC15F2C1E",
+      "title": "术式卷轴",
+      "icon": "tnc:pattern_scroll",
+      "description": [
+        "两张铭纹纸、一份琥珀灵漆和一束露丝，可作两卷。一卷入釜，一卷留给树下合成台。"
+      ],
+      "x": -4.0,
+      "y": 0.0,
+      "size": 1.18,
+      "shape": "hexagon",
+      "dependencies": [
+        "022201A06E3FC872",
+        "0F6E885FEAAF4DFB"
+      ],
+      "tasks": [
+        {
+          "id": "0E644D0EF7E5C76C",
+          "type": "item",
+          "item": "tnc:pattern_scroll",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "09230447782714FC",
+      "title": "灵质调和釜",
+      "icon": "tnc:root_vat",
+      "description": [
+        "三锭灵纹铁、一张术式卷轴和一块封魔瓷板制釜。先给它单接集露盏，别让池水抢先填满。"
+      ],
+      "x": -2.0,
+      "y": 0.0,
+      "size": 1.18,
+      "shape": "hexagon",
+      "dependencies": [
+        "0DD6160CC15F2C1E"
+      ],
+      "tasks": [
+        {
+          "id": "020083DFE232A255",
+          "type": "item",
+          "item": "tnc:root_vat",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "017C1D67ADCA04B4",
+      "title": "共鸣凝胶",
+      "icon": "tnc:resonance_gel",
+      "description": [
+        "两份琥珀灵漆与两束草木魔力丝，需集露盏经晶纤直送240M。若先灌了别的魔力，先耗空再接。调和十二秒得四份。"
+      ],
+      "x": 0.0,
+      "y": 0.0,
+      "size": 1.4,
+      "shape": "diamond",
+      "dependencies": [
+        "09230447782714FC",
+        "050619658933C3DE"
+      ],
+      "tasks": [
+        {
+          "id": "0006E6CAE5135AD7",
+          "type": "item",
+          "item": "tnc:resonance_gel",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0BDFEE3AEE128DEE",
+      "title": "魔力消化池",
+      "icon": "tnc:digest_pool",
+      "description": [
+        "一座浅魔池、两块封魔瓷板与一根导魔枝制池。手放普通圆石或腐肉，带名字和附魔的物件不收。"
+      ],
+      "x": -10.0,
+      "y": -6.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [],
+      "tasks": [
+        {
+          "id": "0437DC4765FCEEE1",
+          "type": "item",
+          "item": "tnc:digest_pool",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "086112943AF6654D",
+      "title": "反刍囊",
+      "icon": "tnc:digest_pool",
+      "description": [
+        "九格反刍囊各等十秒，期间可以取回。每秒总出力最多8M，满池先接负载。",
+        "§6实操自查 · 确认后手动勾选"
+      ],
+      "x": -12.0,
+      "y": -6.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "0BDFEE3AEE128DEE"
+      ],
+      "tasks": [
+        {
+          "id": "0FBC0F543F8A8B0F",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "07FE59E4F9A07758",
+      "title": "余烬陶釉",
+      "icon": "tnc:ember_glaze",
+      "description": [
+        "普通消化累计256M，收一份余烬陶釉。池满时先把存量送往工坊。"
+      ],
+      "x": -8.0,
+      "y": -6.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "0BDFEE3AEE128DEE"
+      ],
+      "tasks": [
+        {
+          "id": "0E3E2153103F598E",
+          "type": "item",
+          "item": "tnc:ember_glaze",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0CAFBCAC6DC2283D",
+      "title": "遗骸消化室",
+      "icon": "tnc:digest_pool",
+      "description": [
+        "备凝胶、雾布、折叶膜各一和曜纹金两锭，在池内长按改装。凋灵之星至少备两颗才会收一颗，拆池会丢失改装。",
+        "§6实操自查 · 确认后手动勾选"
+      ],
+      "x": -10.0,
+      "y": -8.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "0BDFEE3AEE128DEE"
+      ],
+      "tasks": [
+        {
+          "id": "03CE35DF3E778A6D",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "0A322C45B9EA6056",
+      "title": "回魔温泉",
+      "icon": "tnc:mana_spring",
+      "description": [
+        "灵漆一份、封魔瓷板两块与水桶制温泉。接入晶纤后站进泉旁水中，观察魔力恢复。"
+      ],
+      "x": -6.0,
+      "y": -2.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "022201A06E3FC872"
+      ],
+      "tasks": [
+        {
+          "id": "061340C185F6BE6B",
+          "type": "item",
+          "item": "tnc:mana_spring",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0FB309F02AAF8FBB",
+      "title": "留影花",
+      "icon": "tnclens:memory_bloom",
+      "description": [
+        "绒球葱、紫水晶碎片和望远镜合成。朝工坊种下，空手右击切换画面，潜行空手右击改朝向。离开64格后停止。"
+      ],
+      "x": -14.0,
+      "y": -8.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [],
+      "tasks": [
+        {
+          "id": "0E03CE02B84DFAC2",
+          "type": "item",
+          "item": "tnclens:memory_bloom",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0D4A1175A1436CBF",
+      "title": "生命之树",
+      "icon": "tnc:life_tree",
+      "description": [
+        "橡树苗、两根导魔枝、灵漆与凝胶各一。种在旁边有水的魔法土上，持续供魔三十秒再开仓。断魔只锁仓，物品保留。"
+      ],
+      "x": 0.0,
+      "y": -2.0,
+      "size": 1.4,
+      "shape": "diamond",
+      "dependencies": [
+        "017C1D67ADCA04B4"
+      ],
+      "tasks": [
+        {
+          "id": "026BCE4DD934227B",
+          "type": "item",
+          "item": "tnc:life_tree",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "09E5256568FC8951",
+      "title": "幼树",
+      "icon": "tnc:life_tree",
+      "description": [
+        "保持每秒2M三十秒，确认幼树开放54格。先放一件容易辨认的物品，再测试断魔与恢复。",
+        "§6实操自查 · 确认后手动勾选"
+      ],
+      "x": 0.0,
+      "y": -4.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "0D4A1175A1436CBF"
+      ],
+      "tasks": [
+        {
+          "id": "0A160B7DD32A35C6",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "02D523CB10BFFE42",
+      "title": "繁茂树冠",
+      "icon": "tnc:life_tree",
+      "description": [
+        "提升到每秒8M，稳定三十秒后检查四页共216格。给其他机器留足余量。",
+        "§6实操自查 · 确认后手动勾选"
+      ],
+      "x": 0.0,
+      "y": -6.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "09E5256568FC8951"
+      ],
+      "tasks": [
+        {
+          "id": "0842ED00745902F6",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "07B7F1B13C444C05",
+      "title": "生命古树",
+      "icon": "tnc:life_tree",
+      "description": [
+        "维持每秒32M，观察容量升到864格。单根青辉线不够，先检查入树总量。",
+        "§6实操自查 · 确认后手动勾选"
+      ],
+      "x": 2.0,
+      "y": -6.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "02D523CB10BFFE42"
+      ],
+      "tasks": [
+        {
+          "id": "0D46EF50D80EECFF",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "0AD9028D162CC0BB",
+      "title": "世界树",
+      "icon": "tnc:life_tree",
+      "description": [
+        "稳定供应每秒128M后查看64页共3456格。降档前记下最后一页的物品，恢复供魔后再核对。",
+        "§6实操自查 · 确认后手动勾选"
+      ],
+      "x": 4.0,
+      "y": -6.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "07B7F1B13C444C05"
+      ],
+      "tasks": [
+        {
+          "id": "037DC0ADBCC1301F",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "0E26DC4BC4CAD815",
+      "title": "根须入库口",
+      "icon": "tnc:root_port",
+      "description": [
+        "封魔瓷板一块、藤筋两根、露丝一束制口。接在树仓收货端，先用少量样品试筛选，只进不出。"
+      ],
+      "x": -2.0,
+      "y": -4.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "0D4A1175A1436CBF"
+      ],
+      "tasks": [
+        {
+          "id": "04EDA1EFB7EBDD8E",
+          "type": "item",
+          "item": "tnc:root_port",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0BED5E642A628EC5",
+      "title": "随身树叶",
+      "icon": "tnc:travelling_leaf",
+      "description": [
+        "铭纹纸、两束露丝和橡树叶制成随身树叶。先在树旁绑定，离开后再打开，远端同样需要树仓供魔。"
+      ],
+      "x": 2.0,
+      "y": -2.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "0D4A1175A1436CBF"
+      ],
+      "tasks": [
+        {
+          "id": "0EAFE130E2966E96",
+          "type": "item",
+          "item": "tnc:travelling_leaf",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0A4CECD824A77ADE",
+      "title": "寄宿孢子",
+      "icon": "tnc:travelling_leaf",
+      "description": [
+        "寄宿孢子的功能已并入随身树叶。带叶离开树干，核对远端库存与本地一致，无需另找孢子。",
+        "§6实操自查 · 确认后手动勾选"
+      ],
+      "x": 2.0,
+      "y": -4.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "0BED5E642A628EC5"
+      ],
+      "tasks": [
+        {
+          "id": "04007CB4D82D439E",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "025F02F87EA98206",
+      "title": "树下合成",
+      "icon": "tnc:tree_desk",
+      "description": [
+        "铁木绞盘、术式卷轴和工作台各一。树主手持合成台右击树干安装，具备存取权限的同伴也能用。"
+      ],
+      "x": 4.0,
+      "y": -2.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [],
+      "tasks": [
+        {
+          "id": "0786EFBED8177E1F",
+          "type": "item",
+          "item": "tnc:tree_desk",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0F500F3486B9BC0F",
+      "title": "树心封印",
+      "icon": "tnc:tree_seal",
+      "description": [
+        "导鸣金箔、共鸣凝胶与铭纹纸各一。邀请同队伙伴试存取，再由树主管理访问权限。"
+      ],
+      "x": 6.0,
+      "y": -2.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [],
+      "tasks": [
+        {
+          "id": "08301E8FB024719D",
+          "type": "item",
+          "item": "tnc:tree_seal",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0C9BA5E677C73BFE",
+      "title": "药性分馏器",
+      "icon": "tnc:sap_still",
+      "description": [
+        "共鸣凝胶、元素点火器与两个玻璃瓶搭分馏器。接入魔力后备好露丝。"
+      ],
+      "x": 0.0,
+      "y": 2.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "017C1D67ADCA04B4"
+      ],
+      "tasks": [
+        {
+          "id": "06EA46E2674901E2",
+          "type": "item",
+          "item": "tnc:sap_still",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0056420737CB1887",
+      "title": "回流露",
+      "icon": "tnc:reflux_dew",
+      "description": [
+        "将续魔灵酊与露丝交给分馏器，耗80M，八秒后收一份回流露。"
+      ],
+      "x": 0.0,
+      "y": 4.0,
+      "size": 1.4,
+      "shape": "diamond",
+      "dependencies": [
+        "0C9BA5E677C73BFE"
+      ],
+      "tasks": [
+        {
+          "id": "0F97A2150C7CAE4E",
+          "type": "item",
+          "item": "tnc:reflux_dew",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "01DC6861567821DE",
+      "title": "魔植培养皿",
+      "icon": "tnc:vine_culture",
+      "description": [
+        "凝胶一份、玻璃四块、灵纹铁两锭制皿。放入自己的母株，持续供魔每秒1M，等待一分钟。"
+      ],
+      "x": -2.0,
+      "y": 4.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "017C1D67ADCA04B4"
+      ],
+      "tasks": [
+        {
+          "id": "05CBE056868C3137",
+          "type": "item",
+          "item": "tnc:vine_culture",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "097F905D5142B391",
+      "title": "母株保种匣",
+      "icon": "tnc:mother_case",
+      "description": [
+        "用保种匣随身携带自己的母株，再去培养皿旁接种。先核对归属，避免拿错同伴的母株。"
+      ],
+      "x": -4.0,
+      "y": 4.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "01DC6861567821DE"
+      ],
+      "tasks": [
+        {
+          "id": "06E6519ED1AC01DC",
+          "type": "item",
+          "item": "tnc:mother_case",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "03CDDBE703C90F40",
+      "title": "食人花颚",
+      "icon": "tnc:jaw_flower",
+      "description": [
+        "将成熟培养皿交给培养槽登记。用暖椒果、两份腐肉和魔根种子育颚，备足4000液量与20植物魔力。机械用的是另一种颚芽培养片。"
+      ],
+      "x": -2.0,
+      "y": 6.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "01DC6861567821DE"
+      ],
+      "tasks": [
+        {
+          "id": "0865350A59D4E22C",
+          "type": "item",
+          "item": "tnc:jaw_flower",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0616015E8A2691E7",
+      "title": "狂化魔藤",
+      "icon": "tnc:frenzy_vine",
+      "description": [
+        "培养槽收获前备好藤筋。挥击连续命中三次会狂化四秒，后两击增伤，自己承受的伤害也会提高。"
+      ],
+      "x": -2.0,
+      "y": 8.0,
+      "size": 1.4,
+      "shape": "diamond",
+      "dependencies": [
+        "01DC6861567821DE"
+      ],
+      "tasks": [
+        {
+          "id": "050DD5E9F684BB64",
+          "type": "item",
+          "item": "tnc:frenzy_vine",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0BFCB48B071EED6B",
+      "title": "颚芽培养片",
+      "icon": "tnc:jaw_sample",
+      "description": [
+        "调和釜放两枚暖椒果、四份腐肉。耗120M，八秒长出带颚芽培养片。粉碎机和猪笼草各要一片。"
+      ],
+      "x": 2.0,
+      "y": 0.0,
+      "size": 1.18,
+      "shape": "hexagon",
+      "dependencies": [
+        "017C1D67ADCA04B4"
+      ],
+      "tasks": [
+        {
+          "id": "0C0CB7FDDFD0257A",
+          "type": "item",
+          "item": "tnc:jaw_sample",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0A139595E53E64F2",
+      "title": "铁木绞盘",
+      "icon": "tnc:ironwood_winch",
+      "description": [
+        "两根魔法木棍、两锭灵纹铁和一根藤筋制绞盘。粉碎机用一只，树下合成台再留一只。"
+      ],
+      "x": 4.0,
+      "y": 2.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [],
+      "tasks": [
+        {
+          "id": "0A47AB703B5B2D44",
+          "type": "item",
+          "item": "tnc:ironwood_winch",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0E67F5A27FF22143",
+      "title": "裂颚粉碎机",
+      "icon": "tnc:jaw_crusher",
+      "description": [
+        "绞盘和培养片夹上两块封魔瓷板，接入晶纤。用粗铁或粗金试颚，同种矿石两块为一批。"
+      ],
+      "x": 4.0,
+      "y": 0.0,
+      "size": 1.18,
+      "shape": "hexagon",
+      "dependencies": [
+        "0A139595E53E64F2",
+        "0BFCB48B071EED6B"
+      ],
+      "tasks": [
+        {
+          "id": "01E6EC1D79B4C803",
+          "type": "item",
+          "item": "tnc:jaw_crusher",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "06F8E21C07B08ED5",
+      "title": "湿矿砂",
+      "icon": "tnc:wet_iron_grit",
+      "description": [
+        "两块粗铁耗24M，六秒得三份湿铁矿砂。凑齐一批再送往酸洗。"
+      ],
+      "x": 6.0,
+      "y": 0.0,
+      "size": 1.18,
+      "shape": "hexagon",
+      "dependencies": [
+        "0E67F5A27FF22143"
+      ],
+      "tasks": [
+        {
+          "id": "0155A3687FCCAC72",
+          "type": "item",
+          "item": "tnc:wet_iron_grit",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "02DD39231554479D",
+      "title": "湿金矿砂",
+      "icon": "tnc:wet_gold_grit",
+      "description": [
+        "粗金也按两块一批粉碎，三份湿金矿砂单独留存，别和铁砂混投。"
+      ],
+      "x": 6.0,
+      "y": 2.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "0E67F5A27FF22143"
+      ],
+      "tasks": [
+        {
+          "id": "0D58E558B43827BA",
+          "type": "item",
+          "item": "tnc:wet_gold_grit",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "092E208492706C56",
+      "title": "蚀矿蜜露",
+      "icon": "tnc:ore_dew",
+      "description": [
+        "在釜中放暖椒果、蜜粉和水瓶，耗20M，四秒取四份蜜露并回收玻璃瓶。"
+      ],
+      "x": 2.0,
+      "y": 4.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [],
+      "tasks": [
+        {
+          "id": "03513A7F897AD7BD",
+          "type": "item",
+          "item": "tnc:ore_dew",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0D19F16F878AB636",
+      "title": "地热猪笼草",
+      "icon": "tnc:thermal_pitcher",
+      "description": [
+        "底下垫岩浆块，侧面留水。用颚芽培养片、两锭灵纹铁、岩浆块与两块玻璃制成，另备蜜露洗砂。"
+      ],
+      "x": 8.0,
+      "y": 0.0,
+      "size": 1.18,
+      "shape": "hexagon",
+      "dependencies": [
+        "06F8E21C07B08ED5"
+      ],
+      "tasks": [
+        {
+          "id": "0FA53130AF9C5394",
+          "type": "item",
+          "item": "tnc:thermal_pitcher",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "066941E55F015190",
+      "title": "高纯金属晶",
+      "icon": "tnc:pure_iron_crystal",
+      "description": [
+        "三份湿铁矿砂加一份蚀矿蜜露，耗48M，十二秒出三枚纯铁晶和温热矿渣。"
+      ],
+      "x": 10.0,
+      "y": 0.0,
+      "size": 1.18,
+      "shape": "hexagon",
+      "dependencies": [
+        "0D19F16F878AB636"
+      ],
+      "tasks": [
+        {
+          "id": "0B846353F622554C",
+          "type": "item",
+          "item": "tnc:pure_iron_crystal",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "06E4F18A2D147E2C",
+      "title": "纯金晶",
+      "icon": "tnc:pure_gold_crystal",
+      "description": [
+        "用三份湿金矿砂替换铁砂，其余条件相同。收下三枚纯金晶再回载魔炉。"
+      ],
+      "x": 10.0,
+      "y": 2.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "02DD39231554479D",
+        "0D19F16F878AB636"
+      ],
+      "tasks": [
+        {
+          "id": "0AE777DF0F064BA2",
+          "type": "item",
+          "item": "tnc:pure_gold_crystal",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0053C7E41F8E7195",
+      "title": "温热矿渣",
+      "icon": "tnc:warm_slag",
+      "description": [
+        "清理酸洗留下的温热矿渣，给下一批留出副产物位置。"
+      ],
+      "x": 8.0,
+      "y": -2.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "0D19F16F878AB636"
+      ],
+      "tasks": [
+        {
+          "id": "0BD36B1763F3523F",
+          "type": "item",
+          "item": "tnc:warm_slag",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "08062D3892EE3E8D",
+      "title": "生纹合金",
+      "icon": "tnc:living_alloy",
+      "description": [
+        "两枚纯铁晶与一份凝胶送进载魔炉，耗120M得两锭生纹合金。留一锭给母巢。"
+      ],
+      "x": 12.0,
+      "y": 0.0,
+      "size": 1.4,
+      "shape": "diamond",
+      "dependencies": [
+        "066941E55F015190"
+      ],
+      "tasks": [
+        {
+          "id": "09C1C4EA4525CF13",
+          "type": "item",
+          "item": "tnc:living_alloy",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0D57D3E9EA370613",
+      "title": "导鸣金箔",
+      "icon": "tnc:singing_foil",
+      "description": [
+        "一枚纯金晶配一束魔法丝线，载魔炉耗90M出四张导鸣金箔。先留一张给树心封印。"
+      ],
+      "x": 12.0,
+      "y": 2.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "06E4F18A2D147E2C"
+      ],
+      "tasks": [
+        {
+          "id": "03F66C32D2DDD030",
+          "type": "item",
+          "item": "tnc:singing_foil",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "05025F9D4D66AFEC",
+      "title": "闭路酸囊",
+      "icon": "tnc:acid_sac",
+      "description": [
+        "两张折叶膜、一张导鸣金箔和一锭灵纹铁制囊。插入第四槽，每第四批可用64M代替蜜露。"
+      ],
+      "x": 12.0,
+      "y": 4.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "0D57D3E9EA370613"
+      ],
+      "tasks": [
+        {
+          "id": "0BA19D99F73F1A4D",
+          "type": "item",
+          "item": "tnc:acid_sac",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "025BA77FF645B82E",
+      "title": "异变棘刺",
+      "icon": "tnc:mutant_thorn",
+      "description": [
+        "培养片、藤筋与凝胶各一在釜中调和，耗80M，八秒得到两份异变棘刺。"
+      ],
+      "x": 2.0,
+      "y": 6.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [],
+      "tasks": [
+        {
+          "id": "0467B2DB3566EB5F",
+          "type": "item",
+          "item": "tnc:mutant_thorn",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "05F6DD8E1C21AC5B",
+      "title": "换颚绞盘",
+      "icon": "tnc:jaw_winch",
+      "description": [
+        "将换颚绞盘交给空闲的裂颚粉碎机，切换硬颚和软颚。硬颚耗36M只需四秒，软颚耗24M并多留矿渣。"
+      ],
+      "x": 4.0,
+      "y": 6.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [
+        "025BA77FF645B82E"
+      ],
+      "tasks": [
+        {
+          "id": "02EA7A8C372698FC",
+          "type": "item",
+          "item": "tnc:jaw_winch",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0E492BEDBCE11215",
+      "title": "接力藤轨",
+      "icon": "tnc:vine_rail",
+      "description": [
+        "在粉碎与酸洗之间接藤轨，先试送一批矿砂。终点另补蜜露，载魔炉保留手动投料。"
+      ],
+      "x": 6.0,
+      "y": 6.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [],
+      "tasks": [
+        {
+          "id": "07D25821D536B2DF",
+          "type": "item",
+          "item": "tnc:vine_rail",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0A90AD79CF0717F4",
+      "title": "守卫母巢",
+      "icon": "tnc:guard_nest",
+      "description": [
+        "一锭生纹合金、一份凝胶和两锭灵纹铁制母巢。侧面或底面接线，最多蓄480M，顶面给心芽留空。"
+      ],
+      "x": 14.0,
+      "y": 0.0,
+      "size": 1.18,
+      "shape": "hexagon",
+      "dependencies": [
+        "08062D3892EE3E8D"
+      ],
+      "tasks": [
+        {
+          "id": "0B0E8B2246CC4B9C",
+          "type": "item",
+          "item": "tnc:guard_nest",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "011DEBBEF4D2EBFB",
+      "title": "荚炮幼芽",
+      "icon": "tnc:pod_bud",
+      "description": [
+        "防雨荚壳、四支箭和一片颚芽培养片育出幼芽。再准备两锭生纹合金和藤筋。"
+      ],
+      "x": 14.0,
+      "y": -2.0,
+      "size": 0.96,
+      "shape": "circle",
+      "dependencies": [],
+      "tasks": [
+        {
+          "id": "06B610D72D715D2B",
+          "type": "item",
+          "item": "tnc:pod_bud",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0EB87F3D2C647528",
+      "title": "荆棘迫击炮",
+      "icon": "tnc:thorn_mortar",
+      "description": [
+        "幼芽加两锭合金和藤筋，种在母巢十二格内。炮身三格内是盲区，每发耗6M。一巢最多供四株，给近处留一道防线。"
+      ],
+      "x": 14.0,
+      "y": -4.0,
+      "size": 1.4,
+      "shape": "diamond",
+      "dependencies": [
+        "011DEBBEF4D2EBFB"
+      ],
+      "tasks": [
+        {
+          "id": "0D095DE2B87F5E62",
+          "type": "item",
+          "item": "tnc:thorn_mortar",
+          "consume_items": false
+        }
+      ]
+    }
+  ]
+}

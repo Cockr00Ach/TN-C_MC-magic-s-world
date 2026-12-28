@@ -1,0 +1,119 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "om_review_warrior_expert"
+	group: "0CD9C219B610574C"
+	icon: "tnc:dwarf_workbench"
+	id: "0E828182509DCE71"
+	order_index: 1
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["03CE26BD20CCF939"]
+			description: ["装配座用来处理最后一道工序，查看配方里对应的手柄。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:forge_assembly_stand"
+			id: "09A7A3524C2D1B15"
+			shape: "hexagon"
+			size: 2.2d
+			tasks: [{
+				consume_items: false
+				id: "03FDC7F7A7F1F177"
+				item: "tnc:forge_assembly_stand"
+				type: "item"
+			}]
+			title: "为兵器装柄"
+			x: -3.8d
+			y: 0.0d
+		}
+		{
+			dependencies: ["09A7A3524C2D1B15"]
+			description: ["在矮人工作台绑定受雇工匠，正面留一格，备齐材料再下单。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:dwarf_workbench"
+			id: "0CF47994AF2AB2A4"
+			shape: "circle"
+			size: 1.07d
+			tasks: [{
+				consume_items: false
+				id: "0C917AEC2E3A7EF6"
+				item: "tnc:dwarf_workbench"
+				type: "item"
+			}]
+			title: "给矮人留一处工位"
+			x: -0.3d
+			y: -2.0d
+		}
+		{
+			dependencies: ["09A7A3524C2D1B15"]
+			description: [
+				"魔导工坊的风箱可作为独立分支。查看对应的炉组结构。"
+				""
+				"&7可选支线"
+			]
+			entity_vis_size: 1.0f
+			icon: "tnc:forge_bellows"
+			id: "0C75B992E7D5D749"
+			shape: "circle"
+			size: 1.07d
+			tasks: [{
+				consume_items: false
+				id: "080C2A14DB80DEFE"
+				item: "tnc:forge_bellows"
+				type: "item"
+			}]
+			title: "照看炉火"
+			x: -0.4d
+			y: 2.4d
+		}
+		{
+			dependencies: ["09A7A3524C2D1B15"]
+			description: ["在铁匠铺选长柄兵器，备好长柄订单需要的材料后做一柄盘龙枪。"]
+			entity_vis_size: 1.0f
+			icon: {
+				Count: 1
+				id: "tnc:coiled_dragon_spear"
+				tag: {
+					Damage: 0
+				}
+			}
+			id: "0B27246D82EB80FB"
+			shape: "diamond"
+			size: 1.83d
+			tasks: [{
+				consume_items: false
+				id: "05C389BD3DC6AE73"
+				item: {
+					Count: 1
+					id: "tnc:coiled_dragon_spear"
+					tag: {
+						Damage: 0
+					}
+				}
+				type: "item"
+			}]
+			title: "伸向近战之外"
+			x: 3.4d
+			y: -0.3d
+		}
+		{
+			dependencies: ["0B27246D82EB80FB"]
+			description: ["达到冒险 Lv.10 和 100 声望后，到酒馆找艾琳审核晋升。此处读取协会登记。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:dwarf_workbench"
+			id: "0A7FCD1369E3FA13"
+			shape: "hexagon"
+			size: 1.44d
+			tasks: [{
+				advancement: "tnc:ftb_origin/guild_rank_1"
+				criterion: ""
+				id: "04AB09BFD0782546"
+				type: "advancement"
+			}]
+			title: "精锐 · 协会记载"
+			x: 6.2d
+			y: -0.3d
+		}
+	]
+	title: "&c&l精锐 · 工位与代工"
+}

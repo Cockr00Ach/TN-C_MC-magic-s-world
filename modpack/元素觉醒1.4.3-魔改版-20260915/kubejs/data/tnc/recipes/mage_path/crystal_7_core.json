@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "kubejs:war_magic_prism"
+    },
+    {
+      "item": "kubejs:war_drop_bossesunleashed_celestial_jellyfish"
+    },
+    {
+      "item": "tnc:mirror_scale"
+    },
+    {
+      "item": "tnc:mirror_scale"
+    },
+    {
+      "item": "tnc:mirror_scale"
+    },
+    {
+      "item": "tnc:mirror_scale"
+    },
+    {
+      "item": "tnc:astral_wand_core"
+    }
+  ],
+  "result": {
+    "item": "tnc:mana_crystal_7"
+  }
+}

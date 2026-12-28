@@ -1,0 +1,156 @@
+{
+  "id": "DD7B64534C906384",
+  "filename": "om_travel_04",
+  "group": "AD5962B50FAB5339",
+  "title": "&604  &f把魔力留在家里",
+  "icon": "minecraft:redstone",
+  "order_index": 4,
+  "disable_toast": true,
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "C22236F844B8A43B",
+      "icon": "minecraft:bricks",
+      "title": "第一座炉",
+      "description": [
+        "在可建设的地方按工坊图搭好三层炉体。检查炉核和排烟顶朝向。战士铁砧属于另一条制作线。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "7409D6D5BA5645E0",
+          "type": "advancement",
+          "advancement": "tnc:life_routes/workshop/forge_formed",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "48CB1B50892BD3C8",
+      "icon": "minecraft:iron_ingot",
+      "title": "空手启动第一炉",
+      "description": [
+        "网络还没建好，先按炉上提示手动注入，做出第一批灵纹铁。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 2,
+      "y": 0,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "AC9C2E0600C895CA",
+          "type": "advancement",
+          "advancement": "tnc:life_routes/workshop/manual_forge",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "C22236F844B8A43B"
+      ]
+    },
+    {
+      "id": "1558517C5CEAA100",
+      "icon": "minecraft:sunflower",
+      "title": "从花到盏",
+      "description": [
+        "把田庄学来的办法搬回营地。让满足产魔条件的植物向集露盏实际送出魔力。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 2,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "FC777843C60770BE",
+          "type": "advancement",
+          "advancement": "tnc:life_routes/network/collected",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "9245F43073F2B9A5",
+      "icon": "minecraft:cauldron",
+      "title": "留到明天",
+      "description": [
+        "把收集端接入浅魔池。打开魔力视野确认流向，池内出现余额再去接负载。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 2,
+      "y": 2,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "42EF8CF51365AF4E",
+          "type": "advancement",
+          "advancement": "tnc:life_routes/network/stored",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "1558517C5CEAA100"
+      ]
+    },
+    {
+      "id": "2595306A0383B5F0",
+      "icon": "minecraft:piston",
+      "title": "无人守着的炉火",
+      "description": [
+        "给加工设备接入动力并放入正确原料，等一件成品落下。若停工，逆着流向查缺口。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 4,
+      "y": 2,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "2CFA83D169DF53F2",
+          "type": "advancement",
+          "advancement": "tnc:life_routes/network/worked",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "9245F43073F2B9A5"
+      ]
+    },
+    {
+      "id": "F45F2446A9BE7AD3",
+      "icon": "minecraft:lightning_rod",
+      "title": "把光带出门",
+      "description": [
+        "用有空余容量的物品完成一次网络充能。创造版天穹铠没有消耗，不适合试充。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 4,
+      "y": 4,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "B1C2C02F17A7327F",
+          "type": "advancement",
+          "advancement": "tnc:life_routes/network/charged",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "9245F43073F2B9A5"
+      ]
+    }
+  ]
+}

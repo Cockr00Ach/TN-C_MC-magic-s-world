@@ -1,0 +1,119 @@
+{
+ filename: "om_review_workshop_flight", 
+ group: "0A48B151D1EC2098", 
+ icon: "tnc:sky_mana_launch_ring", 
+ id: "0A6E9E06C1ED9F86", 
+ order_index: 3, 
+ title: "&b&l远行 · 云海航线", 
+ quests: [
+  {
+   id: "0FEADC65E0EA045A", 
+   title: "为天穹铠备航", 
+   icon: "tnc:mana_mech", 
+   shape: "hexagon", 
+   description: ["拿到生存版天穹铠后先充能。用控制设置核对当前键位，在平地练习起飞、悬停和精细制动，再沿安全路线返航。本页只检测装备与航具。"], 
+   tasks: [
+    {
+     id: "089B830359C36619", 
+     type: "item", 
+     item: "tnc:mana_mech", 
+     count: 1L, 
+     consume_items: 0b
+    }
+   ], 
+   dependencies: ["0CDCECBF40BF88CC"], 
+   x: -1.0d, 
+   y: -0.675d, 
+   size: 1.7d
+  }, 
+  {
+   id: "00EC0AB22F6EEF8F", 
+   title: "起飞前布置航具", 
+   icon: "tnc:sky_mana_launch_ring", 
+   shape: "hexagon", 
+   description: ["按 JEI 制作定向魔力喷射环。先检查补给与地形，再尝试沿开阔路线起飞。"], 
+   tasks: [
+    {
+     id: "0DB3D3C9F62ACB2B", 
+     type: "item", 
+     item: "tnc:sky_mana_launch_ring", 
+     count: 1L, 
+     consume_items: 0b
+    }
+   ], 
+   dependencies: ["0FEADC65E0EA045A"], 
+   x: -6.875d, 
+   y: -2.65d, 
+   size: 1.04d
+  }, 
+  {
+   id: "0E124CBA8BA97499", 
+   title: "给航路标记中途点", 
+   icon: "tnc:sky_mana_relay_ring", 
+   shape: "hexagon", 
+   description: ["按 JEI 制作魔力导流中继环。先在短航路检查装置，再向远处扩建。"], 
+   tasks: [
+    {
+     id: "0EECAB0BF8D18EA7", 
+     type: "item", 
+     item: "tnc:sky_mana_relay_ring", 
+     count: 1L, 
+     consume_items: 0b
+    }
+   ], 
+   dependencies: ["00EC0AB22F6EEF8F"], 
+   x: 5.3125d, 
+   y: -2.775d, 
+   size: 1.04d
+  }, 
+  {
+   id: "0A74D65FFE7F4FAB", 
+   title: "另一套返航装备", 
+   icon: "tnc:tailwind_boots", 
+   shape: "hexagon", 
+   description: ["按 JEI 制作顺风装备，预留着陆空间。此项是独立装备路线。"], 
+   tasks: [
+    {
+     id: "0F255D8BB488EC4A", 
+     type: "item", 
+     item: "tnc:tailwind_boots", 
+     count: 1L, 
+     consume_items: 0b
+    }
+   ], 
+   x: -6.3125d, 
+   y: 2.85d, 
+   size: 1.04d
+  }, 
+  {
+   id: "064C9F006F2D16AA", 
+   title: "把工坊技术带上天空", 
+   icon: "tnc:aurora_wings", 
+   shape: "hexagon", 
+   description: ["在载魔锻造炉用星界杖心、鞘翅和六枚星髓晶加工。羽翼是独立成品，不作为天穹铠的必需配件。"], 
+   tasks: [
+    {
+     id: "0D6AAA49BC218A7A", 
+     type: "item", 
+     item: "tnc:aurora_wings", 
+     count: 1L, 
+     consume_items: 0b
+    }
+   ], 
+   x: 4.975d, 
+   y: 2.7375d, 
+   size: 1.04d
+  }
+ ], 
+ images: [
+  {
+   click: "", 
+   image: "tnc:textures/quest/origin_miracle_review/route_t4.png", 
+   width: 28.0d, 
+   height: 15.75d, 
+   x: 0.0d, 
+   y: 0.0d, 
+   order: 0
+  }
+ ]
+}

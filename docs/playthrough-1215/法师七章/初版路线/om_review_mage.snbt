@@ -1,0 +1,204 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "om_review_mage"
+	group: "0C9AEE79324D0698"
+	icon: "tnc:dew_ward_charm"
+	id: "083CA1195A1B72B6"
+	images: [{
+		click: ""
+		height: 15.75d
+		image: "tnc:textures/quest/origin_miracle_review/route_m1.png"
+		order: 0
+		rotation: 0.0d
+		width: 28.0d
+		x: 0.0d
+		y: 0.0d
+	}]
+	order_index: 0
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["0FAE019C94E59219"]
+			description: ["带冒险手册去潮生制杖屋。首杖从铜锭和木棍开始，先选最想玩的元素。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:adventure_handbook"
+			id: "04A51FFEF4A23C95"
+			shape: "hexagon"
+			size: 1.12d
+			tasks: [{
+				consume_items: false
+				id: "0556B2878D1B65E5"
+				item: "tnc:adventure_handbook"
+				type: "item"
+			}]
+			title: "向莉娅询问制杖"
+			x: -8.25d
+			y: -2.8125d
+		}
+		{
+			dependencies: ["04A51FFEF4A23C95"]
+			description: ["准备两枚铜锭，用于莉娅的一阶制杖单。制杖台还要四根木棍。"]
+			entity_vis_size: 1.0f
+			icon: "minecraft:copper_ingot"
+			id: "09FE66499A995B29"
+			shape: "circle"
+			size: 1.12d
+			tasks: [{
+				consume_items: false
+				count: 2L
+				id: "079F3B9D32CA99F2"
+				item: "minecraft:copper_ingot"
+				type: "item"
+			}]
+			title: "杖胚的第一抹铜"
+			x: -3.5d
+			y: 1.75d
+		}
+		{
+			dependencies: ["04A51FFEF4A23C95"]
+			description: [
+				"采集归巢花的花瓣和魔植原料，从 JEI 查看守露护符的完整配方。"
+				""
+				"&7可选支线"
+			]
+			entity_vis_size: 1.0f
+			icon: "tnc:dew_ward_charm"
+			id: "0A82E53073168A25"
+			shape: "circle"
+			size: 1.12d
+			tasks: [{
+				consume_items: false
+				id: "0EE54FAFC046286A"
+				item: "tnc:dew_ward_charm"
+				type: "item"
+			}]
+			title: "花圃护符"
+			x: 6.625d
+			y: 1.375d
+		}
+		{
+			dependencies: ["09FE66499A995B29"]
+			description: ["持有任一元素的同阶法杖。当前制杖需要冒险 Lv.1。带 4 根木棍和 2 枚铜锭到潮生制杖屋，向莉娅选一个元素。领到成品后用 V 学法术，法杖承载你已学的法术。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:water_wand_1"
+			id: "04E182260F8BDC6B"
+			shape: "diamond"
+			size: 1.85d
+			tasks: [{
+				advancement: "tnc:ftb_origin/wand_1"
+				criterion: ""
+				id: "062EA8850C475644"
+				type: "advancement"
+			}]
+			title: "第一把元素杖"
+			x: -0.875d
+			y: -0.25d
+		}
+		{
+			dependencies: ["04E182260F8BDC6B"]
+			description: ["在云溪酒馆找艾琳登记。登记完成后，冒险手册里就能接初级委托。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:dew_ward_charm"
+			id: "05E19A8362D0A33A"
+			shape: "hexagon"
+			size: 1.42d
+			tasks: [{
+				advancement: "tnc:ftb_origin/guild_rank_0"
+				criterion: ""
+				id: "04D5FAA91F991775"
+				type: "advancement"
+			}]
+			title: "初级 · 协会记载"
+			x: 7.75d
+			y: -1.8125d
+		}
+		{
+			description: ["任意木材加工成四根木棍，带给潮生制杖屋。"]
+			icon: "minecraft:stick"
+			id: "021271777B79BDE6"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				count: 4L
+				id: "0FAEBB00BC3FAD99"
+				item: "minecraft:stick"
+				type: "item"
+			}]
+			title: "杖胚木料"
+			x: -3.2625d
+			y: -2.3125d
+		}
+		{
+			description: ["驯养并喂养暮灯鹿，收取自然掉落的鹿角，也可在商店采购。"]
+			icon: "tnc:lantern_antler"
+			id: "0CDABB78C1D6CE37"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				count: 1L
+				id: "0BE85DEFC9E4FF54"
+				item: "tnc:lantern_antler"
+				type: "item"
+			}]
+			title: "暮灯鹿的赠礼"
+			x: -10.725d
+			y: -0.3d
+		}
+		{
+			description: ["采收成熟雾棉，留两份纤维。"]
+			icon: "tnc:mist_cotton_fiber"
+			id: "065871250BDBCC77"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				count: 2L
+				id: "0D5A24A5A0CF8517"
+				item: "tnc:mist_cotton_fiber"
+				type: "item"
+			}]
+			title: "采收雾棉"
+			x: -9.6875d
+			y: 1.875d
+		}
+		{
+			dependencies: ["065871250BDBCC77"]
+			description: ["两份雾棉纤维加一份线制作雾布。"]
+			icon: "tnc:mist_cloth"
+			id: "01146B4F7535EDB0"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				count: 1L
+				id: "0321751E3A9DFA81"
+				item: "tnc:mist_cloth"
+				type: "item"
+			}]
+			title: "把雾织成布"
+			x: -7.5125d
+			y: 2.475d
+		}
+		{
+			description: ["用载魔锻造炉给铁锭注入60魔力，制成灵纹铁。"]
+			icon: "tnc:spirit_iron"
+			id: "0412554FA89A54D4"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				count: 1L
+				id: "0D76C6ADF8ECFF74"
+				item: "tnc:spirit_iron"
+				type: "item"
+			}]
+			title: "让铁留下魔力"
+			x: -5.5875d
+			y: 3.5d
+		}
+	]
+	title: "&d&l初级 · 第一缕魔力"
+}

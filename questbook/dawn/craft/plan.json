@@ -1,0 +1,1279 @@
+{
+  "materials": {
+    "arcwood_rod": {
+      "name": "魔法木棍",
+      "recipe": "任意原木 ×1 + 导魔枝 ×1 ｜魔导锯台 12 M · 4 秒 → 4",
+      "uses": [
+        "mana_pulp_press",
+        "mana_extractor",
+        "harvest_arm",
+        "gentle_irrigator",
+        "mana_cart_track",
+        "mana_feed_plate",
+        "seed_sorter",
+        "meal_dryer",
+        "chime_bobbin"
+      ],
+      "inputs": [],
+      "machine": "mana_sawmill",
+      "notes": "副槽放导魔枝，主槽放原木。成熟绿脉枝剪一次得两枝和一粒种，可开两批。先留第二株供魔，或等浅魔池攒好 12 M 再剪。空副槽照旧锯板。"
+    },
+    "rune_vellum": {
+      "name": "铭纹纸",
+      "recipe": "纸皮 ×1 + 旋页丝 ×1 ｜纸皮压机 16 M · 4 秒 → 4",
+      "uses": [
+        "mana_lantern",
+        "ward_bell",
+        "seed_sorter",
+        "mana_mirror",
+        "pattern_scroll"
+      ],
+      "inputs": [],
+      "machine": "mana_pulp_press",
+      "notes": "墨信树取纸皮，旋页蕨取丝。压机贴清水，副槽加丝才压纹。原来的甘蔗造纸保留。"
+    },
+    "amber_varnish": {
+      "name": "琥珀灵漆",
+      "recipe": "导魔枝 ×1 ｜魔力剥离台 15 M · 3 秒 → 3",
+      "uses": [
+        "mana_valve",
+        "radiant_basin",
+        "bright_mana_lantern",
+        "pattern_scroll",
+        "mist_belt",
+        "eclipse_lens"
+      ],
+      "inputs": [],
+      "machine": "mana_extractor",
+      "notes": "第二根导魔枝交给剥离台，留下能封存魔力的树脂。保留原有草木丝和药粉配方。"
+    },
+    "pattern_scroll": {
+      "name": "术式卷轴",
+      "recipe": "铭纹纸 ×2 + 琥珀灵漆 ×1 + 露丝 ×1 ｜工作台 → 2",
+      "uses": [
+        "mist_loom",
+        "leyline_compass",
+        "climate_lantern",
+        "mana_valve",
+        "arcane_sprinkler",
+        "sky_mana_relay_ring",
+        "stellar_pinion"
+      ],
+      "inputs": [
+        "rune_vellum",
+        "amber_varnish"
+      ],
+      "machine": "",
+      "notes": "工作台无序合成。垂露丝草的露丝负责导魔，纸张承载指令，灵漆保护纹路。"
+    },
+    "mist_belt": {
+      "name": "雾纱传动带",
+      "recipe": "雾布 ×1 + 琥珀灵漆 ×1 ｜雾纱织机 24 M · 5 秒 → 2",
+      "uses": [
+        "harvest_arm",
+        "mana_cart_track",
+        "meal_dryer",
+        "mana_feed_plate",
+        "living_mana_hood",
+        "stellar_pinion"
+      ],
+      "inputs": [
+        "amber_varnish"
+      ],
+      "machine": "mist_loom",
+      "notes": "先将两份雾棉织成一份雾布（30 M、6 秒）。布进主槽，灵漆进副槽，织成耐磨传动带。"
+    },
+    "chime_bobbin": {
+      "name": "响绒线轴",
+      "recipe": "魔法木棍 ×1 + 响绒 ×1 + 露丝 ×1 ｜工作台 → 2",
+      "uses": [
+        "beast_resonance_pedestal",
+        "mana_incubator",
+        "mana_pressure_tread"
+      ],
+      "inputs": [
+        "arcwood_rod"
+      ],
+      "machine": "",
+      "notes": "工作台无序合成。先用基础牧务杖和魔法笼安置响铃羊，取得响绒再扩建。入门集息器不需要线轴。"
+    },
+    "eclipse_lens": {
+      "name": "昼夜透镜",
+      "recipe": "折叶膜 ×1 + 昼夜砂 ×1 + 琥珀灵漆 ×1 + 曜纹金 ×1 ｜载魔锻造炉 120 M · 6 秒 → 2",
+      "uses": [
+        "corona_focusing_mirror",
+        "moon_tide_basin",
+        "arcane_observatory",
+        "star_mirror"
+      ],
+      "inputs": [
+        "amber_varnish"
+      ],
+      "machine": "magic_forge",
+      "notes": "寻找温差折叶和昼夜砂穗。两枚透镜正好分别供日冕镜与月华盘使用。"
+    },
+    "stellar_pinion": {
+      "name": "星髓擒纵轮",
+      "recipe": "星髓晶 ×1 + 术式卷轴 ×1 + 虹折片 ×1 + 雾纱传动带 ×1 ｜载魔锻造炉 240 M · 8 秒 → 2",
+      "uses": [
+        "elemental_phase_shifter",
+        "spirit_nurture_altar",
+        "abyss_mana_tower",
+        "mana_relief_valve"
+      ],
+      "inputs": [
+        "pattern_scroll",
+        "mist_belt"
+      ],
+      "machine": "magic_forge",
+      "notes": "从低阶工坊回收整条加工线的价值。每批两件，优先留给转相仪与温养祭坛。"
+    }
+  },
+  "changes": {
+    "mana_pulp_press": {
+      "before": "灵纹铁 ×3 + 旋页丝 ×1 + 石砖 ×1 ｜工作台 → 1",
+      "after": "灵纹铁 ×3 + 旋页丝 ×1 + 魔法木棍 ×1 ｜工作台 → 1",
+      "inputs": [
+        "arcwood_rod"
+      ]
+    },
+    "mana_extractor": {
+      "before": "灵纹铁 ×3 + 紫水晶碎片 ×1 + 石砖 ×1 ｜工作台 → 1",
+      "after": "灵纹铁 ×3 + 紫水晶碎片 ×1 + 魔法木棍 ×1 ｜工作台 → 1",
+      "inputs": [
+        "arcwood_rod"
+      ]
+    },
+    "harvest_arm": {
+      "before": "灵纹铁 ×3 + minecraft:iron_hoe ×1 + 石砖 ×1 ｜工作台 → 1",
+      "after": "灵纹铁 ×3 + minecraft:iron_hoe ×1 + 魔法木棍 ×1 + 雾纱传动带 ×1 ｜工作台 → 1",
+      "inputs": [
+        "arcwood_rod",
+        "mist_belt"
+      ]
+    },
+    "gentle_irrigator": {
+      "before": "灵纹铁 ×3 + 铁桶 ×1 + 石砖 ×1 ｜工作台 → 1",
+      "after": "灵纹铁 ×3 + 铁桶 ×1 + 魔法木棍 ×1 ｜工作台 → 1",
+      "inputs": [
+        "arcwood_rod"
+      ]
+    },
+    "mana_cart_track": {
+      "before": "灵纹铁 ×3 + minecraft:rail ×1 + 石砖 ×1 ｜工作台 → 1",
+      "after": "灵纹铁 ×3 + minecraft:rail ×1 + 魔法木棍 ×1 + 雾纱传动带 ×1 ｜工作台 → 1",
+      "inputs": [
+        "arcwood_rod",
+        "mist_belt"
+      ]
+    },
+    "mana_feed_plate": {
+      "before": "灵纹铁 ×3 + 梦腐质 ×1 + 石砖 ×1 ｜工作台 → 1",
+      "after": "灵纹铁 ×3 + 梦腐质 ×1 + 魔法木棍 ×1 + 雾纱传动带 ×1 ｜工作台 → 1",
+      "inputs": [
+        "arcwood_rod",
+        "mist_belt"
+      ]
+    },
+    "seed_sorter": {
+      "before": "灵纹铁 ×3 + minecraft:wheat_seeds ×1 + 石砖 ×1 ｜工作台 → 1",
+      "after": "灵纹铁 ×3 + minecraft:wheat_seeds ×1 + 魔法木棍 ×1 + 铭纹纸 ×1 ｜工作台 → 1",
+      "inputs": [
+        "arcwood_rod",
+        "rune_vellum"
+      ]
+    },
+    "meal_dryer": {
+      "before": "灵纹铁 ×3 + minecraft:smoker ×1 + 石砖 ×1 ｜工作台 → 1",
+      "after": "灵纹铁 ×3 + minecraft:smoker ×1 + 魔法木棍 ×1 + 雾纱传动带 ×1 ｜工作台 → 1",
+      "inputs": [
+        "arcwood_rod",
+        "mist_belt"
+      ]
+    },
+    "mana_lantern": {
+      "before": "灵纹铁 ×3 + minecraft:torch ×1 + 石砖 ×1 ｜工作台 → 1",
+      "after": "灵纹铁 ×3 + minecraft:torch ×1 + 铭纹纸 ×1 ｜工作台 → 1",
+      "inputs": [
+        "rune_vellum"
+      ]
+    },
+    "ward_bell": {
+      "before": "灵纹铁 ×3 + 警路苔孢子 ×1 + 石砖 ×1 ｜工作台 → 1",
+      "after": "灵纹铁 ×3 + 警路苔孢子 ×1 + 铭纹纸 ×1 ｜工作台 → 1",
+      "inputs": [
+        "rune_vellum"
+      ]
+    },
+    "mana_mirror": {
+      "before": "灵纹铁 ×3 + 镜鳞 ×1 + 石砖 ×1 ｜工作台 → 1",
+      "after": "灵纹铁 ×3 + 镜鳞 ×1 + 铭纹纸 ×1 ｜工作台 → 1",
+      "inputs": [
+        "rune_vellum"
+      ]
+    },
+    "mana_valve": {
+      "before": "灵纹铁 ×3 + 影时瓣 ×1 + 石砖 ×1 ｜工作台 → 1",
+      "after": "灵纹铁 ×3 + 影时瓣 ×1 + 琥珀灵漆 ×1 + 术式卷轴 ×1 ｜工作台 → 1",
+      "inputs": [
+        "amber_varnish",
+        "pattern_scroll"
+      ]
+    },
+    "radiant_basin": {
+      "before": "曜纹金 ×3 + 折叶膜 ×1 + 石砖 ×1 ｜工作台 → 1",
+      "after": "曜纹金 ×3 + 折叶膜 ×1 + 琥珀灵漆 ×1 ｜工作台 → 1",
+      "inputs": [
+        "amber_varnish"
+      ]
+    },
+    "bright_mana_lantern": {
+      "before": "灵纹铁 ×3 + minecraft:glowstone_dust ×1 + 石砖 ×1 ｜工作台 → 1",
+      "after": "灵纹铁 ×3 + minecraft:glowstone_dust ×1 + 琥珀灵漆 ×1 ｜工作台 → 1",
+      "inputs": [
+        "amber_varnish"
+      ]
+    },
+    "mist_loom": {
+      "before": "曜纹金 ×3 + 雾棉 ×1 + 石砖 ×1 ｜工作台 → 1",
+      "after": "曜纹金 ×3 + 雾棉 ×1 + 术式卷轴 ×1 ｜工作台 → 1",
+      "inputs": [
+        "pattern_scroll"
+      ]
+    },
+    "leyline_compass": {
+      "before": "灵纹铁 ×3 + minecraft:compass ×1 + 紫水晶碎片 ×2 ｜工作台 → 1",
+      "after": "灵纹铁 ×3 + minecraft:compass ×1 + 术式卷轴 ×1 ｜工作台 → 1",
+      "inputs": [
+        "pattern_scroll"
+      ]
+    },
+    "climate_lantern": {
+      "before": "灵纹铁 ×3 + 露丝 ×1 + 石砖 ×1 ｜工作台 → 1",
+      "after": "灵纹铁 ×3 + 露丝 ×1 + 术式卷轴 ×1 ｜工作台 → 1",
+      "inputs": [
+        "pattern_scroll"
+      ]
+    },
+    "arcane_sprinkler": {
+      "before": "轻灌器 ×1 + 曜纹金 ×2 + 玻璃瓶 ×3 ｜炉炼 160 M · 5 秒 → 1",
+      "after": "轻灌器 ×1 + 曜纹金 ×2 + 玻璃瓶 ×3 + 术式卷轴 ×1 ｜炉炼 160 M · 5 秒 → 1",
+      "inputs": [
+        "pattern_scroll"
+      ]
+    },
+    "sky_mana_relay_ring": {
+      "before": "曜纹金 ×4 + 紫水晶碎片 ×4 ｜炉炼 160 M · 5 秒 → 1",
+      "after": "曜纹金 ×4 + 术式卷轴 ×1 ｜炉炼 160 M · 5 秒 → 1",
+      "inputs": [
+        "pattern_scroll"
+      ]
+    },
+    "living_mana_hood": {
+      "before": "曜纹金 ×3 + minecraft:hopper ×1 ｜炉炼 160 M · 5 秒 → 1",
+      "after": "曜纹金 ×3 + minecraft:hopper ×1 + 雾纱传动带 ×1 ｜炉炼 160 M · 5 秒 → 1",
+      "inputs": [
+        "mist_belt"
+      ]
+    },
+    "beast_resonance_pedestal": {
+      "before": "曜纹金 ×2 + 灵纹铁 ×4 + 梦腐质 ×1 ｜炉炼 160 M · 6 秒 → 1",
+      "after": "曜纹金 ×2 + 灵纹铁 ×4 + 梦腐质 ×1 + 响绒线轴 ×1 ｜炉炼 160 M · 6 秒 → 1",
+      "inputs": [
+        "chime_bobbin"
+      ]
+    },
+    "mana_incubator": {
+      "before": "灵纹铁 ×3 + 柔茸 ×1 + 石砖 ×1 ｜工作台 → 1",
+      "after": "灵纹铁 ×3 + 柔茸 ×1 + 响绒线轴 ×1 ｜工作台 → 1",
+      "inputs": [
+        "chime_bobbin"
+      ]
+    },
+    "mana_pressure_tread": {
+      "before": "灵纹铁 ×2 + minecraft:slime_block ×1 ｜炉炼 160 M · 5 秒 → 1",
+      "after": "灵纹铁 ×2 + minecraft:slime_block ×1 + 响绒线轴 ×1 ｜炉炼 160 M · 5 秒 → 1",
+      "inputs": [
+        "chime_bobbin"
+      ]
+    },
+    "corona_focusing_mirror": {
+      "before": "折光镜 ×1 + 曜纹金 ×4 + minecraft:daylight_detector ×1 ｜炉炼 160 M · 5 秒 → 1",
+      "after": "折光镜 ×1 + 曜纹金 ×4 + minecraft:daylight_detector ×1 + 昼夜透镜 ×1 ｜炉炼 160 M · 5 秒 → 1",
+      "inputs": [
+        "eclipse_lens"
+      ]
+    },
+    "moon_tide_basin": {
+      "before": "浅魔池 ×1 + 星髓晶 ×2 + minecraft:prismarine_crystals ×4 ｜炉炼 160 M · 5 秒 → 1",
+      "after": "浅魔池 ×1 + 星髓晶 ×2 + 昼夜透镜 ×1 ｜炉炼 160 M · 5 秒 → 1",
+      "inputs": [
+        "eclipse_lens"
+      ]
+    },
+    "arcane_observatory": {
+      "before": "minecraft:spyglass ×1 + 灵纹铁 ×2 + 紫水晶碎片 ×4 ｜炉炼 160 M · 5 秒 → 1",
+      "after": "minecraft:spyglass ×1 + 灵纹铁 ×2 + 昼夜透镜 ×1 ｜炉炼 160 M · 5 秒 → 1",
+      "inputs": [
+        "eclipse_lens"
+      ]
+    },
+    "star_mirror": {
+      "before": "星髓晶 ×3 + 虹折片 ×1 + 石砖 ×1 ｜工作台 → 1",
+      "after": "星髓晶 ×3 + 虹折片 ×1 + 昼夜透镜 ×1 ｜工作台 → 1",
+      "inputs": [
+        "eclipse_lens"
+      ]
+    },
+    "elemental_phase_shifter": {
+      "before": "星髓晶 ×2 + 远折镜 ×1 + 虹折片 ×2 ｜炉炼 160 M · 6 秒 → 1",
+      "after": "星髓晶 ×2 + 远折镜 ×1 + 虹折片 ×2 + 星髓擒纵轮 ×1 ｜炉炼 160 M · 6 秒 → 1",
+      "inputs": [
+        "stellar_pinion"
+      ]
+    },
+    "spirit_nurture_altar": {
+      "before": "星髓晶 ×4 + 饰品充能台 ×1 + minecraft:crying_obsidian ×2 + 纯净药粉 ×2 ｜炉炼 160 M · 6 秒 → 1",
+      "after": "星髓晶 ×4 + 饰品充能台 ×1 + 纯净药粉 ×2 + 星髓擒纵轮 ×1 ｜炉炼 160 M · 6 秒 → 1",
+      "inputs": [
+        "stellar_pinion"
+      ]
+    },
+    "abyss_mana_tower": {
+      "before": "星髓储池 ×1 + 星髓晶 ×8 + minecraft:nether_star ×1 ｜炉炼 1000 M · 5 秒 → 1",
+      "after": "星髓储池 ×1 + 星髓晶 ×8 + minecraft:nether_star ×1 + 星髓擒纵轮 ×1 ｜炉炼 1000 M · 5 秒 → 1",
+      "inputs": [
+        "stellar_pinion"
+      ]
+    },
+    "mana_relief_valve": {
+      "before": "分流阀 ×1 + 曜纹金 ×4 ｜炉炼 160 M · 5 秒 → 1",
+      "after": "分流阀 ×1 + 曜纹金 ×4 + 星髓擒纵轮 ×1 ｜炉炼 160 M · 5 秒 → 1",
+      "inputs": [
+        "stellar_pinion"
+      ]
+    }
+  },
+  "pages": [
+    [
+      "炉火与绿脉",
+      "第一批魔法木棍，先用两根架起压机和剥离台。",
+      [
+        [
+          "iron_ingot",
+          0,
+          0,
+          -1,
+          0
+        ],
+        [
+          "forge_firebrick",
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          "magic_forge",
+          2,
+          0,
+          1,
+          0
+        ],
+        [
+          "spirit_iron",
+          3,
+          0,
+          2,
+          0
+        ],
+        [
+          "dew_collector",
+          4,
+          0,
+          3,
+          0
+        ],
+        [
+          "mana_thread",
+          5,
+          0,
+          4,
+          0
+        ],
+        [
+          "mana_basin",
+          6,
+          0,
+          5,
+          0
+        ],
+        [
+          "mana_sawmill",
+          7,
+          0,
+          6,
+          0
+        ],
+        [
+          "arcwood_rod",
+          8,
+          0,
+          7,
+          0
+        ],
+        [
+          "shears",
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          "fern",
+          0,
+          -2,
+          0,
+          -1
+        ],
+        [
+          "verdant_vein_seed",
+          0,
+          -3,
+          0,
+          -2
+        ],
+        [
+          "brick",
+          1,
+          -1,
+          1,
+          0
+        ],
+        [
+          "cobblestone",
+          1,
+          -2,
+          1,
+          -1
+        ],
+        [
+          "forge_core",
+          2,
+          -1,
+          2,
+          0
+        ],
+        [
+          "amethyst_shard",
+          2,
+          -2,
+          2,
+          -1
+        ],
+        [
+          "copper_ingot",
+          2,
+          -3,
+          2,
+          -2
+        ],
+        [
+          "mana_meter",
+          3,
+          -1,
+          3,
+          0
+        ],
+        [
+          "glass",
+          3,
+          -2,
+          3,
+          -1
+        ],
+        [
+          "mana_infuser",
+          4,
+          -1,
+          4,
+          0
+        ],
+        [
+          "mana_bottle",
+          4,
+          -2,
+          4,
+          -1
+        ],
+        [
+          "magic_soil_source",
+          4,
+          -3,
+          4,
+          -2
+        ],
+        [
+          "string",
+          5,
+          -1,
+          5,
+          0
+        ],
+        [
+          "clay_ball",
+          6,
+          -1,
+          6,
+          0
+        ],
+        [
+          "iron_axe",
+          7,
+          -1,
+          7,
+          0
+        ],
+        [
+          "oak_log",
+          8,
+          -1,
+          8,
+          0
+        ],
+        [
+          "furnace",
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          "forge_exhaust",
+          2,
+          1,
+          2,
+          0
+        ],
+        [
+          "flowing_mana_bucket",
+          4,
+          1,
+          4,
+          0
+        ],
+        [
+          "bucket",
+          4,
+          2,
+          4,
+          1
+        ],
+        [
+          "stone_bricks",
+          5,
+          1,
+          5,
+          0
+        ],
+        [
+          "mana_lantern",
+          6,
+          1,
+          6,
+          0
+        ],
+        [
+          "mana_pulp_press",
+          7,
+          1,
+          7,
+          0
+        ],
+        [
+          "paper",
+          7,
+          2,
+          7,
+          1
+        ],
+        [
+          "mist_loom",
+          8,
+          1,
+          8,
+          0
+        ]
+      ]
+    ],
+    [
+      "枝与墨",
+      "一株两用 · 上方追溯原料，下方查看设备用途。新材料用青色角标。",
+      [
+        [
+          "verdant_branch",
+          0,
+          0,
+          -1,
+          0
+        ],
+        [
+          "mana_sawmill",
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          "arcwood_rod",
+          2,
+          0,
+          1,
+          0
+        ],
+        [
+          "mana_pulp_press",
+          3,
+          0,
+          2,
+          0
+        ],
+        [
+          "rune_vellum",
+          4,
+          0,
+          3,
+          0
+        ],
+        [
+          "pattern_scroll",
+          5,
+          0,
+          4,
+          0
+        ],
+        [
+          "mist_loom",
+          6,
+          0,
+          5,
+          0
+        ],
+        [
+          "mist_belt",
+          7,
+          0,
+          6,
+          0
+        ],
+        [
+          "harvest_arm",
+          8,
+          0,
+          7,
+          0
+        ],
+        [
+          "verdant_vein_seed",
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          "fern",
+          0,
+          -2,
+          0,
+          -1
+        ],
+        [
+          "shears",
+          0,
+          -3,
+          0,
+          -2
+        ],
+        [
+          "oak_log",
+          1,
+          -1,
+          1,
+          0
+        ],
+        [
+          "mana_extractor",
+          2,
+          -1,
+          2,
+          0
+        ],
+        [
+          "amber_varnish",
+          2,
+          -2,
+          2,
+          -1
+        ],
+        [
+          "mana_basin",
+          3,
+          -1,
+          3,
+          0
+        ],
+        [
+          "mana_lantern",
+          4,
+          -1,
+          4,
+          0
+        ],
+        [
+          "dewgrass_thread",
+          5,
+          -1,
+          5,
+          0
+        ],
+        [
+          "radiant_gold",
+          6,
+          -1,
+          6,
+          0
+        ],
+        [
+          "mana_feed_plate",
+          7,
+          -1,
+          7,
+          0
+        ],
+        [
+          "gentle_irrigator",
+          8,
+          -1,
+          8,
+          0
+        ],
+        [
+          "oak_planks",
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          "seed_sorter",
+          2,
+          1,
+          2,
+          0
+        ],
+        [
+          "paper",
+          3,
+          1,
+          3,
+          0
+        ],
+        [
+          "ward_bell",
+          4,
+          1,
+          4,
+          0
+        ],
+        [
+          "mana_valve",
+          5,
+          1,
+          5,
+          0
+        ],
+        [
+          "climate_lantern",
+          5,
+          2,
+          5,
+          1
+        ],
+        [
+          "chime_bobbin",
+          6,
+          1,
+          6,
+          0
+        ],
+        [
+          "beast_resonance_pedestal",
+          6,
+          2,
+          6,
+          1
+        ],
+        [
+          "meal_dryer",
+          7,
+          1,
+          7,
+          0
+        ],
+        [
+          "mana_cart_track",
+          8,
+          1,
+          8,
+          0
+        ]
+      ]
+    ],
+    [
+      "牧场与工坊",
+      "把兽栏、餐桌与药房接进同一座工坊。先看产量，再决定扩建哪条支线。",
+      [
+        [
+          "pasture_staff",
+          0,
+          0,
+          -1,
+          0
+        ],
+        [
+          "empty_breath_jar",
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          "breath_collector",
+          2,
+          0,
+          1,
+          0
+        ],
+        [
+          "radiant_gold",
+          3,
+          0,
+          2,
+          0
+        ],
+        [
+          "beast_resonance_pedestal",
+          4,
+          0,
+          3,
+          0
+        ],
+        [
+          "radiant_thread",
+          5,
+          0,
+          4,
+          0
+        ],
+        [
+          "radiant_basin",
+          6,
+          0,
+          5,
+          0
+        ],
+        [
+          "mana_valve",
+          7,
+          0,
+          6,
+          0
+        ],
+        [
+          "carved_mana_platter",
+          8,
+          0,
+          7,
+          0
+        ],
+        [
+          "pasture_cage",
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          "mana_incubator",
+          1,
+          -1,
+          1,
+          0
+        ],
+        [
+          "color_target",
+          2,
+          -1,
+          2,
+          0
+        ],
+        [
+          "mana_feed_plate",
+          4,
+          -1,
+          4,
+          0
+        ],
+        [
+          "gold_ingot",
+          3,
+          -1,
+          3,
+          0
+        ],
+        [
+          "dewgrass_thread",
+          5,
+          -1,
+          5,
+          0
+        ],
+        [
+          "mana_mirror",
+          5,
+          -2,
+          5,
+          -1
+        ],
+        [
+          "foldleaf_film",
+          6,
+          -1,
+          6,
+          0
+        ],
+        [
+          "climate_lantern",
+          6,
+          -2,
+          6,
+          -1
+        ],
+        [
+          "gentle_irrigator",
+          6,
+          -3,
+          6,
+          -2
+        ],
+        [
+          "shadow_hour_petal",
+          7,
+          -1,
+          7,
+          0
+        ],
+        [
+          "seed_sorter",
+          7,
+          -2,
+          7,
+          -1
+        ],
+        [
+          "harvest_arm",
+          7,
+          -3,
+          7,
+          -2
+        ],
+        [
+          "meal_dryer",
+          8,
+          -1,
+          8,
+          0
+        ],
+        [
+          "ward_bell",
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          "mana_cart_track",
+          2,
+          1,
+          2,
+          0
+        ],
+        [
+          "mana_extractor",
+          3,
+          1,
+          3,
+          0
+        ],
+        [
+          "elemental_igniter",
+          3,
+          2,
+          3,
+          1
+        ],
+        [
+          "elixir_fumigator",
+          4,
+          1,
+          4,
+          0
+        ],
+        [
+          "leyline_compass",
+          5,
+          1,
+          5,
+          0
+        ],
+        [
+          "bright_mana_lantern",
+          6,
+          1,
+          6,
+          0
+        ],
+        [
+          "arcane_sprinkler",
+          7,
+          1,
+          7,
+          0
+        ],
+        [
+          "quartz",
+          8,
+          1,
+          8,
+          0
+        ],
+        [
+          "chime_bobbin",
+          4,
+          -2,
+          4,
+          -1
+        ]
+      ]
+    ],
+    [
+      "星髓与远境",
+      "让工坊支撑王杖温养与异界据点。天象、生态、交通各自独立选修。",
+      [
+        [
+          "diamond",
+          0,
+          0,
+          -1,
+          0
+        ],
+        [
+          "star_marrow",
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          "star_thread",
+          2,
+          0,
+          1,
+          0
+        ],
+        [
+          "star_basin",
+          3,
+          0,
+          2,
+          0
+        ],
+        [
+          "elemental_phase_shifter",
+          4,
+          0,
+          3,
+          0
+        ],
+        [
+          "spirit_nurture_altar",
+          5,
+          0,
+          4,
+          0
+        ],
+        [
+          "abyss_mana_tower",
+          6,
+          0,
+          5,
+          0
+        ],
+        [
+          "dimensional_mana_prism",
+          7,
+          0,
+          6,
+          0
+        ],
+        [
+          "singularity_mana_core",
+          8,
+          0,
+          7,
+          0
+        ],
+        [
+          "star_mirror",
+          1,
+          -1,
+          1,
+          0
+        ],
+        [
+          "storm_crown_tip",
+          2,
+          -1,
+          2,
+          0
+        ],
+        [
+          "geothermal_mana_core",
+          2,
+          -2,
+          2,
+          -1
+        ],
+        [
+          "cycle_sandgrain",
+          3,
+          -1,
+          3,
+          0
+        ],
+        [
+          "corona_focusing_mirror",
+          3,
+          -2,
+          3,
+          -1
+        ],
+        [
+          "arcane_observatory",
+          4,
+          -1,
+          4,
+          0
+        ],
+        [
+          "moon_tide_basin",
+          5,
+          -1,
+          5,
+          0
+        ],
+        [
+          "abyss_tower_brick",
+          6,
+          -1,
+          6,
+          0
+        ],
+        [
+          "sky_mana_launch_ring",
+          7,
+          -1,
+          7,
+          0
+        ],
+        [
+          "sky_mana_relay_ring",
+          7,
+          -2,
+          7,
+          -1
+        ],
+        [
+          "aurora_wings",
+          8,
+          -1,
+          8,
+          0
+        ],
+        [
+          "ecology_restraint_cage",
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          "mana_pressure_tread",
+          2,
+          1,
+          2,
+          0
+        ],
+        [
+          "mana_spray_provoker",
+          3,
+          1,
+          3,
+          0
+        ],
+        [
+          "living_mana_hood",
+          4,
+          1,
+          4,
+          0
+        ],
+        [
+          "accessory_charger",
+          5,
+          1,
+          5,
+          0
+        ],
+        [
+          "mana_relief_valve",
+          6,
+          1,
+          6,
+          0
+        ],
+        [
+          "collapsed_mana_singularity",
+          7,
+          1,
+          7,
+          0
+        ],
+        [
+          "eclipse_lens",
+          1,
+          -2,
+          1,
+          -1
+        ],
+        [
+          "stellar_pinion",
+          5,
+          2,
+          5,
+          1
+        ]
+      ]
+    ]
+  ]
+}

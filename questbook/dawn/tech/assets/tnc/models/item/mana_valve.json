@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/aurum/mana_valve"
+  },
+  "base": {
+    "parent": "tnc:item/aurum_held/mana_valve"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/aurum/mana_valve"
+      }
+    }
+  }
+}

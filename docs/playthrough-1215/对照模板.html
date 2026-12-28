@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf-8><title>三部任务书 · 原档对照</title><style>
+body{background:#101d26;color:#e7daba;font:15px/1.7 system-ui;margin:22px}button,select{background:#203a40;color:wheat;border:1px solid #907751;padding:8px;margin:3px;font:inherit}#view{height:65vh;overflow:auto;border:1px solid #836e4b;background:radial-gradient(#213d40,#101920)}svg{display:block}g{cursor:pointer}g:hover circle{fill:#ad7044}small{color:#9dc5c0}#info{padding:10px;overflow-wrap:anywhere}a{color:#ffdc90}
+</style><select id="pack"></select><select id="chapter"></select><button onclick="zoom(.8)">−</button><button onclick="zoom(1.25)">＋</button><button onclick="z=1;draw()">全页</button>　<a href="FTB全书/全书总览.html#M1">回到云溪</a><br><small>本机 SNBT 原坐标 · 圆点为任务，连线为页内依赖（含游戏中隐藏的线）。点击圆点看前后置。省略插画与图标，缺标题时显示资源名或判定类型。</small><div id="view"></div><div id="info"></div>
+<script>
+const db=DATASET,$=id=>document.getElementById(id),P=$('pack'),C=$('chapter'),V=$('view'),I=$('info'),all=new Map(db.flatMap(p=>p[4].map(n=>[n[0],p[3]+' / '+n[1]]))),safe=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;');let z=1;
+for(let k of new Set(db.map(p=>p[0])))P.add(new Option(k,k));
+P.onchange=()=>{C.innerHTML='';db.forEach(([k,g,o,t,a],i)=>{if(k===P.value)C.add(new Option(g+' · '+t+'  ('+a.length+')',i))});C.onchange()};
+C.onchange=()=>{z=1;draw();V.scrollTo(0,0)};
+function zoom(f){let x=V.scrollLeft+V.clientWidth/2,y=V.scrollTop+V.clientHeight/2;z*=f;draw();V.scrollTo(x*f-V.clientWidth/2,y*f-V.clientHeight/2)}
+function draw(sel=-1){let p=db[C.value],a=p[4],r=k=>Math.min(...a.map(n=>n[k])),span=k=>Math.max(...a.map(n=>n[k]))-r(k)+3,w=span(2),h=span(3),s=z*Math.min(V.clientWidth/w,V.clientHeight/h),pos=n=>[n[2]-r(2)+1.5,n[3]-r(3)+1.5],m=new Map(a.map(n=>[n[0],n])),q=a[sel],b='';
+for(let n of a)for(let id of n[4])if(m.has(id))b+='<path d="M'+pos(m.get(id))+' L'+pos(n)+'" stroke="'+(q===n||m.get(id)===q?'#ffbc4a':'#68837f')+'" stroke-width=".06"/>';
+a.forEach((n,i)=>{b+='<g transform="translate('+pos(n).join(' ')+')" onclick="draw('+i+')"><title>'+safe(n[1])+'</title><circle r=".32" fill="'+(q===n?'#d8a659':'#193b42')+'" stroke="#d6b373" stroke-width=".04"/><text font-size=".21" text-anchor="middle" fill="white" y=".07">'+(i+1)+'</text>'+(s>43?'<text font-size=".17" text-anchor="middle" fill="wheat" y=".56">'+safe(n[1].split(':').pop().slice(0,7))+'</text>':'')+'</g>'});
+V.innerHTML='<svg width="'+w*s+'" height="'+h*s+'" viewBox="0 0 '+w+' '+h+'">'+b+'</svg>';I.textContent=q?q[1]+'　｜　前置 '+(q[4].map(id=>all.get(id)||id).join('、')||'无')+'　｜　后续 '+(a.filter(n=>n[4].includes(q[0])).map(n=>n[1]).join('、')||'无页内后续'):p[5]}
+P.onchange()
+</script>

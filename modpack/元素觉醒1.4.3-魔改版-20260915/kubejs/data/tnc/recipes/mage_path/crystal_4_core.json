@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "kubejs:war_drop_twilightforest_lich"
+    },
+    {
+      "item": "kubejs:war_drop_cataclysm_amethyst_crab"
+    },
+    {
+      "item": "netherman:faith_essence"
+    },
+    {
+      "item": "tnc:pure_iron_crystal"
+    },
+    {
+      "item": "tnc:pure_iron_crystal"
+    },
+    {
+      "item": "tnc:pure_iron_crystal"
+    }
+  ],
+  "result": {
+    "item": "tnc:mana_crystal_4"
+  }
+}

@@ -1,0 +1,97 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "om_review_living"
+	group: "0F59672B51CF3A50"
+	icon: "tnc:homecoming_tea"
+	id: "0BF97AF4DFFB5B81"
+	images: [{
+		height: 2.19d
+		image: "tnc:textures/guide/seasons-banner.png"
+		rotation: 0.0d
+		width: 6.2d
+		x: 0.0d
+		y: -3.65d
+	}]
+	order_index: 0
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["0FAE019C94E59219"]
+			description: ["在冒险委托栏交第一份任务，攒出买房的第一笔铜币。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:copper_coin"
+			id: "0DBDE22F90DBE20D"
+			shape: "hexagon"
+			size: 2.2d
+			tasks: [{
+				consume_items: false
+				id: "02E38488581AE068"
+				item: "tnc:copper_coin"
+				type: "item"
+			}]
+			title: "先攒一笔安家钱"
+			x: -1.5d
+			y: -1.4d
+		}
+		{
+			dependencies: ["0DBDE22F90DBE20D"]
+			description: ["到米洛处看房、确认房价，再办理购买。这里记录已完成的购房手续。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:adventure_handbook"
+			id: "0835F5966973C055"
+			shape: "circle"
+			size: 1.07d
+			tasks: [{
+				advancement: "tnc:onboarding/home_bought"
+				criterion: ""
+				id: "01EA23DC7F0B4DE7"
+				type: "advancement"
+			}]
+			title: "挑一处真正想住的房子"
+			x: -4.0d
+			y: 1.7d
+		}
+		{
+			dependencies: ["0DBDE22F90DBE20D"]
+			description: [
+				"做一盏归巢灯，用在属于自己的住处。"
+				""
+				"&7可选支线"
+			]
+			entity_vis_size: 1.0f
+			icon: "tnc:homeward_lamp"
+			id: "0B9C9735A7E67CE2"
+			shape: "circle"
+			size: 1.07d
+			tasks: [{
+				consume_items: false
+				id: "0B4F2E430754305B"
+				item: "tnc:homeward_lamp"
+				type: "item"
+			}]
+			title: "归家先见灯火"
+			x: 3.9d
+			y: 0.9d
+		}
+		{
+			dependencies: ["0835F5966973C055"]
+			description: ["查询迎归茶配方，收获归巢花一类的居家魔植。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:homecoming_tea"
+			id: "07ED5EA4AC46712C"
+			shape: "diamond"
+			size: 1.83d
+			tasks: [{
+				consume_items: false
+				id: "03EEA4C589724D05"
+				item: "tnc:homecoming_tea"
+				type: "item"
+			}]
+			title: "一盏迎归茶"
+			x: 0.2d
+			y: 4.0d
+		}
+	]
+	title: "&a&l起居 · 在云溪留下门牌"
+}
