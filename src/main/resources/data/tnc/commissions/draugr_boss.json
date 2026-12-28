@@ -1,0 +1,12 @@
+{
+  "title": "松林里的旧战歌",
+  "story": "主世界 · 英雄墓地｜沿针叶林寻找成片的古墓。记下入口，逐座查看墓地，给复苏的英雄留出走出墓室的空间。普通亡灵无须带回，协会只认古英雄的遗骸这一战。",
+  "goal": "击败古英雄的遗骸",
+  "kind": "boss",
+  "target": "soulsweapons:draugr_boss",
+  "level": 19,
+  "count": 1,
+  "coins": 313,
+  "xp": 532,
+  "cooldown_seconds": 86400
+}

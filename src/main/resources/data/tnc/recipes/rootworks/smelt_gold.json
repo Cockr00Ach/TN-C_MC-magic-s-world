@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "tnc:pure_gold_crystal"
+  },
+  "result": "minecraft:gold_ingot",
+  "experience": 0.3,
+  "cookingtime": 200
+}

@@ -48,13 +48,10 @@ final class LightAssaultArt {
         switch(a){
             case LIGHT_BALL -> {
                 mesh("radiant-ball",0,0,0,time*.06,.85);
-                for(int j=0;j<3;j++){pose.pushPose();pose.mulPose(Axis.ZP.rotationDegrees(j*60));pose.mulPose(Axis.XP.rotationDegrees(61));ring(.64,.025,BRASS,1);pose.popPose();}
             }
             case LIGHT_BLADE -> {
                 ElementalArt.orient(pose,v.velocity());pose.mulPose(Axis.ZP.rotationDegrees(-27));
                 mesh("radiant-blade",0,0,0,0,1.5);
-                for(int sign:new int[]{-1,1}){Vec3 edge=new Vec3(sign*1.25,.30,-.68);
-                    stroke(Vec3.ZERO,edge,.09,BRASS,.95);stroke(new Vec3(0,.03,.08),edge,.046,PEARL,1);}
             }
             case LASER,PRISM,FOCUS_LIGHT -> {
                 ElementalArt.orient(pose,v.velocity());

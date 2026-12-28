@@ -111,9 +111,9 @@ final class StoneWindAttackArt {
 
     private void orb(double size,double alpha){
         float s=(float)(size*scale);
-        pose.pushPose();pose.scale(s,s,s);pose.translate(0,-.16,0);
-        WindConstructModels.orb(2,time,pose,buffer);
-        pose.translate(0,.16,0);pose.mulPose(Axis.YP.rotation((float)(-time*.19)));
+        pose.pushPose();pose.scale(s,s,s);ElementalArt.orient(pose,packet.velocity());
+        ElementalMeshes.draw(pose,buffer,"wind/wind-core",1,time);
+        pose.mulPose(Axis.YP.rotation((float)(-time*.19)));
         for(int n=0;n<ORB.size();n+=2){
             var filament=ORB.get(n);
             ribbon(filament.points(),.075*filament.widthScale(),alpha,
@@ -124,16 +124,10 @@ final class StoneWindAttackArt {
 
     private void blade(double half,double alpha){
         if(half<.01 || alpha<.01)return;
-        // Two intersecting swept skins keep the leading edge readable end-on and from the side.
-        for(int sweep=0;sweep<2;sweep++){
-            double[][] keel=new double[17][];
-            for(int i=0;i<keel.length;i++){
-                double t=i/8.0-1,bulge=1-t*t;
-                keel[i]=point(t*half,-.34*half*bulge+sweep*.052*half,bulge*(.16-sweep*.22)*half);
-            }
-            ribbon(keel,(sweep==0?.113:.061)*half,alpha*(1-.3*sweep),SHADE,sweep==0?FOAM:JADE);
-        }
-        WindBladeQi.draw(buffer.getBuffer(LightningRenderTypes.BOLT),pose.last().pose(),half,(float)(.78*alpha));
+        pose.pushPose();
+        pose.scale((float)half,(float)half,(float)half);
+        ElementalMeshes.draw(pose,buffer,"wind/wind-blade",1,time);
+        pose.popPose();
     }
 
     private void pressure(double r,double alpha,boolean form){

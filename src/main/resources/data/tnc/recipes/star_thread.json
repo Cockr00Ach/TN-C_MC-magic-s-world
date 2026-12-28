@@ -13,7 +13,7 @@
       "item": "tnc:storm_crown_tip"
     },
     "B": {
-      "item": "minecraft:stone_bricks"
+      "item": "tnc:sealed_tile"
     }
   },
   "result": {

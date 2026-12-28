@@ -128,16 +128,7 @@ final class ThunderAttackArt {
         pose.pushPose();
         ElementalArt.orient(pose,packet.velocity());
         pose.scale((float)size,(float)size,(float)size);
-        pose.pushPose();
-        pose.mulPose(Axis.YP.rotation((float)(time*.16)));
-        var mc=Minecraft.getInstance();
-        var model=mc.getModelManager().getModel(STONE_ORB);
-        if(model!=mc.getModelManager().getMissingModel()){
-            pose.scale(.96f,.96f,.96f);pose.translate(-9.5/16.,-11.5/16.,-8.5/16.);
-            mc.getItemRenderer().renderModelLists(model,ItemStack.EMPTY,LightTexture.FULL_BRIGHT,
-                    OverlayTexture.NO_OVERLAY,pose,buffers.getBuffer(LightningRenderTypes.SPELL_MODEL));
-        }else ElementalMeshes.draw(pose,buffers,"lightning/electric-core",1,time);
-        pose.popPose();
+        ElementalMeshes.draw(pose,buffers,"lightning/electric-core",1,time);
         for(int j=0;j<3;j++){
             double t=time*.19+j*TAU/3;
             Vec3 a=new Vec3(.52*Math.cos(t),.52*Math.sin(t),.21);
@@ -152,14 +143,11 @@ final class ThunderAttackArt {
         ElementalArt.orient(pose,packet.velocity());
         pose.mulPose(Axis.ZP.rotation((float)(-.48+.17*Math.sin(time*.15))));
         pose.scale((float)s,(float)s,(float)s);
-        // A recurved conductive edge, not a bolt standing in for a sword.
+        ElementalMeshes.draw(pose,buffers,"lightning/electric-blade",1,time);
         for(int side:new int[]{-1,1}){
-            Vec3 heel=new Vec3(0,-.10,-.22);
-            Vec3 hook=new Vec3(side*.82,.08,-.13);
-            Vec3 tip=new Vec3(side*1.42,.32,-.90);
-            path(.125,.98,BLUE,heel,hook,tip);
-            path(.069,.84,VIOLET,tip,new Vec3(side*.78,.02,-.51),new Vec3(side*.54,-.07,-.39),heel);
-            bolt(hook,new Vec3(side*.39,-.13,-(forming?.57:1.65)),.074,.79,side+32);
+            Vec3 corner=new Vec3(.7*side,0,.04);
+            bolt(corner,new Vec3(1.09*side,0,-.36),.047,.9,22+side);
+            bolt(corner,new Vec3(.47*side,-.1,forming?-.46:-1.08),.034,.76,32+side);
         }
     }
 

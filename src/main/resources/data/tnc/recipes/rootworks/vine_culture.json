@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:resonance_gel"
+    },
+    {
+      "item": "minecraft:glass"
+    },
+    {
+      "item": "minecraft:glass"
+    },
+    {
+      "item": "minecraft:glass"
+    },
+    {
+      "item": "minecraft:glass"
+    },
+    {
+      "item": "tnc:spirit_iron"
+    },
+    {
+      "item": "tnc:spirit_iron"
+    }
+  ],
+  "result": {
+    "item": "tnc:vine_culture",
+    "count": 1
+  }
+}

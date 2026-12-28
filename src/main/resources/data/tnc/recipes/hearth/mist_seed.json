@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:pod_seed"
+    },
+    {
+      "item": "tnc:pod_seed"
+    },
+    {
+      "item": "tnc:pod_seed"
+    },
+    {
+      "item": "tnc:pod_seed"
+    },
+    {
+      "item": "tnc:pod_seed"
+    },
+    {
+      "item": "tnc:pod_seed"
+    },
+    {
+      "item": "tnc:pod_seed"
+    },
+    {
+      "item": "tnc:pod_seed"
+    },
+    {
+      "item": "tnc:spore_film"
+    }
+  ],
+  "result": {
+    "item": "tnc:mist_seed",
+    "count": 8
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "textures": {
+    "particle": "minecraft:block/oxidized_copper",
+    "c": "minecraft:block/cut_copper",
+    "d": "minecraft:block/oxidized_copper",
+    "g": "minecraft:block/glass",
+    "l": "minecraft:block/sea_lantern",
+    "a": "minecraft:block/gold_block"
+  },
+  "elements": [],
+  "render_type": "minecraft:cutout"
+}

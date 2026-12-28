@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:sealed_tile"
+    },
+    {
+      "item": "tnc:rainproof_pod"
+    }
+  ],
+  "result": {
+    "item": "tnc:flow_fuse",
+    "count": 1
+  }
+}

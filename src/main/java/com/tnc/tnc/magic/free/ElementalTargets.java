@@ -57,6 +57,23 @@ final class ElementalTargets {
     static Optional<Vec3> groundNear(ServerPlayer owner,Vec3 desired){var hit=trace(owner,desired.add(0,1,0),desired.add(0,-2,0));return solidTop(owner,hit)?Optional.of(hit.getLocation().add(0,.08,0)):Optional.empty();}
     private static boolean solidTop(ServerPlayer owner,BlockHitResult hit){return hit.getType()!=HitResult.Type.MISS&&hit.getDirection()==Direction.UP&&owner.level().hasChunkAt(hit.getBlockPos())&&!owner.level().getBlockState(hit.getBlockPos()).getCollisionShape(owner.level(),hit.getBlockPos()).isEmpty();}
     static boolean open(ServerPlayer owner,Vec3 at,double radius){return owner.level().hasChunkAt(BlockPos.containing(at))&&owner.level().getWorldBorder().isWithinBounds(BlockPos.containing(at))&&owner.level().noCollision(new AABB(at,at).inflate(radius));}
+    /** Snapshot the sightline on release. Nothing tracks the target after launch. */
+    static Vec3 releaseDirection(ServerPlayer owner, Vec3 origin, double range){
+        Vec3 eye=owner.getEyePosition(),look=owner.getLookAngle();
+        Vec3 end=trace(owner,eye,eye.add(look.scale(range))).getLocation();
+        var hits=segment(owner,eye,end,.08,Set.of());
+        if(!hits.isEmpty()){
+            var box=hits.get(0).getBoundingBox();
+            Vec3 center=box.getCenter();
+            double depth=center.subtract(eye).dot(look);
+            Vec3 aim=eye.add(look.scale(depth));
+            Vec3 contact=box.contains(aim)?aim:box.clip(eye,end).orElse(center);
+            if(visible(owner,eye,contact))end=contact;
+        }
+        Vec3 delta=end.subtract(origin);
+        if(delta.dot(look)<.2)return look;
+        return delta.normalize();
+    }
     static Vec3 origin(ServerPlayer owner,double scale){
         Vec3 eye=owner.getEyePosition();var hit=trace(owner,eye,eye.add(owner.getLookAngle().scale(scale>1?5:2.8)));
         Vec3 end=hit.getLocation();var targets=segment(owner,eye,end,.35*scale,Set.of());

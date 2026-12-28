@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:pure_iron_crystal"
+    },
+    {
+      "item": "tnc:verdant_branch"
+    },
+    {
+      "item": "tnc:verdant_branch"
+    },
+    {
+      "item": "tnc:magic_soil_source"
+    }
+  ],
+  "result": {
+    "item": "tnc:calm_bed"
+  }
+}

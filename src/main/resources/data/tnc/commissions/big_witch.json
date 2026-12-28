@@ -1,0 +1,12 @@
+{
+  "title": "紫沙药师的高帽",
+  "story": "二轮世界 · 巫婆居所｜用密钥将村民金属块化为传送门。抵达二轮世界后去紫色沙漠，沿标记寻找独居的巫婆。带奶桶，进屋前给自己留一扇退路。要找的是大巫婆，主世界的女巫不算。",
+  "goal": "击败大巫婆",
+  "kind": "boss",
+  "target": "jerotesvillage:big_witch",
+  "level": 27,
+  "count": 1,
+  "coins": 553,
+  "xp": 940,
+  "cooldown_seconds": 86400
+}

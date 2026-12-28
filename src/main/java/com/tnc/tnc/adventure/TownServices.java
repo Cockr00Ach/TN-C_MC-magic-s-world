@@ -69,7 +69,7 @@ public final class TownServices {
         var profile=AdventureService.profile(p);boolean first=!profile.hasMilestone("met_self");
         if(!profile.hasMilestone("self_materials")){
             var tx=new InventoryTransaction(p.getInventory());
-            if(tx.add(new ItemStack(net.minecraft.world.item.Items.STICK,4))&&tx.add(new ItemStack(net.minecraft.world.item.Items.COPPER_INGOT,2))){tx.commit();AdventureService.milestone(p,"self_materials");p.sendSystemMessage(Component.literal("Self交给你：4木棍、2铜锭。请交给潮生制杖屋的莉娅。"));}
+            if(tx.add(new ItemStack(net.minecraft.world.item.Items.STICK,4))&&tx.add(new ItemStack(net.minecraft.world.item.Items.IRON_INGOT,2))&&tx.add(new ItemStack(com.tnc.tnc.TNMod.MANA_CRYSTAL_1.get()))){tx.commit();AdventureService.milestone(p,"self_materials");p.sendSystemMessage(Component.literal("Self交给你：4木棍、2铁锭、1初级魔力水晶。请交给潮生制杖屋的莉娅。"));}
             else p.sendSystemMessage(Component.literal("Self的制杖材料已替你留好；背包腾出位置后再与他交谈。"));
         }
         AdventureService.milestone(p,"met_self");if(!first)return original;

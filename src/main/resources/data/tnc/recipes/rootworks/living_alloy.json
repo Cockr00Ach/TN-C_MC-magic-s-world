@@ -1,0 +1,20 @@
+{
+  "type": "tnc:mana_forging",
+  "ingredients": [
+    {
+      "item": "tnc:pure_iron_crystal",
+      "count": 2
+    },
+    {
+      "item": "tnc:resonance_gel",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "tnc:living_alloy",
+    "count": 2
+  },
+  "mana": 120,
+  "work_ticks": 80,
+  "category": "workshop"
+}

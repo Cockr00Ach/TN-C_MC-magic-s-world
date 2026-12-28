@@ -201,7 +201,24 @@ public final class FreeMagicVoice {
         }
     }
 
+    public static Path echoPath(){
+        var mc=Minecraft.getInstance();
+        return mc.gameDirectory.toPath().resolve("config/tnc/spell-echo/"+mc.player.getUUID()+".bin");
+    }
+    public static TargetDataLine openEchoMic(){return Session.openMicrophone();}
+    static List<String> recordedWords() {
+        return Session.knownWords();
+    }
+
     private static final class Session {
+        private final Path echoes=echoPath();
+        private final List<String> known=knownWords();
+        private final java.io.ByteArrayOutputStream local=new java.io.ByteArrayOutputStream();
+        private int rate;
+        static List<String> knownWords(){
+            var data=MagicStone.getOrNull(Minecraft.getInstance().player);
+            return data==null?List.of():List.copyOf(data.voiceCollection());
+        }
         private final long id;
         private final Path gameDirectory;
         private final String runtimeSetting;
@@ -254,6 +271,7 @@ public final class FreeMagicVoice {
                 }
                 if (!recording) return new Update(Kind.FINAL, "");
                 int sampleRate = (int) microphone.getFormat().getSampleRate();
+                rate=sampleRate;
                 microphone.start();
                 publishReady(this);
                 Engine idle = takeWarm();
@@ -272,11 +290,73 @@ public final class FreeMagicVoice {
             if (cancelled) return new Update(Kind.FINAL, "");
             if (!withinTime) return new Update(Kind.ERROR, "吟唱时间过长，请松开后重试");
             reader.join(4000);
+            // A confirmed command has priority over a different acoustic neighbour.
+            // Preserve the complete transcript, including chants and modifiers.
+            if (!reader.isAlive() && !pipeFailed && finalUpdate != null && finalUpdate.kind() == Kind.FINAL) {
+                String heard = finalUpdate.text().replaceAll("[\\s\\p{P}]", "");
+                if (explicitCommand(heard)) return finalUpdate;
+            }
+            String template = matchVoiceCast();
+            if (!template.isBlank()) {
+                // A spoken modifier recognized by ordinary ASR must survive a template match
+                // for the base spell. A matched complete phrase already contains its modifier.
+                String heard = finalUpdate == null ? "" : finalUpdate.text();
+                if (SpellEcho.PREFIX.stream().noneMatch(template::contains)) {
+                    var modifiers = new java.util.LinkedHashSet<String>();
+                    SpellEcho.PREFIX.stream().filter(heard::contains).forEach(modifiers::add);
+                    if (!modifiers.isEmpty()) template = String.join("", modifiers) + "的" + template;
+                }
+                return new Update(Kind.FINAL, template);
+            }
             if (reader.isAlive()) return new Update(Kind.ERROR, "本地语音识别超时，请重试");
             if (pipeFailed || finalUpdate == null) {
                 return new Update(Kind.ERROR, "本地语音识别失败，请检查语音组件");
             }
+            if(finalUpdate.kind()==Kind.FINAL && local.size()>0 && !cancelled && Files.isRegularFile(echoes)){
+                try{
+                    var bank=SpellEcho.load(echoes).stream().filter(s->known.contains(s.word()) || SpellEcho.PREFIX.contains(s.word())).toList();
+                    String corrected=SpellEcho.resolve(SpellEcho.extract(local.toByteArray(),rate),bank,finalUpdate.text());
+                    if(!corrected.equals(finalUpdate.text())){
+                        String heard=finalUpdate.text();
+                        boolean explicit=EquippedSpellVoice.containsName(heard);
+                        for(var a:ElementalIntent.Ability.values())if(heard.contains(a.label)&&!corrected.contains(a.label))explicit=true;
+                        for(var a:FreeMagicIntent.Shape.values())if(heard.contains(a.label)&&!corrected.contains(a.label))explicit=true;
+                        if(!explicit)return new Update(Kind.FINAL,corrected);
+                    }
+                }catch(RuntimeException ignored){ /* unreadable profile must never disable regular speech */ }
+            }
             return finalUpdate;
+        }
+
+        private static boolean explicitCommand(String heard) {
+            if (heard.isEmpty()) return false;
+            if (EquippedSpellVoice.containsName(heard)) return true;
+            for (var ability : ElementalIntent.Ability.values()) {
+                for (String alias : ability.aliases) {
+                    if (alias.length() >= 2 && heard.endsWith(alias)) return true;
+                }
+            }
+            if (heard.endsWith("水球")) return true;
+            for (var shape : FreeMagicIntent.Shape.values()) {
+                if (heard.endsWith(shape.label)) return true;
+            }
+            return false;
+        }
+
+        private String matchVoiceCast() {
+            if (cancelled || local.size() == 0 || !VoiceCastTemplates.exists(echoes)) return "";
+            try {
+                String candidate = VoiceCastTemplates.resolve(VoiceCastTemplates.extract(local.toByteArray(), rate),
+                        VoiceCastTemplates.load(echoes), known::contains, false);
+                if (finalUpdate != null && !finalUpdate.shapeHint().isBlank()
+                        && !candidate.endsWith(finalUpdate.shapeHint())) {
+                    return "";
+                }
+                return candidate;
+            } catch (IOException | RuntimeException failure) {
+                com.mojang.logging.LogUtils.getLogger().warn("Could not match the VoiceCast profile", failure);
+                return "";
+            }
         }
 
         private static TargetDataLine openMicrophone() {
@@ -304,6 +384,7 @@ public final class FreeMagicVoice {
                     continue;
                 }
                 int read = microphone.read(frame, 0, available);
+                if (read>0 && recording && !known.isEmpty() && local.size()<=rate*12) local.write(frame,0,read);
                 if (read > 0 && recording && !audio.offer(Arrays.copyOf(frame, read))) {
                     throw new IOException("recognizer cannot consume microphone samples");
                 }

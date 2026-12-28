@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:eclipse_lens"
+    },
+    {
+      "item": "tnc:pulse_core"
+    },
+    {
+      "item": "tnc:mist_cloth"
+    },
+    {
+      "item": "tnc:mist_cloth"
+    }
+  ],
+  "result": {
+    "item": "tnc:star_aegis"
+  }
+}

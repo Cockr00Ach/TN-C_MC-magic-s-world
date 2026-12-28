@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:mana_mirror"
+    },
+    {
+      "item": "tnc:mana_mirror"
+    },
+    {
+      "item": "tnc:pulse_core"
+    },
+    {
+      "item": "tnc:pattern_scroll"
+    }
+  ],
+  "result": {
+    "item": "tnc:grove_gate"
+  }
+}

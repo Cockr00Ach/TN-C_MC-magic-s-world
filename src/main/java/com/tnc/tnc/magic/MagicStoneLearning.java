@@ -19,6 +19,7 @@ public final class MagicStoneLearning {
     public enum Result {
         OK,
         ALREADY_LEARNED,
+        RANK_TOO_LOW,
         AFFINITY_TOO_LOW,
         OUT_OF_ORDER,
         NOT_ENOUGH_POINTS,
@@ -83,6 +84,7 @@ public final class MagicStoneLearning {
         if (!entry.independent() && entry.tier() > data.getProgress(entry.element(), entry.chain()) + 1) {
             return Result.OUT_OF_ORDER;
         }
+        if (!data.hasPreviouslyLearned(entry.id()) && entry.tier()>cap(data,entry.element())) return Result.RANK_TOO_LOW;
         if (data.getPointsAvailable(Config.pointThresholds) < learningCost(data,entry)) {
             return Result.NOT_ENOUGH_POINTS;
         }
@@ -90,6 +92,16 @@ public final class MagicStoneLearning {
     }
 
     /** 执行解锁。成功返回 OK，失败不改任何数据。 */
+    public static Element primary(MagicStoneData data){
+        Element main=Element.values()[0];
+        for(Element e:Element.values())if(data.getAffinity(e)>data.getAffinity(main))main=e;
+        return main;
+    }
+    public static int cap(MagicStoneData data,Element element){
+        int tier=Math.min(5,data.studyRank());
+        return Math.max(1,tier-(primary(data)==element?0:1));
+    }
+
     public static Result unlock(MagicStoneData data, SpellCatalog.Entry entry) {
         Result result = check(data, entry);
         if (result != Result.OK) {
@@ -128,6 +140,7 @@ public final class MagicStoneLearning {
         return switch (result) {
             case OK -> Component.literal("§a[TN-C] §r已解锁 §e" + entry.fullName() + "§r（还剩 "
                     + data.getPointsAvailable(Config.pointThresholds) + " 点）");
+            case RANK_TOO_LOW -> Component.literal("§6该系当前可学 "+cap(data,entry.element())+" 阶，向艾琳申请晋升后再来。");
             case ALREADY_LEARNED -> Component.literal("§7[TN-C] " + entry.displayName() + " 已经学过了");
             case AFFINITY_TOO_LOW -> Component.literal("§c[TN-C] " + elementName(entry) + "系亲和力不足："
                     + entry.displayName() + " 需要" + Element.tierName(entry.tier())

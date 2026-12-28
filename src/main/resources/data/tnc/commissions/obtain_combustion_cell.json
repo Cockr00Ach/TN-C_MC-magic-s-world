@@ -1,0 +1,12 @@
+{
+  "title": "双蛇神殿·余烬",
+  "story": "主世界 · 双生神殿｜双生神殿的深处有座双蛇机关。用五个红石块摆出四角与中心，上下补红石电路，左右补红石核心，合成 Redstone Idol。用它右击唤蛇机关，迎战双守卫。收取 Boros 战利品 combustion_cell，以原模组取得进度为凭。",
+  "goal": "取得燃烧单元",
+  "kind": "advancement",
+  "target": "dungeonnowloading:story/temple_of_duality/obtain_combustion_cell",
+  "level": 30,
+  "count": 1,
+  "coins": 330,
+  "xp": 561,
+  "cooldown_seconds": 86400
+}

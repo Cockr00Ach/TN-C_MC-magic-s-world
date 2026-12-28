@@ -10,10 +10,10 @@
       "item": "tnc:spirit_iron"
     },
     "L": {
-      "item": "minecraft:string"
+      "item": "tnc:loom_filament"
     },
     "B": {
-      "item": "minecraft:stone_bricks"
+      "item": "tnc:sealed_tile"
     }
   },
   "result": {

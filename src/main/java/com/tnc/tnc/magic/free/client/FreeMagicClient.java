@@ -183,6 +183,14 @@ public final class FreeMagicClient {
             send(PARTIAL,session,raw);
         }
     }
+    public static void castNote(int slot) {
+        if (recording || waiting || slot < 1 || slot > 9) return;
+        var player = Minecraft.getInstance().player;
+        if (player == null || confirmed(player.getUUID())) return;
+        session = System.nanoTime();
+        send(CAST_NOTE, session, Integer.toString(slot));
+    }
+
     /** Exercise the same final-only recognition branch without recording a microphone in isolated visual tests. */
     static void auditFinal(long token,String raw){session=token;recording=false;waiting=true;consume(new FreeMagicVoice.Update(FreeMagicVoice.Kind.FINAL,raw));}
     @SubscribeEvent public static void hud(RenderGuiEvent.Post event){

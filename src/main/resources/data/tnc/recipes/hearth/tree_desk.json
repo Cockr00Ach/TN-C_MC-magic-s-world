@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:ironwood_winch"
+    },
+    {
+      "item": "tnc:pattern_scroll"
+    },
+    {
+      "item": "minecraft:crafting_table"
+    }
+  ],
+  "result": {
+    "item": "tnc:tree_desk"
+  }
+}

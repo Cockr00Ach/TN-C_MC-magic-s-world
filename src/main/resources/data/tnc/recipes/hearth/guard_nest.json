@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:living_alloy"
+    },
+    {
+      "item": "tnc:resonance_gel"
+    },
+    {
+      "item": "tnc:spirit_iron"
+    },
+    {
+      "item": "tnc:spirit_iron"
+    }
+  ],
+  "result": {
+    "item": "tnc:guard_nest"
+  }
+}

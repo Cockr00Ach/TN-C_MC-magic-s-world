@@ -37,6 +37,22 @@ public final class LibraryRehearsal {
                 .orElse("这句尚未形成术式。试把书页上的术名念在最后。");
     }
 
+    public static String modifiers(Player player, String phrase) {
+        if (phrase.isBlank()) return "";
+        if (EquippedSpellVoice.match(phrase, MagicStone.getOrNull(player)).isPresent()) {
+            return "固有技能按自身规则施放。";
+        }
+        var element = com.tnc.tnc.magic.free.ElementalRuntime.context(player);
+        int supported = ElementalIntent.parse(phrase, element).map(intent -> intent.ability().supported)
+                .orElseGet(() -> FreeMagicIntent.parse(phrase).isPresent() ? 127 : 0);
+        String[] names = {"巨大", "急速", "强化", "持久", "震荡", "连续", "齐发"};
+        var available = new java.util.ArrayList<String>();
+        for (int index = 0; index < names.length; index++) {
+            if ((supported & (1 << index)) != 0) available.add(names[index]);
+        }
+        return available.isEmpty() ? "当前咒词没有可叠加的附加词。" : String.join(" · ", available);
+    }
+
     public static String capacity(Player player, String volume, String phrase) {
         Element element = Element.byId(volume);
         if (player == null || element == null) return "";

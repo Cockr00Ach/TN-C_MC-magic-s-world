@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:mana_basin"
+    },
+    {
+      "item": "tnc:sealed_tile"
+    },
+    {
+      "item": "tnc:sealed_tile"
+    },
+    {
+      "item": "tnc:verdant_branch"
+    }
+  ],
+  "result": {
+    "item": "tnc:digest_pool",
+    "count": 1
+  }
+}

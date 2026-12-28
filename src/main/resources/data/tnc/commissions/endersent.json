@@ -1,0 +1,12 @@
+{
+  "title": "塔顶的紫颂信使",
+  "story": "末地 · 古塔残迹｜先取得不朽护符。在末地高地或内陆岛间搜寻断塔。带末影珍珠与缓降药水，先封住塔边的缺口，再逐层寻找紫颂遣使。击败它后留意紫颂水晶，塔下的紫颂灵不在名单上。",
+  "goal": "击败紫颂遣使",
+  "kind": "boss",
+  "target": "legendary_monsters:endersent",
+  "level": 31,
+  "count": 1,
+  "coins": 697,
+  "xp": 1184,
+  "cooldown_seconds": 86400
+}

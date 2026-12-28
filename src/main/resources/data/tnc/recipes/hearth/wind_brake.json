@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:sky_mana_relay_ring"
+    },
+    {
+      "item": "tnc:dewgrass_thread"
+    },
+    {
+      "item": "tnc:dewgrass_thread"
+    }
+  ],
+  "result": {
+    "item": "tnc:wind_brake"
+  }
+}

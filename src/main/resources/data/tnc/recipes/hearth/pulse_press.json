@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:radiant_gold"
+    },
+    {
+      "item": "tnc:radiant_gold"
+    },
+    {
+      "item": "tnc:radiant_gold"
+    },
+    {
+      "item": "tnc:radiant_gold"
+    },
+    {
+      "item": "tnc:chime_bobbin"
+    },
+    {
+      "item": "tnc:radiant_thread"
+    },
+    {
+      "item": "tnc:radiant_thread"
+    }
+  ],
+  "result": {
+    "item": "tnc:pulse_press"
+  }
+}

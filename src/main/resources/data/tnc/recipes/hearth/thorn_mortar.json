@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:pod_bud"
+    },
+    {
+      "item": "tnc:living_alloy"
+    },
+    {
+      "item": "tnc:living_alloy"
+    },
+    {
+      "item": "tnc:vine_sinew"
+    }
+  ],
+  "result": {
+    "item": "tnc:thorn_mortar"
+  }
+}

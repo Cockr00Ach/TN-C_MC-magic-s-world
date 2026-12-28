@@ -1,0 +1,12 @@
+{
+  "title": "谷中骨鸣",
+  "story": "下界 · 骸骨巨龙巢｜先取得邪恶之眼。在灵魂沙峡谷听见骨节撞响时，先抬头清理恶魂。在巢外铺一段石路，别让灵魂沙拖住脚步。巨龙倒下才算收工，附近的骸骨幼龙不在悬赏之列。记得拾取恐龙骨头。",
+  "goal": "击败骸骨巨龙",
+  "kind": "boss",
+  "target": "legendary_monsters:skeletosaurus",
+  "level": 29,
+  "count": 1,
+  "coins": 623,
+  "xp": 1059,
+  "cooldown_seconds": 86400
+}

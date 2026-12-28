@@ -1,0 +1,12 @@
+{
+  "title": "双蛇神殿·赤流",
+  "story": "主世界 · 双生神殿｜沿丛林中的双生神殿进入主室。将红石块放在工作台四角和中心，左右放红石核心，上下放红石电路。持制成的 Redstone Idol 右击唤蛇机关。这一次盯紧 Ouros，拾取催化红石，以原模组取得进度为凭。",
+  "goal": "取得催化红石",
+  "kind": "advancement",
+  "target": "dungeonnowloading:story/temple_of_duality/obtain_catalyzed_redstone",
+  "level": 30,
+  "count": 1,
+  "coins": 330,
+  "xp": 561,
+  "cooldown_seconds": 86400
+}

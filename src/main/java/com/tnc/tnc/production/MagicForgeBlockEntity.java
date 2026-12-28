@@ -353,6 +353,7 @@ public final class MagicForgeBlockEntity extends BlockEntity implements WorldlyC
                 if (output.isEmpty()) items.set(OUTPUT_SLOT, produced.copy());
                 else output.grow(produced.getCount());
                 charge -= paidMana;
+                com.tnc.tnc.life.routes.Hearth.heat(server,this,paidMana);
                 spendUpgrade();
                 discovered(recipe);
                 completeFx(server);

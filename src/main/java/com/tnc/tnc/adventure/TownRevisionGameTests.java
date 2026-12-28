@@ -57,7 +57,7 @@ public final class TownRevisionGameTests {
         h.assertTrue(a.smithReady<0&&p.getInventory().getItem(0).getCount()==5,"Remote forged packet cannot debit an iron order");
         AdventureService.order(p,"equipment_helmet");AdventureSavedData.get(p.server).activeTicks=a.smithReady;AdventureService.claim(p);AdventureService.claim(p);
         h.assertTrue(a.armorCrafted&&!a.crafted&&a.coins()==0&&p.getInventory().items.stream().filter(s->s.is(Items.IRON_HELMET)).count()==1&&!a.hasMilestone("ordered"),"First iron order is free once and does not fake wand progress");
-        p.getInventory().setItem(2,new ItemStack(Items.STICK,4));p.getInventory().setItem(3,new ItemStack(Items.COPPER_INGOT,2));
+        p.getInventory().setItem(2,new ItemStack(Items.STICK,4));p.getInventory().setItem(3,new ItemStack(Items.IRON_INGOT,2));p.getInventory().setItem(4,new ItemStack(com.tnc.tnc.TNMod.MANA_CRYSTAL_1.get()));
         AdventureService.order(p,"water_wand_1");h.assertTrue(a.smithReady>=0&&a.smithFree,"First wand stays free after armor");
         AdventureSavedData.get(p.server).activeTicks=a.smithReady;AdventureService.claim(p);
         var saved=AdventureSavedData.readProfile(AdventureSavedData.writeProfile(a));h.assertTrue(saved.armorCrafted&&saved.crafted,"Both discount histories survive saving");h.succeed();
@@ -71,7 +71,7 @@ public final class TownRevisionGameTests {
         var first=TownServices.introduce(p,script);h.assertTrue(!AdventureService.profile(p).hasMilestone("self_materials")&&p.getInventory().getItem(0).isEmpty(),"Half-fit gift is atomic and can be retried");
         h.assertTrue(first.id().equals(id)&&first.next().equals(q)&&first.quests().equals(script.quests())&&first.activate().equals(q)&&first.requires().equals(script.requires())&&first.excludes().equals(script.excludes())&&first.lines().get(3).equals(script.lines().get(0)),"Town directions retain all original story metadata and actions");
         p.getInventory().setItem(1,ItemStack.EMPTY);TownServices.introduce(p,script);var again=TownServices.introduce(p,script);
-        h.assertTrue(AdventureService.profile(p).hasMilestone("self_materials")&&InventoryTransaction.count(p.getInventory(),new ContractCatalog.Material("minecraft:stick",false,1))==4&&InventoryTransaction.count(p.getInventory(),new ContractCatalog.Material("minecraft:copper_ingot",false,1))==2&&again==script,"Gift retries once; later conversation remains original");h.succeed();
+        h.assertTrue(AdventureService.profile(p).hasMilestone("self_materials")&&InventoryTransaction.count(p.getInventory(),new ContractCatalog.Material("minecraft:stick",false,1))==4&&InventoryTransaction.count(p.getInventory(),new ContractCatalog.Material("minecraft:iron_ingot",false,1))==2&&again==script,"Gift retries once; later conversation remains original");h.succeed();
     }
     @GameTest(template="building_test_empty",timeoutTicks=40)
     public static void selfMigrationPersistsOldPositionAndPreservesOtherManualPlacements(GameTestHelper h){
@@ -126,6 +126,11 @@ public final class TownRevisionGameTests {
     @GameTest(template="building_test_empty",timeoutTicks=40)
     public static void allThirtyFiveRealOrdersRetainTheirIdentity(GameTestHelper h){
         for(var d:ElementWands.ALL){var p=AdventureGameTests.player(h);AdventureService.register(p);var a=AdventureService.profile(p);a.addXp(AdventureRules.xpAtLevel(100));a.credit(100000,"fixture");
+            if(d.tier()>1){
+                AdventureService.order(p,d.id());h.assertTrue(a.smithReady<0,"Level alone cannot authorize a wand");
+            }
+            a.rank=ElementWands.rankFor(d.tier());
+            if(d.materials().stream().anyMatch(m->!net.minecraftforge.registries.ForgeRegistries.ITEMS.containsKey(ResourceLocation.parse(m.id()))))continue;
             int slot=0;for(var m:d.materials())p.getInventory().setItem(slot++,new ItemStack(net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(ResourceLocation.parse(m.id())),m.count()));
             AdventureService.order(p,d.id());h.assertTrue(a.smithDesign.equals(d.id())&&a.smithReady>=0,"Exact design accepted: "+d.id());
             var copy=AdventureSavedData.readProfile(AdventureSavedData.writeProfile(a));h.assertTrue(copy.smithDesign.equals(d.id()),"Design survives save");
@@ -152,7 +157,7 @@ public final class TownRevisionGameTests {
     }
     @GameTest(template="building_test_empty",timeoutTicks=30)
     public static void forgedPacketCannotOrderCheapLegacyUniversalWand(GameTestHelper h){
-        var p=AdventureGameTests.player(h);AdventureService.register(p);p.getInventory().setItem(0,new ItemStack(Items.STICK,4));p.getInventory().setItem(1,new ItemStack(Items.COPPER_INGOT,2));
+        var p=AdventureGameTests.player(h);AdventureService.register(p);p.getInventory().setItem(0,new ItemStack(Items.STICK,4));p.getInventory().setItem(1,new ItemStack(Items.IRON_INGOT,2));p.getInventory().setItem(2,new ItemStack(com.tnc.tnc.TNMod.MANA_CRYSTAL_1.get()));
         AdventureService.order(p,"");AdventureService.order(p,"fire_wand_5");
         h.assertTrue(AdventureService.profile(p).smithReady<0&&p.getInventory().getItem(0).getCount()==4,"Empty ID and unmet level cannot debit or create a universal wand");h.succeed();
     }

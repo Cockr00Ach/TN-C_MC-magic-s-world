@@ -120,6 +120,7 @@ public final class LibraryBookScreen extends Screen {
         addRenderableWidget(dictation);
         setInitialFocus(dictation);
         button(lx, y + 17, Math.min(80, leftEnd - lx), 15, "释读咒词", ButtonStyle.LINK, this::interpret);
+
     }
 
     private void interpret() {
@@ -203,6 +204,17 @@ public final class LibraryBookScreen extends Screen {
         if (LibraryCatalog.usesVoice(volume)) {
             labels.add(practicing ? "返回书页" : "试读咒词");
             actions.add(this::togglePractice);
+            if (practicing || entry() != null) {
+                labels.add("记入笔记");
+                actions.add(() -> {
+                    String text = practicing ? draft : entry().spell();
+                    if (!text.isBlank()) {
+                        com.tnc.tnc.network.MagicStoneNetwork.CHANNEL.sendToServer(new com.tnc.tnc.network.MagicStoneActionPacket(
+                            com.tnc.tnc.network.MagicStoneActionPacket.Action.COLLECT_VOICE_NOTE,text,0));
+                        minecraft.setScreen(new com.tnc.tnc.client.VoiceNotesScreen(this, text));
+                    }
+                });
+            }
         }
         labels.add("合卷");
         actions.add(this::onClose);

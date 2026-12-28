@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:arcwood_rod"
+    },
+    {
+      "item": "tnc:arcwood_rod"
+    },
+    {
+      "item": "tnc:spirit_iron"
+    },
+    {
+      "item": "tnc:spirit_iron"
+    },
+    {
+      "item": "tnc:vine_sinew"
+    }
+  ],
+  "result": {
+    "item": "tnc:ironwood_winch",
+    "count": 1
+  }
+}

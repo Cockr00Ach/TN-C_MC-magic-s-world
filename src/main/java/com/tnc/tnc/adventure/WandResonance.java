@@ -101,9 +101,7 @@ public final class WandResonance {
         if (!(event.getSource().getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        if (!active(player)) {
-            return;
-        }
+
         ResourceLocation key = event.getSource().typeHolder().unwrapKey()
                 .map(k -> k.location()).orElse(null);
         if (key == null) {
@@ -113,9 +111,14 @@ public final class WandResonance {
             // 一次性日志：实机里看一眼就知道共鸣判定有没有踩到正确的伤害类型
             LOGGER.info("TN-C: resonance saw damage type {}", key);
         }
-        if (!"spell_power".equals(key.getNamespace())) {
+        boolean engine="spell_power".equals(key.getNamespace());
+        boolean directMagic=event.getSource().is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC)
+                && event.getSource().getDirectEntity()==player;
+        if (!engine&&!directMagic) {
             return;
         }
-        event.setAmount(event.getAmount() * DAMAGE_MULTIPLIER);
+        var wand=heldWand(player);
+        float boost=wand==null?1F:1F+ElementWands.power(wand.design.tier())/100F;
+        event.setAmount(event.getAmount()*boost*(engine&&active(player)?DAMAGE_MULTIPLIER:1F));
     }
 }

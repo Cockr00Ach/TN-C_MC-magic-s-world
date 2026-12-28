@@ -1,0 +1,12 @@
+{
+  "title": "林冠下的石心",
+  "story": "主世界 · 覆苔神庙｜丛林里有一片藤叶，雨落下来也不曾动过。循标记穿过稀疏丛林，先在神庙两侧清出绕行的空地。等巨像挪步，再从侧翼逼近。若拾到自然水晶，带回工坊查一查它能唤醒什么。",
+  "goal": "击败蔓生巨像",
+  "kind": "boss",
+  "target": "legendary_monsters:overgrown_colossus",
+  "level": 16,
+  "count": 1,
+  "coins": 240,
+  "xp": 408,
+  "cooldown_seconds": 86400
+}

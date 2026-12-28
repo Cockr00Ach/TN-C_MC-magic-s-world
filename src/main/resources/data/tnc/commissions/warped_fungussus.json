@@ -1,0 +1,12 @@
+{
+  "title": "菌伞会呼吸",
+  "story": "下界 · 诡异菌巢｜先取得邪恶之眼。穿过下界诡异森林，沿标记寻找异样的巨大菌伞。先检查菌群背后有没有熔岩裂口，再在宽阔处交手。战后辨认诡异蘑菇伞碎片，普通菌类不能替它作证。",
+  "goal": "击败诡疑君",
+  "kind": "boss",
+  "target": "legendary_monsters:warped_fungussus",
+  "level": 24,
+  "count": 1,
+  "coins": 456,
+  "xp": 775,
+  "cooldown_seconds": 86400
+}

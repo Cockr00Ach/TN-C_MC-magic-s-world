@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:pod_seed"
+    },
+    {
+      "item": "tnc:pod_seed"
+    },
+    {
+      "item": "tnc:pod_seed"
+    },
+    {
+      "item": "tnc:pod_seed"
+    },
+    {
+      "item": "tnc:pod_seed"
+    },
+    {
+      "item": "tnc:pod_seed"
+    },
+    {
+      "item": "tnc:pod_seed"
+    },
+    {
+      "item": "tnc:pod_seed"
+    },
+    {
+      "item": "tnc:mutant_thorn"
+    }
+  ],
+  "result": {
+    "item": "tnc:piercing_seed",
+    "count": 8
+  }
+}

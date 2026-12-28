@@ -73,10 +73,10 @@ public final class MentorSigils {
                     int release=MentorClient.releaseTick(scene.stage());
                     if(age<release){
                         var tip=MentorClient.visibleSocket(mage,MentorClient.clip(scene.stage()),(int)age,"staff_tip");
-                        double radius=.055+(scene.stage()==1?.46:.22)*smooth(age/release);
+                        double radius=.055+(scene.stage()==2?.46:.22)*smooth(age/release);
                         f.ring(tip,X,Y,radius,age*.09,1,24,.023,hue,.92);
                         f.ring(tip,Z,Y,radius*.89,-age*.07,1,24,.020,PEARL,.86);
-                        if(scene.stage()==2) f.ring(tip,X,Z,radius*1.6,age*.13,.83,32,.026,GOLD,.88);
+                        if(scene.stage()==3) f.ring(tip,X,Z,radius*1.6,age*.13,.83,32,.026,GOLD,.88);
                     }
                 } else if(scene.cue().equals("charge") && mc.player!=null) {
                     var pupil=mc.player;

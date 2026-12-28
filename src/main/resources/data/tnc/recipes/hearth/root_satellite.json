@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:star_marrow"
+    },
+    {
+      "item": "tnc:sealed_tile"
+    },
+    {
+      "item": "tnc:star_thread"
+    },
+    {
+      "item": "tnc:star_marrow"
+    },
+    {
+      "item": "tnc:sealed_tile"
+    },
+    {
+      "item": "tnc:star_thread"
+    }
+  ],
+  "result": {
+    "item": "tnc:root_satellite"
+  }
+}

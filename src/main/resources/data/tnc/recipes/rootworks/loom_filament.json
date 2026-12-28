@@ -1,0 +1,20 @@
+{
+  "type": "tnc:mana_forging",
+  "ingredients": [
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 1
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "tnc:loom_filament",
+    "count": 8
+  },
+  "mana": 40,
+  "work_ticks": 80,
+  "category": "workshop"
+}

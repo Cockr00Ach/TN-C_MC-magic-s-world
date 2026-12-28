@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:pure_iron_crystal"
+    },
+    {
+      "item": "tnc:pure_iron_crystal"
+    },
+    {
+      "item": "tnc:pulse_core"
+    },
+    {
+      "item": "tnc:resonance_gel"
+    },
+    {
+      "item": "tnc:mirror_lotus_seed"
+    }
+  ],
+  "result": {
+    "item": "tnc:soul_lotus"
+  }
+}

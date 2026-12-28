@@ -40,5 +40,8 @@ public final class LibraryNetwork {
         if (player instanceof net.minecraftforge.common.util.FakePlayer) return;
         com.tnc.tnc.network.MagicStoneNetwork.syncTo(player);
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new Open(volume, LibraryAccess.recommend(player)));
+        if (java.util.Arrays.stream(com.tnc.tnc.magic.Element.values()).anyMatch(e -> e.id().equals(volume))) {
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new ElementBookOpenedEvent(player, volume));
+        }
     }
 }

@@ -14,7 +14,7 @@ public record MentorPracticeCast(FreeMagicIntent.Intent water, ElementalIntent.I
     public static MentorPracticeCast read(String element, String words, String focus) {
         if ("water".equals(element)) {
             var intent = FreeMagicIntent.parse(words).orElse(null);
-            if (intent != null && intent.mode() == FreeMagicIntent.Mode.SINGLE && focus.equals(intent.shape().label))
+            if (intent != null && (intent.mode() == FreeMagicIntent.Mode.SINGLE || intent.mode() == FreeMagicIntent.Mode.VOLLEY) && focus.equals(intent.shape().label))
                 return new MentorPracticeCast(intent, null);
         } else {
             var intent = ElementalIntent.parse(words, Element.byId(element)).orElse(null);
@@ -27,11 +27,14 @@ public record MentorPracticeCast(FreeMagicIntent.Intent water, ElementalIntent.I
     public int flags() { return water != null ? water.modifiers() : other.flags(); }
     public int power() { return water != null ? water.chantPower() : other.chantPower(); }
     public int chargeTime() { return water != null ? water.chargeTicks() : other.charge(); }
+    public boolean volley(){return water!=null ? water.mode()==FreeMagicIntent.Mode.VOLLEY : (flags()&ElementalIntent.VOLLEY)!=0;}
+    public int rays(){return volley()?3:1;}
     public boolean matches(int lesson) {
         return switch (lesson) {
-            case 0 -> flags() == 0 && power() == 0;
-            case 1 -> flags() == (FreeMagicIntent.GIANT | FreeMagicIntent.FAST) && power() == 0;
-            case 2 -> flags() == 0 && power() >= 2;
+            case 0 -> !volley() && flags() == 0 && power() == 0;
+            case 1 -> volley() && (flags() & ~ElementalIntent.VOLLEY)==0 && power()==0;
+            case 2 -> !volley() && flags()==FreeMagicIntent.GIANT && power()==0;
+            case 3 -> !volley() && flags() == 0 && power() >= 2;
             default -> false;
         };
     }
@@ -66,13 +69,20 @@ public record MentorPracticeCast(FreeMagicIntent.Intent water, ElementalIntent.I
         var owner = new TrainingCaster(pupil, target);
         Vec3 origin = owner.getEyePosition().add(owner.getLookAngle().scale(.9));
         if (water != null) {
-            WaterAttackEngine.launchFrom(owner, water, origin);
+            var right=WaterCastGeometry.right(owner.getLookAngle());
+            for(int i=0;i<rays();i++) WaterAttackEngine.launchFrom(owner,water,
+                    origin.add(right.scale((i-rays()/2)*1.1)));
         } else {
             long id = ElementalRuntime.nextId();
-            var charge = new ElementalRuntime.Charge(owner, id, other,
-                    List.of(new ElementalRuntime.Placement(origin, null, id)));
-            if (other.ability().element() == Element.FIRE) FireMagicEngine.launch(charge, 0);
-            else ElementalEffects.launch(charge, 0);
+            var points=new java.util.ArrayList<ElementalRuntime.Placement>();
+            var right=WaterCastGeometry.right(owner.getLookAngle());
+            for(int i=0;i<rays();i++)points.add(new ElementalRuntime.Placement(
+                    origin.add(right.scale((i-rays()/2)*1.1)),null,ElementalRuntime.nextId()));
+            var charge=new ElementalRuntime.Charge(owner,id,other,points);
+            for(int i=0;i<rays();i++){
+                if(other.ability().element()==Element.FIRE)FireMagicEngine.launch(charge,i);
+                else ElementalEffects.launch(charge,i);
+            }
         }
     }
 }

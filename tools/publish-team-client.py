@@ -13,7 +13,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "Cockr00Ach/TN-C_MC-magic-s-world"
 API = f"https://api.github.com/repos/{REPO}"
-INPUTS = ("src/main", "build.gradle", "gradle.properties", "settings.gradle", "gradle/wrapper", "wildwonders", "animalclient")
+INPUTS = ("src/main", "build.gradle", "gradle.properties", "settings.gradle", "gradle/wrapper", "wildwonders", "animalclient", "lensflower/src/main")
 FILENAME = "tnc-1.0.0.jar"
 
 

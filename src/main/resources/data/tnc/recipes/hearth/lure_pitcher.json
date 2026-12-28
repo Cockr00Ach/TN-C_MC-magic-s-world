@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:jaw_sample"
+    },
+    {
+      "item": "tnc:resonance_gel"
+    },
+    {
+      "item": "tnc:foldleaf_film"
+    }
+  ],
+  "result": {
+    "item": "tnc:lure_pitcher"
+  }
+}

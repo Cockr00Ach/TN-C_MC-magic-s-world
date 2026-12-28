@@ -1,0 +1,12 @@
+{
+  "title": "锚落在森林里",
+  "story": "主世界 · 荒古要塞｜深色森林和针叶林间，有船锚拖过石板的印子。进要塞后先用火把标出岔道，扫清暗伏者和蠕虫，免得交锋时背后受敌。协会要找的是守卫者本尊，散落的锚把手可自行留下。",
+  "goal": "击败荒古守卫者",
+  "kind": "boss",
+  "target": "legendary_monsters:ancient_guardian",
+  "level": 22,
+  "count": 1,
+  "coins": 396,
+  "xp": 673,
+  "cooldown_seconds": 86400
+}

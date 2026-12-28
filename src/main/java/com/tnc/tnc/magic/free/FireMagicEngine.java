@@ -50,7 +50,9 @@ public final class FireMagicEngine {
     static boolean burning(ServerPlayer owner,LivingEntity target){return target!=null&&BURNS.containsKey(new Key(owner.getUUID(),target.getUUID()));}
     static void launch(ElementalRuntime.Charge c,int index){
         Intent intent=c.intent;var placement=c.placements.get(index);Vec3 at=placement.at();
-        Vec3 aim=c.owner.getEyePosition().add(c.owner.getLookAngle().scale(40)).subtract(at).normalize();
+        Vec3 aim=intent.ability().target==ElementalIntent.Target.PROJECTILE
+                ?ElementalTargets.releaseDirection(c.owner,at,40)
+                :c.owner.getEyePosition().add(c.owner.getLookAngle().scale(40)).subtract(at).normalize();
         Effect e=new Effect(c.owner,intent,at,aim,placement.target());
         EFFECTS.add(e);e.show(ElementalNetwork.ACTIVE);
         SoundEvent release = switch (intent.ability()) {

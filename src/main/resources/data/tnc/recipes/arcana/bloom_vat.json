@@ -1,0 +1,28 @@
+{
+  "type": "tnc:mana_forging",
+  "ingredients": [
+    {
+      "item": "tnc:bloom_glass",
+      "count": 3
+    },
+    {
+      "item": "tnc:spirit_iron",
+      "count": 4
+    },
+    {
+      "item": "tnc:mana_thread",
+      "count": 2
+    },
+    {
+      "item": "tnc:mana_root_seed",
+      "count": 2
+    }
+  ],
+  "result": {
+    "item": "tnc:bloom_vat",
+    "count": 1
+  },
+  "mana": 320,
+  "work_ticks": 200,
+  "category": "workshop"
+}

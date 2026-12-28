@@ -1,6 +1,7 @@
 {
   "type": "tnc:mana_forging",
   "ingredients": [
+    {"item":"tnc:stellar_pinion","count":1},
     {
       "item": "tnc:star_basin",
       "count": 1

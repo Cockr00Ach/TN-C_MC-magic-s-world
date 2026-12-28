@@ -52,6 +52,13 @@ public final class MagicStoneKeys {
             GLFW.GLFW_KEY_1,
             CATEGORY);
 
+    private static final KeyMapping[] VOICE_NOTES = java.util.stream.IntStream.range(0, 9)
+            .mapToObj(index -> new KeyMapping("key.tnc.voice_note_" + (index + 1),
+                    net.minecraftforge.client.settings.KeyConflictContext.IN_GAME,
+                    net.minecraftforge.client.settings.KeyModifier.ALT,
+                    InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_1 + index, CATEGORY))
+            .toArray(KeyMapping[]::new);
+
     private MagicStoneKeys() {
     }
 
@@ -65,6 +72,7 @@ public final class MagicStoneKeys {
         event.register(OPEN_MAGIC_STONE);
         event.register(RESCUE);
         event.register(NEXT_PAGE);
+        for (var key : VOICE_NOTES) event.register(key);
     }
 
     @SubscribeEvent
@@ -82,6 +90,13 @@ public final class MagicStoneKeys {
             if (minecraft.screen == null) {
                 MagicStoneNetwork.requestSync();
                 minecraft.setScreen(new MagicStoneScreen());
+            }
+        }
+        for (int index = 0; index < VOICE_NOTES.length; index++) {
+            while (VOICE_NOTES[index].consumeClick()) {
+                if (minecraft.screen == null) {
+                    com.tnc.tnc.magic.free.client.FreeMagicClient.castNote(index + 1);
+                }
             }
         }
         // 切页：不用判断"学没学过几个法术" —— 服务端知道，

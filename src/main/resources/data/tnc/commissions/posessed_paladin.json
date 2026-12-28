@@ -1,0 +1,12 @@
+{
+  "title": "失冠者的誓言",
+  "story": "主世界 · 陷落王国｜从林地或平原的废都入口下行，在岔路留下标志。沿途的缠魂守卫只是旧日禁军，穿过地牢，找到竞技场里的堕落圣骑才算抵达。战后留意堕落之魂与幽灵之眼。",
+  "goal": "击败堕落圣骑",
+  "kind": "boss",
+  "target": "legendary_monsters:posessed_paladin",
+  "level": 36,
+  "count": 1,
+  "coins": 900,
+  "xp": 1530,
+  "cooldown_seconds": 86400
+}

@@ -1,3 +1,17 @@
 {
-  "parent": "tnc:block/homeward_lamp"
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/homeward_lamp"
+  },
+  "base": {
+    "parent": "tnc:item/material_held/homeward_lamp"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/homeward_lamp"
+      }
+    }
+  }
 }

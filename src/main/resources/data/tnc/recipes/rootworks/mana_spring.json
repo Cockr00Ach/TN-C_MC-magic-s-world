@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:amber_varnish"
+    },
+    {
+      "item": "tnc:sealed_tile"
+    },
+    {
+      "item": "tnc:sealed_tile"
+    },
+    {
+      "item": "minecraft:water_bucket"
+    }
+  ],
+  "result": {
+    "item": "tnc:mana_spring",
+    "count": 1
+  }
+}

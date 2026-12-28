@@ -30,7 +30,7 @@ public class MagicStoneNetwork {
     // v30 accepts tracked phantom peaks through 10x.
     // v31 adds authoritative sword-ultimate path effects.
     // v33 expands the combo cooldown catalogue with the rank-five slot.
-    private static final String PROTOCOL_VERSION = "33";
+    private static final String PROTOCOL_VERSION = "34";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(TNMod.MODID, "main"),

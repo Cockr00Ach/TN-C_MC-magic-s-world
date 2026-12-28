@@ -12,6 +12,10 @@
     {
       "item": "minecraft:daylight_detector",
       "count": 1
+    },
+    {
+      "item": "tnc:eclipse_lens",
+      "count": 1
     }
   ],
   "result": {

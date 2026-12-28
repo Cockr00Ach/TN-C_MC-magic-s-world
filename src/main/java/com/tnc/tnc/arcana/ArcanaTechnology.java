@@ -12,7 +12,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 /** Six purpose-built workshops; inventories, energy and produced materials are authoritative. */
 @net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid="tnc")
 public final class ArcanaTechnology {
-    public static boolean device(RouteNodeEntity n){return n.kind().ordinal()>=RouteKind.EXTRACTOR.ordinal();}
+    public static boolean device(RouteNodeEntity n){return n.kind().ordinal()>=RouteKind.EXTRACTOR.ordinal()&&n.kind().ordinal()<=RouteKind.PHASE_SHIFTER.ordinal();}
     public static String filter(ItemStack s){if(s.isEmpty())return "";String id=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.getItem()).getPath();return switch(id){
         case "hearth_pepper_fruit","magma_cream"->"fire";case "rainletter_berry","blue_ice"->"water";
         case "storm_crown_tip","storm_crystal"->"lightning";case "dance_petal","phantom_membrane"->"wind";
@@ -41,6 +41,7 @@ public final class ArcanaTechnology {
         p.displayClientMessage(net.minecraft.network.chat.Component.literal("引火桩需要5M，并紧贴有水的自家四方药锅。"),true);return false;
     }
     private static ItemStack refined(ItemStack s){
+        if(s.is(RouteContent.item("verdant_branch")))return new ItemStack(RouteContent.item("amber_varnish"),3);
         if(s.is(ArcanaContent.item("giant_mana_fruit"))){var product=ArcanaEcology.giantProduct(s);return product==null?ItemStack.EMPTY:new ItemStack(product,8);}
         String id=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.getItem()).toString();
         if(id.equals("minecraft:raw_iron")||id.equals("minecraft:raw_gold")||id.equals("tnc:ore_dream_flake")||id.equals("tnc:stone_pattern_leaf"))return new ItemStack(ArcanaContent.item("mana_root_core"));
@@ -61,7 +62,7 @@ public final class ArcanaTechnology {
         boolean collector=false;for(var side:Direction.values())if(l.getBlockEntity(n.getBlockPos().relative(side)) instanceof RouteNodeEntity c&&java.util.Objects.equals(n.owner,c.owner)&&(c.kind()==RouteKind.ANIMAL_COLLECTOR||c.kind()==RouteKind.COLOR_TARGET))collector=true;
         if(!collector){n.status="紧邻自己的集息器或色靶";return;}
         for(var a:l.getEntitiesOfClass(PastureAnimal.class,new AABB(n.getBlockPos()).inflate(12),a->!a.isBaby()&&java.util.Objects.equals(n.owner,a.owner()))){var t=a.getPersistentData();long wave=t.getLong("EmittedWave");if(wave==0||wave<=t.getLong("CondensedWave"))continue;
-            String id=switch(a.speciesId()){case "mirrorwing_moth"->"mirror_scale";case "prismatic_antelope"->"prism_horn_shard";case "starfelt_hare"->"soft_down";case "wirecall_lizard"->"storm_crystal";default->"";};if(id.isEmpty())continue;var made=new ItemStack(ArcanaContent.item(id));if(!fits(n.inventory.getItem(4),made)||!n.spend(16))return;t.putLong("CondensedWave",wave);put(n,made);n.status="照料与真实产魔凝成馈赠";return;
+            String id=switch(a.speciesId()){case "mirrorwing_moth"->"mirror_scale";case "prismatic_antelope"->"prism_horn_shard";case "starfelt_hare"->"soft_down";case "wirecall_lizard"->"storm_crystal";default->"";};if(id.isEmpty())continue;var made=new ItemStack(ArcanaContent.item(id));if(!fits(n.inventory.getItem(4),made)||!n.spend(16))return;t.putLong("CondensedWave",wave);put(n,made);n.getPersistentData().putBoolean("PulseCalibrated",true);n.setChanged();n.status="照料与真实产魔凝成馈赠";return;
         }n.status="等待亲手喂养后实际产魔的愉悦波长";
     }
     private static void fumigate(ServerLevel l,RouteNodeEntity n){var s=n.inventory.getItem(0);String id=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.getItem()).getPath();var bottles=n.inventory.getItem(5);

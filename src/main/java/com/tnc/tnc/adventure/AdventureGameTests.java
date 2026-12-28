@@ -32,7 +32,7 @@ public final class AdventureGameTests {
     @GameTest(template="building_test_empty",timeoutTicks=30)
     public static void smithOrderSurvivesSaveAndFullInventoryClaim(GameTestHelper h) {
         var a=player(h);AdventureService.register(a);
-        a.getInventory().setItem(0,new ItemStack(Items.STICK,4));a.getInventory().setItem(1,new ItemStack(Items.COPPER_INGOT,2));
+        a.getInventory().setItem(0,new ItemStack(com.tnc.tnc.life.routes.RouteContent.item("arcwood_rod"),2));a.getInventory().setItem(3,new ItemStack(com.tnc.tnc.life.routes.RouteContent.item("loom_filament"),2));a.getInventory().setItem(1,new ItemStack(Items.IRON_INGOT,2));a.getInventory().setItem(2,new ItemStack(com.tnc.tnc.TNMod.MANA_CRYSTAL_1.get()));
         AdventureService.order(a);var store=AdventureSavedData.get(a.server);var p=AdventureService.profile(a);
         h.assertTrue(p.smithReady>=0&&p.coins()==0,"Free teaching accepted");
         var loaded=AdventureSavedData.load(store.save(new net.minecraft.nbt.CompoundTag()));

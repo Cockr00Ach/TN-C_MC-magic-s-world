@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:storm_crown_tip"
+    },
+    {
+      "item": "tnc:storm_crown_tip"
+    },
+    {
+      "item": "tnc:star_marrow"
+    },
+    {
+      "item": "tnc:star_thread"
+    },
+    {
+      "item": "tnc:star_thread"
+    }
+  ],
+  "result": {
+    "item": "tnc:lightning_rail"
+  }
+}
