@@ -20,7 +20,13 @@ public final class CombatHud {
     private static int age,inputTicks;
     private static boolean held;
     private CombatHud() {}
-    public static void accept(CombatStatePacket packet) {state=packet;age=0;}
+    public static void accept(CombatStatePacket packet) {
+        if (packet.mode() == CombatStatePacket.DEATH_QUIP) {
+            DeathQuipHud.show(packet.text());
+            return;
+        }
+        state=packet;age=0;
+    }
     public static boolean downed() {return age<40&&(state.mode()==1||state.mode()==2);}
     @SubscribeEvent public static void tick(TickEvent.ClientTickEvent e) {
         if(e.phase!=TickEvent.Phase.END)return;
