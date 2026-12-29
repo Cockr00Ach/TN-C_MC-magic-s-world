@@ -252,9 +252,13 @@ function Sync-OriginProfile([string]$dir) {
             } else { [IO.File]::Move($stage, $target) }
         } finally { if ([IO.File]::Exists($stage)) { [IO.File]::Delete($stage) } }
     }
-    $legacyStorage = @(Get-ChildItem -LiteralPath (Join-Path $dir 'mods') -Filter 'beyonddimensions-*.jar' -File)
+    # Beyond Storage requires Beyond Dimensions. Retire the add-on first, including on already migrated clients.
+    $legacyStorage = @(
+        Get-ChildItem -LiteralPath (Join-Path $dir 'mods') -Filter 'BS_addon_forge-*.jar' -File
+        Get-ChildItem -LiteralPath (Join-Path $dir 'mods') -Filter 'beyonddimensions-*.jar' -File
+    )
     foreach ($jar in $legacyStorage) {
-        if ($VerifyOnly) { throw "Legacy Beyond Dimensions mod is still active: $($jar.Name)" }
+        if ($VerifyOnly) { throw "Legacy Beyond Dimensions or Beyond Storage mod is still active: $($jar.Name)" }
         $destination = "$($jar.FullName).disabled"
         if ([IO.File]::Exists($destination)) {
             [void][IO.Directory]::CreateDirectory($archive)
