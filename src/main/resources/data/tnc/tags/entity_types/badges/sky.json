@@ -1,0 +1,30 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:bat",
+    "minecraft:parrot",
+    "minecraft:bee",
+    "minecraft:phantom",
+    "minecraft:ghast",
+    "minecraft:vex",
+    "minecraft:blaze",
+    "minecraft:ender_dragon",
+    "minecraft:wither",
+    {
+      "id": "tncwonders:storm_ray",
+      "required": false
+    },
+    {
+      "id": "tncwonders:cloud_serpent",
+      "required": false
+    },
+    {
+      "id": "tncwonders:stalactite_bat",
+      "required": false
+    },
+    {
+      "id": "tncwonders:chime_finch",
+      "required": false
+    }
+  ]
+}

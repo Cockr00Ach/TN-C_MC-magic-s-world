@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:iron_golem",
+    "minecraft:snow_golem",
+    "minecraft:armor_stand",
+    "minecraft:allay",
+    {
+      "id": "tnc:bronze_puppet",
+      "required": false
+    },
+    {
+      "id": "tnc:town_service",
+      "required": false
+    },
+    {
+      "id": "tnc:resident",
+      "required": false
+    },
+    {
+      "id": "tnc:tavern_guest",
+      "required": false
+    },
+    {
+      "id": "tnc:beastmaster",
+      "required": false
+    }
+  ]
+}

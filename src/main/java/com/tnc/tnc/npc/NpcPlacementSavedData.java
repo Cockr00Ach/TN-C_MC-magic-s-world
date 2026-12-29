@@ -263,7 +263,7 @@ public class NpcPlacementSavedData extends net.minecraft.world.level.saveddata.S
                 placements.put(def.npcId(), def);
                 changed++;
             } else if (refresh && !existing.equals(def) && !def.npcId().equals("cava")
-                    && (defaultsVersion<7||def.npcId().equals("self"))) {
+                    && (defaultsVersion<7||(defaultsVersion<9 && def.npcId().equals("self")))) {
                 if(def.npcId().equals("self")&&def.anchor().equals("ORIGIN")&&previousSelf==null)previousSelf=existing;
                 LOGGER.info("TN-C npc: refreshing default placement of {} -> {} (was {})",
                         def.npcId(), def, existing);
@@ -324,7 +324,12 @@ public class NpcPlacementSavedData extends net.minecraft.world.level.saveddata.S
         //   表现就是"命令回显对、但人看不见"。
         //   现在只做**最小必要修正**：目标格本来就站得住 → 原样用；
         //   只有被方块占住 / 脚下悬空 / 区块没加载时，才去就近找落点。
+        boolean trainer = placement.npcId().equals("beastmaster");
+        if (trainer && !level.areEntitiesLoaded(new ChunkPos(pos).toLong())) return false;
         BlockPos adjusted = adjustToStandable(level, pos);
+        if (trainer && (adjusted == null || !isStandable(level, adjusted)
+                || !level.getFluidState(adjusted).isEmpty()
+                || !level.getBlockState(adjusted.above(2)).getCollisionShape(level, adjusted.above(2)).isEmpty())) return false;
         if (adjusted != null) {
             pos = adjusted;
         }
@@ -353,7 +358,7 @@ public class NpcPlacementSavedData extends net.minecraft.world.level.saveddata.S
             LOGGER.error("TN-C npc: failed to create tnc:{}", placement.npcId());
             return false;
         }
-        float yaw=tavernSelf(placement)?com.tnc.tnc.tavern.TavernUpgrade.SELF_YAW:level.random.nextFloat()*360.0F;
+        float yaw=trainer ? -18F : tavernSelf(placement)?com.tnc.tnc.tavern.TavernUpgrade.SELF_YAW:level.random.nextFloat()*360.0F;
         entity.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D,yaw,0.0F);
         if(entity instanceof net.minecraft.world.entity.LivingEntity living){living.setYHeadRot(yaw);living.setYBodyRot(yaw);}
         boolean added = level.addFreshEntity(entity);

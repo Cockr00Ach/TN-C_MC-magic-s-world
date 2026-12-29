@@ -1,4 +1,9 @@
 {
+  "entity.tnc.beastmaster": "驭兽师",
+  "item.tnc.mount_bag": "坐骑袋",
+  "item.tnc.earth_badge": "大地徽章",
+  "item.tnc.ocean_badge": "海洋徽章",
+  "item.tnc.sky_badge": "天空徽章",
   "effect.tnc.static_charge": "滞电",
   "effect.tnc.mountain_soul": "山魂",
   "effect.tnc.rock_maul": "岩铠 · 杖击",

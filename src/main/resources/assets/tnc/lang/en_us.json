@@ -1,4 +1,9 @@
 {
+  "entity.tnc.beastmaster": "Beastmaster",
+  "item.tnc.mount_bag": "Mount Bag",
+  "item.tnc.earth_badge": "Earth Badge",
+  "item.tnc.ocean_badge": "Ocean Badge",
+  "item.tnc.sky_badge": "Sky Badge",
   "effect.tnc.static_charge": "Static Charge",
   "effect.tnc.mountain_soul": "Mountain Soul",
   "effect.tnc.rock_maul": "Stone Maul",
