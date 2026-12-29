@@ -101,4 +101,28 @@ class BeastmasterTest {
         assertEquals(256,ImageIO.read(assets.resolve("textures/entity/beastmaster.png").toFile()).getWidth());
         assertTrue(names.has("item.tnc.mount_bag"));
     }
+
+    @Test void conversationGesturesReturnToRestAndUseThePortrait() throws Exception {
+        Path assets=Path.of("src/main/resources/assets/tnc");
+        var portrait=ImageIO.read(assets.resolve("textures/gui/beastmaster.png").toFile());
+        assertEquals(142,portrait.getWidth());
+        assertEquals(160,portrait.getHeight());
+        var anim=JsonParser.parseString(Files.readString(assets.resolve("animations/entity/beastmaster.animation.json")))
+                .getAsJsonObject().getAsJsonObject("animations");
+        assertTrue(anim.getAsJsonObject("animation.beastmaster.idle").get("loop").getAsBoolean());
+        for(String gesture:new String[]{"welcome","offer","point","nod"}){
+            var clip=anim.getAsJsonObject("animation.beastmaster."+gesture);
+            assertFalse(clip.get("loop").getAsBoolean());
+            var end=clip.get("animation_length").getAsString();
+            for(String bone:new String[]{"head","armRight","armLeft"}){
+                var keys=clip.getAsJsonObject("bones").getAsJsonObject(bone).getAsJsonObject("rotation");
+                assertEquals(keys.getAsJsonArray("0.0"),keys.getAsJsonArray(end));
+                for(var axis:keys.getAsJsonArray(end))assertEquals(0,axis.getAsDouble());
+                if(bone.startsWith("arm")){
+                    for(var frame:keys.entrySet())
+                        assertTrue(frame.getValue().getAsJsonArray().get(0).getAsDouble()<=0,gesture);
+                }
+            }
+        }
+    }
 }
