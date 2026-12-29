@@ -5,6 +5,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
+import net.minecraft.network.protocol.game.*;
+import net.minecraft.world.BossEvent;
 import net.minecraft.sounds.*;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -48,7 +50,13 @@ public final class WindstepGames {
         }
         Match game=ride?new Duel(p,n.home()):new Targets(p,n.home());
         if(game.start(p)) ACTIVE.put(p,game);
-        else {game.clear();n.say(p,"场地被占用或尚未加载，请清空通道后再试。");}
+        else {game.clear();n.say(p,ride?"营地外暂时没有可用的骑射场。请确认附近有一块已加载、空旷平缓的 53 × 53 格场地。":"射击线被占用或尚未加载，请清空通道后再试。");}
+    }
+
+    private static void announce(ServerPlayer p,String headline,String detail,int hold) {
+        p.connection.send(new ClientboundSetTitlesAnimationPacket(2,hold,5));
+        p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(detail)));
+        p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(headline)));
     }
 
     private abstract static class Match {
@@ -69,7 +77,13 @@ public final class WindstepGames {
         }
         void finish(ServerPlayer p,String message,Title won) {
             quit(p);
+            if(this instanceof Duel duel&&p.isAlive()&&p.level()==level&&p.position().distanceToSqr(duel.court.center())<45*45){
+                Vec3 exit=Vec3.atBottomCenterOf(home.offset(-1,1,-6));
+                if(level.hasChunkAt(BlockPos.containing(exit))&&level.noCollision(p,p.getBoundingBox().move(exit.subtract(p.position())))
+                        &&level.getBlockState(BlockPos.containing(exit).below()).isSolid())movePlayer(p,exit,180);
+            }
             if(won!=null) Titles.tribal(p,won,won==Title.RIDER?GOAL:1);
+            announce(p,won==null?"§c本局落败":"§6胜出！",message,36);
             tell(p,message);
             level.playSound(null,p.blockPosition(),won==null?SoundEvents.NOTE_BLOCK_BASS.value():SoundEvents.PLAYER_LEVELUP,
                     SoundSource.PLAYERS,.8f,1);
@@ -84,79 +98,129 @@ public final class WindstepGames {
 
     private static final class Targets extends Match {
         final Round round=new Round();
-        final Vec3 line;
-        int fired;
-        Resident archer;
-        Vec3 mark;
-        int playerRings, otherRings, flight;
+        final Vec3 line,post;
+        private final ServerBossEvent board=new ServerBossEvent(Component.literal("白羽五靶赛"),
+                BossEvent.BossBarColor.YELLOW,BossEvent.BossBarOverlay.NOTCHED_10);
+        private Resident archer;
+        private Vec3 mark;
+        private int fired, playerRings, otherRings, phaseTick;
+        private ArcheryRules.Turn turn=ArcheryRules.Turn.PLAYER;
         Targets(ServerPlayer p,BlockPos home){
             super(p,home);
             line=Vec3.atBottomCenterOf(home.offset(3,1,0));
+            post=line.add(-.55,0,-3.2);
         }
         boolean start(ServerPlayer p) {
             if(!level.hasChunksAt(home.offset(2,0,-14),home.offset(21,7,14))
                     ||!level.noCollision(p,p.getBoundingBox().move(line.subtract(p.position())))
-                    ||!level.getBlockState(home.offset(3,0,0)).isSolid())return false;
-            Vec3 post=line.add(0,0,-4);
-            if (!level.noCollision(Role.OUTRIDER.type.getAABB(post.x,post.y,post.z)))return false;
+                    ||!level.getBlockState(home.offset(3,0,0)).isSolid()
+                    ||!level.noCollision(Role.OUTRIDER.type.getAABB(post.x,post.y,post.z)))return false;
             archer=Resident.rival(level,home,post);
             if(archer==null)return false;
             archer.setCustomName(Component.literal("白羽巡哨"));
             archer.setYRot(-90);archer.setYBodyRot(-90);archer.setYHeadRot(-90);
             movePlayer(p,line,-90);
-            tell(p,"白羽五靶赛  §e由左至右各一箭§f，金光标出当前靶。每靶满分 10 环，脱靶 0 环，总分超过巡哨获胜。限时 90 秒，请留在射击线。");
+            board.addPlayer(p);
+            tell(p,"五靶轮射。你先射一箭，再看巡哨回射同一靶。每靶满分 10 环，五轮总分高者胜。不要离开射击线三格。");
+            ready(p);
             return true;
         }
+        // Step into view only after the player's arrow has resolved, then clear
+        // the shooting lanes before another arrow can be released.
+        private boolean stepArcher(ServerPlayer p,boolean forward){
+            double dx=forward?Math.min(.26,post.x+5.2-archer.getX()):Math.max(-.26,post.x-archer.getX());
+            Vec3 next=archer.position().add(dx,0,0);
+            if(forward&&p.position().distanceToSqr(next)<1.6)return false;
+            if(!level.noCollision(archer,archer.getBoundingBox().move(dx,0,0))
+                    ||!level.getBlockState(BlockPos.containing(next).below()).isSolid())return false;
+            archer.setPos(next);
+            Vec3 aim=mark.subtract(next);
+            float yaw=(float)Math.toDegrees(Math.atan2(-aim.x,aim.z));
+            archer.setYRot(yaw);archer.setYHeadRot(yaw);archer.setYBodyRot(yaw);
+            return true;
+        }
+        private void ready(ServerPlayer p){
+            turn=ArcheryRules.Turn.PLAYER;
+            phaseTick=0;
+            archer.setGlowingTag(false);
+            announce(p,"§6轮到你了","第 "+(round.shots+1)+" 靶    瞄准金色标记",14);
+            p.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP,SoundSource.PLAYERS,.8f,1.25f);
+        }
         @Override void clear(){
-            super.clear();
+            super.clear();board.removeAllPlayers();
             if(archer!=null)archer.discard();
         }
         boolean atLine(ServerPlayer p){return p.position().distanceToSqr(line)<=9&&!p.isPassenger();}
-        boolean canFire(ServerPlayer p){return mark==null&&atLine(p);}
+        boolean canFire(ServerPlayer p){return turn==ArcheryRules.Turn.PLAYER&&atLine(p);}
         void tick(ServerPlayer p){
             if(!atLine(p)||age>=LIMIT||!archer.isAlive()){finish(p,"离开射击线或超时，本局结束。",null);return;}
-            if(mark!=null){
-                Vec3 origin=archer.position().add(0,1.96,0);
-                Vec3 point=origin.lerp(mark,++flight/10.0);
-                level.sendParticles(ParticleTypes.CRIT,point.x,point.y,point.z,5,.05,.05,.05,.01);
-                if(flight>=10){mark=null;settle(p,playerRings,otherRings);}
+            if(age%4==0){
+                boolean mine=turn==ArcheryRules.Turn.PLAYER;
+                board.setColor(mine?BossEvent.BossBarColor.YELLOW:BossEvent.BossBarColor.BLUE);
+                board.setProgress(Math.max(0,1-age/(float)LIMIT));
+                int mineNow=round.points+(mine?0:playerRings);
+                int rivalNow=round.rival+(turn==ArcheryRules.Turn.SCORE?otherRings:0);
+                board.setName(Component.literal("§6你 "+mineNow+"  §f·  第 "+(round.shots+1)+" / 5 靶  ·  §b巡哨 "+rivalNow+
+                        "    §f"+((LIMIT-age+19)/20)+" 秒"));
+                hint(p,mine?(arrow==null?"§e你的回合  ·  请射一箭":"§e你的箭已离弦"):"§b巡哨的回合  ·  请观察蓝色箭迹");
+                if(mine)level.sendParticles(p,ParticleTypes.END_ROD,true,home.getX()+19.87,home.getY()+4.5,
+                        home.getZ()+.5+targetZ(round.shots),4,.02,.14,.14,0);
+            }
+            if(turn==ArcheryRules.Turn.PLAYER){
+                if(arrow!=null&&(arrow.isRemoved()||age-fired>=40)){
+                    arrow.discard();arrow=null;impact(p,null);
+                }
                 return;
             }
-            if(arrow!=null&&(arrow.isRemoved()||age-fired>=40)){
-                arrow.discard();arrow=null;impact(p,null);return;
+            phaseTick++;
+            if(turn==ArcheryRules.Turn.AIM){
+                if(phaseTick<=20)stepArcher(p,true);
+                if(phaseTick==18)archer.triggerAnim("body","signal");
+            }else if(turn==ArcheryRules.Turn.SCORE&&archer.getX()>post.x+.001&&!stepArcher(p,false)){
+                finish(p,"巡哨的退路被挡住了，请先清理射道。",null);return;
             }
-            if(age%5==0) {
-                level.sendParticles(p,ParticleTypes.END_ROD,true,home.getX()+19.87,home.getY()+4.5,
-                        home.getZ()+.5+targetZ(round.shots),4,.02,.14,.14,0);
-                hint(p,"第 "+(round.shots+1)+" / 5 靶     你 "+round.points+"  ·  巡哨 "+round.rival+"     "+((LIMIT-age+19)/20)+" 秒");
+            if(turn==ArcheryRules.Turn.AIM && phaseTick>=22){
+                turn=ArcheryRules.Turn.FLIGHT;phaseTick=0;
+                p.playNotifySound(SoundEvents.ARROW_SHOOT,SoundSource.PLAYERS,1,.8f);
+            }
+            if(turn==ArcheryRules.Turn.FLIGHT){
+                Vec3 origin=archer.position().add(0,1.96,0);
+                for(int i=0;i<4;i++){
+                    Vec3 point=origin.lerp(mark,(phaseTick+i*.25)/16.0);
+                    level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,point.x,point.y,point.z,1,0,0,0,0);
+                }
+                if(phaseTick>=15){
+                    level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,mark.x,mark.y,mark.z,16,.18,.18,.18,.025);
+                    p.playNotifySound(SoundEvents.ARROW_HIT_PLAYER,SoundSource.PLAYERS,.85f,.7f);
+                    announce(p,"§b巡哨  "+otherRings+" 环","§6你 "+(round.points+playerRings)+"    §f总环数    §b巡哨 "+(round.rival+otherRings),19);
+                    turn=ArcheryRules.Turn.SCORE;phaseTick=0;
+                }
+            }else if(turn==ArcheryRules.Turn.SCORE&&phaseTick>=26){
+                int result=round.record(playerRings,otherRings);
+                if(result==0)ready(p);
+                else finish(p,round.points+" 比 "+round.rival+(result>0?"，去射击线西北找裁判领马。":"，平分或落后，由巡哨守擂。"),result>0?Title.FEATHER:null);
             }
         }
         void impact(ServerPlayer p,HitResult hit) {
-            int score=0;
+            if(turn!=ArcheryRules.Turn.PLAYER)return;
+            playerRings=0;
             if(hit instanceof BlockHitResult b && b.getBlockPos().getX()==home.getX()+20
                     && b.getDirection()==net.minecraft.core.Direction.WEST) {
                 Vec3 at=b.getLocation();
-                score=rings(round.shots,at.y-home.getY(),at.z-home.getZ());
+                playerRings=rings(round.shots,at.y-home.getY(),at.z-home.getZ());
             }
-            // The patrol aims near the centre. Score both impacts against the same rings.
             double angle=level.random.nextDouble()*Math.PI*2;
             double radius=.10+level.random.nextDouble()*1.15;
-            mark=Vec3.atLowerCornerOf(home).add(19.98,4.5+Math.cos(angle)*radius,
+            mark=Vec3.atLowerCornerOf(home).add(19.9,4.5+Math.cos(angle)*radius,
                     targetZ(round.shots)+.5+Math.sin(angle)*radius);
-            playerRings=score;
             otherRings=rings(round.shots,mark.y-home.getY(),mark.z-home.getZ());
-            flight=0;
             Vec3 aim=mark.subtract(archer.position());
             float yaw=(float)Math.toDegrees(Math.atan2(-aim.x,aim.z));
             archer.setYRot(yaw);archer.setYHeadRot(yaw);archer.setYBodyRot(yaw);
-            archer.triggerAnim("body","signal");
-            level.playSound(null,archer.blockPosition(),SoundEvents.ARROW_SHOOT,SoundSource.NEUTRAL,.7f,1);
-        }
-        private void settle(ServerPlayer p, int score,int other){
-            int result=round.record(score,other);
-            tell(p,"第 "+round.shots+" 靶    "+(score==0?"脱靶":score+" 环")+"    巡哨 "+other+" 环    §e总分 "+round.points+" 比 "+round.rival);
-            if(score>0)level.playSound(null,p.blockPosition(),SoundEvents.ARROW_HIT_PLAYER,SoundSource.PLAYERS,.65f,.65f+score*.09f);
-            if(result!=0)finish(p,result>0?"五靶赛胜出！带上弓箭去找裁判领马。":"平分或落后，巡哨守擂成功。再来一局吧！",result>0?Title.FEATHER:null);
+            archer.setGlowingTag(true);
+            turn=ArcheryRules.Turn.AIM;phaseTick=0;
+            announce(p,playerRings==0?"§c脱靶":"§6你  "+playerRings+" 环","§b巡哨正在瞄准同一靶",16);
+            p.playNotifySound(SoundEvents.CROSSBOW_LOADING_END,SoundSource.PLAYERS,1,.75f);
         }
     }
 
@@ -166,11 +230,12 @@ public final class WindstepGames {
         Resident rival;
         Vec3 aim, bolt, velocity, previous;
         int hits, enemy, nextShot=READY+32, reverseAt, direction=1, dodgeUntil;
-        Duel(ServerPlayer p,BlockPos home){super(p,home);court=RidingCourt.at(level,home);}
+        Duel(ServerPlayer p,BlockPos home){super(p,home);court=RidingCourt.prepare(level,home,level.isEmptyBlock(home.below()));}
         boolean start(ServerPlayer p) {
+            if(court==null)return false;
             Vec3 center=court.center();
             BlockPos mid=BlockPos.containing(center);
-            if(!level.hasChunksAt(mid.offset(-court.width()-1,0,-16),mid.offset(court.width()+1,4,16)))return false;
+            if(!level.hasChunksAt(mid.offset(-25,0,-25),mid.offset(25,4,25)))return false;
             Vec3 a=center.add(-court.width()*.63,0,3), b=center.add(court.width()*.63,0,-3);
             for(Vec3 pos:List.of(a,b)){
                 if(!level.noCollision(new AABB(pos.x-.8,pos.y,pos.z-.8,pos.x+.8,pos.y+4,pos.z+.8))
@@ -208,7 +273,7 @@ public final class WindstepGames {
             if(age<READY){hint(p,"红线内骑射    "+((READY-age+19)/20)+" 秒后开始");previous=p.position();return;}
             steer(p);
             if(age==nextShot-10) {
-                rival.triggerAnim("body","signal");
+                rival.setGlowingTag(true);
                 Vec3 lead=p.position().subtract(previous);
                 double time=10+rival.distanceTo(p)/1.35;
                 aim=p.position().add(0,.94,0).add(lead.x*time*.91,0,lead.z*time*.91);
@@ -219,6 +284,7 @@ public final class WindstepGames {
                 if(age>=nextShot) {
                     bolt=rival.position().add(0,1.9,0);
                     velocity=aim.subtract(bolt).normalize().scale(1.35);
+                    rival.setGlowingTag(false);
                     aim=null;
                     nextShot=age+35+level.random.nextInt(12);
                     level.playSound(null,rival.blockPosition(),SoundEvents.ARROW_SHOOT,SoundSource.NEUTRAL,1,.85f);
@@ -238,7 +304,7 @@ public final class WindstepGames {
             Vec3 lateral=new Vec3(-forward.z,0,forward.x);
             Vec3 d=rival.position().subtract(court.center());
             Vec3 desired=lateral.scale(direction).add(forward.scale(Math.max(-1,Math.min(1,(range-13)*.24))))
-                    .add(-edge(d.x,court.width()),0,-edge(d.z,15));
+                    .add(-edge(d.x,court.width()),0,-edge(d.z,court.width()));
             double speed=age<dodgeUntil?.47:aim!=null?.19:.325;
             for(Vec3 option:List.of(desired,d.scale(-1),lateral.scale(-direction),forward)){
                 Vec3 step=option.normalize().scale(speed);

@@ -2,6 +2,7 @@ package com.tnc.tnc.tribe;
 
 /** Pure server-side rules. Target centres are six blocks apart, from north to south. */
 final class ArcheryRules {
+    enum Turn { PLAYER, AIM, FLIGHT, SCORE }
     static final int SHOTS = 5, GOAL = 5, READY = 60, LIMIT = 90 * 20;
     static int targetZ(int shot) { return -12 + 6 * shot; }
 
@@ -11,7 +12,7 @@ final class ArcheryRules {
     }
 
     static boolean inField(double x, double z, double halfWidth) {
-        return Math.abs(x) <= halfWidth && Math.abs(z) <= 15;
+        return Math.abs(x) <= halfWidth && Math.abs(z) <= halfWidth;
     }
 
     static int result(int score, int rival, boolean mounted, boolean inside, int ticks) {

@@ -1,6 +1,9 @@
 package com.tnc.tnc.tribe;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.syncher.*;
+import com.tnc.tnc.dialogue.DialogueNetwork;
+import com.tnc.tnc.dialogue.DialogueScript;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
@@ -28,6 +31,21 @@ public final class Resident extends PathfinderMob implements GeoEntity {
     private Vec3 walkTo;
     private int pause, stride;
     private boolean challenger;
+    private boolean grounded;
+    private Vec3 lastStep;
+    private int routeDirection=1;
+    // Manual server movement does not give GeckoLib a reliable vanilla limb swing.
+    // Send only changes of gait, never a position packet per joint.
+    private static final EntityDataAccessor<Byte> GAIT=SynchedEntityData.defineId(Resident.class,EntityDataSerializers.BYTE);
+    @Override protected void defineSynchedData(){
+        super.defineSynchedData();
+        entityData.define(GAIT,(byte)0);
+    }
+    private void updateGait(){
+        double d=lastStep==null?0:position().distanceToSqr(lastStep);
+        lastStep=position();
+        entityData.set(GAIT,(byte)(d<.0001||d>1?0:d>.065?3:d>.015?2:1));
+    }
 
     Resident(EntityType<? extends Resident> type,Level level,Role role) {
         super(type,level);
@@ -74,15 +92,55 @@ public final class Resident extends PathfinderMob implements GeoEntity {
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
-    void say(ServerPlayer p,String words){p.sendSystemMessage(Component.literal("§6"+role.label+" §8· §f"+words));}
+    void say(ServerPlayer p,String words){
+        var lines=java.util.Arrays.stream(words.split("(?<=[。！？])|\\n"))
+                .filter(line->!line.isBlank()).map(line->new DialogueScript.Line(role.label,line)).toList();
+        if(lines.isEmpty())return;
+        var script=new DialogueScript(new net.minecraft.resources.ResourceLocation("tnc","tribal/"+role.id),null,
+                role.tribe==Tribe.TIDEGLASS?"blue":null,java.util.List.of(),null,java.util.List.of(),java.util.List.of(),lines);
+        if(role.tribe==Tribe.TIDEGLASS&&p.isUnderWater()){
+            p.setAirSupply(p.getMaxAirSupply());
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WATER_BREATHING,600,0,false,false,true));
+        }
+        pause=100;
+        DialogueNetwork.openFor(p,script,getUUID());
+    }
+
+    private void alignStation(ServerLevel l) {
+        if(role==Role.MARSHAL&&station.x>home.getX()+10) {
+            Vec3 clear=Vec3.atBottomCenterOf(home.offset(-1,1,-8));
+            if(!l.hasChunkAt(BlockPos.containing(clear)))return;
+            if(l.noCollision(role.type.getAABB(clear.x,clear.y,clear.z))
+                    &&l.getBlockState(BlockPos.containing(clear).below()).isSolid()){
+                station=clear;facing=0;
+            }
+        }
+        if(role==Role.KHAN||role==Role.ELDER){
+            // Older yurts used full wool here. The newer woven runner is only 1/16 high.
+            BlockPos feet=BlockPos.containing(station);
+            for(int i=0;i<=2;i++){
+                BlockPos pos=feet.below(i);
+                var shape=l.getBlockState(pos).getCollisionShape(l,pos);
+                if(!shape.isEmpty()){
+                    double y=pos.getY()+shape.max(net.minecraft.core.Direction.Axis.Y);
+                    if(Math.abs(y-station.y)<=1.05)station=new Vec3(station.x,y,station.z);
+                    break;
+                }
+            }
+        }
+        grounded=true;
+    }
+
     @Override public void tick() {
         setDeltaMovement(Vec3.ZERO);
         super.tick();
         if(!(level() instanceof ServerLevel level)||station==null)return;
+        if(!grounded&&!challenger)alignStation(level);
+        updateGait();
         if(shore()&&level.getDayTime()>=leaveAt){discard();return;}
         if (challenger) return; // The match owns this mobile archer.
         Vec3 target = TribeQuests.destination(this,level);
-        if (target != null || (role==Role.FRY || role==Role.RANGER) && position().distanceToSqr(station)>25) {
+        if (target != null || role==Role.RANGER && position().distanceToSqr(station)>25) {
             // Scripted escorts may cross the bridge and swim above the nursery walls.
             walkTo = null;
             Vec3 delta = (target == null ? station : target).subtract(position());
@@ -116,18 +174,36 @@ public final class Resident extends PathfinderMob implements GeoEntity {
         boolean swimmer = role.tribe==Tribe.TIDEGLASS;
         if (walkTo==null) {
             if (!l.hasNearbyAlivePlayer(getX(),getY(),getZ(),60)) { pause=60; return; }
-            double reach = role==Role.FRY || role==Role.RANGER || role==Role.SPROUT ? 2.5 : 4.5;
+            double reach=role==Role.FRY?13:role==Role.RANGER||role==Role.SPROUT?2.5:4.5;
             double angle = random.nextDouble()*2*Math.PI;
             double radius = reach*(.42+.58*random.nextDouble());
             walkTo = station.add(Math.sin(angle)*radius,swimmer ? random.nextDouble()*1.6-.55 : 0,
                     Math.cos(angle)*radius);
             stride=125;
+            if(role==Role.FRY){
+                // Distinct schools in open water at different depths. Avoid snapping back after a failed escort.
+                if(l.getFluidState(BlockPos.containing(station)).isEmpty()&&station.y<home.getY()+5){
+                    walkTo=station.add(Math.sin(angle)*3,.3,Math.cos(angle)*3);
+                } else {
+                    double y=home.getY()+3+random.nextDouble()*10;
+                    walkTo=new Vec3(walkTo.x,y,walkTo.z);
+                }
+                stride=310;
+            } else if(role.tribe==Tribe.HEARTWOOD&&slot!=0&&station.y==home.getY()+13){
+                if(position().distanceToSqr(station)<1)routeDirection=1;
+                double span=random.nextInt(6)+7;
+                walkTo=routeDirection>0
+                        ?station.add(role==Role.WARDEN?-Math.signum(slot)*span:0,0,role==Role.SPROUT?span-3:0)
+                        :station;
+                routeDirection=-routeDirection;
+                stride=230;
+            }
         }
         Vec3 delta = walkTo.subtract(position());
         if (--stride<0 || delta.lengthSqr()<.02) {
-            walkTo=null; pause=24+random.nextInt(56); return;
+            walkTo=null; pause=role==Role.FRY?6:24+random.nextInt(56); return;
         }
-        Vec3 step=delta.normalize().scale(role==Role.FOAL?.115:swimmer?.069:.082);
+        Vec3 step=delta.normalize().scale(role==Role.FOAL?.115:role==Role.FRY?.104:swimmer?.069:.082);
         var box=getBoundingBox().move(step);
         BlockPos foot=BlockPos.containing(position().add(step));
         if (!l.hasChunkAt(foot) || !l.noCollision(this,box)
@@ -159,7 +235,9 @@ public final class Resident extends PathfinderMob implements GeoEntity {
         RawAnimation moving=RawAnimation.begin().thenLoop(role.travel);
         AnimationController<Resident> body=new AnimationController<>(this,"body",3,state->{
             if(role.travel.isEmpty())return PlayState.STOP;
-            return state.setAndContinue(state.isMoving()?moving:idle);
+            byte gait=entityData.get(GAIT);
+            state.getController().setAnimationSpeed(gait==3?2.15:gait==2?1.35:1.0);
+            return state.setAndContinue(gait!=0?moving:idle);
         });
         if(!role.action.isEmpty())body.triggerableAnim(role.action,RawAnimation.begin().thenPlay(role.action));
         controllers.add(body);
