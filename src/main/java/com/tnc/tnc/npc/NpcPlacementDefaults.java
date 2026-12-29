@@ -67,7 +67,9 @@ public final class NpcPlacementDefaults {
             //    屋中（第二段「黑暗潮」），而那间屋子**还没有建** ✗。
             //    正式位置定了之后：在游戏里站到该处跑 `/tnc npc here zuowang`，
             //    再把 `/tnc npc list` 打出的那行抄回这里 + 把 VERSION +1 ✓。
-            new NpcPlacementSavedData.Placement("zuowang", "CENTER", 127, 54, -90)
+            new NpcPlacementSavedData.Placement("zuowang", "CENTER", 127, 54, -90),
+            // Grass verge west of the path, just north of the arrival circle.
+            new NpcPlacementSavedData.Placement("beastmaster", "ARRIVAL", -3, -1, -20)
     );
 
     /**
@@ -96,7 +98,7 @@ public final class NpcPlacementDefaults {
      *       与让（+124,+54,-90）同锚点同高度、只差 3 格 ✓。</li>
      * </ul>
      */
-    public static final int VERSION = 9; // User: Self now introduces the story from the east tavern.
+    public static final int VERSION = 10; // Add the beastmaster at the arrival path.
 
     private NpcPlacementDefaults() {
     }
