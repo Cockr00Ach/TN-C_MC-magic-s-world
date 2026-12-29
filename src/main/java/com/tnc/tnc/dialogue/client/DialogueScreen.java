@@ -85,6 +85,17 @@ public class DialogueScreen extends Screen {
         this.theme = DialogueTheme.byName(script.theme());
     }
 
+    // Optional speaker presentation. Story screens retain the full text width by default.
+    private boolean presented;
+    protected int textInset() { return 0; }
+    protected void lineStarted(int index) {}
+    protected final int panelTop() { return panelTop; }
+    protected final int panelLeft() { return panelLeft; }
+    protected final boolean atLastPrompt() {
+        return lineIndex + 1 == script.lines().size() && revealChars >= currentLine().text().length();
+    }
+    protected boolean showContinueHint() { return true; }
+
     // ------------------------------------------------------------------ 布局
 
     @Override
@@ -95,6 +106,10 @@ public class DialogueScreen extends Screen {
         rewrap();
         // 第一行也可能挂着动作 —— 界面一开就播（编剧写在第一行之前的 @act）
         fireActionIfAny();
+        if (!presented) {
+            presented = true;
+            lineStarted(lineIndex);
+        }
     }
 
     /**
@@ -135,7 +150,7 @@ public class DialogueScreen extends Screen {
         wrapped.clear();
         var font = Minecraft.getInstance().font;
         String text = currentLine().text();
-        int maxWidth = panelWidth - PAD * 2;
+        int maxWidth = panelWidth - PAD * 2 - textInset();
 
         StringBuilder line = new StringBuilder();
         for (int i = 0; i < text.length(); i++) {
@@ -198,6 +213,7 @@ public class DialogueScreen extends Screen {
             revealChars = 0;
             revealTimer = 0;
             rewrap();
+            lineStarted(lineIndex);
             fireActionIfAny(); // 翻到新的一行：这一行若挂动作，就在这里播 ✓
             return;
         }
@@ -242,7 +258,7 @@ public class DialogueScreen extends Screen {
                 panelTop + PANEL_HEIGHT, theme.border());
 
         var font = Minecraft.getInstance().font;
-        int x = panelLeft + PAD;
+        int x = panelLeft + PAD + textInset();
         int y = panelTop + PAD;
 
         // 名字栏（旁白不显示名字）
@@ -281,7 +297,7 @@ public class DialogueScreen extends Screen {
         }
 
         // 右下角的"继续"提示（整句显示完之后才出现）
-        if (revealChars >= full.length()) {
+        if (revealChars >= full.length() && showContinueHint()) {
             String hint = "\u25bc";
             graphics.drawString(font, hint,
                     panelLeft + panelWidth - PAD - font.width(hint),
