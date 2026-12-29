@@ -35,7 +35,7 @@ class BeastmasterTest {
         var herd=new StableKind.Collection();
         assertFalse(herd.canBuy(GOAT,64));
         herd.greet();
-        for(var kind:values()){
+        for(var kind:StableKind.values()){
             assertFalse(herd.canBuy(kind,kind.price-1));
             assertEquals(kind!=WOLF,herd.canBuy(kind,kind.price));
             herd.owned.add(kind);
@@ -89,11 +89,11 @@ class BeastmasterTest {
         Path assets=Path.of("src/main/resources/assets/tnc");
         var names=JsonParser.parseString(Files.readString(assets.resolve("lang/zh_cn.json"))).getAsJsonObject();
         for(var h:Habitat.values()){
-            assertEquals(3,java.util.Arrays.stream(values()).filter(k->k.habitat==h).count());
+            assertEquals(3,java.util.Arrays.stream(StableKind.values()).filter(k->k.habitat==h).count());
             assertEquals(32,ImageIO.read(assets.resolve("textures/item/"+h.item+".png").toFile()).getWidth());
             assertTrue(names.has("item.tnc."+h.item));
         }
-        for(var k:values()){
+        for(var k:StableKind.values()){
             assertTrue(names.has("entity.tnc."+k.id));
             assertTrue(Files.exists(assets.resolve("geo/mount/"+k.id+".geo.json")),k.id);
         }
