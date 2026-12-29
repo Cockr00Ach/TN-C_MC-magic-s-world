@@ -35,7 +35,7 @@ final class SettlementSurvey {
         return biome.is(Biomes.PLAINS)||biome.is(Biomes.SUNFLOWER_PLAINS)||biome.is(Biomes.SAVANNA)?WINDSTEP:null;
     }
     boolean available(ServerLevel l){
-        int r=woods==null?25:64;
+        int r=woods==null?36:64;
         return l.hasChunksAt(candidate.offset(-r,0,-r),candidate.offset(r,0,r));
     }
     private static boolean naturalLeaf(BlockState s){
@@ -69,8 +69,8 @@ final class SettlementSurvey {
         int y=top;
         if(type==TIDEGLASS){
             y=l.getHeight(Heightmap.Types.OCEAN_FLOOR,x,z)-1;
-            if(top-y<22||top-y>80||y<l.getMinBuildHeight()+3)return false;
-            if(x==candidate.getX()&&z==candidate.getZ()&&top-y<30)return false;
+            if(top-y<24||top-y>80||y<l.getMinBuildHeight()+3)return false;
+            if(!l.getFluidState(pos.set(x,top,z)).is(FluidTags.WATER))return false;
             for(int j=y+1;j<=top;j++){
                 BlockState b=l.getBlockState(pos.set(x,j,z));
                 if(!b.is(Blocks.WATER)&&!b.is(Blocks.KELP)&&!b.is(Blocks.KELP_PLANT)
@@ -86,10 +86,30 @@ final class SettlementSurvey {
         }
         if(!ground(l.getBlockState(pos.set(x,y,z))))return false;
         if(type!=TIDEGLASS&&Math.abs(y-candidate.getY())>40)return false;
-        if(type==TIDEGLASS&&!l.getBiome(pos).is(BiomeTags.IS_DEEP_OCEAN))return false;
+        if(type==TIDEGLASS){
+            // The settlement centre must be deep ocean. The outer terraces may meet
+            // another ocean biome, but no beach, inlet or thin water column.
+            if(!l.getBiome(pos.set(x,top,z)).is(BiomeTags.IS_OCEAN))return false;
+            if(x==candidate.getX()&&z==candidate.getZ()&&!l.getBiome(pos).is(BiomeTags.IS_DEEP_OCEAN))return false;
+        }
         if(l.getChunkAt(pos).getInhabitedTime()>24000L)return false;
         floor[i]=y;low=Math.min(low,y);high=Math.max(high,y);
-        return high-low<=(type==TIDEGLASS?9:5);
+        return high-low<=(type==TIDEGLASS?16:7);
+    }
+    // Use ocean floor coordinates even when the caller is in a boat or flying.
+    static BlockPos seaPreview(ServerLevel l,BlockPos origin){
+        for(int[] d:new int[][]{{0,0},{32,0},{-32,0},{0,32},{0,-32},{48,48},{-48,48},{48,-48},{-48,-48}}){
+            var scan=new SettlementSurvey(TIDEGLASS,origin.offset(d[0],0,d[1]),0);
+            if(!scan.available(l)||Settlements.get(l).nearest(scan.candidate,null,125)!=null)continue;
+            if(!scan.column(l,-TIDEGLASS.z0*TIDEGLASS.width-TIDEGLASS.x0))continue;
+            int i=0;
+            while(i<scan.floor.length&&scan.column(l,i))i++;
+            if(i!=scan.floor.length)continue;
+            BlockPos c=new BlockPos(scan.candidate.getX(),scan.high,scan.candidate.getZ());
+            if(l.getHeight(Heightmap.Types.WORLD_SURFACE,c.getX(),c.getZ())-1-scan.high<24)continue;
+            if(new SitePlan(l,c,TIDEGLASS).place(false,scan.floor))return c;
+        }
+        return null;
     }
     /** Return true when the candidate is settled, rejected, or left the ticking area. */
     boolean advance(ServerLevel l,Settlements data){
@@ -104,9 +124,9 @@ final class SettlementSurvey {
         while(part<end)if(!column(l,part++)){data.mark(key);return true;}
         if(part<floor.length)return false;
         BlockPos c=new BlockPos(candidate.getX(),high,candidate.getZ());
-        if(type==TIDEGLASS&&l.getHeight(Heightmap.Types.WORLD_SURFACE,c.getX(),c.getZ())-1-high<30){data.mark(key);return true;}
+        if(type==TIDEGLASS&&l.getHeight(Heightmap.Types.WORLD_SURFACE,c.getX(),c.getZ())-1-floor[-type.z0*type.width-type.x0]<30){data.mark(key);return true;}
         // Recheck the short construction window before touching any block.
-        if(data.nearest(c,null,96)!=null)return true;
+        if(data.nearest(c,null,125)!=null)return true;
         for(int j=0;j<floor.length;j++) {
             int old=floor[j];if(!column(l,j)||floor[j]!=old)return true;
         }

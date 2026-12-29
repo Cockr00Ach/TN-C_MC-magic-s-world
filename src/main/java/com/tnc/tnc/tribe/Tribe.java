@@ -5,9 +5,9 @@ import java.util.Locale;
 
 /** All authored offsets use the horizontal origin of the settlement in Blockbench. */
 public enum Tribe {
-    WINDSTEP("逐风人马", -22, -19, 46, 19, 40, -9, -16),
-    TIDEGLASS("潮汐人鱼", -22, -14, 41, 18, 33, 0, -11),
-    HEARTWOOD("木精灵", -22, -17, 42, 18, 38, 0, -16);
+    WINDSTEP("逐风人马", -35, -30, 59, 19, 61, -9, -16),
+    TIDEGLASS("潮汐人鱼", -29, -25, 59, 18, 48, 0, -11),
+    HEARTWOOD("木精灵", -30, -24, 61, 29, 46, 0, -24);
 
     public final String id = name().toLowerCase(Locale.ROOT);
     public final String name;

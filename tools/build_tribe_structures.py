@@ -1,4 +1,5 @@
 import gzip,struct,itertools
+from math import sin,cos
 from pathlib import Path
 
 OUT=Path(__file__).resolve().parents[1]
@@ -30,6 +31,8 @@ for key,mat in [('chair','dark_oak'),('seat','spruce'),('reef','prismarine_brick
   palette[k]=mat+'_stairs'
   props[k]=dict(facing=direction,waterlogged='false')
 
+palette.update(rail='spruce_fence',cauldron='water_cauldron',anvil='anvil',smith='smithing_table',brazier='campfire')
+props['cauldron']=dict(level='3')
 def seq(x,x2):return range(min(x,x2),max(x,x2)+1)
 class Site:
  def __init__(self,t,code,name):
@@ -490,6 +493,182 @@ sites=[
  [('lodge','鹿角树屋'),('bridge','树冠藤桥'),('garden','林下育苗圃'),('watch','巡林望楼')]]
 def build(t,i):return Site(t,*sites[t][i]).build(i)
 
+def districts(s,t):
+ P,C,L,D=s.P,s.C,s.col,s.disc
+ if t==0:
+  # Saddle yard with an open front, water troughs and stalls facing the camp.
+  C(-35,0,-12,-23,0,2,'wood')
+  for z in [-12,-7,-2,2]:
+   for x in [-34,-24]:
+    L(x,z,1,6,'bark');P(x,5,z,'ochre')
+   C(-34,1,z,-28,2,z,'dark')
+   P(-24,4,z+1,'lantern') if z<2 else None
+   if z<2:C(-25,3,z+1,-24,3,z+1,'wood')
+  C(-34,1,-12,-34,3,2,'log')
+  for x in range(-35,-22):
+   y=6+(6-abs(x+29))//2
+   C(x,y,-13,x,y,3,'red' if x%4==0 else 'wine')
+   for z in [-13,3]:P(x,y-1,z,'ochre')
+  for z in [-10,-5,0]:
+   C(-33,1,z,-32,1,z+1,'hay');P(-32,2,z,'hay')
+   P(-28,1,z,'cauldron');P(-33,4,z,'lamp')
+  # Round felt sleeping tent. A smoke crown, blue lining, bunks and a central brazier.
+  D(-27,0,12,6,'deck',3)
+  for y in range(1,5):
+   D(-27,y,12,5,['pine','cloth','cloth','blue'][y-1],3,True)
+   if y<4:
+    for x in range(-28,-25):s.v.pop((x,y,7),None)
+  for j in range(5):
+   D(-27,5+j,12,6-j,['blue','cloth','cloth','ochre','dark'][j],max(1,3-j//2),True)
+   D(-27,5+j,12,5-j,'wood',1,True)
+  P(-27,1,12,'brazier')
+  for a in [-1,1]:
+   for z in [10,13]:
+    C(-27+3*a,1,z,-27+3*a,1,z+1,'low_table')
+    P(-27+3*a,2,z,'rug_blue');P(-27+3*a,2,z+1,'rug_gold')
+   L(-27+2*a,8,1,5,'log');P(-27+2*a,4,7,'lamp')
+   P(-27+a,1,16,'barrel')
+  # Northern fur market with two unequal awnings.
+  for i,(x,z,w) in enumerate([(-17,-25,5),(-4,-26,4)]):
+   C(x-w,0,z-3,x+w,0,z+4,'deck')
+   for q in [-1,1]:
+    for k in [-3,3]:L(x+q*(w-1),z+k,1,5,'log')
+    P(x+q*(w-1),4,z+4,'lamp')
+   for j in range(-w,w+1):
+    for k in range(-4,5):
+     P(x+j,6-abs(k)//2+i,z+k,'cloth' if (j+w)%4<2 else ['red','blue'][i])
+   C(x-w+1,1,z+1,x+w-1,1,z+1,'low_table')
+   for j in range(-w+2,w-1,2):
+    P(x+j,2,z+1,'pot_small' if i else 'cake')
+    C(x+j,1,z-2,x+j,2,z-2,'barrel' if i else 'hay')
+  # Southern smithy. A slate flue rises out of a pitched timber roof.
+  C(-1,0,18,13,0,30,'stone')
+  C(0,1,29,12,4,29,'wood')
+  for x in [0,6,12]:
+   for z in [19,29]:L(x,z,1,6,'log')
+   P(x,4,18,'lamp')
+  for z in range(18,31):
+   h=9-abs(z-24)//2;C(-1,h,z,13,h,z,'slate' if z%3 else 'dark')
+   for x in [-1,13]:P(x,h-1,z,'log')
+  C(8,1,26,10,10,28,'slate');C(8,1,25,10,2,25,'smoker')
+  P(9,3,25,'brazier');P(7,1,23,'anvil');P(4,1,23,'smith')
+  for x in [1,2,3]:P(x,1,27,'barrel');P(x,2,27,'lantern' if x==2 else 'pot_small')
+  C(-25,0,3,-19,0,5,'wood');C(-28,0,3,-26,0,6,'wood')
+  C(-10,0,-25,-8,0,-20,'wine');C(4,0,11,6,0,20,'wood')
+  for z in [20,25]:s.flag(-6,z,0,7,'red',1)
+  return
+ if t==1:
+  # Stepped nacre terraces, different coral forms, inhabited shell and pearl workshops.
+  for x,z,h,radius in [(-22,12,3,7),(21,14,6,8),(-15,-19,4,6),(13,-19,2,6)]:
+   for j in range(h+1):D(x,j,z,radius-j//3,'sand' if j==h else 'reef' if j%2 else 'deep',3)
+   for a,b in [(-1,-1),(1,-1),(-1,1),(1,1)]:
+    s.fan(x+a*(radius-2),z+b*(radius-2),h,a,'coral' if a==b else 'violet')
+   P(x,h,z,'pearl')
+  # Nautilus home, layered bands and a curved open lip to the north.
+  for j,w in enumerate([5,6,6,6,5,4,3,2,1]):
+   D(-22,4+j,12,w,'white' if j%3==0 else 'rose' if j%2 else 'foam',w//2,True)
+   if j<5:
+    for x in range(-23,-20):
+     for z in range(6,10):s.v.pop((x,4+j,z),None)
+   for q in [-1,1]:P(-22+q*w,4+j,12,'pearl' if j in (2,5) else 'tile')
+  D(-22,4,15,2,'shell_slab',1);P(-22,5,15,'pearl')
+  for q in [-1,1]:C(-22+3*q,4,11,-22+3*q,4,14,'reef_e' if q<0 else 'reef_w')
+  # Raised vault with a luminous ribbed ceiling.
+  for x in range(16,27):
+   h=15-abs(x-21)
+   C(x,h,9,x,h,19,'white' if x%2 else 'tile')
+   for z in [9,14,19]:
+    L(x,z,h-1,h,'foam' if x%3 else 'pearl')
+    if abs(x-21)==5:L(x,z,7,h,'white')
+  for z in [11,16]:
+   C(18,7,z,24,7,z,'deep')
+   for x in [18,21,24]:P(x,8,z,'pearl' if x==21 else 'shell_slab')
+  L(21,14,11,14,'wet_chain');P(21,10,14,'pearl')
+  # Two small northern workshops with open entries, a spiralling tower and a scallop awning.
+  for j in range(11):
+   D(-15,5+j,-19,4-j//4,'tile' if j%4 else 'white',1,True)
+   for k in [-1,0,1]:
+    if j<4:s.v.pop((-15+k,5+j,-15),None)
+   P(-15+round(4*cos(j*.9)),5+j,-19+round(4*sin(j*.9)),'pearl')
+  D(-15,16,-19,3,'deep',2);P(-15,17,-19,'pearl')
+  for q in [-1,1]:
+   L(13+4*q,-21,3,8,'white');L(13+4*q,-16,3,6,'deep')
+   C(13+2*q,3,-22,13+2*q,3,-17,'shell_slab')
+  for x in range(8,19):
+   for z in range(-23,-14):
+    h=11-abs(x-13)//2-(z+23)//3
+    P(x,h,z,'aqua' if x%2 else 'white')
+  C(10,3,-22,16,4,-22,'tile')
+  for x in [10,13,16]:P(x,5,-22,'pearl')
+  for q in [-1,1]:
+   for j in range(7):
+    x=q*(9+j);z=6+j
+    L(x,z,0,1+j//2,'tile');P(x,2+j//2,z,'pearl')
+  return
+ # A raised canopy with three distinct rooms and a clear three-wide rope walk.
+ for x,z,h in [(-23,16,22),(23,16,25),(-25,-14,21),(25,-13,23)]:
+  s.tree(x,z,h,5)
+  C(x-1,0,z-1,x+1,h,z+1,'log')
+  for q in [-1,1]:
+   L(x+q*2,z,0,5,'bark');L(x,z+q*2,0,3,'bark')
+   C(x,15,z,x+q*4,15,z,'log');L(x+q*4,z,16,h-2,'log')
+ for j in range(13):
+  z=-24+j
+  C(-1,0,z,1,j,z,'wood')
+  for q in [-1,1]:
+   L(q*2,z,0,j+1,'bark');P(q*2,j+2,z,'lantern' if j%3==0 else 'flower')
+ for q in [-1,1]:
+  # Canopy walks reach a scriptorium, a herb pavilion and a hanging bunkhouse.
+  C(0,12,5,24*q,12,7,'deck')
+  C(23*q,12,-14,25*q,12,11,'deck')
+  for x in range(3,25):
+   for z in [4,8]:
+    P(x*q,13,z,'rail')
+    if x%5==0:L(q*x,z,12,14,'log');P(q*x,15,z,'lantern')
+  for z in range(-9,5):
+   for x in [22,26]:
+    P(q*x,13,z,'rail')
+    if z%4==0:L(q*x,z,12,14,'log');P(q*x,15,z,'lantern')
+  D(21*q,12,13,6,'wood',3)
+  for x in [17,25]:
+   for z in [10,17]:
+    L(q*x,z,7,17,'bark');P(q*x,16,z,'lamp')
+  for z in [11,15]:
+   C(17*q,13,z,17*q,15,z,'books' if q<0 else 'barrel')
+   P(18*q,13,z,'lectern' if q<0 else 'composter')
+  if q<0:
+   for x in range(-27,-15):
+    h=22-abs(x+21)
+    C(x,h,8,x,h,18,'teal' if x%2 else 'pine')
+    P(x,h-1,8,'oak')
+   C(-25,13,18,-17,16,18,'books')
+   for x in [-20,-22]:P(x,13,11,'low_table');P(x,14,11,'pot_fern')
+  else:
+   for j in range(5):D(21,17+j,13,7-j,'flower' if j%2 else 'olive',3)
+   for x in [19,21]:
+    C(x,13,12,x,13,16,'soil')
+    for z in [12,14,16]:P(x,14,z,'pot_azalea' if z!=14 else 'pot_fern')
+  for z in range(-10,5):C(23*q,13,z,25*q,15,z,None)
+  D(23*q,12,-14,6,'deck',3)
+  for x in [19,27]:
+   for z in [-17,-11]:L(q*x,z,11,17,'bark');P(q*x,16,z,'lamp')
+  if q<0:
+   for z in range(-19,-8):
+    h=21-abs(z+14)//2
+    C(-28,h,z,-18,h,z,'dark' if z%3 else 'olive')
+   for x in [-22,-20]:
+    C(x,13,-17,x,13,-15,'low_table');P(x,14,-17,'rug_green');P(x,14,-16,'rug_gold')
+  else:
+   for q1 in [-1,1]:
+    L(23+q1*3,-14,13,20,'bark')
+    C(23+q1*3,19,-17,23+q1*3,19,-11,'flower')
+   D(23,20,-14,5,'pine',3);D(23,21,-14,3,'leaf',2);L(23,-14,22,24,'lamp')
+   P(20,13,-15,'cartography');P(20,14,-15,'lantern');P(22,13,-16,'lectern')
+ # Remove hanging leaves on the two main paths. The bridge must remain traversable end to end.
+ C(-24,13,5,24,15,7,None)
+ C(-1,13,5,1,15,10,None)
+ for k in [k for k,v in s.v.items() if v is None]:del s.v[k]
+
 def compound(t):
  s=Site(t,'village',TITLES[t]+'聚落')
  # Leave terrain around the footings intact, place the paths first.
@@ -524,14 +703,19 @@ def compound(t):
   for (x,y,z),c in a.v.items():
    if t==2 and j==0 and z<=-6:continue
    if j==3 and t==0:x,z=z,-x
+   if t==2 and j in (0,1):
+    if j==0 and y==0 and c=='log':s.col(x+X,z+Z,0,7,'log')
+    if j==1 and y==0 and c=='log':s.col(x+X,z+Z,0,7,'log')
+    y+=8
    key=(x+X,y,z+Z)
    assert key not in used,(t,j,key)
    used.add(key);s.v[key]=c
  if t==2:
-  C(-1,4,6,1,4,8,'deck')
-  C(-1,0,7,1,3,7,'log')
-  for q in (-1,1):s.col(q*2,7,0,5,'log')
+  C(-1,12,6,1,12,8,'deck')
+  C(-1,0,7,1,11,7,'log')
+  for q in (-1,1):s.col(q*2,7,0,11,'log')
  streets(s,t)
+ districts(s,t)
  return s
 
 # Java Edition 1.20.1 structure template (unnamed root compound, big endian).
@@ -547,7 +731,7 @@ def to_nbt(s):
   if c in props:body+=T(10,'Properties',b''.join(T(8,k,U(v)) for k,v in props[c].items())+bytes(1))
   return body+b'\0'
  lo=list(map(min,zip(*s.v)));dims=[max(axis)-v+1 for axis,v in zip(zip(*s.v),lo)]
- assert max(dims)<=48
+ assert max(dims)<=(72 if s.model.id.endswith("_village") else 48)
  keys=sorted(set(s.v.values()))
  def block(p,c):
   return L('pos',3,map(I,[a-b for a,b in zip(p,lo)]))+T(3,'state',I(keys.index(c)))+b'\0'

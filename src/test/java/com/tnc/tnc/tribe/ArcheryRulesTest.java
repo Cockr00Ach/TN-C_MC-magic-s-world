@@ -31,11 +31,11 @@ class ArcheryRulesTest {
         for(int i=0;i<4;i++)assertEquals(0,r.record(8,8));
         assertEquals(-1,r.record(8,8));
     }
-    @Test void crossingAnyEdgeLosesInBothArenas(){
-        for(int w:new int[]{8,15})for(int sign:new int[]{-1,1}){
-            assertTrue(inField(sign*w,15*sign,w));
+    @Test void crossingAnyEdgeLosesInOuterCourt(){
+        for(int w:new int[]{24})for(int sign:new int[]{-1,1}){
+            assertTrue(inField(sign*w,w*sign,w));
             assertFalse(inField(sign*(w+.01),0,w));
-            assertFalse(inField(0,15.01*sign,w));
+            assertFalse(inField(0,(w+.01)*sign,w));
         }
     }
     @Test void aLastArrowDoesNotOverrideLeavingOrSwitchingMounts(){
