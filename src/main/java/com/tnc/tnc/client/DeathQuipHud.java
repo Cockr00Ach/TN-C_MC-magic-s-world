@@ -6,15 +6,20 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.ClientChatReceivedEvent;
 import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 import java.util.List;
+import java.util.UUID;
 
 /** Death screens draw over the ordinary HUD. Render once on top, then carry the same timer through respawn. */
 @Mod.EventBusSubscriber(modid = TNMod.MODID, value = Dist.CLIENT)
@@ -25,6 +30,42 @@ public final class DeathQuipHud {
     private static List<FormattedCharSequence> lines = List.of();
 
     private DeathQuipHud() {}
+
+    // Forge delivers the server's vanilla broadcast separately from our private combat packet.
+    // Match the victim (argument zero), never the attacker, chat text or a translated sentence.
+    static boolean isOwnDeath(Component message, UUID id, String name) {
+        if (!(message.getContents() instanceof TranslatableContents translated)) return false;
+        String key = translated.getKey();
+        if (!key.startsWith("death.attack.") && !key.startsWith("death.fell.")) return false;
+        Object[] args = translated.getArgs();
+        if (args.length == 0) return false;
+        if (!(args[0] instanceof Component victim)) return name.equals(args[0]);
+
+        HoverEvent hover = victim.getStyle().getHoverEvent();
+        if (hover != null) {
+            var entity = hover.getValue(HoverEvent.Action.SHOW_ENTITY);
+            if (entity != null) return id.equals(entity.id);
+        }
+        return name.equals(victim.getStyle().getInsertion()) || name.equals(victim.getString());
+    }
+
+    @SubscribeEvent
+    public static void systemMessage(ClientChatReceivedEvent.System event) {
+        if (event.isOverlay()) return;
+        var player = Minecraft.getInstance().player;
+        if (player != null && isOwnDeath(event.getMessage(), player.getUUID(), player.getGameProfile().getName())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void opening(ScreenEvent.Opening event) {
+        // Pass no cause to the vanilla screen. Leave custom screens and their buttons alone.
+        var screen = event.getNewScreen();
+        if (screen == null || screen.getClass() != DeathScreen.class) return;
+        var level = Minecraft.getInstance().level;
+        if (level != null) event.setNewScreen(new DeathScreen(null, level.getLevelData().isHardcore()));
+    }
 
     static void show(String line) {
         text = Component.literal(line).withStyle(style -> style.withBold(true));
