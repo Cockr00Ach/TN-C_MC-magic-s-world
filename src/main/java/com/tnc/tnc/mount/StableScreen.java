@@ -6,9 +6,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.util.FormattedCharSequence;
 import java.util.ArrayList;
 import java.util.List;
 import static com.tnc.tnc.mount.StableKind.Habitat;
@@ -16,18 +14,16 @@ import static com.tnc.tnc.mount.StableKind.Habitat;
 final class StableScreen extends Screen {
     private static final int W=310,H=216;
     private static final int INK=0xff3d2b22, JADE=0xff145751, GOLD=0xffffd187, PALE=0xffffefd0;
-    private static final ResourceLocation PORTRAIT=ResourceLocation.parse("tnc:textures/gui/beastmaster.png");
     private CompoundTag data;
     private final int npc;
     private final boolean trade;
     private Habitat tab=Habitat.EARTH;
     private final List<StableKind> visible=new ArrayList<>();
     private int x,y;
-    private boolean intro;
 
-    private StableScreen(CompoundTag state){
+    StableScreen(CompoundTag state){
         super(Component.literal(state.getInt("npc")>=0?"驭兽师":"坐骑袋"));
-        npc=state.getInt("npc");trade=npc>=0;data=state;intro=state.getBoolean("intro");
+        npc=state.getInt("npc");trade=npc>=0;data=state;
         var k=StableKind.byId(state.getString("selected"));
         if(!trade && k!=null)tab=k.habitat;
     }
@@ -40,6 +36,8 @@ final class StableScreen extends Screen {
             if(mc.screen instanceof StableScreen s && s.npc==state.getInt("npc")){
                 s.data=state;s.rebuildWidgets();
             }
+        }else if(state.getInt("npc")>=0){
+            mc.setScreen(new BeastmasterDialogue(state,false));
         }else mc.setScreen(new StableScreen(state));
     }
     @Override public boolean isPauseScreen(){return false;}
@@ -55,11 +53,6 @@ final class StableScreen extends Screen {
     @Override protected void init(){
         x=(width-W)/2;y=(height-H)/2;
         button(W-24,6,18,"×",true,this::onClose);
-        if(intro){
-            button(178,181,115,"看看其他坐骑",true,()->{intro=false;rebuildWidgets();});
-            button(17,181,91,"收下见面礼",true,this::onClose);
-            return;
-        }
         for(Habitat h:Habitat.values()){
             int offset=9+98*h.ordinal();
             button(offset+20,34,74,h.label+"  "+data.getInt(h.item),true,()->{tab=h;rebuildWidgets();});
@@ -84,11 +77,6 @@ final class StableScreen extends Screen {
     private void text(GuiGraphics g,String s,int dx,int dy,int color,int limit){
         g.drawString(font,font.plainSubstrByWidth(s,limit),x+dx,y+dy,color,false);
     }
-    private void block(GuiGraphics g,String s,int dx,int dy,int w,int color){
-        for(FormattedCharSequence line:font.split(Component.literal(s),w)){
-            g.drawString(font,line,x+dx,y+dy,color,false);dy+=13;
-        }
-    }
     private void panel(GuiGraphics g,int left,int top,int w,int h,int fill){
         g.fill(x+left,y+top,x+left+w,y+top+h,fill);
     }
@@ -101,17 +89,8 @@ final class StableScreen extends Screen {
         text(g,trade?"驭兽师   /   徽章兑换":"坐骑袋   /   我的伙伴",11,10,GOLD,135);
         String picked=data.getString("selected");
         if(!picked.isEmpty())text(g,(data.getBoolean("outside")?"同行  ":"选用  ")+name(StableKind.byId(picked)),165,10,PALE,116);
-        if(intro)welcome(g);else catalogue(g);
+        catalogue(g);
         super.render(g,mx,my,pt);
-    }
-    private void welcome(GuiGraphics g){
-        panel(g,11,39,73,84,0xff1d4750);
-        g.blit(PORTRAIT,x+12,y+42,71,80,0,0,142,160,142,160);
-        text(g,"驭兽师",33,129,JADE,53);
-        block(g,"第一次来天空岛？这只雪狼陪我跑熟了岛上的路。今天起，它就跟着你啦。",94,43,199,INK);
-        block(g,"我把它放进坐骑袋了。右键开袋，选好伙伴就能召出。空手右击它就能骑上去。",94,88,199,INK);
-        block(g,"击杀生物有机会得到大地、天空或海洋徽章。攒够了就来找我换新伙伴吧。",16,143,280,JADE);
-        text(g,data.getString("note"),16,167,0xff973426,281);
     }
     private void catalogue(GuiGraphics g){
         for(Habitat h:Habitat.values()){
