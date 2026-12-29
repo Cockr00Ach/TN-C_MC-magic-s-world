@@ -2,6 +2,7 @@ package com.tnc.tnc.equipment.client;
 
 import com.google.gson.JsonParser;
 import com.tnc.tnc.equipment.MageGear;
+import com.tnc.tnc.equipment.WarriorRaiment;
 import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.*;
@@ -24,8 +25,10 @@ public final class GearModels {
 
     public static final class Extension implements IClientItemExtensions {
         @Override public Model getGenericArmorModel(LivingEntity entity, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
-            var design = ((MageGear.GearItem) stack.getItem()).design;
-            var model = CACHE.computeIfAbsent(design.id(), id -> new TailoredModel(mesh(design).bakeRoot(),design));
+            var design = stack.getItem() instanceof MageGear.GearItem gear ? gear.design : null;
+            String key = design != null ? design.id() :
+                    "warrior_"+((WarriorRaiment.Coat)stack.getItem()).pattern.school().key();
+            var model = CACHE.computeIfAbsent(key, id -> new TailoredModel(mesh(id).bakeRoot(),design));
             model.time = entity.tickCount + Minecraft.getInstance().getFrameTime();
             net.minecraftforge.client.ForgeHooksClient.copyModelProperties(original, model);
             model.head.copyFrom(original.head); model.body.copyFrom(original.body);
@@ -33,10 +36,23 @@ public final class GearModels {
             model.rightLeg.copyFrom(original.rightLeg); model.leftLeg.copyFrom(original.leftLeg);
             model.drape(original, entity);
             model.setAllVisible(false);
-            if (design.hat()) model.head.visible = true;
+            if (design != null && design.hat()) model.head.visible = true;
             else {
                 model.body.visible = true; model.rightArm.visible = true; model.leftArm.visible = true;
                 model.rightLeg.visible = true; model.leftLeg.visible = true;
+            }
+            if (design == null) {
+                var boots = WarriorRaiment.fitted(stack);
+                var pattern=((WarriorRaiment.Coat)stack.getItem()).pattern;
+                model.attuned=pattern.school().element!=null && WarriorRaiment.paired(pattern,boots)>0;
+                if(model.attuned && model.inlay==null)
+                    model.inlay=ResourceLocation.parse("tnc:textures/models/armor/"+key+"_glow.png");
+                String show = boots == null ? "plain" : boots.school().key();
+                for (var leg : List.of(model.leftLeg,model.rightLeg)) {
+                    leg.getChild("boot_plain").visible = boots == null;
+                    for (var school : WarriorRaiment.School.values())
+                        leg.getChild("boot_"+school.key()).visible = show.equals(school.key());
+                }
             }
             return model;
         }
@@ -45,12 +61,20 @@ public final class GearModels {
     private static final class TailoredModel extends HumanoidModel<LivingEntity> {
         private final MageGear.Design design;
         private float time;
+        private boolean attuned;
+        private ResourceLocation inlay;
         TailoredModel(ModelPart root,MageGear.Design design) { super(root);this.design=design; }
 
         @Override public void renderToBuffer(com.mojang.blaze3d.vertex.PoseStack pose,
                 com.mojang.blaze3d.vertex.VertexConsumer vertices,int light,int overlay,float red,float green,float blue,float alpha){
             super.renderToBuffer(pose,vertices,light,overlay,red,green,blue,alpha);
-            if(design.tier()<2)return;
+            if(attuned) {
+                var buffer=Minecraft.getInstance().renderBuffers().bufferSource()
+                        .getBuffer(net.minecraft.client.renderer.RenderType.eyes(inlay));
+                float pulse=.62f+.22f*Mth.sin(time*.085f);
+                super.renderToBuffer(pose,buffer,15728880,overlay,pulse,pulse,pulse,1);
+            }
+            if(design==null || design.tier()<2)return;
             int frame=Math.floorMod((int)(time/4),8);
             var texture=ResourceLocation.parse("tnc:textures/models/armor/"+design.id()+"_glow_"+frame+".png");
             var glow=Minecraft.getInstance().renderBuffers().bufferSource().getBuffer(net.minecraft.client.renderer.RenderType.eyes(texture));
@@ -100,8 +124,8 @@ public final class GearModels {
     }
 
     /** Blockbench imports keep all seven standard bones; clothing children carry their own UVs. */
-    private static LayerDefinition mesh(MageGear.Design design) {
-        var path = ResourceLocation.fromNamespaceAndPath("tnc", "models/armor/" + design.id() + ".json");
+    private static LayerDefinition mesh(String id) {
+        var path = ResourceLocation.fromNamespaceAndPath("tnc", "models/armor/" + id + ".json");
         var resource = Minecraft.getInstance().getResourceManager().getResource(path)
                 .orElseThrow(() -> new IllegalStateException("Missing authored wearable: " + path));
         try (var reader = resource.openAsReader()) {

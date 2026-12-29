@@ -39,12 +39,17 @@ public final class ElementalAccessoryEvents {
         if(src.is(DamageTypeTags.BYPASSES_INVULNERABILITY))return;
         var school=ElementalAccessoryRules.infer(src);
         if(school==null)return;
+        event.setAmount(event.getAmount()*factor(src,victim,school));
+    }
+    // Resolve just the elemental portion for a mixed weapon hit.
+    static float factor(net.minecraft.world.damagesource.DamageSource src,
+                        net.minecraft.world.entity.LivingEntity victim,Element school){
         var attack=src.getEntity() instanceof ServerPlayer caster&&caster!=victim?ElementalAccessoryRules.totals(caster,school):null;
         int res=victim instanceof ServerPlayer?ElementalAccessoryRules.totals(victim,school).resistance():0;
         var effect=victim.getEffect(MobEffects.DAMAGE_RESISTANCE);
         int vanilla=effect==null||src.is(DamageTypeTags.BYPASSES_RESISTANCE)||src.is(DamageTypeTags.BYPASSES_EFFECTS)?0:20*(1+effect.getAmplifier());
-        event.setAmount(event.getAmount()*ElementalAccessoryRules.multiplier(attack==null?0:attack.damage(),
-            attack==null?0:attack.penetration(),res,vanilla));
+        return ElementalAccessoryRules.multiplier(attack==null?0:attack.damage(),
+            attack==null?0:attack.penetration(),res,vanilla);
     }
     @SubscribeEvent
     public static void knockback(LivingKnockBackEvent event){
