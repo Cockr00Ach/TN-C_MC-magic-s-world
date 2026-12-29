@@ -119,8 +119,16 @@ class BeastmasterTest {
                 assertEquals(keys.getAsJsonArray("0.0"),keys.getAsJsonArray(end));
                 for(var axis:keys.getAsJsonArray(end))assertEquals(0,axis.getAsDouble());
                 if(bone.startsWith("arm")){
-                    for(var frame:keys.entrySet())
-                        assertTrue(frame.getValue().getAsJsonArray().get(0).getAsDouble()<=0,gesture);
+                    // The relaxed arm swings back slightly to balance the greeting.
+                    boolean counterSwing=gesture.equals("welcome") && bone.equals("armLeft");
+                    double minPitch=0;
+                    for(var frame:keys.entrySet()){
+                        double pitch=frame.getValue().getAsJsonArray().get(0).getAsDouble();
+                        assertTrue(pitch<=(counterSwing ? 5 : 0),gesture+" "+bone);
+                        minPitch=Math.min(minPitch,pitch);
+                    }
+                    if(gesture.equals("offer") && bone.equals("armLeft"))assertTrue(minPitch<=-60);
+                    if(gesture.equals("point") && bone.equals("armRight"))assertTrue(minPitch<=-90);
                 }
             }
         }
