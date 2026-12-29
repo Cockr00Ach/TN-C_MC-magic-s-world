@@ -73,6 +73,31 @@ public class DialogueScreen extends Screen {
     private int panelLeft;
     private int panelWidth;
     private boolean finished;
+    private boolean tribal;
+    private com.tnc.tnc.tribe.Resident portrait;
+
+    private void setupPortrait(){
+        tribal=script.id().getNamespace().equals("tnc")&&script.id().getPath().startsWith("tribal/");
+        if(!tribal||portrait!=null||minecraft.level==null)return;
+        // Keep an isolated, front-facing model so a distant or moving speaker cannot rotate the portrait.
+        for(var role:com.tnc.tnc.tribe.Role.values()){
+            if(script.id().getPath().equals("tribal/"+role.id)){
+                portrait=role.type.create(minecraft.level);
+                break;
+            }
+        }
+    }
+    private int portraitInset(){return portrait==null?0:66;}
+    private void drawPortrait(GuiGraphics g,int x,int y){
+        g.fill(x-1,y-1,x+59,y+63,theme.border());
+        g.fill(x,y,x+58,y+62,0xFF171D22);
+        g.enableScissor(x,y,x+58,y+62);
+        try {
+            int scale=(int)Math.min(43,55/portrait.getBbHeight());
+            net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(
+                    g,x+29,y+59,scale,-12,0,portrait);
+        } finally { g.disableScissor(); }
+    }
 
     public DialogueScreen(DialogueScript script) {
         this(script, null);
@@ -87,7 +112,7 @@ public class DialogueScreen extends Screen {
 
     // Optional speaker presentation. Story screens retain the full text width by default.
     private boolean presented;
-    protected int textInset() { return 0; }
+    protected int textInset() { return portraitInset(); }
     protected void lineStarted(int index) {}
     protected final int panelTop() { return panelTop; }
     protected final int panelLeft() { return panelLeft; }
@@ -100,6 +125,7 @@ public class DialogueScreen extends Screen {
 
     @Override
     protected void init() {
+        setupPortrait();
         this.panelWidth = Math.max(220, this.width - MARGIN * 2);
         this.panelLeft = (this.width - panelWidth) / 2;
         this.panelTop = this.height - PANEL_HEIGHT - MARGIN;
@@ -178,6 +204,7 @@ public class DialogueScreen extends Screen {
 
     @Override
     public void tick() {
+        if(portrait!=null)portrait.tickCount++;
         if (revealChars < currentLine().text().length()) {
             revealTimer++;
             if (revealTimer >= CHARS_PER_TICK_INTERVAL) {
@@ -225,7 +252,7 @@ public class DialogueScreen extends Screen {
             return;
         }
         finished = true;
-        DialogueNetwork.notifyDone(script.id());
+        if(!tribal)DialogueNetwork.notifyDone(script.id());
         this.onClose();
     }
 
@@ -234,7 +261,7 @@ public class DialogueScreen extends Screen {
         // 无论是点到最后一句、还是按 ESC 半途离开，都算"看过了"（避免卡住无法重看）
         if (!finished) {
             finished = true;
-            DialogueNetwork.notifyDone(script.id());
+            if(!tribal)DialogueNetwork.notifyDone(script.id());
         }
         super.onClose();
     }
@@ -258,8 +285,10 @@ public class DialogueScreen extends Screen {
                 panelTop + PANEL_HEIGHT, theme.border());
 
         var font = Minecraft.getInstance().font;
-        int x = panelLeft + PAD + textInset();
+        int x = panelLeft + PAD;
         int y = panelTop + PAD;
+        if(portrait!=null)drawPortrait(graphics,x,y);
+        x += textInset();
 
         // 名字栏（旁白不显示名字）
         if (!isNarration()) {

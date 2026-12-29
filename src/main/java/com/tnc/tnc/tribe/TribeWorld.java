@@ -30,7 +30,7 @@ public final class TribeWorld {
             Tribe t=SettlementSurvey.classify(l,c);
             if(t==null||data.nearest(c,null,125)!=null||data.nearest(c,t,430)!=null){data.mark(key);continue;}
             var s=new SettlementSurvey(t,c,key);
-            if(Math.abs(p.getBlockX()-x)<25&&Math.abs(p.getBlockZ()-z)<23)continue;
+            if(Math.abs(p.getBlockX()-x)<37&&Math.abs(p.getBlockZ()-z)<32)continue;
             if(s.available(l)){scans.put(l,s);return;}
         }
     }
@@ -96,12 +96,20 @@ public final class TribeWorld {
             }));
             group.then(Commands.literal("demo").requires(s->s.hasPermission(2)).executes(c->{
                 var p=c.getSource().getPlayerOrException();var l=p.serverLevel();
-                BlockPos home=p.blockPosition().above(7);
-                if(Settlements.get(l).nearest(home,null,55)!=null){c.getSource().sendFailure(Component.literal("距已有部落太近。请横向移开至少 56 格。"));return 0;}
-                if(!new SitePlan(l,home,t).place(true,null)){
-                    c.getSource().sendFailure(Component.literal("未放置。请在开阔地或空中重试，确保头顶 7 格以上留有 48 × 20 × 48 的已加载净空。"));return 0;
+                if(t==Tribe.TIDEGLASS){
+                    BlockPos sea=SettlementSurvey.seaPreview(l,p.blockPosition());
+                    if(sea==null){
+                        c.getSource().sendFailure(Component.literal("未建造。请到水深至少 24 格的开阔深海海面重试。需要约 60 × 48 格连续海床，可用 /locate biome minecraft:deep_ocean 寻找。"));
+                        return 0;
+                    }
+                    return visit(p,t,sea);
                 }
-                p.sendSystemMessage(Component.literal("已建造永久展示平台。海族展示版为干地预览，自然村落位于深海。"));
+                BlockPos home=p.blockPosition().above(7);
+                if(Settlements.get(l).nearest(home,null,124)!=null){c.getSource().sendFailure(Component.literal("距已有部落太近。请横向移开至少 125 格。"));return 0;}
+                if(!new SitePlan(l,home,t).place(true,null)){
+                    c.getSource().sendFailure(Component.literal("未放置。请在开阔地或空中重试，确保头顶 7 格以上留有 72 × 30 × 64 的已加载净空。"));return 0;
+                }
+                p.sendSystemMessage(Component.literal("已建造永久展示平台。骑射比赛只使用营地外的独立场地。"));
                 return visit(p,t,home);
             }));
             root.then(group);
@@ -110,13 +118,17 @@ public final class TribeWorld {
     }
     private static int visit(ServerPlayer p,Tribe t,BlockPos home){
         BlockPos dest=t.entrance(home);
+        if(t==Tribe.HEARTWOOD&&p.serverLevel().isEmptyBlock(dest.below()))dest=home.offset(0,1,-16);
         if(!p.serverLevel().getWorldBorder().isWithinBounds(dest)||!p.serverLevel().getBlockState(dest).getCollisionShape(p.serverLevel(),dest).isEmpty()||
                 !p.serverLevel().getBlockState(dest.above()).getCollisionShape(p.serverLevel(),dest.above()).isEmpty()){
             p.sendSystemMessage(Component.literal("入口已被占用，未传送。位置 "+xyz(dest)));return 0;
         }
         p.teleportTo(p.serverLevel(),dest.getX()+.5,dest.getY(),dest.getZ()+.5,0,0);
         p.fallDistance=0;
-        if(t==Tribe.TIDEGLASS)p.setAirSupply(p.getMaxAirSupply());
+        if(t==Tribe.TIDEGLASS){
+            p.setAirSupply(p.getMaxAirSupply());
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WATER_BREATHING,1200,0,false,false,true));
+        }
         p.sendSystemMessage(Component.literal("§6"+t.name+" §7· "+xyz(dest)+"   空手右键与居民交谈"));
         return 1;
     }

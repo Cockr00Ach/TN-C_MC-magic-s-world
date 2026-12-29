@@ -36,18 +36,20 @@ final class SitePlan {
         switch(tribe) {
             case WINDSTEP -> {
                 add(KHAN,-9,2,14,180);add(OUTRIDER,-6,1,-6,-90);
-                add(BOWYER,-18,1,-4,-90);add(MARSHAL,14,1,-7,90);add(FOAL,-10,1,0,180);
+                add(BOWYER,-18,1,-4,-90);add(MARSHAL,-1,1,-8,0);add(FOAL,-10,1,0,180);
                 add(QUIVER,-8,1,-15,180);add(BELL,-10,1,-15,180);
             }
             case TIDEGLASS -> {
                 add(MATRIARCH,0,3,11,180);add(HARPOON,2,2,-8,180);
                 add(GUIDE,1,2,-5,90);add(KEEPER,-15,2,-5,-90);
                 add(CLAM,0,2,2,180);add(CLAM,-7,1,-5,-90);add(CONCH,-2,2,7,180);
-                for(int i=0;i<3;i++)add(FRY,-1-i*2,3,-7,-90,i);
+                add(FRY,-12,6,3,-90,0);
+                add(FRY,15,9,-11,90,1);
+                add(FRY,10,6,14,0,2);
             }
             case HEARTWOOD -> {
-                add(ELDER,0,5,13,180);add(RANGER,-4,1,-9,90);add(WARDEN,12,1,-9,90);
-                add(NURSER,-15,1,-4,180);add(SPROUT,0,3,-3,180);
+                add(ELDER,0,13,13,180);add(RANGER,-4,1,-9,90);add(WARDEN,12,1,-9,90);
+                add(NURSER,-15,1,-4,180);add(SPROUT,0,11,-3,180);
                 for(int i=0;i<POSTS.length;i++)add(STONE,POSTS[i][0],1,POSTS[i][1],180,i);
                 for(int i=0;i<SAPLINGS.length;i++)add(CUTTING,SAPLINGS[i][0],1,SAPLINGS[i][1],180,i);
             }
@@ -94,21 +96,36 @@ final class SitePlan {
         return true;
     }
     boolean place(boolean demo,int[] floor){
-        if(!ready(demo))return false;
+        if(!ready(demo)||tribe==TIDEGLASS&&(demo||floor==null))return false;
         int i=0;
-        for(int z=tribe.z0;z<tribe.z0+tribe.depth;z++)for(int x=tribe.x0;x<tribe.x0+tribe.width;x++){
-            int bottom=demo?0:floor[i++]-center.getY();
-            if(!demo&&tribe!=TIDEGLASS) {
-                int top=level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE,center.getX()+x,center.getZ()+z);
-                for(int y=top-1-center.getY();y>0;y--)set(x,y,z,Blocks.AIR);
+        if(tribe!=TIDEGLASS){
+            for(int z=tribe.z0;z<tribe.z0+tribe.depth;z++)for(int x=tribe.x0;x<tribe.x0+tribe.width;x++){
+                int bottom=demo?0:floor[i++]-center.getY();
+                if(!demo) {
+                    int top=level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE,center.getX()+x,center.getZ()+z);
+                    for(int y=top-1-center.getY();y>0;y--)set(x,y,z,Blocks.AIR);
+                }
+                for(int y=Math.min(0,bottom+1);y<=0;y++)
+                    set(x,y,z,y==0?Blocks.GRASS_BLOCK:Blocks.DIRT);
             }
-            for(int y=Math.min(0,bottom+1);y<=0;y++)
-                set(x,y,z,tribe==TIDEGLASS?Blocks.PRISMARINE:y==0?Blocks.GRASS_BLOCK:Blocks.DIRT);
         }
         BlockPos at=center.offset(tribe.x0,0,tribe.z0);
         StructurePlaceSettings settings=new StructurePlaceSettings().setIgnoreEntities(true).setKnownShape(true).setKeepLiquids(tribe==TIDEGLASS&&!demo);
         if(!template.placeInWorld(level,at,at,settings,level.getRandom(),FLAGS))return false;
         if(tribe==TIDEGLASS&&!demo) {
+            // Support just the occupied columns down to the surveyed seafloor.
+            // Sand between the reefs, open water and natural depressions are retained.
+            int index=0;
+            for(int z=tribe.z0;z<tribe.z0+tribe.depth;z++)for(int x=tribe.x0;x<tribe.x0+tribe.width;x++) {
+                int below=center.getY()-floor[index++];
+                if(below<2||!level.getBlockState(center.offset(x,0,z)).isSolid())continue;
+                if(below>4 && (Math.floorMod(x,3)!=0||Math.floorMod(z,3)!=0)) {
+                    set(x,-1,z,Blocks.DARK_PRISMARINE);
+                } else {
+                    for(int y=1;y<below;y++)
+                        set(x,-y,z,y==below-1?Blocks.MOSSY_COBBLESTONE:Blocks.PRISMARINE);
+                }
+            }
             // Inverted glass diving bell, open below. Two layers of air, with an overhanging sealed roof.
             for(int x=-2;x<=2;x++)for(int z=-14;z<=-10;z++)for(int y=3;y<=5;y++)
                 set(x,y,z,y==5||Math.abs(x)==2||z==-14||z==-10?Blocks.GLASS:Blocks.AIR);
@@ -117,7 +134,21 @@ final class SitePlan {
         Settlements.get(level).put(center,tribe);
         populate();
         neighbors();
-        if(tribe==WINDSTEP) RidingCourt.build(level,center,demo);
+        switch(tribe) {
+            case HEARTWOOD -> {
+                for(int side:new int[]{-1,1}){
+                    add(WARDEN,side*12,13,6,90,side);
+                    add(SPROUT,side*24,13,-3,0,side*2);
+                }
+            }
+            case WINDSTEP -> {
+                neighbor(FOAL,-29,1,-9);neighbor(OUTRIDER,4,1,26);neighbor(OUTRIDER,-14,1,-22);
+            }
+            case TIDEGLASS -> {
+                neighbor(GUIDE,-22,6,12);neighbor(HARPOON,20,9,14);neighbor(GUIDE,12,5,-18);
+            }
+        }
+        if(tribe==WINDSTEP) RidingCourt.prepare(level,center,demo);
         return true;
     }
 }

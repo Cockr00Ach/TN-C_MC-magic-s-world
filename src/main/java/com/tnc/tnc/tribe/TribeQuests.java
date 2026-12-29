@@ -62,7 +62,7 @@ public final class TribeQuests {
                 p.setAirSupply(p.getMaxAirSupply());
             }
             case CLAM -> {p.setAirSupply(p.getMaxAirSupply());l.sendParticles(ParticleTypes.BUBBLE,n.getX(),n.getY()+1,n.getZ(),15,.3,.3,.3,.05);return false;}
-            case KEEPER -> n.say(p,"迎潮拱附近有三尾星尾幼鱼，右键带上一尾，慢慢领回这里。离得太远它会游回去。");
+            case KEEPER -> n.say(p,"三尾星尾幼鱼喜欢在珊瑚台地和贝屋外游荡。\n沿不同深度寻找，右键带上一尾，慢慢领回这里。离得太远它会游回去。");
             case FRY -> {
                 int bit=1<<n.slot();
                 if((progress(p,c).getInt("rescued")&bit)!=0){n.say(p,"你已经护送过这尾幼鱼了。");break;}
@@ -116,7 +116,7 @@ public final class TribeQuests {
     }
     private static void step(ServerPlayer p,ServerLevel l,Session s){
         long age=l.getGameTime()-s.start;
-        if(age>2400||!p.isAlive()||p.isSpectator()||!p.blockPosition().closerThan(s.home,44)){
+        if(age>2400||!p.isAlive()||p.isSpectator()||!p.blockPosition().closerThan(s.home,56)){
             games.remove(p);hint(p,"本次挑战已结束，可重新接取。");return;
         }
         BlockPos c=s.home;
@@ -129,7 +129,7 @@ public final class TribeQuests {
                 if(age%10!=0)return;
                 List<Resident> fish=l.getEntitiesOfClass(Resident.class,p.getBoundingBox().inflate(9),
                         n->n.role==FRY&&n.home().equals(c)&&n.slot()==s.score);
-                if(fish.isEmpty()){games.remove(p);tell(p,"幼鱼没跟上，已返回迎潮拱。");return;}
+                if(fish.isEmpty()){games.remove(p);tell(p,"幼鱼没跟上，已返回原来的珊瑚区。");return;}
                 Vec3 bay=Vec3.atCenterOf(c.offset(-15,2,-5));
                 if(p.distanceToSqr(bay)<16&&fish.get(0).distanceToSqr(bay)<16){
                     games.remove(p);var tag=progress(p,c);tag.putInt("rescued",tag.getInt("rescued")|(1<<s.score));
