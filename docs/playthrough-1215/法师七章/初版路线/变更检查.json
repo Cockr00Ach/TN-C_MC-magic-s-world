@@ -1,0 +1,86 @@
+{
+  "om_review_mage.snbt": {
+    "before": "e4bbb36190a3a656aac836a7822dcbf878db83b3edc7f0975a40705fbf703631",
+    "preserved": {
+      "04A51FFEF4A23C95": "7818865cc30043334bca3bfb8f8a28c2ecbd07cd7d5cbb9ae012e6b83ded620a",
+      "09FE66499A995B29": "cecb0e99e40f4d24a64092f2c2119f62d2e7c9994746a0b2588833fabc38e19b",
+      "0A82E53073168A25": "65af26587d682db51031491fae6821a2ab3ae630f15664abb304e78bfd497a82",
+      "04E182260F8BDC6B": "5832ff1a9062fd3024f0c7db01cc3d398f7c6c5e498f1def3783aa6d5e43808c",
+      "05E19A8362D0A33A": "ebce3500ea084c8ec66031001f4d6d4b4f61a1ff2507519bbd6d32c8e2f153d5"
+    },
+    "added": 5,
+    "image": "tnc:textures/quest/origin_miracle_review/route_m1.png"
+  },
+  "om_review_mage_expert.snbt": {
+    "before": "cbe21110eadb6b7c19068a76b3fcf4b91d5c0f0c90abfcec0cd6f5eeb18e6f9e",
+    "preserved": {
+      "0BB1F3C3E7189C39": "7adf133a3dfb0878f9d45a27e98ab6786c65150b40b788a37e4d37d55c262663",
+      "0E7D1D86F9671056": "14d834d783bc9fa2bb46b0678b6ab2f2fc7959bc06a3d16917fd068b7e5f5253",
+      "0415BC68E1130449": "36662c584b3f2462a1bb73b3272a6e0f0b83debaf9d78f708443a92eb4d491df",
+      "03065EE23563B9F1": "ce2c37a67c4f29b4de986f15677cb4d4eb5d84f7a1e1514bb5df1a7abb756e3b",
+      "02A84F6BD7C48835": "6dd03b55c834a900aea1b50036eacb2562e4d602925970444e38cce5049d87d6"
+    },
+    "added": 5,
+    "image": "tnc:textures/quest/origin_miracle_review/route_m2.png"
+  },
+  "om_review_mage_hero.snbt": {
+    "before": "11b22e2134517caba260705e10065a018c8f09e738691701ae950f42c81b85d1",
+    "preserved": {
+      "02028997250EFF12": "e3bd3497fc5c6780573df582a7230c6000c2e440c06f569879ae25cb8de7fd85",
+      "0713AC82E739B8C3": "3bc8ceae2d135f2ff025e3e0f4fe77bfdeccbca6d8e34ab685920d5b7b46d0d2",
+      "079E6B70B76732F1": "a2bda3c80c04d82fccfdd857616bbf83a888220804e6100217d26a65bfa27125",
+      "0B48B640C71473DA": "5b75a79e05ed634dc898277d9305b906cc8c77f03df05ec91634b4b9553e17e7",
+      "0B3620E547701743": "16aea99f12e5e06736aacd2ce1313185b6b02df329fac630bccaf7110976869f"
+    },
+    "added": 5,
+    "image": "tnc:textures/quest/origin_miracle_review/route_m3.png"
+  },
+  "om_review_mage_king.snbt": {
+    "before": "7170cb3f40505ced7cbdd956011daaee477eda056e29f18986ceac6d94a1a22a",
+    "preserved": {
+      "099279AF9A4F3A6B": "9e04ac96b81b43fd9fa411950583945767b692c1c87ee132163610a89ffaa411",
+      "0A6AFED086C133F6": "40b6c1a35393f102efaf3d3593d1d3fe2399d8f5cbacced0ba9c9b3ca3c241f5",
+      "05A239DEB85B9593": "15486f09b3774cef286e860cb28f95ce0d90a2065650da4309990b3afc13466a",
+      "0AF04493140C160E": "55133a1c7d438fe58925c37fb3a83c94b942dad07197851e261ae69c4d3753ef",
+      "03E55A349574DD63": "22d3d29175b24c3a9e50697800a0e031b970ac4bf2c7a5369f771c851ac25e0c"
+    },
+    "added": 5,
+    "image": "tnc:textures/quest/origin_miracle_review/route_m4.png"
+  },
+  "om_review_mage_saint.snbt": {
+    "before": "94a8e236cdaf26f5caf464ca3940f78c0ca4bd642b7b3caa242073bf95faec4a",
+    "preserved": {
+      "0366151CC305FABE": "97b7c5a2b3fad4ef297b554a5ea433e49eec5118ccd9957906903616ed17d8b7",
+      "0AC7D37AEF452DAA": "ba5059dd04b5e5aa3999f8dfd1605af235dc6b645b41a7cfa255cb10ce9ffa6f",
+      "08DFADCABE8C0826": "8f96990c91f58493158b026e8c64d6a3129fa8e7f3fb50d209ab725f5d34afca",
+      "0CA4EE4CE77FDF1E": "809b5d85b70fc83cfe5f9f63d71ffbc96e2079c7bf385e0f31ce6d472f74e2c6",
+      "0B5A6D8E3298F863": "394b358aabda0e191fc61c4447d68b70a3a2d87dccf72a8107d89eba72dadee7"
+    },
+    "added": 5,
+    "image": "tnc:textures/quest/origin_miracle_review/route_m5.png"
+  },
+  "om_review_mage_god.snbt": {
+    "before": "ce3390fac69901f52aa864170bb1c43a226c217293820a8b6fa7e964c0906713",
+    "preserved": {
+      "0C3473E7C0601702": "855c1965e68199a2f579b2419a142d5ba230f24b5b323d68b9be764b5215a709",
+      "017FB7303B603D25": "c8f5a8df19238ebaac7abe7aec7926ff0fbfd45e3b405160b48de1695eda1781",
+      "03859CD0D27A3791": "cba12b5b3c49ca3865f23ee9c792799fcac62d0d39f8ff3b5b6b9d77e0c378b6",
+      "030F1EC6E7FD0C07": "005ac88c06a9c7a9cae02291287bdf800623ad29fae7eb177372c8e5b6796abc",
+      "07D681BFB25B3908": "be2e0effdf54840d5a140fb13145508355d637352ec41b92b0d24f05404fc56c"
+    },
+    "added": 5,
+    "image": "tnc:textures/quest/origin_miracle_review/route_m6.png"
+  },
+  "om_review_mage_legend.snbt": {
+    "before": "91d26aab99774e39fe450206f6783ae172ec02c1952f2404b8c01ec96a37467c",
+    "preserved": {
+      "0697C13D46328914": "fc0f424b5846bdb4b0fb8c656ece9a386a0957a8c6de881fc42ba7e32f39c981",
+      "0B275EFDE5CF3DFB": "c2c81796fca1a00df74869a514d6949ca68d184ea3958cddd7b709079e3f0e80",
+      "02D9487E0C96249F": "f59b981c52a19485dbad5608e6583790161d8dba273f8daffac6a5d55e07c854",
+      "034CD9D5A07B8E25": "8cb07d550934be1ddee8793c858169533d75b52639b27d5d27a7861b21314218",
+      "0D6A450244BAE933": "c2d9bc0b4a451bff3dde109d80bdf182dd898275a2108de7825184ba388a4921"
+    },
+    "added": 5,
+    "image": "tnc:textures/quest/origin_miracle_review/route_m7.png"
+  }
+}

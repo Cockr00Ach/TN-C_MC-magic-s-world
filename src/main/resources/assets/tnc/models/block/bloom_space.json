@@ -1,0 +1,9 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "skin": "tnc:block/bloom_sanctum",
+  "particle": "tnc:block/bloom_sanctum"
+ },
+ "elements": []
+}

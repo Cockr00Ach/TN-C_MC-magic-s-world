@@ -1,0 +1,209 @@
+{
+  "id": "1F0F03F4ACF3121F",
+  "filename": "om_travel_09",
+  "group": "AD5962B50FAB5339",
+  "title": "&609  &f协会的长路",
+  "icon": "minecraft:experience_bottle",
+  "order_index": 9,
+  "disable_toast": true,
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "EB13059C7B834803",
+      "icon": "minecraft:paper",
+      "title": "初出城门",
+      "description": [
+        "看冒险履历，不看原版经验条。试试换一个委托地区。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "B5F08603A8F62B79",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/level_5",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "C3E92669C78A3110",
+      "icon": "minecraft:book",
+      "title": "第一次取舍",
+      "description": [
+        "查看学习点，把下一次练习留给最常用的技能。每十级的成长来自角色系统。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 2,
+      "y": 0,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "5286FD02A62DF329",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/level_10",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "EB13059C7B834803"
+      ]
+    },
+    {
+      "id": "34D256E3D121A1F8",
+      "icon": "minecraft:shield",
+      "title": "准备一次远征",
+      "description": [
+        "补齐一种保命方式和返程手段。迷宫可先以五层为目标。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 4,
+      "y": 0,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "04B53BCADD48780B",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/level_20",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "C3E92669C78A3110"
+      ]
+    },
+    {
+      "id": "2E79413FDD1C73E7",
+      "icon": "minecraft:golden_apple",
+      "title": "补给能否跟上",
+      "description": [
+        "回营看一眼存量。常用耗材缺货时，优先改善补给再加难度。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 6,
+      "y": 0,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "61EA3C630C6A2342",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/level_30",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "34D256E3D121A1F8"
+      ]
+    },
+    {
+      "id": "0CB6F6C3D3C3675B",
+      "icon": "minecraft:diamond",
+      "title": "换一条路",
+      "description": [
+        "试试你尚未走过的异界或迷宫。旧低阶委托收益会随评级变化。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 8,
+      "y": 0,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "49ABB56A27514599",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/level_50",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "2E79413FDD1C73E7"
+      ]
+    },
+    {
+      "id": "88A001F0E4B6FF67",
+      "icon": "minecraft:ender_pearl",
+      "title": "第二套打法",
+      "description": [
+        "给沉默或贴身压力留一套替代方案。可以去虚镜试验。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 10,
+      "y": 0,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "12DD1C4DB4C5231F",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/level_70",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "0CB6F6C3D3C3675B"
+      ]
+    },
+    {
+      "id": "3ED58DCDBEF2821C",
+      "icon": "minecraft:beacon",
+      "title": "远征准备",
+      "description": [
+        "检查充能、药剂、备用装备与集合地点。归来后把最难得到的纪念品留在家里。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 12,
+      "y": 0,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "026DB53F817872F0",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/level_85",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "88A001F0E4B6FF67"
+      ]
+    },
+    {
+      "id": "470BB453ABB87C54",
+      "icon": "minecraft:nether_star",
+      "title": "协会留名",
+      "description": [
+        "这是履历的顶点。人物的结局仍由个人剧情推进，留一页给自己的旅程。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 14,
+      "y": 0,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "C9F9532B753D6C61",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/level_100",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "3ED58DCDBEF2821C"
+      ]
+    }
+  ]
+}

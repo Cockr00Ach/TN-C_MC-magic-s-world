@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:living_alloy"
+    },
+    {
+      "item": "tnc:living_alloy"
+    },
+    {
+      "item": "tnc:ironwood_winch"
+    },
+    {
+      "item": "tnc:vine_sinew"
+    },
+    {
+      "item": "tnc:vine_sinew"
+    },
+    {
+      "item": "tnc:jaw_sample"
+    }
+  ],
+  "result": {
+    "item": "tnc:rock_vine"
+  }
+}

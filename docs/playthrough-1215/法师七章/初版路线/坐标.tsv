@@ -1,0 +1,86 @@
+﻿章	类型	任务ID	任务名	图标	配方份数	画布X	画布Y	FTB X	FTB Y
+M1	配方静态			stick	4	890	322	-0.875	-2.725
+M1	原任务	04A51FFEF4A23C95	向莉娅询问制杖	tnc:adventure_handbook		300	315	-8.25	-2.8125
+M1	原任务	09FE66499A995B29	杖胚的第一抹铜	minecraft:copper_ingot		680	680	-3.5	1.75
+M1	原任务	0A82E53073168A25	花圃护符	tnc:dew_ward_charm		1490	650	6.625	1.375
+M1	原任务	04E182260F8BDC6B	第一把元素杖	tnc:water_wand_1		890	520	-0.875	-0.25
+M1	原任务	05E19A8362D0A33A	初级 · 协会记载	tnc:dew_ward_charm		1580	395	7.75	-1.8125
+M1	材料任务	021271777B79BDE6	杖胚木料	minecraft:stick		699	355	-3.2625	-2.3125
+M1	材料任务	0CDABB78C1D6CE37	暮灯鹿的赠礼	tnc:lantern_antler		102	516	-10.725	-0.3
+M1	材料任务	065871250BDBCC77	采收雾棉	tnc:mist_cotton_fiber		185	690	-9.6875	1.875
+M1	材料任务	01146B4F7535EDB0	把雾织成布	tnc:mist_cloth		359	738	-7.5125	2.475
+M1	材料任务	0412554FA89A54D4	让铁留下魔力	tnc:spirit_iron		513	820	-5.5875	3.5
+M2	配方静态			stick	4	733	348	-2.8375	-2.4
+M2	配方静态			copper_ingot	2	1067	668	1.3375	1.6
+M2	原任务	0BB1F3C3E7189C39	同源法术练习	tnc:water_wand_1		245	265	-8.9375	-3.4375
+M2	原任务	0E7D1D86F9671056	陨坑里的琥珀	ec_ad:amber		393	337	-7.0875	-2.5375
+M2	原任务	0415BC68E1130449	矿语随身	tnc:ore_whisper_earring		1480	718	6.5	2.225
+M2	原任务	03065EE23563B9F1	精良法杖	tnc:fire_wand_2		890	520	-0.875	-0.25
+M2	原任务	02A84F6BD7C48835	精锐 · 协会记载	tnc:lightning_wand_2		1608	386	8.1	-1.925
+M2	材料任务	07ED880702525478	一系的材料样本	minecraft:amethyst_shard		1090	360	1.625	-2.25
+M2	材料任务	05A4871364FDDF59	矿梦留下的叶片	tnc:ore_dream_flake		129	487	-10.3875	-0.6625
+M2	材料任务	039B94DC83DC6004	辉金	tnc:radiant_gold		343	602	-7.7125	0.775
+M2	材料任务	00741FDFF1D18A9A	地下盟镇的金属	dwarfs_tyranny:mythril_ingot		300	812	-8.25	3.4
+M2	材料任务	0518AF0906C7B4E8	用琥珀留一盏灯	ec_ad:amber_lamp		544	780	-5.2	3.0
+M3	原任务	02028997250EFF12	带精良杖进遗迹	tnc:fire_wand_2		890	520	-0.875	-0.25
+M3	原任务	0713AC82E739B8C3	教团迷宫的信仰精华	netherman:faith_essence		640	322	-4.0	-2.725
+M3	原任务	079E6B70B76732F1	风暴里的晶体	goety:resonance_crystal		638	650	-4.025	1.375
+M3	原任务	0B48B640C71473DA	为深入遗迹备下净化护符	tnc:purity_amulet		1450	715	6.125	2.1875
+M3	原任务	0B3620E547701743	勇者 · 协会记载	tnc:wind_wand_2		1570	388	7.625	-1.9
+M3	材料任务	076BFC58EFCFA028	深暗处的回响	minecraft:echo_shard		140	296	-10.25	-3.05
+M3	材料任务	0D044CD94C0B55D2	教团留下的碎片	netherman:faith_part		275	503	-8.5625	-0.4625
+M3	材料任务	0D2F172F62636E42	从风中取得核心	goety:wind_core		377	670	-7.2875	1.625
+M3	材料任务	0787905810D5E11A	黄沙遗庭的战利品	tnc:sunwheel_shard		120	807	-10.5	3.3375
+M3	材料任务	0832E1D3559E8C6B	锁钟地牢的战利品	tnc:old_bell_bronze		304	868	-8.2	4.1
+M4	配方静态			feather	6	733	345	-2.8375	-2.4375
+M4	配方静态			stick	4	1049	340	1.1125	-2.5
+M4	配方静态			copper_ingot	2	1098	631	1.725	1.1375
+M4	原任务	099279AF9A4F3A6B	带回遗迹的共鸣	netherman:faith_essence		278	270	-8.525	-3.375
+M4	原任务	0A6AFED086C133F6	准备王级订单	minecraft:diamond		685	655	-3.4375	1.4375
+M4	原任务	05A239DEB85B9593	开始温养法器	tnc:spirit_nurture_altar		1449	688	6.1125	1.85
+M4	原任务	0AF04493140C160E	王级法杖	tnc:textures/quest/origin_miracle_review/wind_wand_3_icon.png		890	520	-0.875	-0.25
+M4	原任务	03E55A349574DD63	王级 · 协会记载	tnc:light_wand_3		1600	380	8.0	-2.0
+M4	材料任务	04416D283549EB07	温养祭坛的底座	minecraft:crying_obsidian		133	430	-10.3375	-1.375
+M4	材料任务	02C0A2760B0E1D81	幻庭的纪念	tnc:star_dream_shard		271	610	-8.6125	0.875
+M4	材料任务	0BAD7E4B17F0868B	储备温养所需星髓	tnc:star_marrow		455	688	-6.3125	1.85
+M4	材料任务	0AE75B3898AD39D3	备好饰品充能台	tnc:accessory_charger		331	838	-7.8625	3.725
+M4	材料任务	08943B8D28E54A2C	备好净化粉末	tnc:pure_medicinal_powder		585	850	-4.6875	3.875
+M5	原任务	0366151CC305FABE	王杖行过长夜	tnc:textures/quest/origin_miracle_review/wind_wand_3_icon.png		890	520	-0.875	-0.25
+M5	原任务	0AC7D37AEF452DAA	元素试场的纹石	tnc:water_boss_runestone_1		613	342	-4.3375	-2.475
+M5	原任务	08DFADCABE8C0826	异维间的棱面	tnc:dimensional_mana_prism		1162	355	2.525	-2.3125
+M5	原任务	0CA4EE4CE77FDF1E	星界杖心	tnc:astral_wand_core		1048	680	1.1	1.75
+M5	原任务	0B5A6D8E3298F863	圣级 · 协会记载	tnc:dark_wand_4		1600	389	8.0	-1.8875
+M5	材料任务	06C5A7C9A8E2F086	试场之外的星核	minecraft:nether_star		694	677	-3.325	1.7125
+M5	材料任务	03A9E7A993654138	潮汐地牢试样	tnc:tidal_shell_crystal		162	319	-9.975	-2.7625
+M5	材料任务	05BB719CF4589964	约束光影	tnc:shadow_mana_crystal		181	561	-9.7375	0.2625
+M5	材料任务	00B340B413006E0F	支撑星界杖心	tnc:star_marrow		369	623	-7.3875	1.0375
+M5	材料任务	0E5C3075C0187620	扩建星髓储池	tnc:star_basin		1320	841	4.5	3.7625
+M6	配方静态			diamond	3	742	348	-2.725	-2.4
+M6	配方静态			ender_pearl	8	1040	328	1.0	-2.65
+M6	配方静态			stick	4	1142	531	2.275	-0.1125
+M6	配方静态			copper_ingot	2	1084	662	1.55	1.525
+M6	原任务	0C3473E7C0601702	传说订单的第一份材料	tnc:astral_wand_core		350	215	-7.625	-4.0625
+M6	原任务	017FB7303B603D25	经得住烈火的杖材	minecraft:netherite_ingot		655	665	-3.8125	1.5625
+M6	原任务	03859CD0D27A3791	暗色法器研究	tnc:forbidden_scroll		1430	700	5.875	2.0
+M6	原任务	030F1EC6E7FD0C07	传说法杖	tnc:textures/quest/origin_miracle_review/dark_wand_4_icon.png		890	520	-0.875	-0.25
+M6	原任务	07D681BFB25B3908	神级 · 协会记载	tnc:fire_wand_4		1600	382	8.0	-1.975
+M6	材料任务	0F9A8EE5B0D0C973	耐火的矿料	minecraft:ancient_debris		120	360	-10.5	-2.25
+M6	材料任务	0C22F96690465787	带回禁忌研究	goety:forbidden_scroll		246	449	-8.925	-1.1375
+M6	材料任务	041CCFDE5D0E2EE1	存起魂能	goety:arca		389	539	-7.1375	-0.0125
+M6	材料任务	0A54C8C26B023250	部族认可的材料	kingsandmonsters:bog_iron		230	740	-9.125	2.5
+M6	材料任务	0655AB7053A3582D	焰魔的熔锭	cataclysm:ignitium_ingot		562	814	-4.975	3.425
+M7	配方静态			diamond	4	699	316	-3.2625	-2.8
+M7	配方静态			netherite_ingot	2	902	282	-0.725	-3.225
+M7	配方静态			amethyst_shard	10	1097	335	1.7125	-2.5625
+M7	配方静态			stick	4	1160	529	2.5	-0.1375
+M7	配方静态			copper_ingot	2	1080	667	1.5	1.5875
+M7	原任务	0697C13D46328914	传说杖的下一步	tnc:dark_wand_4		304	277	-8.2	-3.2875
+M7	原任务	0B275EFDE5CF3DFB	下界之星	minecraft:nether_star		681	697	-3.4875	1.9625
+M7	原任务	02D9487E0C96249F	极光双翼	tnc:aurora_wings		1498	734	6.725	2.425
+M7	原任务	034CD9D5A07B8E25	元素神杖	tnc:lightning_wand_5		890	520	-0.875	-0.25
+M7	原任务	0D6A450244BAE933	传奇 · 协会记载	tnc:water_wand_5		1580	376	7.75	-2.05
+M7	材料任务	0D65459E441ED5EC	抵达末地船	minecraft:elytra		128	438	-10.4	-1.275
+M7	材料任务	0CCEA0683A88FF28	传承星界技术	tnc:astral_wand_core		295	544	-8.3125	0.05
+M7	材料任务	00044E106F1E63F2	翼骨的储能	tnc:star_marrow		419	640	-6.7625	1.25
+M7	材料任务	0F14C5ED7C8053E5	镜瓣夜蛾的鳞	tnc:mirror_scale		275	788	-8.5625	3.1
+M7	材料任务	08715437DA09FA64	远征见证	tnc:dungeon_memento		525	885	-5.4375	4.3125

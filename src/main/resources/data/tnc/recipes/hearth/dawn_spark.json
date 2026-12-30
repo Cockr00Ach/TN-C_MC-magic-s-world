@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:solar_heart"
+    },
+    {
+      "item": "tnc:lunar_crown"
+    },
+    {
+      "item": "minecraft:dragon_breath"
+    },
+    {
+      "item": "tnc:crown_heart"
+    }
+  ],
+  "result": {
+    "item": "tnc:dawn_spark"
+  }
+}

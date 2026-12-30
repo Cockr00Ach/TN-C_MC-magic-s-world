@@ -13,7 +13,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "Cockr00Ach/TN-C_MC-magic-s-world"
 API = f"https://api.github.com/repos/{REPO}"
-INPUTS = ("src/main", "build.gradle", "gradle.properties", "settings.gradle", "gradle/wrapper", "wildwonders", "animalclient")
+INPUTS = ("src/main", "build.gradle", "gradle.properties", "settings.gradle", "gradle/wrapper", "wildwonders", "animalclient", "lensflower/src/main")
 FILENAME = "tnc-1.0.0.jar"
 
 
@@ -95,7 +95,7 @@ def publish(jar, addons):
         marker = "META-INF/tnc-team-build.json"
         if marker not in names or json.loads(archive.read(marker))["sourceTrees"] != trees:
             raise SystemExit("Build provenance does not match the current committed inputs. Rebuild with -PteamPublicRelease.")
-        for binary in ("com/tnc/tnc/magic/Chronicle.class", "com/tnc/tnc/magic/StoneRites.class",
+        for binary in ("tnc/lens/Lens.class", "com/tnc/tnc/magic/Chronicle.class", "com/tnc/tnc/magic/StoneRites.class",
                        "com/tnc/tnc/client/MagicStoneScreen.class", "com/tnc/tnc/magic/free/client/FreeMagicClient.class"):
             if binary not in names:
                 raise SystemExit(f"Missing spell implementation: {binary}")

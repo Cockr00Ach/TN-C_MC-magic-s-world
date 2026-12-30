@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:thin_feed"
+    },
+    {
+      "item": "tnc:thin_feed"
+    },
+    {
+      "item": "tnc:thin_feed"
+    },
+    {
+      "item": "tnc:thin_feed"
+    }
+  ],
+  "result": {
+    "item": "tnc:root_humus",
+    "count": 1
+  }
+}

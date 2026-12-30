@@ -1,0 +1,12 @@
+{
+  "title": "冥界的决斗书",
+  "story": "下界 · 冥界竞技场｜先取得邪恶之眼。下界荒地与灵魂沙峡谷交界处常有决斗者失踪。沿标记寻找竞技场，先处理侧面的灵魂骷髅，把场心留作闪避的地方。击败赫尔瓦后留意他的骑士剑。",
+  "goal": "击败冥界骑士赫尔瓦",
+  "kind": "boss",
+  "target": "block_factorys_bosses:underworld_knight",
+  "level": 35,
+  "count": 1,
+  "coins": 857,
+  "xp": 1456,
+  "cooldown_seconds": 86400
+}

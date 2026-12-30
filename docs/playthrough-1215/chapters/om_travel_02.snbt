@@ -1,0 +1,169 @@
+{
+  "id": "DC10B35DA342E1F5",
+  "filename": "om_travel_02",
+  "group": "AD5962B50FAB5339",
+  "title": "&602  &f行囊与流派",
+  "icon": "minecraft:iron_sword",
+  "order_index": 2,
+  "disable_toast": true,
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "A803EEFDB388E036",
+      "icon": "minecraft:amethyst_shard",
+      "title": "读懂自己的魔法石",
+      "description": [
+        "用魔法石的查看功能了解自己的属性。先试一个元素，七系收藏可以慢慢来。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "494DB0833B7D600A",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/inspected",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "463C8CC3D108BB15",
+      "icon": "minecraft:stick",
+      "title": "从莉娅手中接过法器",
+      "description": [
+        "在潮生制杖屋查看所需材料，交单后记得回来领取。此项记录法器订单。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 2,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "3933E6810A97C054",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/forged",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "646ABFB618E205AE",
+      "icon": "minecraft:iron_chestplate",
+      "title": "铎恩的交货单",
+      "description": [
+        "去铁匠处完成一笔护身装备订单并取货。想亲手锻造兵器，可另走战士的锻造教学。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 4,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "14F1FB2A86C339DB",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/armored",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "5217A6F4BA377A1E",
+      "icon": "minecraft:shield",
+      "title": "留一只手防守",
+      "description": [
+        "准备一面盾，试着挡下一击再反攻。此处只检查装备，战斗方式由你决定。",
+        "",
+        "&7随身持有即可，不消耗。"
+      ],
+      "x": 0,
+      "y": 6,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "2C6732BA28E9CFA4",
+          "type": "item",
+          "item": "minecraft:shield",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "53A2130A298591F5",
+      "icon": "minecraft:bow",
+      "title": "隔岸的选择",
+      "description": [
+        "准备弓和箭。在近战不便的地形先解决远处威胁。此处只检查弓。",
+        "",
+        "&7随身持有即可，不消耗。"
+      ],
+      "x": 0,
+      "y": 8,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "6E704E5E556718E4",
+          "type": "item",
+          "item": "minecraft:bow",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "C4132AD13A30D40A",
+      "icon": "minecraft:stone_sword",
+      "title": "二十五次交锋",
+      "description": [
+        "在旅途中自然累计。若装备跟不上，先回城调整护甲或法术组合。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 10,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "B54F3751323F9BE2",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/kills_25",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "7BC46139DB5ADED7",
+      "icon": "minecraft:dragon_head",
+      "title": "第一位强敌",
+      "description": [
+        "选一位冒险履历可记录的首领。先留撤退路线，再观察它出手前的动作。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 2,
+      "y": 10,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "3648965495CB6E00",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/bosses_1",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "C4132AD13A30D40A"
+      ]
+    }
+  ]
+}

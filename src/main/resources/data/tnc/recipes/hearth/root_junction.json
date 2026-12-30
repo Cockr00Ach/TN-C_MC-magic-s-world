@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:deep_bank"
+    },
+    {
+      "item": "tnc:stellar_pinion"
+    },
+    {
+      "item": "tnc:radiant_thread"
+    },
+    {
+      "item": "tnc:radiant_thread"
+    },
+    {
+      "item": "tnc:radiant_thread"
+    },
+    {
+      "item": "tnc:radiant_thread"
+    }
+  ],
+  "result": {
+    "item": "tnc:root_junction"
+  }
+}

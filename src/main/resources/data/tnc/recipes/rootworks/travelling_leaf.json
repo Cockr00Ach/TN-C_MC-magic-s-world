@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:rune_vellum"
+    },
+    {
+      "item": "tnc:dewgrass_thread"
+    },
+    {
+      "item": "tnc:dewgrass_thread"
+    },
+    {
+      "item": "minecraft:oak_leaves"
+    }
+  ],
+  "result": {
+    "item": "tnc:travelling_leaf",
+    "count": 1
+  }
+}

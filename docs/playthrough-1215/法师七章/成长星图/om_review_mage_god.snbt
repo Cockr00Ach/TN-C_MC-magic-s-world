@@ -1,0 +1,202 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "om_review_mage_god"
+	group: "0C9AEE79324D0698"
+	icon: "tnc:fire_wand_4"
+	id: "08AE65F1455F9C4A"
+	images: [{
+		height: 15.75d
+		image: "tnc:textures/quest/origin_miracle_review/route_m6.png"
+		rotation: 0.0d
+		width: 28.0d
+		x: 0.0d
+		y: 0.0d
+	}]
+	order_index: 5
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["0B5A6D8E3298F863"]
+			description: ["准备迈入四阶制杖。协会神级审核和制杖的等级各自独立，先查看两边进度。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:astral_wand_core"
+			id: "0C3473E7C0601702"
+			shape: "hexagon"
+			size: 1.12d
+			tasks: [{
+				consume_items: false
+				id: "0BD7D2EECDF28BFC"
+				item: "tnc:astral_wand_core"
+				type: "item"
+			}]
+			title: "传说订单的第一份材料"
+			x: -7.625d
+			y: -4.0625d
+		}
+		{
+			dependencies: ["0C3473E7C0601702"]
+			description: ["四阶订单需要一枚下界合金锭，用作莉娅认可的强化材料。"]
+			entity_vis_size: 1.0f
+			icon: "minecraft:netherite_ingot"
+			id: "017FB7303B603D25"
+			shape: "circle"
+			size: 1.12d
+			tasks: [{
+				consume_items: false
+				id: "009D0781E85D7D12"
+				item: "minecraft:netherite_ingot"
+				type: "item"
+			}]
+			title: "经得住烈火的杖材"
+			x: -3.8125d
+			y: 1.5625d
+		}
+		{
+			dependencies: ["0C3473E7C0601702"]
+			description: [
+				"查看本包深层魔导手记。禁忌卷轴来自星界交换等旁线，可以留给暗艺研究。"
+				""
+				"&7可选支线"
+			]
+			entity_vis_size: 1.0f
+			icon: "tnc:forbidden_scroll"
+			id: "03859CD0D27A3791"
+			shape: "circle"
+			size: 1.12d
+			tasks: [{
+				consume_items: false
+				id: "0BCC76EBEF0FCB4D"
+				item: "tnc:forbidden_scroll"
+				type: "item"
+			}]
+			title: "暗色法器研究"
+			x: 5.875d
+			y: 2.0d
+		}
+		{
+			dependencies: ["017FB7303B603D25", "07D681BFB25B3908"]
+			description: ["持有任一元素的同阶法杖。先取得神级职称。备 8 份该元素素材、3 颗钻石与 1 枚下界合金锭，加上基础杖料，带去向莉娅下单。另带星髓晶 ×1。主修五阶，旁系四阶。传说杖承载四阶 · 法强 70。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:textures/quest/origin_miracle_review/dark_wand_4_icon.png"
+			id: "030F1EC6E7FD0C07"
+			shape: "diamond"
+			size: 1.85d
+			tasks: [{
+				advancement: "tnc:ftb_origin/wand_4"
+				criterion: ""
+				id: "0EAD9624633FD2B0"
+				type: "advancement"
+			}]
+			title: "传说法杖"
+			x: -0.875d
+			y: -0.25d
+		}
+		{
+			dependencies: ["0C3473E7C0601702"]
+			description: ["冒险 Lv.36 · 声望 650。回艾琳处申请晋升。讨伐可快速积累经验，长单给更多声望。主修五阶，旁系四阶。传说杖承载四阶 · 法强 70。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:fire_wand_4"
+			id: "07D681BFB25B3908"
+			shape: "hexagon"
+			size: 1.42d
+			tasks: [{
+				advancement: "tnc:ftb_origin/guild_rank_5"
+				criterion: ""
+				id: "0B00A8C673B88602"
+				type: "advancement"
+			}]
+			title: "神级 · 协会记载"
+			x: 8.0d
+			y: -1.975d
+		}
+		{
+			description: ["下界采四块远古残骸，熔炼为合金碎片。"]
+			entity_vis_size: 1.0f
+			icon: "minecraft:ancient_debris"
+			id: "0F9A8EE5B0D0C973"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				count: 4L
+				id: "0075C61D517A8A57"
+				item: "minecraft:ancient_debris"
+				type: "item"
+			}]
+			title: "耐火的矿料"
+			x: -10.5d
+			y: -2.25d
+		}
+		{
+			description: ["追查诡厄巫法的禁忌卷轴来源，先带回一卷，再按模组原研究流程阅读。"]
+			entity_vis_size: 1.0f
+			icon: "goety:forbidden_scroll"
+			id: "0C22F96690465787"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				id: "04CED997FAA7B637"
+				item: "goety:forbidden_scroll"
+				type: "item"
+			}]
+			title: "带回禁忌研究"
+			x: -8.925d
+			y: -1.1375d
+		}
+		{
+			description: ["在黑暗祭坛完成方舟的原生仪式，预先准备所需研究及魂能。"]
+			entity_vis_size: 1.0f
+			icon: "goety:arca"
+			id: "041CCFDE5D0E2EE1"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				id: "0DA707CA6ADBBA77"
+				item: "goety:arca"
+				type: "item"
+			}]
+			title: "存起魂能"
+			x: -7.1375d
+			y: -0.0125d
+		}
+		{
+			description: ["访问食人魔哨站并完成贡礼，获准采矿后冶炼两枚沼铁锭。"]
+			entity_vis_size: 1.0f
+			icon: "kingsandmonsters:bog_iron"
+			id: "0A54C8C26B023250"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				count: 2L
+				id: "038E717D408AFA05"
+				item: "kingsandmonsters:bog_iron"
+				type: "item"
+			}]
+			title: "部族认可的材料"
+			x: -9.125d
+			y: 2.5d
+		}
+		{
+			description: ["参见「熔岩并未熄灭」（冒险 Lv.39）。到下界燃烧竞技场，取燃烧余烬并在顶层火之祭坛唤醒焰魔伊格尼斯。击败后带回一枚熔锭，也可从协会的讨伐委托查路线。"]
+			entity_vis_size: 1.0f
+			icon: "cataclysm:ignitium_ingot"
+			id: "0655AB7053A3582D"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				id: "0A2991350A2972AC"
+				item: "cataclysm:ignitium_ingot"
+				type: "item"
+			}]
+			title: "焰魔的熔锭"
+			x: -4.975d
+			y: 3.425d
+		}
+	]
+	title: "&d&l神级 · 传说法器"
+}

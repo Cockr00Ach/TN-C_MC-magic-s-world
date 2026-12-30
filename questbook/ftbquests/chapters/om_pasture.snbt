@@ -1,0 +1,1378 @@
+{
+  "default_hide_dependency_lines": 1,
+  "default_quest_shape": "",
+  "filename": "om_pasture",
+  "group": "0A48B151D1EC2098",
+  "icon": "tnc:pulse_core",
+  "id": "050F1B46CBE3CBB9",
+  "images": [
+    {
+      "height": 23.77666666666667,
+      "image": "tnc:textures/quest/paths/om_pasture.png",
+      "rotation": 0.0,
+      "width": 40.833333333333336,
+      "x": 0.0,
+      "y": 0.0
+    }
+  ],
+  "order_index": 2,
+  "quest_links": [],
+  "quests": [
+    {
+      "description": [
+        "牧场的第一份收获留给共鸣台。先选一只自己饲养的成年星茸耳兔或镜瓣夜蛾。",
+        "用牧务杖选中异兽，再右击集息器。让它在十二格内活动，别把圈舍围得太远。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:pasture_staff",
+      "id": "08DBA81421079F5A",
+      "shape": "rsquare",
+      "size": 1.53,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "04BD12D96FF6CB74",
+          "item": "tnc:pasture_staff",
+          "type": "item"
+        }
+      ],
+      "title": "牧务杖",
+      "x": -15.2,
+      "y": 0.0
+    },
+    {
+      "dependencies": [
+        "08DBA81421079F5A"
+      ],
+      "description": [
+        "两根原木、五锭灵纹铁和一只玻璃瓶制笼。迁往工坊附近后，放出异兽再绑定。已有牧场可以跳过这条支线。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:pasture_cage",
+      "id": "01C5E6E6B014915C",
+      "shape": "rsquare",
+      "size": 1.53,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "08046E4E1407B0F4",
+          "item": "tnc:pasture_cage",
+          "type": "item"
+        }
+      ],
+      "title": "搬迁兽笼",
+      "x": -12.16,
+      "y": 0.0
+    },
+    {
+      "description": [
+        "玻璃与铜锭制成空暖息罐。保留空罐，别在制器前先装满。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:empty_breath_jar",
+      "id": "018186E9AFC9B612",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0CB719A2B3A96693",
+          "item": "tnc:empty_breath_jar",
+          "type": "item"
+        }
+      ],
+      "title": "空暖息罐",
+      "x": -15.2,
+      "y": -2.68
+    },
+    {
+      "description": [
+        "调和釜直连集露盏，使用两份琥珀灵漆和两份草木魔力丝。集息器和共鸣台各留一份凝胶。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:resonance_gel",
+      "id": "0DDC609C4B538981",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "08D5788CFBB2A631",
+          "item": "tnc:resonance_gel",
+          "type": "item"
+        }
+      ],
+      "title": "共鸣凝胶",
+      "x": -15.2,
+      "y": -5.36
+    },
+    {
+      "dependencies": [
+        "08DBA81421079F5A",
+        "018186E9AFC9B612",
+        "0DDC609C4B538981"
+      ],
+      "description": [
+        "三锭灵纹铁围住空暖息罐，下垫共鸣凝胶。绑定后确认是取魔方向，潜行空手右击可以切换。",
+        "亲喂后一分钟内让异兽实际产魔。储池已满时先接上耗魔设备，以免没有新流量。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:breath_collector",
+      "id": "075CF34177FE12D0",
+      "shape": "rsquare",
+      "size": 1.53,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "05B0A26851E15F1D",
+          "item": "tnc:breath_collector",
+          "type": "item"
+        }
+      ],
+      "title": "集息器",
+      "x": -9.12,
+      "y": 0.0
+    },
+    {
+      "dependencies": [
+        "075CF34177FE12D0"
+      ],
+      "description": [
+        "曳彩角羚要走另一条路。绑定色靶，按提示用染料上色，留出眼睛到靶心之间的视线。四秒一轮，耐心观察。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:color_target",
+      "id": "0D9DD626B8DAA111",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "01B4FEF4AEB57901",
+          "item": "tnc:color_target",
+          "type": "item"
+        }
+      ],
+      "title": "色靶",
+      "x": -12.16,
+      "y": -2.68
+    },
+    {
+      "description": [
+        "载魔炉每锭金消耗180 M，十秒炼成曜纹金。先备三锭拉线，再为共鸣台、锻压机和第一炉脉核预留八锭。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:radiant_gold",
+      "id": "047AAD54958FD1B1",
+      "shape": "rsquare",
+      "size": 1.53,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "002276D41D222FA3",
+          "item": "tnc:radiant_gold",
+          "type": "item"
+        }
+      ],
+      "title": "曜纹金",
+      "x": -6.08,
+      "y": 0.0
+    },
+    {
+      "dependencies": [
+        "03AB46284F65D724",
+        "075CF34177FE12D0"
+      ],
+      "description": [
+        "三锭曜纹金、一束露丝和一块封魔瓷板做四条霞金晶纤。每秒最多通过32 M，锻压机本体还要用两条。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:radiant_thread",
+      "id": "0A5304A208526A93",
+      "shape": "rsquare",
+      "size": 1.53,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "03E8D0942E1FD659",
+          "item": "tnc:radiant_thread",
+          "type": "item"
+        }
+      ],
+      "title": "霞金导魔晶纤",
+      "x": -3.04,
+      "y": 0.0
+    },
+    {
+      "description": [
+        "从垂露丝草采下露丝。晶纤、线轴各用一束，压一批脉核另备两束。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:dewgrass_thread",
+      "id": "03AB46284F65D724",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0600608E679665DE",
+          "item": "tnc:dewgrass_thread",
+          "type": "item"
+        }
+      ],
+      "title": "露丝",
+      "x": -6.08,
+      "y": -2.68
+    },
+    {
+      "dependencies": [
+        "0A5304A208526A93",
+        "077B9649AC8BC611"
+      ],
+      "description": [
+        "三锭曜纹金、折叶膜和石砖做储池。让异兽慢慢攒足一炉的魔力。普通魔力也能补足总量，但兽息要单独攒够600 M。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:radiant_basin",
+      "id": "07F689A6BABF88E4",
+      "shape": "rsquare",
+      "size": 1.53,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0853AED84001C039",
+          "item": "tnc:radiant_basin",
+          "type": "item"
+        }
+      ],
+      "title": "曜纹储池",
+      "x": 0.0,
+      "y": 0.0
+    },
+    {
+      "description": [
+        "收集温差折叶的折叶膜，储池用一张，每批脉核另留一张。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:foldleaf_film",
+      "id": "077B9649AC8BC611",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0F9B127727AF502E",
+          "item": "tnc:foldleaf_film",
+          "type": "item"
+        }
+      ],
+      "title": "折叶膜",
+      "x": -6.08,
+      "y": -5.36
+    },
+    {
+      "description": [
+        "将梦腐质与两锭曜纹金、四锭灵纹铁和一份共鸣凝胶送入载魔炉。准备160 M。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:dream_humus",
+      "id": "090B6601A4FD20C6",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0647A15449C9EAB7",
+          "item": "tnc:dream_humus",
+          "type": "item"
+        }
+      ],
+      "title": "梦腐质",
+      "x": -6.08,
+      "y": -8.04
+    },
+    {
+      "dependencies": [
+        "0A5304A208526A93",
+        "090B6601A4FD20C6",
+        "047AAD54958FD1B1"
+      ],
+      "description": [
+        "贴着自己的集息器或色靶放置共鸣台，供给16 M，留空输出格。亲喂成年星茸耳兔、镜瓣夜蛾、曳彩角羚或鸣线蜥，等它在十二格内实际供魔。",
+        "第一份馈赠出现时校准完成。取走馈赠不影响后续锻压。鸣线蜥可参与校准，回充储量不计入锻压所需的兽息。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:beast_resonance_pedestal",
+      "id": "0164C5357F88C035",
+      "shape": "rsquare",
+      "size": 1.53,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "08EE74CE23ADA1CE",
+          "item": "tnc:beast_resonance_pedestal",
+          "type": "item"
+        }
+      ],
+      "title": "灵兽共鸣台",
+      "x": 3.04,
+      "y": 0.0
+    },
+    {
+      "description": [
+        "在草原或草甸寻找青角、铜铃的响铃羊。剪下响绒，留住羊群，工坊换线轴时还会用到。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:resonant_fleece",
+      "id": "0649026221062312",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "06F6C5FC094D84AB",
+          "item": "tnc:resonant_fleece",
+          "type": "item"
+        }
+      ],
+      "title": "响绒",
+      "x": -3.04,
+      "y": -2.68
+    },
+    {
+      "dependencies": [
+        "0649026221062312"
+      ],
+      "description": [
+        "一根魔法木棍缠上响绒与露丝，得到两枚线轴。锻压机只用一枚。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:chime_bobbin",
+      "id": "0F84485484981632",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0124382E43926BBD",
+          "item": "tnc:chime_bobbin",
+          "type": "item"
+        }
+      ],
+      "title": "响绒线轴",
+      "x": -3.04,
+      "y": -5.36
+    },
+    {
+      "dependencies": [
+        "0164C5357F88C035",
+        "0F84485484981632"
+      ],
+      "description": [
+        "四锭曜纹金、一枚响绒线轴和两条霞金晶纤制机。让校准过的共鸣台紧贴机器，晶纤接东西两侧或底面。",
+        "按顺序往前三格放曜纹金两锭、折叶膜一张、露丝两束。若普通魔力停在1800 M，请检查集息器。回充的鸣线蜥与露鲸储量不能替代兽息。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:pulse_press",
+      "id": "018D666B063B94FF",
+      "shape": "rsquare",
+      "size": 1.53,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "05861FD69E9C2358",
+          "item": "tnc:pulse_press",
+          "type": "item"
+        }
+      ],
+      "title": "共鸣锻压机",
+      "x": 6.08,
+      "y": 0.0
+    },
+    {
+      "dependencies": [
+        "018D666B063B94FF"
+      ],
+      "description": [
+        "总量2400 M，其中兽息至少600 M。压头落下六次，出炉三枚兽鸣脉核。成品格放不下时会停机，清空后继续。",
+        "留两枚给后续跨界研究。此页只检测取得脉核，不收走材料。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:pulse_core",
+      "id": "0AE0B7C980306024",
+      "shape": "rsquare",
+      "size": 1.53,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "09B91BA9BFED5D8E",
+          "item": "tnc:pulse_core",
+          "type": "item"
+        }
+      ],
+      "title": "兽鸣脉核",
+      "x": 9.12,
+      "y": 0.0
+    },
+    {
+      "dependencies": [
+        "01C5E6E6B014915C"
+      ],
+      "description": [
+        "检流尺、露丝、导魔枝各一。右击读出同一工坊的三十秒综合负荷，指针从左向右升高。",
+        "每片工坊按世界坐标每32格划分，同一主人的设备合计。40开始预警，100暂停锻压。满池静置不会持续升压。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:gauge_flower",
+      "id": "01831ADF3FC4D1CD",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0A390737FAC7DF6C",
+          "item": "tnc:gauge_flower",
+          "type": "item"
+        }
+      ],
+      "title": "感压花",
+      "x": -9.12,
+      "y": -2.68
+    },
+    {
+      "dependencies": [
+        "01831ADF3FC4D1CD"
+      ],
+      "description": [
+        "西侧贴主池，东侧贴备用池。高于九成的余量才会转存，每秒最多32 M，受池子带宽和保留量限制。",
+        "默认不浪费魔力。潜行空手右击才允许把无法转存的余量散掉。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:workshop_spillway",
+      "id": "0A83C3E331AC27F9",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "02C54F64C3BD9639",
+          "item": "tnc:workshop_spillway",
+          "type": "item"
+        }
+      ],
+      "title": "溢流阀",
+      "x": -9.12,
+      "y": -5.36
+    },
+    {
+      "dependencies": [
+        "0A83C3E331AC27F9"
+      ],
+      "description": [
+        "纯铁晶、两根导魔枝与魔法土源制成。以花坛为中心留出同层三乘三空地，八格里至少一格放水。",
+        "每座抵消24点负荷，每区最多三座。断魔时仍能稳压。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:calm_bed",
+      "id": "0F8536A2D7184590",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "00BF79BB28A19048",
+          "item": "tnc:calm_bed",
+          "type": "item"
+        }
+      ],
+      "title": "稳压花坛",
+      "x": -9.12,
+      "y": -8.04
+    },
+    {
+      "dependencies": [
+        "018D666B063B94FF"
+      ],
+      "description": [
+        "工坊综合压力首次升至60时，留意锻压机前后的两簇荆棘。须根使锻压减速一半，一分钟后自行枯萎。",
+        "用剪刀右击两次，在头五秒内全部剪下可得异变棘刺。打火石可一次清除，但不会留下材料。",
+        "不必故意过载。灵质调和釜投入带颚芽培养片、藤筋和共鸣凝胶各一，耗80 M也能制取。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:mutant_thorn",
+      "id": "0F531CD76A9C0FEB",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0CD47F91CB57F79F",
+          "item": "tnc:mutant_thorn",
+          "type": "item"
+        }
+      ],
+      "title": "异变棘刺",
+      "x": 0.0,
+      "y": -2.68
+    },
+    {
+      "dependencies": [
+        "018D666B063B94FF"
+      ],
+      "description": [
+        "两种解法任选其一。守住工坊的最好办法，是让菌丝根本没有机会萌发。",
+        "稳压路线 · 在同区浇灌至少一座稳压花坛，让锻压机经晶纤连续三十秒每秒接收至少8 M，压力始终低于40。建议从空机开始。",
+        "防守路线 · 非和平难度且允许生物生成时，压力首次跨过85，主人靠近工坊且外围有空地才可能出现孢子寄生兽。它会抬头三秒，锁定原来的方向。侧移躲开扇面，绕后破壳，或让迫击炮打断蓄力。击败来袭者也算完成，等它自行消退不算。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:thorn_mortar",
+      "id": "0018BC93AA4A0A92",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "advancement": "tnc:life_routes/workshop/hold_line",
+          "criterion": "",
+          "id": "04168B767F357D0F",
+          "type": "advancement"
+        }
+      ],
+      "title": "守住工坊",
+      "x": 0.0,
+      "y": -5.36
+    },
+    {
+      "description": [
+        "夜窗瓠、生纹合金和梦腐质各一。把铁壳坚果种在需要保护的位置前方，潜行空手右击，让面甲朝向你正在看的方向。",
+        "48点壳甲抵挡正面敌对弹射物和寄生兽喷吐。断电也能挡。右击喂入至多四份梦腐质，母巢十二格内占一席，停战十秒后消耗一份和8 M修补12点。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:shell_nut",
+      "id": "0947BFC6389F0621",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0906151EAD2F4B2D",
+          "item": "tnc:shell_nut",
+          "type": "item"
+        }
+      ],
+      "title": "铁壳坚果",
+      "x": 6.08,
+      "y": -2.68
+    },
+    {
+      "dependencies": [
+        "0AE0B7C980306024"
+      ],
+      "description": [
+        "把母巢放在守线中央，保持供魔。同一主人最多接入四株守卫，先在敌人来路留出一段无遮挡的射界。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:guard_nest",
+      "id": "0F19DD7293C6B1DE",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0FA0FB388549CBE7",
+          "item": "tnc:guard_nest",
+          "type": "item"
+        }
+      ],
+      "title": "守卫母巢",
+      "x": 3.04,
+      "y": -2.68
+    },
+    {
+      "dependencies": [
+        "0F19DD7293C6B1DE",
+        "0B6DA8B126CC2859"
+      ],
+      "description": [
+        "空膛仍可射击，每发消耗6 M。手持成品种弹右击装入，潜行空手右击退弹。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:thorn_mortar",
+      "id": "07F56AADB349015E",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "05F24871721EB9BE",
+          "item": "tnc:thorn_mortar",
+          "type": "item"
+        }
+      ],
+      "title": "荆棘迫击炮",
+      "x": 3.04,
+      "y": -8.04
+    },
+    {
+      "dependencies": [
+        "0F19DD7293C6B1DE"
+      ],
+      "description": [
+        "把花萼种在必经的窄口。自然生成、未被玩家标记或参战的僵尸、骷髅、蜘蛛与苦力怕等进入时，血量高于12则减速，降到12及以下才尝试吞食。",
+        "吞食消耗12 M，八秒后空手右击取走掉落物，母巢仍相连时返还3 M。记得清空花萼。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:lure_pitcher",
+      "id": "03743AFE7F3138C0",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0898A5F5CC92A172",
+          "item": "tnc:lure_pitcher",
+          "type": "item"
+        }
+      ],
+      "title": "诱捕猪笼草",
+      "x": 9.12,
+      "y": -2.68
+    },
+    {
+      "dependencies": [
+        "07F56AADB349015E"
+      ],
+      "description": [
+        "防雨荚壳中填入梦腐质和小麦种子，得到八枚种胚。留齐一组，再选择一种改造材料。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:pod_seed",
+      "id": "0F02B4FE666963BC",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "038E66DC0B3629E6",
+          "item": "tnc:pod_seed",
+          "type": "item"
+        }
+      ],
+      "title": "荚壳种胚",
+      "x": -15.2,
+      "y": 2.68
+    },
+    {
+      "dependencies": [
+        "0F02B4FE666963BC",
+        "0F531CD76A9C0FEB"
+      ],
+      "description": [
+        "八枚种胚围住一根异变荆棘。让炮口沿狭道纵向射击，穿过前敌后还能伤及后方目标。每发8 M。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:piercing_seed",
+      "id": "06C8FBC955B13F1C",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0EA8B4BB86F0499B",
+          "item": "tnc:piercing_seed",
+          "type": "item"
+        }
+      ],
+      "title": "穿刺种",
+      "x": -15.2,
+      "y": 5.36
+    },
+    {
+      "dependencies": [
+        "0F02B4FE666963BC"
+      ],
+      "description": [
+        "八枚种胚围住藤筋。用8 M换取两秒迟滞，同一目标有六秒保护期。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:snaring_seed",
+      "id": "0C715F584DAE8651",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "010B77EFA061B4D2",
+          "item": "tnc:snaring_seed",
+          "type": "item"
+        }
+      ],
+      "title": "缠绕种",
+      "x": -15.2,
+      "y": 8.04
+    },
+    {
+      "dependencies": [
+        "0F19DD7293C6B1DE"
+      ],
+      "description": [
+        "取两张折叶膜与一份蚀矿蜜露，耗80 M调制。也可在孢子寄生兽露出弱点时将其击败。右击培养罐贴膜，抵挡一次会令试育停顿十秒的孢子喷吐，不改变变异概率。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:spore_film",
+      "id": "0236B855F260EDB4",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0E93C18EBB31F113",
+          "item": "tnc:spore_film",
+          "type": "item"
+        }
+      ],
+      "title": "孢膜",
+      "x": -12.16,
+      "y": 2.68
+    },
+    {
+      "dependencies": [
+        "0236B855F260EDB4",
+        "0F02B4FE666963BC"
+      ],
+      "description": [
+        "用孢膜封住八枚种胚。每发10 M，落点附近留下四秒毒雾。亡灵不受毒雾影响，守墓道时换穿刺种。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:mist_seed",
+      "id": "083A58398877C787",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0B51FC4287EB95B9",
+          "item": "tnc:mist_seed",
+          "type": "item"
+        }
+      ],
+      "title": "毒雾种",
+      "x": -12.16,
+      "y": 5.36
+    },
+    {
+      "dependencies": [
+        "01831ADF3FC4D1CD"
+      ],
+      "description": [
+        "封魔瓷板与防雨荚壳各一。手持种荚右击共鸣锻压机，工坊压力达到58%时，该机停止进魔并保留加工进度。其他设备照常工作。",
+        "压力降至30%或更低时，潜行空手右击复位。导通时再次这样操作会拆下种荚。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:flow_fuse",
+      "id": "0F69DA959B9038F9",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "07D340CF8D9D56EF",
+          "item": "tnc:flow_fuse",
+          "type": "item"
+        }
+      ],
+      "title": "断流种荚",
+      "x": -12.16,
+      "y": 8.04
+    },
+    {
+      "dependencies": [
+        "0AE0B7C980306024"
+      ],
+      "description": [
+        "镜潭莲种源、两枚纯铁晶、兽鸣脉核和共鸣凝胶在主世界培育命魂莲。四周留出坚固地面和两格净空。潜行空手右击绑定，再按暂停或恢复。",
+        "晶纤接入底面或东西两侧的青色接口，顶部留空。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:soul_lotus",
+      "id": "0AA0BDC4637AA58F",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D96D08B64A3BA56",
+          "item": "tnc:soul_lotus",
+          "type": "item"
+        }
+      ],
+      "title": "命魂莲",
+      "x": -9.12,
+      "y": 2.68
+    },
+    {
+      "dependencies": [
+        "0AA0BDC4637AA58F"
+      ],
+      "description": [
+        "花心存满12000 M，另备1200 M缓存。每在线秒维持2 M，花区加载且供魔充足时再耗4 M长瓣，至少一小时。右击查看进度。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:mirror_lotus_seed",
+      "id": "05355CEE8D1624B2",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "advancement": "tnc:life_routes/workshop/petal",
+          "criterion": "",
+          "id": "0865F324F54EA25F",
+          "type": "advancement"
+        }
+      ],
+      "title": "一小时的守候",
+      "x": -9.12,
+      "y": 5.36
+    },
+    {
+      "dependencies": [
+        "05355CEE8D1624B2"
+      ],
+      "description": [
+        "可选记录，不必主动冒险。常规生存致命伤消耗命瓣和花心，保留装备回满生命。虚空、玩家战斗、管理清除和封锁试炼不触发。",
+        "晶纤接入底面或东西两侧的青色接口，顶部留空。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:soul_lotus",
+      "id": "0C477C84BB814BA1",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "advancement": "tnc:life_routes/workshop/rescue",
+          "criterion": "",
+          "id": "082D5FCBC63055ED",
+          "type": "advancement"
+        }
+      ],
+      "title": "归家之光",
+      "x": -9.12,
+      "y": 8.04
+    },
+    {
+      "description": [
+        "两块生纹合金、两束藤筋、铁木绞盘与带颚芽培养片制成。靠矿面放下，侧面放一个单箱。朝开采方向用检流尺预览，潜行调长度，再点确认。",
+        "晶纤接入底面或东西两侧的青色接口，顶部留空。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:rock_vine",
+      "id": "07EA8243B71370D7",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0E8D335784D76D91",
+          "item": "tnc:rock_vine",
+          "type": "item"
+        }
+      ],
+      "title": "破岩蔓",
+      "x": -6.08,
+      "y": 2.68
+    },
+    {
+      "dependencies": [
+        "0AE0B7C980306024"
+      ],
+      "description": [
+        "锻压机首槽两锭曜纹金、次槽一枚脉核，第三槽留空。消耗800 M。右击曜纹或星髓储池充能，右击耗魔机器放能。改造根座请用空匣。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:trail_pack",
+      "id": "0B88CB24D4CFC5BB",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0795FB92545B92FF",
+          "item": "tnc:trail_pack",
+          "type": "item"
+        }
+      ],
+      "title": "远征蓄能匣",
+      "x": -6.08,
+      "y": 5.36
+    },
+    {
+      "dependencies": [
+        "0B88CB24D4CFC5BB",
+        "07EA8243B71370D7"
+      ],
+      "description": [
+        "两块封魔瓷板包住远征蓄能匣。插入根座和镐，接通晶纤充至2000 M。潜行空手取出，检流尺可停机。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:root_cell",
+      "id": "0B7595FD8B578916",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "046FF428DFF7D3CB",
+          "item": "tnc:root_cell",
+          "type": "item"
+        }
+      ],
+      "title": "携行根座",
+      "x": -6.08,
+      "y": 8.04
+    },
+    {
+      "dependencies": [
+        "0B7595FD8B578916"
+      ],
+      "description": [
+        "正前方贴着矿石。沿六面连通同矿追踪，最多48块，每矿24 M，工具等级不足或箱满会暂停。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:pure_iron_crystal",
+      "id": "005986C61DD67E54",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "advancement": "tnc:life_routes/workshop/oreseek",
+          "criterion": "",
+          "id": "0A48DC60C6FC0CAF",
+          "type": "advancement"
+        }
+      ],
+      "title": "循脉",
+      "x": -3.04,
+      "y": 2.68
+    },
+    {
+      "dependencies": [
+        "0B7595FD8B578916"
+      ],
+      "description": [
+        "朝三格宽、三格高的岩壁确认，最长16格。每块4 M，遇矿、液体或不可挖区域停止，石料送往单箱。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:ironwood_winch",
+      "id": "0246DB7AE06293D4",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "advancement": "tnc:life_routes/workshop/tunnel",
+          "criterion": "",
+          "id": "049890303B17369A",
+          "type": "advancement"
+        }
+      ],
+      "title": "开山",
+      "x": -3.04,
+      "y": 5.36
+    },
+    {
+      "dependencies": [
+        "0AE0B7C980306024"
+      ],
+      "description": [
+        "折光镜一对、术式卷轴与脉核筑门。持铭纹纸回信耗200 M，六十秒内确认报价。潜行右击闭门换客。",
+        "晶纤接入底面或东西两侧的青色接口，顶部留空。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:grove_gate",
+      "id": "01E948C5455A0AE1",
+      "shape": "rsquare",
+      "size": 1.53,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "03D13AE69CD9263E",
+          "item": "tnc:grove_gate",
+          "type": "item"
+        }
+      ],
+      "title": "林庭互市门",
+      "x": 12.16,
+      "y": 0.0
+    },
+    {
+      "dependencies": [
+        "01E948C5455A0AE1"
+      ],
+      "description": [
+        "林庭需要两份余烬陶釉与一匹雾布。备好40 M与空位，八秒内空手右击确认换回两份月光树脂。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:moon_resin",
+      "id": "039C47F0F2CBD0CE",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "094053051239DFE6",
+          "item": "tnc:moon_resin",
+          "type": "item"
+        }
+      ],
+      "title": "月光树脂",
+      "x": 12.16,
+      "y": -2.68
+    },
+    {
+      "dependencies": [
+        "039C47F0F2CBD0CE"
+      ],
+      "description": [
+        "两份月光树脂封住雾布，以魔法木棍撑帆。离地后右击，借风前冲并缓降五秒。九秒后可再次展开。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:moon_sail",
+      "id": "05532480BFE49CC1",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "03C1885219599CD3",
+          "item": "tnc:moon_sail",
+          "type": "item"
+        }
+      ],
+      "title": "月光滑帆",
+      "x": 12.16,
+      "y": -5.36
+    },
+    {
+      "dependencies": [
+        "01E948C5455A0AE1"
+      ],
+      "description": [
+        "石砧工匠收四块封魔瓷板与两缕魔法丝线。素料不要附名，每笔40 M。用簧片右击锻压机装入补缀模。主手受损工具，副手灵纹铁，潜行右击花80 M恢复三分之一耐久。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:spring_leaf",
+      "id": "07790AB4D65CCD39",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "018DB8C14EA39E09",
+          "item": "tnc:spring_leaf",
+          "type": "item"
+        }
+      ],
+      "title": "回弹簧片",
+      "x": 15.2,
+      "y": -2.68
+    },
+    {
+      "dependencies": [
+        "01E948C5455A0AE1"
+      ],
+      "description": [
+        "潮庭用潮息珠换一瓶回流露与两张铭纹纸。开门的信纸要另备。右击曜纹储池为珠子充能，潜水时右击花40 M换二十秒水下呼吸。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:tide_bead",
+      "id": "0538A1519717AC52",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0881A0CCED060117",
+          "item": "tnc:tide_bead",
+          "type": "item"
+        }
+      ],
+      "title": "潮息珠",
+      "x": 15.2,
+      "y": -5.36
+    },
+    {
+      "dependencies": [
+        "039C47F0F2CBD0CE",
+        "07790AB4D65CCD39",
+        "0538A1519717AC52"
+      ],
+      "description": [
+        "三家各成交一笔，获得盟旗。此后闭门时潜行右击挑选访客。每条商路每人每个游戏日限三笔。",
+        "晶纤接入底面或东西两侧的青色接口，顶部留空。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:grove_gate",
+      "id": "0E5530AB5B86BFF5",
+      "shape": "rsquare",
+      "size": 1.53,
+      "tasks": [
+        {
+          "advancement": "tnc:life_routes/workshop/treaty",
+          "criterion": "",
+          "id": "0864AC3BACB0B1B9",
+          "type": "advancement"
+        }
+      ],
+      "title": "三城盟约",
+      "x": 15.2,
+      "y": 0.0
+    },
+    {
+      "dependencies": [
+        "0F531CD76A9C0FEB",
+        "0236B855F260EDB4"
+      ],
+      "description": [
+        "清掉锻压机上的荆棘。满压时持孢膜右击，六秒内潜行确认。留在十二格内，避开橙焰，用剪刀分剪南北根须，七秒内持剑右击机台攻击花心。",
+        "九十秒内击败母体。将心核交给母巢，潜行持木棍右击一株守卫。十秒内炮击散射、坚果扩防或猪笼草诱敌，冷却两分钟。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:crown_heart",
+      "id": "08DB03661DCAC3ED",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0118671DC2E3C1BD",
+          "item": "tnc:crown_heart",
+          "type": "item"
+        }
+      ],
+      "title": "孢冠心核",
+      "x": 15.2,
+      "y": 2.68
+    },
+    {
+      "dependencies": [
+        "0F531CD76A9C0FEB"
+      ],
+      "description": [
+        "两块生纹合金、两张导鸣金箔与异变棘刺。穿戴天穹式，副手持枪膛，潜行使用六联晶铳蓄力一秒，首发耗80 M，击开孢壳五秒。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:crystal_bore",
+      "id": "0DA450C41F5F8A49",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "06538484E25EB376",
+          "item": "tnc:crystal_bore",
+          "type": "item"
+        }
+      ],
+      "title": "结晶枪膛",
+      "x": 9.12,
+      "y": 2.68
+    },
+    {
+      "dependencies": [
+        "0947BFC6389F0621"
+      ],
+      "description": [
+        "两颗坚果同高直线间隔两至三格，用藤筋右击结网，接入同一母巢。来敌时每秒4 M，展开五秒拦截孢子。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:vine_sinew",
+      "id": "0A0785C3E35B84E7",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "advancement": "tnc:life_routes/workshop/wall",
+          "criterion": "",
+          "id": "055AB14D6D4145B0",
+          "type": "advancement"
+        }
+      ],
+      "title": "合拢树墙",
+      "x": 6.08,
+      "y": -5.36
+    },
+    {
+      "dependencies": [
+        "03743AFE7F3138C0"
+      ],
+      "description": [
+        "消化八秒后空手右击收回战利品，背包满时余物仍在花中。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:jaw_sample",
+      "id": "01C95935A15DF813",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "advancement": "tnc:life_routes/workshop/loot",
+          "criterion": "",
+          "id": "0AC57A1497AB1E83",
+          "type": "advancement"
+        }
+      ],
+      "title": "花萼中的战利品",
+      "x": 9.12,
+      "y": -5.36
+    },
+    {
+      "dependencies": [
+        "07F56AADB349015E"
+      ],
+      "description": [
+        "布置测试木桩，持标靶潜行右击母巢切换波次，普通右击花4 M显示可用炮位和预估消耗。演练不发射实弹。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:thorn_mortar",
+      "id": "079BB2DA7A305CD6",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "advancement": "tnc:life_routes/workshop/drill",
+          "criterion": "",
+          "id": "06307F9BC26D7F34",
+          "type": "advancement"
+        }
+      ],
+      "title": "守卫演练",
+      "x": 9.12,
+      "y": -8.04
+    },
+    {
+      "dependencies": [
+        "0B7595FD8B578916"
+      ],
+      "description": [
+        "手持玻璃瓶右击切换消化模式，再用检流尺开山。每十六块天然岩石凝出一份，记录过人工放置的岩层只装箱。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:thin_feed",
+      "id": "0B8C4EA9CED7CCFA",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0F4A515144FD758F",
+          "item": "tnc:thin_feed",
+          "type": "item"
+        }
+      ],
+      "title": "稀薄营养液",
+      "x": 3.04,
+      "y": 2.68
+    },
+    {
+      "dependencies": [
+        "0B8C4EA9CED7CCFA"
+      ],
+      "description": [
+        "四份稀薄营养液合成一团营养泥。副手拿泥在培养皿投喂主株，每团提供八点养分并耗八点魔力。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:root_humus",
+      "id": "0E85B92041973BFB",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D5A01A39DB550D8",
+          "item": "tnc:root_humus",
+          "type": "item"
+        }
+      ],
+      "title": "营养泥",
+      "x": 3.04,
+      "y": 5.36
+    },
+    {
+      "dependencies": [
+        "0F19DD7293C6B1DE"
+      ],
+      "description": [
+        "四支箭、带颚芽培养片和防雨荚壳，给迫击炮备好荚炮幼芽。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:pod_bud",
+      "id": "0B6DA8B126CC2859",
+      "shape": "rsquare",
+      "size": 1.36,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "09F9CA018C2C0A2A",
+          "item": "tnc:pod_bud",
+          "type": "item"
+        }
+      ],
+      "title": "荚炮幼芽",
+      "x": 3.04,
+      "y": -5.36
+    }
+  ],
+  "title": "&6&l兽息与守卫"
+}

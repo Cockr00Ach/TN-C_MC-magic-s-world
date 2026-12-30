@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:moon_resin"
+    },
+    {
+      "item": "tnc:moon_resin"
+    },
+    {
+      "item": "tnc:mist_cloth"
+    },
+    {
+      "item": "tnc:arcwood_rod"
+    }
+  ],
+  "result": {
+    "item": "tnc:moon_sail",
+    "count": 1
+  }
+}

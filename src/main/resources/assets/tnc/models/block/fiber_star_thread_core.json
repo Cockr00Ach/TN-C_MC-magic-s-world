@@ -1,107 +1,75 @@
 {
   "parent": "minecraft:block/block",
-  "render_type": "minecraft:cutout",
   "textures": {
-    "skin": "tnc:block/art_violet",
-    "accent": "tnc:block/art_ice",
-    "white": "tnc:block/art_cotton",
-    "glass": "tnc:block/energy_glass",
-    "particle": "tnc:block/art_violet"
+    "skin": "tnc:block/filigree_star",
+    "particle": "tnc:block/filigree_star"
   },
   "elements": [
     {
       "from": [
-        6,
-        6,
-        6
+        6.5,
+        6.5,
+        6.5
       ],
       "to": [
-        10,
-        10,
-        10
+        9.5,
+        9.5,
+        9.5
       ],
       "faces": {
-        "north": {
-          "texture": "#skin"
-        },
-        "south": {
-          "texture": "#skin"
+        "west": {
+          "texture": "#skin",
+          "uv": [
+            0,
+            0,
+            4,
+            16
+          ]
         },
         "east": {
-          "texture": "#skin"
-        },
-        "west": {
-          "texture": "#skin"
-        },
-        "up": {
-          "texture": "#skin"
+          "texture": "#skin",
+          "uv": [
+            0,
+            0,
+            4,
+            16
+          ]
         },
         "down": {
-          "texture": "#skin"
-        }
-      }
-    },
-    {
-      "from": [
-        7,
-        5.3,
-        7
-      ],
-      "to": [
-        9,
-        10.7,
-        9
-      ],
-      "faces": {
+          "texture": "#skin",
+          "uv": [
+            0,
+            0,
+            4,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#skin",
+          "uv": [
+            0,
+            0,
+            4,
+            16
+          ]
+        },
         "north": {
-          "texture": "#accent"
+          "texture": "#skin",
+          "uv": [
+            0,
+            0,
+            4,
+            16
+          ]
         },
         "south": {
-          "texture": "#accent"
-        },
-        "east": {
-          "texture": "#accent"
-        },
-        "west": {
-          "texture": "#accent"
-        },
-        "up": {
-          "texture": "#accent"
-        },
-        "down": {
-          "texture": "#accent"
-        }
-      }
-    },
-    {
-      "from": [
-        7.7,
-        7.7,
-        5.7
-      ],
-      "to": [
-        8.3,
-        8.3,
-        10.3
-      ],
-      "faces": {
-        "north": {
-          "texture": "#white"
-        },
-        "south": {
-          "texture": "#white"
-        },
-        "east": {
-          "texture": "#white"
-        },
-        "west": {
-          "texture": "#white"
-        },
-        "up": {
-          "texture": "#white"
-        },
-        "down": {
-          "texture": "#white"
+          "texture": "#skin",
+          "uv": [
+            0,
+            0,
+            4,
+            16
+          ]
         }
       }
     }

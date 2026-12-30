@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/aurum/refined_mana_bottle_2"
+  },
+  "base": {
+    "parent": "tnc:item/aurum_held/refined_mana_bottle_2"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/aurum/refined_mana_bottle_2"
+      }
+    }
+  }
+}

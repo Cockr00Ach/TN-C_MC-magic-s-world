@@ -48,7 +48,7 @@ public final class LandMounts {
         ()->new net.minecraftforge.common.ForgeSpawnEggItem(WHALE,0x133c68,0x6adbe7,new Item.Properties()));
     public static final RegistryObject<Item> CRAB_EGG=ITEMS.register("reef_crab_spawn_egg",
         ()->new net.minecraftforge.common.ForgeSpawnEggItem(CRAB,0xda5930,0x62d9bd,new Item.Properties()));
-    public static void register(IEventBus bus){VoyageInput.register();TYPES.register(bus);ITEMS.register(bus);bus.addListener(LandMounts::attributes);}
+    public static void register(IEventBus bus){Beastmaster.register(bus);VoyageInput.register();TYPES.register(bus);ITEMS.register(bus);bus.addListener(LandMounts::attributes);}
     private static void attributes(net.minecraftforge.event.entity.EntityAttributeCreationEvent e){for(var t:java.util.List.of(UNICORN,GOAT,WOLF,PTEROSAUR,DOLPHIN))e.put(t.get(),LandMount.attributes().build());
         e.put(GRIFFIN.get(),LandMount.attributes().add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, VoyageKind.GRIFFIN.health).build());
         e.put(HUMMINGBIRD.get(),LandMount.attributes().add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, VoyageKind.HUMMINGBIRD.health).build());

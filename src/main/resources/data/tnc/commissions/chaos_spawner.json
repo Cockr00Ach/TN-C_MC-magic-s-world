@@ -1,0 +1,12 @@
+{
+  "title": "锁链上的头颅",
+  "story": "主世界 · 地下迷宫｜搜查迷宫的材料宝箱。工作台上排中央放锁链，中排放三个刷怪笼框架，下排用两个框架夹住刷怪笼锋刃。带合成的混沌头颅到首领室，右击笼体唤醒它。击倒苏醒的笼体，普通刷怪笼不算。",
+  "goal": "击败混沌刷怪笼",
+  "kind": "boss",
+  "target": "dungeonnowloading:chaos_spawner",
+  "level": 21,
+  "count": 1,
+  "coins": 367,
+  "xp": 623,
+  "cooldown_seconds": 86400
+}

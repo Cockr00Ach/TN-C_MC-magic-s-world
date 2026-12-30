@@ -145,3 +145,14 @@ __pycache__/
 /src/main/resources/assets/tnc/sounds/music/boss/yan_crywolf.ogg
 /src/main/resources/assets/tnc/sounds/music/boss/earth_dawn.ogg
 /src/main/resources/assets/tnc/sounds/music/boss/wind_phoenix.ogg
+
+# Keep only the two authored mana chapters from the local FTB mirror.
+!modpack/*/config/ftbquests/
+modpack/*/config/ftbquests/*
+!modpack/*/config/ftbquests/quests/
+modpack/*/config/ftbquests/quests/*
+!modpack/*/config/ftbquests/quests/chapters/
+modpack/*/config/ftbquests/quests/chapters/*
+!modpack/*/config/ftbquests/quests/chapters/om_hearth.snbt
+!modpack/*/config/ftbquests/quests/chapters/om_rootworks.snbt
+!modpack/*/config/ftbquests/quests/chapters/om_pasture.snbt

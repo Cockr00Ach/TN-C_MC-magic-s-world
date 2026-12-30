@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/dawn/forge_output_port"
+  },
+  "base": {
+    "parent": "tnc:item/dawn_held/forge_output_port"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/dawn/forge_output_port"
+      }
+    }
+  }
+}

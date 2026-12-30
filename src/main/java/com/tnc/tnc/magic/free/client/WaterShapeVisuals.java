@@ -69,6 +69,16 @@ public final class WaterShapeVisuals {
     }
     static void draw(PoseStack pose,MultiBufferSource buffers,int shape,double growth,double timeTicks,float[] offsets){
         if (shape < 0 || shape >= PROFILES.length || !(growth > 0) || !Double.isFinite(timeTicks)) return;
+        if(shape==17){
+            ElementalMeshes.drawDragon(pose,buffers,growth,timeTicks,offsets);
+            return;
+        }
+        if(shape==0||shape==1){
+            pose.pushPose();
+            if(shape==1)pose.mulPose(Axis.ZP.rotationDegrees((float)(-22+6*Math.sin(timeTicks*.19))));
+            ElementalMeshes.draw(pose,buffers,shape==0?"water/tide-seed":"water/tide-cutter",growth,timeTicks);
+            pose.popPose();return;
+        }
         var form = form(shape);
         var profile = PROFILES[shape];
         float amount = (float) Math.min(1, growth);
@@ -86,13 +96,6 @@ public final class WaterShapeVisuals {
             // Rising forms stay vertical and wave walls stay level.
             if (profile.spinY) pose.mulPose(Axis.YP.rotationDegrees(roll));
             else if (shape < 13 || shape == 17) pose.mulPose(Axis.ZP.rotationDegrees(roll));
-            if(shape==17){
-                pose.pushPose();pose.translate(.15,.025,1.03);
-                pose.mulPose(Axis.XP.rotationDegrees((float)(6+4*Math.sin(timeTicks*.22))));
-                pose.scale(.77f,.85f,.78f);
-                ElementalMeshes.draw(pose,buffers,"water/dragon-jaw",growth,timeTicks);
-                pose.popPose();
-            }
             var frame = pose.last();
             float pulse = .87f + .13f * (float) Math.sin(timeTicks * .31);
             if (amount > .19f && !form.core.isEmpty()) {
@@ -200,7 +203,8 @@ public final class WaterShapeVisuals {
 
         void draw(PoseStack.Pose pose, VertexConsumer out, float spiral, float flow, float alpha,
                   float intensity, float wakeShift, float flex,float[] offsets) {
-            float shade = shading * intensity;
+            float rim = Math.abs(normal.x*.34f+normal.y*.77f+normal.z*.53f);
+            float shade = shading * intensity*(.74f+.26f*rim);
             for (int i = 0; i < data.length; i += 5) {
                 float sway = flex < 0 ? 0 : .09f * (float) Math.sin(data[i + 2] * 3.6f - flex);
                 float x=data[i]+sway,y=data[i+1]+wakeShift*.45f,z=data[i+2]+wakeShift;

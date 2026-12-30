@@ -1,0 +1,26 @@
+from pathlib import Path
+exec(Path("tools/hearth_models.py").read_text().split("feet();disk")[0])
+# Brass reliquary with an exposed sprouting heart and paired lacquered ribs
+b(4,8,3,8,12,2,8,'base')
+b(6,8,4.3,8,13,.6,9,'trim')
+b(1,8,6,8,11,2.8,7,'case')
+b(8,8,7.7,8,12,.6,8,'rim')
+b(6,8,8.25,8,12.5,.5,8.5,'rim')
+b(10,8,8.8,8,9,.6,6,'moss')
+for x in [3.5,12.5]:
+ b(5,x,5.9,8,1,2.6,8,'strap')
+ b(6,x,6,3.9,.7,.7,.2,'pin',45)
+ b(2,x,1.5,8,2,1,6,'feet')
+ b(5,x,10.25,8,.75,3.5,1,'arch')
+ b(6,x+(1 if x<8 else -1),13,8,.75,3.2,1,'arch',-45 if x<8 else 45)
+b(6,8,14.2,8,5,.7,1,'arch')
+b(7,8,6,4,2.25,2.25,.75,'lock',45)
+b(9,8,6,3.5,1.35,1.35,.25,'lock',45)
+b(10,8,10.35,8,1,2.5,1,'stem')
+for d in [-1,1]:
+ b(11,8+d*1.9,10.35,7.8,3.1,1.15,1.65,'leaf',22.5*d)
+b(12,8,12,7.75,2.3,2.3,2,'heart',45)
+b(13,8,12,6.65,1.75,1.75,.2,'heart',45)
+b(14,7.8,12.3,6.5,.7,.7,.1,'heart',45)
+export('mother_case','母株保种匣','tnc:loom_filament*2 tnc:resonance_gel glass*2',False)
+exec("for loc in "+Path("tools/hearth_models.py").read_text().split("for loc in ")[-1])

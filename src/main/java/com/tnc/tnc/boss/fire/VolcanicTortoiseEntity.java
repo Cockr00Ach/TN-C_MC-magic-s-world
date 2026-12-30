@@ -1640,6 +1640,7 @@ public final class VolcanicTortoiseEntity extends Monster implements GeoEntity {
             double half = QUAKE_BAND * 0.5D;
             this.quakeHit(level, this.quakeCenter, radius - half, radius + half);
         }
+        com.tnc.tnc.titles.TitleCombat.quake(this,level,quakeCenter,castYaw,actionTicks);
         if (this.actionTicks >= QUAKE_TICKS) {
             this.finishAction(this.isPhaseTwo() ? 40 : 60);
             this.quakeCooldown = this.isPhaseTwo() ? 200 : 280;
@@ -1675,6 +1676,13 @@ public final class VolcanicTortoiseEntity extends Monster implements GeoEntity {
      * <p>不依赖 {@code hurt(0)} 的返回值（0 伤害会被原版判为无效），
      * 而是单独判断可攻击性、无敌与命中记录。
      */
+    /** Keep vanilla mob damage, attribution and tags while distinguishing the actual wave. */
+    public static final class QuakeHit extends DamageSource {
+        private QuakeHit(DamageSource original) {
+            super(original.typeHolder(), original.getDirectEntity(), original.getEntity());
+        }
+    }
+
     private void quakeHit(ServerLevel level, Vec3 center, double inner, double outer) {
         AABB box = new AABB(center.x - outer - 2.0D, center.y - 3.0D, center.z - outer - 2.0D,
                 center.x + outer + 2.0D, center.y + 6.0D, center.z + outer + 2.0D);
@@ -1699,8 +1707,9 @@ public final class VolcanicTortoiseEntity extends Monster implements GeoEntity {
             if (!this.quakeHits.add(victim.getUUID())) {
                 continue;
             }
+            com.tnc.tnc.titles.TitleCombat.quakeHit(this,victim);
             if (QUAKE_DAMAGE > 0.0F) {
-                victim.hurt(this.damageSources().mobAttack(this), QUAKE_DAMAGE);
+                victim.hurt(new QuakeHit(this.damageSources().mobAttack(this)), victim instanceof net.minecraft.server.level.ServerPlayer sp && com.tnc.tnc.titles.Titles.has(sp,com.tnc.tnc.titles.Title.QUAKE) ? QUAKE_DAMAGE*.75F : QUAKE_DAMAGE);
             }
             Vec3 push = victim.position().subtract(center);
             double dx;

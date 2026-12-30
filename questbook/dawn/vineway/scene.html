@@ -1,0 +1,113 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>蔓上工坊 · Origin Miracle</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091819;color:#f7efd3;font:15px/1.7 "Microsoft YaHei",sans-serif}main{max-width:1500px;margin:auto;padding:2.8vw}header,nav,.stats{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}small{color:#ceae76;letter-spacing:3px}h1{font:32px SimSun;margin:6px 0 15px}button{cursor:pointer;font:inherit;border:1px solid #456056;background:#102526;color:#d2e5d6;padding:7px 16px;border-radius:4px}button:hover,.on{color:#ffdf92;border-color:#dfb76b}canvas{width:100%;display:block;cursor:grab;touch-action:none}section{background:radial-gradient(ellipse at 46% 40%,#254844,#081a20 82%);border:1px solid #38544b;border-radius:8px;overflow:hidden}.stats{justify-content:space-around;background:#102425;padding:15px 0;border-top:1px solid #315448}b{color:#a7eacc}nav{margin:16px 0}p{color:#b2c9c1}em{color:#efcb89;font-style:normal}article{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}h3{color:#f6ce8b;font-weight:500;margin-bottom:0}#feed{background:#e5bc78;color:#172220}#log{color:#addfc2} @media(max-width:760px){article{display:block}main{padding:10px}button{font-size:13px;padding:5px}canvas{min-width:720px}section{overflow:auto}}
+</style><main><header><div><small>ORIGIN MIRACLE　 /　生根的工坊　Ⅱ</small><h1>蔓上工坊 · 铁矿精炼</h1></div><nav><button id=bud class=on>花苞滑行</button><button id=leaf>卷须接力</button><button id=speed>演示速度 × 3</button><button id=reset>复位</button></nav></header>
+<section><canvas></canvas><div class=stats id=stats></div></section>
+<nav><button id=feed>投入 2 粗铁</button><button id=power>断开晶纤</button><button id=acid>补充蜜露</button><button id=smelt>手动装炉</button><button id=pickup>取出合金</button><button id=gel>补充凝胶</button><button id=collect>取走纯晶</button><span id=log></span></nav>
+<p id=stock></p>
+<article><div><h3>Ⅰ　裂颚粉碎机</h3><p>两块粗铁随藤送入花口，铜颚咬合两次。6 秒消耗 24 M，吐出三份湿矿砂。</p></div><div><h3>Ⅱ　地热猪笼草</h3><p>沿石柱盘旋上升。三份矿砂加入一剂蚀矿蜜露，12 秒消耗 48 M。三枚纯铁晶送到收料箱，另留一份矿渣。箱满后藤轨暂停卸料。</p></div><div><h3>选修　·　手动炼制</h3><p>收料箱就是藤轨终点。取走纯晶，手动装炉，两枚纯铁晶与一份共鸣凝胶合炼，消耗 120 M，得到两锭生纹合金。预览暂设 8 秒。炉内合金需手动取走。</p></div></article>
+<p>拖动绕看，滚轮缩放。初始自动投入两批。藤轨独立运料，晶纤只为机器供魔。青光跟随物料，琥珀色提示等待。预览仅展示工序，未接入游戏。</p></main>
+<script>/*LIB*/</script><script>
+window.onerror=(a,b,c,d,e)=>console.error(e.stack);const T=THREE,V=(...a)=>new T.Vector3(...a),S=new T.Scene(),C=new T.OrthographicCamera(-26,26,8,-8,.1,180),R=new T.WebGLRenderer({canvas:document.querySelector('canvas'),alpha:true,antialias:true})
+R.setSize(2080,640,false)
+const node=(p,x=0,y=0,z=0)=>{let g=new T.Group;p.add(g);g.position.set(x,y,z);return g},mats={},cube=new T.BoxGeometry(),gem=new T.OctahedronGeometry(1)
+function obj(p,c,x,y,z,w,h,d,g=cube){let o=new T.Mesh(g,mats[c]??=new T.MeshStandardMaterial({color:c,flatShading:true,emissive:[mint,gold].includes(c)?c:0,emissiveIntensity:.42}));p.add(o);o.position.set(x,y,z);o.scale.set(w,h,d);return o}
+const mint=0x70ffc2,gold=0xffc365,tin=0x425465,wood=0x995236,brass=0xde8943,green=0x459e61,moss=0x225c41,black=0x182836,rose=0xc34644
+S.add(new T.HemisphereLight(0xfffbe3,0x8ac6bc,1.6))
+let light=new T.DirectionalLight(0xffebc7,2.25);light.position.set(-7,13,7);S.add(light)
+function tube(points,c,r){let curve=new T.CatmullRomCurve3(points),g=new T.TubeGeometry(curve,100,r,6);obj(S,c,0,0,0,1,1,1,g);return curve}
+let points=[[-21,-2],[-12,-2],[1,1],[12,1],[21,-1]],stations=[],lights=[]
+points.forEach(([x,y],i)=>{
+let g=node(S,x,y);stations.push(g)
+for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
+let h=1+((a+2)*(b+3)+i*5)%4*.76
+obj(g,tin,a*1.62,-h/2-.6,b*1.62,1.6,h,1.6);obj(g,moss,a*1.62,-.55,b*1.62,1.65,.45,1.65)}
+for(let a of [-1,1]){obj(g,wood,a*1.55,.06,0,.56,.82,3.45);obj(g,brass,a*1.55,.52,0,.65,.25,3.55)}
+obj(g,black,0,.56,0,3.5,.6,3);obj(g,brass,0,.92,0,3.65,.17,3.14)
+lights.push(obj(g,mint,0,.55,1.6,.38,.38,.25,gem))
+if(!i||i==3){obj(g,wood,0,1.57,0,3,1.1,2.4);for(let a of [-1,1])obj(g,brass,a,1.62,0,.26,1.3,2.5);obj(g,gold,0,1.7,1.3,.45,.52,.2)}
+})
+let jaws=[]
+for(let a of [1,-1]){
+let j=node(stations[1],-1,2.64,0);jaws.push(j)
+obj(j,rose,1,a*.41,0,3,.74,2.22);obj(j,moss,1,a*.9,0,2.6,.38,1.94)
+for(let b of [-1,1]){obj(j,brass,.1,a*.56,b*1.15,.52,1,.26);for(let i=0;i<5;i++)obj(j,0xfff0c9,.02+i*.52,-a*.15,b*.85,.24,.54,.24,gem)}
+obj(stations[1],gold,-1,2.64,a*1.33,.55,.55,.25,gem)}
+let jug=stations[2]
+for(let i=0;i<10;i++){let a=i*Math.PI/5;let q=obj(jug,i%2?green:moss,1.28*Math.cos(a),2.05,1.28*Math.sin(a),.87,2,.32);q.rotation.y=Math.PI/2-a;let lip=obj(jug,0xe88d58,1.5*Math.cos(a),3.16,1.5*Math.sin(a),1.02,.36,.56);lip.rotation.y=q.rotation.y}
+let liquid=obj(jug,mint,0,2.85,0,1.28,.2,1.28,new T.CylinderGeometry(1,1,1,12))
+let lid=node(jug,0,3.3,-1.35);obj(lid,green,0,0,1.25,2.6,.25,2.7);obj(lid,0x92be55,0,.18,1.2,.18,.2,2.6)
+let forge=stations[4];obj(forge,tin,0,2.3,0,3.36,2.7,2.94)
+for(let a of [-1,1])obj(forge,brass,a*1.38,2.3,0,.34,2.76,3.14)
+obj(forge,black,0,2.26,1.51,2.15,1.68,.22);let fire=obj(forge,gold,0,2.26,1.65,1.65,1.25,.1)
+obj(forge,brass,0,3.77,0,3.68,.35,3.22);obj(forge,black,0,4.3,0,1.8,.86,1.84)
+for(let i=0;i<3;i++)obj(S,[tin,black,tin][i],-5,-2.8+2.4*i,0,2.45,2.37,2.45)
+let rails=[],pods=[],buds=[],leaves=[]
+for(let k=0;k<3;k++){
+let [x,y]=points[k],[X,Y]=points[k+1],ps=[]
+for(let i=0;i<=60;i++){let t=i/60;ps.push(V(x+(X-x)*t,y+4.3+(Y-y)*t-1.35*Math.sin(Math.PI*t),0))}
+if(k==1){ps=[V(-12,2.3,0),V(-10,1.65,0),V(-8,1.6,0)];for(let j=0;j<=30;j++){let a=j/30*Math.PI*3;ps.push(V(-5-2.58*Math.cos(a),1.9+3.25*j/30,2.58*Math.sin(a)))}ps.push(V(-1,5.15,0),V(1,5.3,0))}
+let curve=tube(ps,moss,.165);rails.push(curve)
+tube(ps.map((p,i)=>p.clone().add(V(0,.18*Math.cos(i*.85),.19*Math.sin(i*.85)))),green,.08)
+let n=k==1?32:15
+for(let i=1;i<n;i++){let t=i/n,p=curve.getPointAt(t),g=node(S,...p.toArray());g.rotation.y=i%2?1:-1;let l=obj(g,i%3?green:0x93bd57,.27,.14,0,.54,.17,.28,gem);l.rotation.z=.45;let b=obj(g,mint,0,-.15,0,.12,.2,.12,gem);buds.push({k,t,g,b})}
+let pod=node(S),shell=node(pod);pods.push({pod,shell})
+for(let i=0;i<6;i++){let a=i*Math.PI/3,o=obj(shell,0x88ffb6,Math.cos(a)*.46,-.12,Math.sin(a)*.46,.34,.82,.34,gem);o.material=new T.MeshStandardMaterial({color:0x7affac,transparent:true,opacity:.37,depthWrite:false})}
+obj(shell,green,0,.69,0,.13,.9,.13)
+for(let i=0;i<[2,3,3,2][k];i++)obj(pod,[0xe99761,0xffce80,0xe3faff,mint][k],(i-.5)*.37,i*.25-.17,0,.42,.45,.43,k===2?gem:cube).rotation.y=.4
+}
+let wire=tube([V(-12,-1.65,1.94),V(-7,-2,2.7),V(1,1.4,1.94),V(9,-1,3.1),V(21,-.6,1.94)],0x43d8ed,.062)
+for(let i=0;i<190;i++)obj(S,0x94e5b6,Math.sin(i*77)*27,Math.sin(i*123)*11,-6-i%10,.034,.034,.034,gem)
+let held,forging,finished,alloy,q,A,G,energy,crystals,slag,box,taken,run,loaded,rate=3,relay=false,last=performance.now(),belt,machines
+function init(){held=alloy=0;forging=null;finished=false;q=2;loaded=2;A=2;G=2;energy=crystals=slag=box=taken=0;run=true;power.textContent='断开晶纤';belt=[null,null,null];machines=[0,1].map(()=>({t:0,busy:false}));tick(0)}
+function tick(dt){
+if(q&&belt[0]===null){q--;belt[0]=0}
+for(let i=2;i>=0;i--){
+if(belt[i]===null)continue
+belt[i]=Math.min(1,belt[i]+dt/(i===1?6:3))
+if(belt[i]<1)continue
+if(i===2){if(!box){box=3;belt[i]=null}continue}
+let m=machines[i];if(!m.busy){m.busy=true;m.t=0;belt[i]=null}
+}
+machines.forEach((m,i)=>{
+let wait=i==1&&!A
+if(m.busy&&m.t<1&&run&&!wait)m.t=Math.min(1,m.t+dt/[6,12,8][i])
+if(m.busy&&m.t>=1&&belt[i+1]===null){
+if(i===1){A--;crystals+=3;slag++}
+energy+=[24,48,120][i];m.t=0;m.busy=false;belt[i+1]=0
+}})
+if(forging!==null&&run){forging+=dt;if(forging>=8){forging=null;finished=true;energy+=120}}
+if(held+alloy+(forging!==null||finished?2:0)!==taken)throw Error("纯晶数量不符")
+if(q+belt.filter(t=>t!==null).length+machines.filter(m=>m.busy).length+(box+taken)/3!==loaded)throw Error('批次不守恒')
+}
+function takeBatch(){held+=box;taken+=box;box=0}
+function chargeForge(){if(held<2||G<1||forging!==null||finished)return;held-=2;G--;forging=0}
+function unload(){if(finished){alloy+=2;finished=false}}
+feed.onclick=()=>{q++;loaded++};reset.onclick=init;acid.onclick=()=>A++;gel.onclick=()=>G++;collect.onclick=takeBatch;smelt.onclick=chargeForge;pickup.onclick=unload;speed.onclick=()=>{rate=rate===3?1:rate===1?8:3;speed.textContent='演示速度 × '+rate};power.onclick=()=>{run=!run;power.textContent=run?'断开晶纤':'恢复供魔'}
+bud.onclick=leaf.onclick=e=>{relay=e.target===leaf;leaf.classList.toggle('on',relay);bud.classList.toggle('on',!relay)}
+let yaw=.045,pitch=.36,canvas=R.domElement
+canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId)
+canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){yaw-=e.movementX*.008;pitch=Math.max(-.1,Math.min(1.4,pitch+e.movementY*.008))}}
+canvas.onwheel=e=>{e.preventDefault();C.zoom=Math.max(.7,Math.min(2,C.zoom-e.deltaY*.001));C.updateProjectionMatrix()}
+init()
+function frame(now){
+tick(Math.max(0,Math.min(.08,(now-last)/1000))*rate);last=now
+let state=machines.map(({busy,t},i)=>!busy?'待料':t>=1?'等待出料':!run?'缺魔':i===1&&!A?'缺蜜露':i===2&&!G?'缺凝胶':Math.floor(t*100)+'%')
+jaws.forEach((j,i)=>j.rotation.z=(i?-1:1)*(.1+.45*Math.cos(2*Math.PI*machines[0].t)**2))
+liquid.position.y=2.9+.25*Math.sin(machines[1].t*Math.PI);lid.rotation.x=-1.18+.94*Math.sin(machines[1].t*Math.PI)
+fire.scale.y=forging!==null&&run?1.3+.16*Math.sin(now*.014):.23
+wire; mats[0x43d8ed].color.setHex(run?0x43d8ed:0x24323b)
+pods.forEach(({pod,shell},i)=>{let t=belt[i];pod.visible=t!==null;if(t===null)return
+pod.position.copy(rails[i].getPointAt(t));shell.visible=!relay
+pod.position.y+=relay?.53+.36*Math.abs(Math.sin(Math.PI*t*(i===1?32:15))):-1.04
+pod.position.y-=Math.pow(t,12)*(relay?2.85:1.36);pod.rotation.z=.15*Math.sin(t*29);pod.rotation.y=t*7})
+for(let {k,t,g,b} of buds){let hot=belt[k]!==null&&Math.abs(belt[k]-t)<.075;g.rotation.z=.18*Math.sin(now*.002+t*17)+(hot?.55:0);b.scale.setScalar(hot?.29:.085);b.material=hot?mats[mint]:mats[green]}
+lights.forEach((o,i)=>o.material=mats[i===3&&box||i>0&&i<3&&/缺|等待/.test(state[i-1])?gold:mint])
+stats.innerHTML=['粗铁 × '+q*2,...state.map((s,i)=>['裂颚','酸洗','合炼'][i]+'　'+s),'收料箱 '+box+'/3','独立炉　'+(finished?'待取':forging!==null?Math.floor(forging*12.5)+'%':'待手动装炉')].map(s=>'<b>'+s+'</b>').join('')
+stock.textContent='蚀矿蜜露 '+A+' 剂　 ·　共鸣凝胶 '+G+' 份　 ·　手持纯铁晶 '+held+' 枚　 ·　矿渣 '+slag+' 份　 ·　已取合金 '+alloy+' 锭　 ·　已结算 '+energy+' M'
+log.textContent=box?'收料箱已满，取走后继续':finished?'合金已炼好，请手动取出':held>=2&&!G?'缺少共鸣凝胶':held>=2&&forging===null?'可手动装炉，或留作他用':run?'晶纤供魔中':'藤轨仍可运料，机器保留进度'
+C.position.set(Math.sin(yaw)*60*Math.cos(pitch),.35+Math.sin(pitch)*60,Math.cos(yaw)*60*Math.cos(pitch));C.lookAt(0,.35,0);R.render(S,C);requestAnimationFrame(frame)}
+requestAnimationFrame(frame)
+</script>
+
+

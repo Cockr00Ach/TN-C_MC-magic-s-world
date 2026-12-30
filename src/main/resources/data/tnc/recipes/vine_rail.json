@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "VVV",
+    " F "
+  ],
+  "key": {
+    "V": {
+      "item": "minecraft:vine"
+    },
+    "F": {
+      "item": "tnc:botanical_mana_filament"
+    }
+  },
+  "result": {
+    "item": "tnc:vine_rail",
+    "count": 8
+  }
+}

@@ -15,6 +15,30 @@ final class CommissionRoutes {
     private static final String WORLD="minecraft:overworld", NETHER="minecraft:the_nether";
     private static final String TWILIGHT="twilightforest:twilight_forest", AETHER="aether:the_aether";
     private static final Map<String,Site> SITES=Map.ofEntries(
+        site("overgrown_colossus",WORLD,"legendary_monsters:mossy_temple","覆苔神庙"),
+        site("dune_sentinel",WORLD,"legendary_monsters:ruined_pyramid","残破金字塔"),
+        site("frostbitten_golem",WORLD,"legendary_monsters:frostbitten_temple","霜冻神庙"),
+        site("ancient_guardian",WORLD,"legendary_monsters:ancient_stronghold","荒古要塞"),
+        site("cloud_golem",WORLD,"legendary_monsters:cloudy_temple","云端神庙"),
+        site("warped_fungussus",NETHER,"legendary_monsters:warped_fungussus_nest","诡异菌巢"),
+        site("lava_eater",NETHER,"legendary_monsters:lava_eater_spawn","噬焰蜥栖地"),
+        site("skeletosaurus",NETHER,"legendary_monsters:skeletosaurus_nest","骸骨巨龙巢"),
+        site("withered_abomination",NETHER,"legendary_monsters:soul_fortress_remains","灵魂要塞遗迹"),
+        site("posessed_paladin",WORLD,"legendary_monsters:collapsed_kingdom","陷落王国"),
+        site("endersent","minecraft:the_end","legendary_monsters:ancient_tower_remains","古塔残迹"),
+        site("shulker_mimic","minecraft:the_end","legendary_monsters:shulker_tower","潜影塔"),
+        site("the_obliterator","minecraft:the_end","legendary_monsters:space_station","空间站"),
+        site("underworld_knight",NETHER,"block_factorys_bosses:underworld_arena","冥界竞技场"),
+        site("draugr_boss",WORLD,"soulsweapons:champions_graves","英雄墓地"),
+        site("accursed_lord_boss",NETHER,"soulsweapons:decaying_kingdom","腐朽王国"),
+        site("chaos_spawner",WORLD,"dungeonnowloading:labyrinth","地下迷宫"),
+        site("obtain_combustion_cell",WORLD,"dungeonnowloading:temple_of_duality","双生神殿"),
+        site("obtain_catalyzed_redstone",WORLD,"dungeonnowloading:temple_of_duality","双生神殿"),
+        site("big_witch","jerotesvillage:second_round_world","jerotesvillage:witch_residence","巫婆居所"),
+        site("sediment_lord","jerotesvillage:second_round_world","jerotesvillage:sediment_catacombs","沉降墓穴"),
+        site("gorgon",WORLD,"iceandfire:gorgon_temple","蛇发女妖神庙"),
+        site("illusioner",WORLD,"minecraft:mansion","林地府邸"),
+        site("celestial_jellyfish","minecraft:the_end","minecraft:end_highlands","末地高地（虫洞搜索区）"),
         site("azazel",WORLD,"netherman:maze","教团迷宫"), site("azazel_chariot",NETHER,"netherman:mansion_nether","下界教团宅邸"),
         site("yazz_twisted",WORLD,"tnc:sealed_echo_vault"), site("ender_warden_awakening",WORLD,"minecraft:ancient_city"),
         site("amethyst_crab",WORLD,"cataclysm:amethyst_nest"),
@@ -92,11 +116,13 @@ final class CommissionRoutes {
             case TWILIGHT -> "暮色森林";
             case AETHER -> "天境";
             case "minecraft:the_end" -> "末地";
+            case "jerotesvillage:second_round_world" -> "二轮世界";
             default -> site.dimension();
         };
         return site.landmark().isBlank()?dimension:dimension+" · "+site.landmark();
     }
     private static boolean biomeRoute(CommissionCatalog.Offer offer){
+        if(offer.id().equals("tnc:celestial_jellyfish"))return true;
         return (offer.kind().equals("biome")||offer.kind().equals("ride"))
                 &&offer.target().startsWith("biomeswevegone:");
     }

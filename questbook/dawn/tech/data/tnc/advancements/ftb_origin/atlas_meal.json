@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tnc:sunpepper_roast",
+              "tnc:tide_herb_soup",
+              "tnc:cloudleaf_salad",
+              "tnc:earthroot_loaf",
+              "tnc:moon_honey_parfait",
+              "tnc:concord_banquet",
+              "tnc:ninefold_sun_feast"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

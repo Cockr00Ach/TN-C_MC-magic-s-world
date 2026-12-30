@@ -1,0 +1,144 @@
+{
+  "id": "3D0B6AF1C3A1AC86",
+  "filename": "om_travel_05",
+  "group": "AD5962B50FAB5339",
+  "title": "&605  &f门后有风",
+  "icon": "minecraft:ender_eye",
+  "order_index": 5,
+  "disable_toast": true,
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "5DDF58E62C8B8EC8",
+      "icon": "minecraft:stone_bricks",
+      "title": "跨过第一道门",
+      "description": [
+        "按地下城索引找到可用入口。先确认退路。四条纵深路线任选，不需要依次通关。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "7CDB4AAD5CCE3966",
+          "type": "advancement",
+          "advancement": "tnc:dungeon/entered",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "B5DC6D084B9809AB",
+      "icon": "minecraft:clock",
+      "title": "影子也会说话",
+      "description": [
+        "水与风能推动人工太阳。用魔力视野分辨宝门，让影针准确指向它再开门。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 2,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "695C5D4B81E2F916",
+          "type": "advancement",
+          "advancement": "tnc:leyline/sundial",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "B8BADC15C1408D62",
+      "icon": "minecraft:vine",
+      "title": "藤蔓的胃口",
+      "description": [
+        "它吃的是魔力。试着向石盆投入装足 100M 的魔力瓶或一桶流动魔力。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 4,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "ED1D097A7CE151D1",
+          "type": "advancement",
+          "advancement": "tnc:leyline/vines",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "42F79A9FFE210BDB",
+      "icon": "minecraft:spyglass",
+      "title": "透镜寻珍",
+      "description": [
+        "把折光镜放上白色底座，靠近后开魔力视野扫过岩壁。看清核心再凿，误击会毁坏它。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 6,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "91E95075195A2B37",
+          "type": "advancement",
+          "advancement": "tnc:leyline/lens",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "8062D807B4442A82",
+      "icon": "minecraft:glass",
+      "title": "让光拐弯",
+      "description": [
+        "用魔力计配对底座上的折光镜，绕过石柱。先找门锁，再开魔力视野逐段查光路。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 8,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "6C7E441460EFC64C",
+          "type": "advancement",
+          "advancement": "tnc:leyline/refraction",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "15DFFEC78A335BE4",
+      "icon": "minecraft:note_block",
+      "title": "时间回廊",
+      "description": [
+        "先饮回声魔药。开启魔力视野沿脚印走，最后用水魔法触碰残影指向的墙。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 10,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "58ED3770C827DFE9",
+          "type": "advancement",
+          "advancement": "tnc:leyline/echo",
+          "criterion": ""
+        }
+      ]
+    }
+  ]
+}

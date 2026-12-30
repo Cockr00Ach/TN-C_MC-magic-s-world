@@ -20,7 +20,10 @@ public final class ArcanaRealms extends SavedData {
     public static ResourceKey<Level> dimension(String s){return ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,ResourceLocation.parse(s));}
     private static GlobalPos endpoint(CompoundTag t,boolean source){return GlobalPos.of(dimension(t.getString(source?"SourceDimension":"TargetDimension")),BlockPos.of(t.getLong(source?"Source":"Target")));}
     private static boolean at(CompoundTag t,ServerLevel l,BlockPos p){return endpoint(t,true).equals(GlobalPos.of(l.dimension(),p))||endpoint(t,false).equals(GlobalPos.of(l.dimension(),p));}
-    public static boolean powered(ServerLevel l,BlockPos p){if(!barren(l))return true;long now=l.getServer().overworld().getGameTime();for(var t:get(l.getServer()).links)if(t.getLong("ActiveUntil")>now&&endpoint(t,false).dimension().equals(l.dimension())&&endpoint(t,false).pos().distSqr(p)<=48*48)return true;return false;}
+    public static boolean powered(ServerLevel l,BlockPos p){
+        return !barren(l)||RealmRoots.powered(l,p)||prismPowered(l,p);
+    }
+    public static boolean prismPowered(ServerLevel l,BlockPos p){if(!barren(l))return false;long now=l.getServer().overworld().getGameTime();for(var t:get(l.getServer()).links)if(t.getLong("ActiveUntil")>now&&endpoint(t,false).dimension().equals(l.dimension())&&endpoint(t,false).pos().distSqr(p)<=48*48)return true;return false;}
     public static long[] nearby(ServerPlayer p){long now=p.server.overworld().getGameTime();return get(p.server).links.stream().filter(t->t.getLong("ActiveUntil")>now&&endpoint(t,false).dimension().equals(p.level().dimension())&&endpoint(t,false).pos().distToCenterSqr(p.position())<160*160).mapToLong(t->t.getLong("Target")).toArray();}
     public static RouteNodeEntity tower(ServerLevel l,BlockPos p,UUID owner,int radius){RouteNodeEntity best=null;double distance=(double)radius*radius;for(var at:RouteNetwork.positions(l))if(at.distSqr(p)<=distance&&l.hasChunkAt(at)&&l.getBlockEntity(at) instanceof RouteNodeEntity n&&n.kind()==RouteKind.ABYSS_TOWER&&Objects.equals(owner,n.owner)&&ArcanaDevices.formed(l,at)){best=n;distance=at.distSqr(p);}return best;}
 
@@ -48,10 +51,15 @@ public final class ArcanaRealms extends SavedData {
     @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.HIGH) public static void planting(net.minecraftforge.event.level.BlockEvent.EntityPlaceEvent e){if(e.getLevel() instanceof ServerLevel l&&RoutePlanting.magic(e.getPlacedBlock())&&!powered(l,e.getPos())){e.setCanceled(true);if(e.getEntity() instanceof ServerPlayer p)p.displayClientMessage(net.minecraft.network.chat.Component.literal("异界无魔荒漠：请在通电棱镜48格绿洲内种植。"),true);}}
     @SubscribeEvent public static void bonemeal(net.minecraftforge.event.entity.player.BonemealEvent e){if(e.getLevel() instanceof ServerLevel l&&RoutePlanting.magic(e.getBlock())&&!powered(l,e.getPos()))e.setCanceled(true);}
     @SubscribeEvent public static void start(net.minecraftforge.event.server.ServerStartedEvent e){for(var t:get(e.getServer()).links){t.remove("ActiveUntil");tickets(e.getServer(),t,true);}}
-    @SubscribeEvent public static void tick(net.minecraftforge.event.TickEvent.ServerTickEvent e){if(e.phase!=net.minecraftforge.event.TickEvent.Phase.END)return;var s=net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();if(s==null||s.overworld().getGameTime()%20!=0)return;pump(s);}
+    @SubscribeEvent public static void tick(net.minecraftforge.event.TickEvent.ServerTickEvent e){
+        if(e.phase!=net.minecraftforge.event.TickEvent.Phase.END)return;
+        var s=e.getServer();for(var l:s.getAllLevels())RealmRoots.tick(l);
+        if(s.overworld().getGameTime()%20==0)pump(s);
+    }
     public static void pump(MinecraftServer s){var d=get(s);long now=s.overworld().getGameTime();
         for(var t:List.copyOf(d.links)){var a=endpoint(t,true);var b=endpoint(t,false);var l=s.getLevel(a.dimension());var r=s.getLevel(b.dimension());if(l==null||r==null)continue;
             if(!(l.getBlockEntity(a.pos()) instanceof RouteNodeEntity origin)||!(r.getBlockEntity(b.pos()) instanceof RouteNodeEntity dest)||!(l.getBlockEntity(BlockPos.of(t.getLong("Tower"))) instanceof RouteNodeEntity heart)||origin.kind()!=RouteKind.DIMENSION_PRISM||dest.kind()!=RouteKind.DIMENSION_PRISM||heart.kind()!=RouteKind.ABYSS_TOWER||!Objects.equals(t.getUUID("Owner"),heart.owner)||!Objects.equals(heart.owner,origin.owner)||!Objects.equals(origin.owner,dest.owner)||!a.pos().equals(dest.mirrorTarget)||!b.pos().equals(origin.mirrorTarget)){unlink(l,a.pos());continue;}
+            if(RealmRoots.isolated(r,b.pos())){t.remove("ActiveUntil");dest.status="孤网试炼 · 已隔离输入";continue;}
             if(!RouteAccess.allowed(l,a.pos(),heart.owner)||!RouteAccess.allowed(r,b.pos(),heart.owner)||!ArcanaDevices.formed(l,heart.getBlockPos())||!heart.spend(100)){t.remove("ActiveUntil");dest.status="跨维维护断供 · 主世界塔需要100M/s";sync(dest);continue;}
             t.putLong("ActiveUntil",now+25);int moved=ArcanaEnergy.move(heart,dest,Math.min(Math.max(0,4096-heart.outRate),heart.mana));heart.outRate+=moved;dest.inRate+=moved;dest.status="跨维绿洲48格 · 维护100M/s · 流入"+moved+"M/s";origin.status="跨维心脏 · 维护100M/s · 输送"+moved+"M/s";sync(dest);sync(origin);sync(heart);d.setDirty();
         }

@@ -64,6 +64,7 @@ public final class DownedCombat {
         boolean solo=sanctum?com.tnc.tnc.sanctum.UnlitSanctum.solo(p):dungeon?com.tnc.tnc.dungeon.DungeonService.solo(p):present<=1;
         var tag=data(p);long tick=now(p);
         if(solo&&(sanctum?!com.tnc.tnc.sanctum.UnlitSanctum.useSoloRescue(p):dungeon?!com.tnc.tnc.dungeon.DungeonService.takeSoloDown(p):!CombatRules.canSoloDown(tick,tag.getLong("soloUntil"))))return false;
+        FatalHit.clear(tag);
         tag.putBoolean("downed",true);tag.putBoolean("solo",solo);tag.putString("group",group);
         if(solo&&!sanctum)tag.putLong("soloUntil",tick+CombatRules.SOLO_COOLDOWN);
         tag.putDouble("x",p.getX());tag.putDouble("y",p.getY());tag.putDouble("z",p.getZ());
@@ -79,6 +80,7 @@ public final class DownedCombat {
         if(speed!=null&&speed.getModifier(SLOW)==null)speed.addTransientModifier(new AttributeModifier(SLOW,"TN-C downed",-1,AttributeModifier.Operation.MULTIPLY_TOTAL));
     }
     public static void revive(ServerPlayer p) {
+        FatalHit.clear(data(p));
         data(p).putBoolean("downed",false);release(p);p.setHealth(CombatRules.revivedHealth(p.getMaxHealth()));
         p.invulnerableTime=40;send(p,0,0,"已获救",p.getId());
         RESCUES.entrySet().removeIf(e->e.getKey().equals(p.getUUID())||e.getValue().target.equals(p.getUUID()));
@@ -128,9 +130,25 @@ public final class DownedCombat {
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void death(LivingDeathEvent e) {
         if(e.getEntity() instanceof ServerPlayer p&&!e.isCanceled()){
-            if(enter(p))e.setCanceled(true);
+            boolean alreadyDown = isDowned(p);
+            if (enter(p)) {
+                if (!alreadyDown) DeathNotices.capture(p, e.getSource()).remember(data(p));
+                e.setCanceled(true);
+            }
             else if(com.tnc.tnc.sanctum.UnlitSanctum.retry(p))e.setCanceled(true);
             else if(com.tnc.tnc.dungeon.DungeonService.active(p)){e.setCanceled(true);com.tnc.tnc.dungeon.DungeonService.fail(p);}
+            else {
+                FatalHit hit = WIPING.contains(p.getUUID()) ? FatalHit.forWipe(data(p))
+                        : DeathNotices.capture(p, e.getSource());
+                DeathNotices.queue(p, e, hit);
+            }
+        }
+    }
+
+    @SubscribeEvent(priority=EventPriority.LOWEST)
+    public static void knockback(LivingKnockBackEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && event.getStrength() > 0) {
+            DeathNotices.pushed(player);
         }
     }
     @SubscribeEvent(priority=EventPriority.HIGHEST)
@@ -154,20 +172,21 @@ public final class DownedCombat {
     @SubscribeEvent public static void clone(PlayerEvent.Clone e) {
         var old=data(e.getOriginal()).copy();
         // Forge also clones when returning from the End. That must not bypass a pending rescue.
-        if(e.isWasDeath())old.putBoolean("downed",false);
+        if(e.isWasDeath()) {old.putBoolean("downed",false); FatalHit.clear(old);}
         var root=e.getEntity().getPersistentData();
         if(!root.contains(Player.PERSISTED_NBT_TAG))root.put(Player.PERSISTED_NBT_TAG,new CompoundTag());
         root.getCompound(Player.PERSISTED_NBT_TAG).put(KEY,old);
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e) {
-        UUID id=e.getEntity().getUUID();HELD.remove(id);RESCUES.remove(id);
+        UUID id=e.getEntity().getUUID();DeathNotices.forget(id);HELD.remove(id);RESCUES.remove(id);
         RESCUES.entrySet().removeIf(x->x.getValue().target.equals(id));
     }
-    @SubscribeEvent public static void stop(ServerStoppedEvent e) {HELD.clear();RESCUES.clear();WIPING.clear();CombatTeams.reset();}
+    @SubscribeEvent public static void stop(ServerStoppedEvent e) {HELD.clear();RESCUES.clear();WIPING.clear();DeathNotices.stop();CombatTeams.reset();}
     @SubscribeEvent public static void tick(TickEvent.ServerTickEvent e) {
         if(e.phase!=TickEvent.Phase.END)return;
         MinecraftServer server=net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();if(server==null)return;
         for(ServerPlayer p:List.copyOf(server.getPlayerList().getPlayers())) {
+            DeathNotices.checkLanding(p);
             ensureHealth(p);
             if(isDowned(p)) {
                 freeze(p);p.setHealth(1);p.setDeltaMovement(Vec3.ZERO);p.stopUsingItem();
@@ -195,6 +214,7 @@ public final class DownedCombat {
             long standing=members.stream().filter(p->p.isAlive()&&!isDowned(p)).count();
             if(CombatRules.wipe(members.size(),(int)standing))wipe(members);
         }
+        DeathNotices.flush();
     }
     public static void wipe(List<ServerPlayer> members) {
         if(!members.isEmpty()&&com.tnc.tnc.sanctum.UnlitSanctum.handleWipe(members.get(0)))return;
@@ -207,7 +227,7 @@ public final class DownedCombat {
                 // 否则全队倒地会被那两档拦下来。2026-10-11 燃烧线重做后**已经没有复活**，
                 // 所以那两行删掉了 ✓（暗系献祭线仍有复活，属于另一条链的事，本处不管）。
                 p.setHealth(0);p.die(p.damageSources().genericKill());
-            } finally {WIPING.remove(p.getUUID());send(p,0,0,"全队倒地",p.getId());}
+            } finally {FatalHit.clear(data(p));WIPING.remove(p.getUUID());send(p,0,0,"全队倒地",p.getId());}
         }
     }
 }

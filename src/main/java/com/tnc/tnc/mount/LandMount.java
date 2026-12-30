@@ -113,6 +113,7 @@ public class LandMount extends Horse implements GeoEntity {
     @Override public boolean canFreeze(){return !snow()&&super.canFreeze();}
     @Override public boolean canBeRiddenUnderFluidType(net.minecraftforge.fluids.FluidType type,net.minecraft.world.entity.Entity rider){return (snow()&&type==net.minecraftforge.common.ForgeMod.WATER_TYPE.get())||super.canBeRiddenUnderFluidType(type,rider);}
     @Override public InteractionResult mobInteract(Player player,InteractionHand hand){
+        if(StableService.interact(this,player,hand))return InteractionResult.sidedSuccess(level().isClientSide);
         ItemStack held=player.getItemInHand(hand);
         if(!isBaby()&&!isVehicle()&&!player.isSecondaryUseActive()&&held.isEmpty()){
             if(!level().isClientSide){

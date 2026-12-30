@@ -1,0 +1,28 @@
+{
+  "type": "tnc:mana_forging",
+  "ingredients": [
+    {
+      "item": "tnc:foldleaf_film",
+      "count": 1
+    },
+    {
+      "item": "tnc:cycle_sandgrain",
+      "count": 1
+    },
+    {
+      "item": "tnc:amber_varnish",
+      "count": 1
+    },
+    {
+      "item": "tnc:radiant_gold",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "tnc:eclipse_lens",
+    "count": 2
+  },
+  "mana": 120,
+  "work_ticks": 100,
+  "category": "workshop"
+}

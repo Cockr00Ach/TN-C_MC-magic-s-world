@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:sealed_tile"
+    },
+    {
+      "item": "tnc:vine_sinew"
+    },
+    {
+      "item": "tnc:vine_sinew"
+    },
+    {
+      "item": "tnc:dewgrass_thread"
+    }
+  ],
+  "result": {
+    "item": "tnc:root_port"
+  }
+}

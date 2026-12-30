@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:night_gourd"
+    },
+    {
+      "item": "tnc:living_alloy"
+    },
+    {
+      "item": "tnc:dream_humus"
+    }
+  ],
+  "result": {
+    "item": "tnc:shell_nut"
+  }
+}

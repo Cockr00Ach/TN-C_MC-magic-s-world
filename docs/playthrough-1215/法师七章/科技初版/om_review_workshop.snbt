@@ -1,0 +1,218 @@
+{
+ default_hide_dependency_lines: 0b, 
+ default_quest_shape: "", 
+ filename: "om_review_workshop", 
+ group: "0A48B151D1EC2098", 
+ icon: "tnc:mana_basin", 
+ id: "08B9FF43ABC8C23A", 
+ order_index: 0, 
+ quest_links: [], 
+ quests: [
+  {
+   dependencies: ["0FAE019C94E59219"], 
+   description: ["给产能植物放集露盏，作为魔力网的第一个输出端。"], 
+   entity_vis_size: 1.0f, 
+   icon: "tnc:dew_collector", 
+   id: "0CF8FE21BD047A74", 
+   shape: "hexagon", 
+   size: 1.1d, 
+   tasks: [
+    {
+     consume_items: 0b, 
+     id: "047223597AA5C5D1", 
+     item: "tnc:dew_collector", 
+     type: "item"
+    }
+   ], 
+   title: "接住第一缕魔力", 
+   x: -5.125d, 
+   y: -0.75d
+  }, 
+  {
+   dependencies: ["0CF8FE21BD047A74"], 
+   description: ["做青辉导魔晶纤，把集露盏和储池连在一起。"], 
+   entity_vis_size: 1.0f, 
+   icon: "tnc:mana_thread", 
+   id: "0C8AA8A5FE0BE25F", 
+   shape: "circle", 
+   size: 1.1d, 
+   tasks: [
+    {
+     consume_items: 0b, 
+     id: "05C5FDC8F9196E00", 
+     item: "tnc:mana_thread", 
+     type: "item"
+    }
+   ], 
+   title: "拉出一条晶纤", 
+   x: -1.6875d, 
+   y: -1.7d
+  }, 
+  {
+   dependencies: ["0CF8FE21BD047A74"], 
+   description: ["把储池接到魔导灯，开启 F8 魔力视野查看流向。", "", "&7可选支线"], 
+   entity_vis_size: 1.0f, 
+   icon: "tnc:mana_lantern", 
+   id: "0D1F1B9D96E599F5", 
+   shape: "circle", 
+   size: 1.1d, 
+   tasks: [
+    {
+     consume_items: 0b, 
+     id: "081852C005E8A30C", 
+     item: "tnc:mana_lantern", 
+     type: "item"
+    }
+   ], 
+   title: "用一盏灯检查输出", 
+   x: 2.875d, 
+   y: -3.2125d
+  }, 
+  {
+   dependencies: ["0C8AA8A5FE0BE25F"], 
+   description: ["让集露盏输出接入浅魔池。检查魔力有没有顺着晶纤抵达。"], 
+   entity_vis_size: 1.0f, 
+   icon: "tnc:mana_basin", 
+   id: "07D2D5287335FB92", 
+   shape: "diamond", 
+   size: 1.72d, 
+   tasks: [
+    {
+     consume_items: 0b, 
+     id: "0CB57E7A488E9447", 
+     item: "tnc:mana_basin", 
+     type: "item"
+    }
+   ], 
+   title: "浅魔池", 
+   x: 5.5d, 
+   y: 0.0d
+  }, 
+  {
+   id: "09905DFEF3F953B7", 
+   title: "向日光借魔力", 
+   icon: "tnc:dawn_disk_seed", 
+   shape: "hexagon", 
+   description: ["晨晖盘葵靠日照供能。在露天试种，再用集露盏接收附近植物产出的魔力。"], 
+   tasks: [
+    {
+     id: "05F9AF2F0187D704", 
+     type: "item", 
+     item: "tnc:dawn_disk_seed", 
+     count: 1L, 
+     consume_items: 0b
+    }
+   ], 
+   x: -9.375d, 
+   y: -3.3125d, 
+   size: 1.04d
+  }, 
+  {
+   id: "015AD2CECD229F3D", 
+   title: "让自然风过工坊", 
+   icon: "tnc:wind_sail_seed", 
+   shape: "hexagon", 
+   description: ["风铃帆草通过自然风供魔。透过魔力视野观察流向，再接晶纤。"], 
+   tasks: [
+    {
+     id: "073A447F4F00EF0A", 
+     type: "item", 
+     item: "tnc:wind_sail_seed", 
+     count: 1L, 
+     consume_items: 0b
+    }
+   ], 
+   x: -9.625d, 
+   y: -0.95d, 
+   size: 1.04d
+  }, 
+  {
+   id: "0D91D8AC61572D17", 
+   title: "鸣线蜥也能参加工坊", 
+   icon: "tnc:storm_crystal", 
+   shape: "hexagon", 
+   description: ["驯养鸣线蜥，按牧场说明照料并取得其产物。这里检测风暴结晶，不要求击杀。"], 
+   tasks: [
+    {
+     id: "0C43750CDC767939", 
+     type: "item", 
+     item: "tnc:storm_crystal", 
+     count: 1L, 
+     consume_items: 0b
+    }
+   ], 
+   x: -9.525d, 
+   y: 2.25d, 
+   size: 1.04d
+  }, 
+  {
+   id: "03B893F7400688E3", 
+   title: "收集活体的魔力", 
+   icon: "tnc:breath_collector", 
+   shape: "hexagon", 
+   description: ["按 JEI 制作集息器，用可供魔的牧场动物试运行。植物与动物供能各成一路。"], 
+   tasks: [
+    {
+     id: "0C5670D4D015DEC3", 
+     type: "item", 
+     item: "tnc:breath_collector", 
+     count: 1L, 
+     consume_items: 0b
+    }
+   ], 
+   x: -6.125d, 
+   y: 2.6875d, 
+   size: 1.04d
+  }, 
+  {
+   id: "04FABEDE1A612D82", 
+   title: "切一条检修支路", 
+   icon: "tnc:mana_valve", 
+   shape: "hexagon", 
+   description: ["用分流阀控制线路。检查时开启魔力视野，依次看供源、集露盏、晶纤、接收端。"], 
+   tasks: [
+    {
+     id: "0B8C1DC77F6E80C8", 
+     type: "item", 
+     item: "tnc:mana_valve", 
+     count: 1L, 
+     consume_items: 0b
+    }
+   ], 
+   x: 1.5d, 
+   y: 0.975d, 
+   size: 1.04d
+  }, 
+  {
+   id: "01B5159B58C59CB7", 
+   title: "隔开工位送魔", 
+   icon: "tnc:mana_mirror", 
+   shape: "hexagon", 
+   description: ["制作折光镜，按工坊手册配对使用。用浅魔池检验接收端的魔力余额。"], 
+   tasks: [
+    {
+     id: "0BEAD7B7A4FAEB21", 
+     type: "item", 
+     item: "tnc:mana_mirror", 
+     count: 1L, 
+     consume_items: 0b
+    }
+   ], 
+   x: 2.5d, 
+   y: 3.1875d, 
+   size: 1.04d
+  }
+ ], 
+ title: "&b&l入门 · 从一缕魔力起步", 
+ images: [
+  {
+   click: "", 
+   image: "tnc:textures/quest/origin_miracle_review/route_t1.png", 
+   width: 28.0d, 
+   height: 15.75d, 
+   x: 0.0d, 
+   y: 0.0d, 
+   order: 0
+  }
+ ]
+}

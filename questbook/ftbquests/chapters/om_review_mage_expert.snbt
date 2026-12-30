@@ -1,0 +1,612 @@
+{
+  "default_hide_dependency_lines": 0,
+  "default_quest_shape": "",
+  "filename": "om_review_mage_expert",
+  "group": "0C9AEE79324D0698",
+  "icon": "tnc:mana_crystal_2",
+  "id": "0CBBC70FA49696EE",
+  "images": [
+    {
+      "height": 22.522499999999997,
+      "image": "tnc:textures/quest/dawn/forge.png",
+      "rotation": 0.0,
+      "width": 40.04,
+      "x": 0.0,
+      "y": 0.0
+    },
+    {
+      "height": 22.522499999999997,
+      "image": "tnc:textures/quest/paths/om_review_mage_expert.png",
+      "rotation": 0.0,
+      "width": 40.04,
+      "x": 0.0,
+      "y": 0.0
+    }
+  ],
+  "order_index": 2,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "0D72000000000101"
+      ],
+      "description": [
+        "一批四张。本阶留一张，勇者再用一张。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:rune_vellum",
+      "id": "0D72000000000001",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D72000000000002",
+          "item": "tnc:rune_vellum",
+          "type": "item"
+        }
+      ],
+      "title": "铭纹纸 ×1",
+      "x": -2.96214,
+      "y": -3.01321
+    },
+    {
+      "dependencies": [
+        "0D72000000000301",
+        "0D72000000000501"
+      ],
+      "description": [
+        "侧面相邻清水。纸皮与旋页丝各一，16 M、四秒压四张铭纹纸。普通纸无法代用。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:mana_pulp_press",
+      "id": "0D72000000000101",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D72000000000102",
+          "item": "tnc:mana_pulp_press",
+          "type": "item"
+        }
+      ],
+      "title": "纸皮压机",
+      "x": -7.15,
+      "y": -4.70879
+    },
+    {
+      "description": [
+        "按魔植图鉴识别纸皮来源，保留再生株。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:magic_garden_book",
+      "id": "0D72000000000201",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D72000000000202",
+          "type": "checkmark"
+        }
+      ],
+      "title": "查纸皮原株",
+      "x": -15.11714,
+      "y": -6.69036
+    },
+    {
+      "dependencies": [
+        "0D72000000000201"
+      ],
+      "description": [
+        "放入压机第一槽。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:paper_bark",
+      "id": "0D72000000000301",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D72000000000302",
+          "item": "tnc:paper_bark",
+          "type": "item"
+        }
+      ],
+      "title": "纸皮 ×1",
+      "x": -11.52171,
+      "y": -6.69036
+    },
+    {
+      "description": [
+        "采集成熟书页蕨。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "minecraft:fern",
+      "id": "0D72000000000401",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D72000000000402",
+          "type": "checkmark"
+        }
+      ],
+      "title": "书页蕨",
+      "x": -15.11714,
+      "y": -2.80893
+    },
+    {
+      "dependencies": [
+        "0D72000000000401"
+      ],
+      "description": [
+        "放入第二槽。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:page_fern_fiber",
+      "id": "0D72000000000501",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D72000000000502",
+          "item": "tnc:page_fern_fiber",
+          "type": "item"
+        }
+      ],
+      "title": "旋页丝 ×1",
+      "x": -11.52171,
+      "y": -2.80893
+    },
+    {
+      "dependencies": [
+        "0D72000000000901"
+      ],
+      "description": [
+        "用来固定纸面纹路。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:spirit_iron",
+      "id": "0D72000000000601",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D72000000000602",
+          "item": "tnc:spirit_iron",
+          "type": "item"
+        }
+      ],
+      "title": "灵纹铁 ×1",
+      "x": -4.18786,
+      "y": 1.09293
+    },
+    {
+      "description": [
+        "从矿脉带回粗铁。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": {
+        "Count": 1,
+        "id": "minecraft:stone_pickaxe",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "id": "0D72000000000701",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D72000000000702",
+          "item": {
+            "Count": 1,
+            "id": "minecraft:stone_pickaxe",
+            "tag": {
+              "Damage": 0
+            }
+          },
+          "type": "item"
+        }
+      ],
+      "title": "石镐采铁",
+      "x": -15.11714,
+      "y": 1.0725
+    },
+    {
+      "dependencies": [
+        "0D72000000000701"
+      ],
+      "description": [
+        "先在熔炉烧成锭。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "minecraft:iron_ingot",
+      "id": "0D72000000000801",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D72000000000802",
+          "item": "minecraft:iron_ingot",
+          "type": "item"
+        }
+      ],
+      "title": "铁锭 ×1",
+      "x": -11.78729,
+      "y": 1.0725
+    },
+    {
+      "dependencies": [
+        "0D72000000000801"
+      ],
+      "description": [
+        "铁锭注入 60 M。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:magic_forge",
+      "id": "0D72000000000901",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D72000000000902",
+          "item": "tnc:magic_forge",
+          "type": "item"
+        }
+      ],
+      "title": "载魔炉",
+      "x": -8.45743,
+      "y": 1.0725
+    },
+    {
+      "dependencies": [
+        "0D72000000000E01"
+      ],
+      "description": [
+        "水用海晶碎片，火用烈焰粉，雷用紫水晶碎片，风用羽毛，土用下界石英，光用荧石粉，暗用末影珍珠。选同种四份。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "minecraft:prismarine_shard",
+      "id": "0D72000000000A01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "advancement": "tnc:mage_path/sample",
+          "criterion": "",
+          "id": "0D72000000000A02",
+          "type": "advancement"
+        }
+      ],
+      "title": "主修样本 ×4",
+      "x": 0.0,
+      "y": 4.3615
+    },
+    {
+      "description": [
+        "选择与制杖订单一致的元素。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "minecraft:compass",
+      "id": "0D72000000000B01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D72000000000B02",
+          "type": "checkmark"
+        }
+      ],
+      "title": "确定主修",
+      "x": -15.07629,
+      "y": 5.87322
+    },
+    {
+      "dependencies": [
+        "0D72000000000B01"
+      ],
+      "description": [
+        "水用海晶碎片，火用烈焰粉，雷用紫水晶碎片，风用羽毛，土用下界石英，光用荧石粉，暗用末影珍珠。选同种四份。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "minecraft:map",
+      "id": "0D72000000000C01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D72000000000C02",
+          "type": "checkmark"
+        }
+      ],
+      "title": "追踪产地",
+      "x": -11.46043,
+      "y": 5.87322
+    },
+    {
+      "dependencies": [
+        "0D72000000000C01"
+      ],
+      "description": [
+        "准备足够四份的原料，优先使用真实掉落。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:dungeon_handbook",
+      "id": "0D72000000000D01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D72000000000D02",
+          "type": "checkmark"
+        }
+      ],
+      "title": "取得原料",
+      "x": -7.84457,
+      "y": 5.87322
+    },
+    {
+      "dependencies": [
+        "0D72000000000D01"
+      ],
+      "description": [
+        "按订单区分碎片、粉末和成品。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:forge_guide",
+      "id": "0D72000000000E01",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D72000000000E02",
+          "type": "checkmark"
+        }
+      ],
+      "title": "核对形态",
+      "x": -4.22871,
+      "y": 5.87322
+    },
+    {
+      "dependencies": [
+        "0D72000000000001",
+        "0D72000000000601",
+        "0D72000000000A01"
+      ],
+      "description": [
+        "工作台无序合成。铭纹纸 ×1 ＋ 灵纹铁 ×1 ＋ 主修元素样本 ×4。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:mana_crystal_2",
+      "id": "0D72000000000F01",
+      "shape": "hexagon",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D72000000000F02",
+          "item": "tnc:mana_crystal_2",
+          "type": "item"
+        }
+      ],
+      "title": "精锐魔力水晶",
+      "x": -2.2451,
+      "y": 0.0
+    },
+    {
+      "description": [
+        "优先接本页标出的委托。若未轮换到，先做同级委托积累资历。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:season_handbook",
+      "id": "0D72000000001001",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D72000000001002",
+          "type": "checkmark"
+        }
+      ],
+      "title": "酒馆委托",
+      "x": 13.299,
+      "y": -6.721
+    },
+    {
+      "dependencies": [
+        "0D72000000001001"
+      ],
+      "description": [
+        "等级与声望都达标后再申请。金币图标仅作委托标志，不需要缴费。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:gold_coin",
+      "id": "0D72000000001101",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D72000000001102",
+          "type": "checkmark"
+        }
+      ],
+      "title": "冒险 Lv.10 · 声望 100",
+      "x": 8.58,
+      "y": -6.721
+    },
+    {
+      "dependencies": [
+        "0D72000000001101"
+      ],
+      "description": [
+        "向艾琳申请。允许提前准备水晶，持杖不会自动晋升。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:adventure_handbook",
+      "id": "02A84F6BD7C48835",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "advancement": "tnc:ftb_origin/guild_rank_1",
+          "criterion": "",
+          "id": "0866ED10F69A0D52",
+          "type": "advancement"
+        }
+      ],
+      "title": "精锐 · 协会授衔",
+      "x": 4.147,
+      "y": -4.576
+    },
+    {
+      "dependencies": [
+        "02A84F6BD7C48835",
+        "0D72000000000F01",
+        "0D72000000001701",
+        "04E182260F8BDC6B"
+      ],
+      "description": [
+        "向莉娅交本阶水晶一枚、魔法木棍两根。法强 10 → 25。沿用现有工费与等待时间，不重复扣晶体内材料。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:water_wand_2",
+      "id": "03065EE23563B9F1",
+      "shape": "hexagon",
+      "size": 1.91,
+      "tasks": [
+        {
+          "advancement": "tnc:ftb_origin/wand_2",
+          "criterion": "",
+          "id": "0A36C7EF15060292",
+          "type": "advancement"
+        }
+      ],
+      "title": "精良法杖",
+      "x": 0.0,
+      "y": 0.0
+    },
+    {
+      "dependencies": [
+        "03065EE23563B9F1"
+      ],
+      "description": [
+        "保留同一法术、同一附加词和相同距离。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:magic_garden_book",
+      "id": "0D72000000001401",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D72000000001402",
+          "type": "checkmark"
+        }
+      ],
+      "title": "同源术式",
+      "x": 8.294,
+      "y": 0.0
+    },
+    {
+      "dependencies": [
+        "0D72000000001401"
+      ],
+      "description": [
+        "换回旧杖与精良杖各施放一次，比较面板与消耗。  &7阅毕或练习后手动勾选。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:trial_chime",
+      "id": "0D72000000001501",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "id": "0D72000000001502",
+          "type": "checkmark"
+        }
+      ],
+      "title": "风铃复验",
+      "x": 12.87,
+      "y": 0.0
+    },
+    {
+      "description": [
+        "原木与魔法丝线各一，载魔炉 20 M 得两坯。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:arcwood_blank",
+      "id": "0D72000000001601",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0D72000000001602",
+          "item": "tnc:arcwood_blank",
+          "type": "item"
+        }
+      ],
+      "title": "复用浸魔木坯",
+      "x": 14.09571,
+      "y": 5.66893
+    },
+    {
+      "dependencies": [
+        "0D72000000001601"
+      ],
+      "description": [
+        "魔导锯台锯一坯得四根。一次只用两根，余下的可留给下一把杖。"
+      ],
+      "entity_vis_size": 1.0,
+      "hide_dependency_lines": 1,
+      "icon": "tnc:arcwood_rod",
+      "id": "0D72000000001701",
+      "shape": "circle",
+      "size": 1.13,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "count": 2,
+          "id": "0D72000000001702",
+          "item": "tnc:arcwood_rod",
+          "type": "item"
+        }
+      ],
+      "title": "魔法木棍 ×2",
+      "x": 10.92929,
+      "y": 5.66893
+    }
+  ],
+  "title": "&d&l精锐 · 把元素写进纸里"
+}

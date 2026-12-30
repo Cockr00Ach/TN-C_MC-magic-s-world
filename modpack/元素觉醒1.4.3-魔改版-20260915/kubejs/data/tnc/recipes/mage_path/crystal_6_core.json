@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "kubejs:war_drop_cataclysm_ignis"
+    },
+    {
+      "item": "kubejs:war_drop_torchesbecomesunlight_frost_nova"
+    },
+    {
+      "item": "kubejs:war_drop_tnc_void_devourer"
+    },
+    {
+      "item": "tnc:star_marrow"
+    },
+    {
+      "item": "tnc:eclipse_lens"
+    }
+  ],
+  "result": {
+    "item": "tnc:mana_crystal_6"
+  }
+}

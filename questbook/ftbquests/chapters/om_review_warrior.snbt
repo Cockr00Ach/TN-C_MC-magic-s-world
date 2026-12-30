@@ -1,0 +1,145 @@
+{
+  "default_hide_dependency_lines": 0,
+  "default_quest_shape": "",
+  "filename": "om_review_warrior",
+  "group": "0CD9C219B610574C",
+  "icon": "tnc:forge_guide",
+  "id": "0F97A74DE04D539C",
+  "order_index": 0,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "0FAE019C94E59219"
+      ],
+      "description": [
+        "在铁匠铺学取火、锤打、淬火与装配，准备自己的锻锤。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:warrior_forge_hammer",
+      "id": "01BFE2394AFDC2B2",
+      "shape": "hexagon",
+      "size": 2.2,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0C0C880053B71411",
+          "item": "tnc:warrior_forge_hammer",
+          "type": "item"
+        }
+      ],
+      "title": "把铁锤握稳",
+      "x": -3.8,
+      "y": 0.0
+    },
+    {
+      "dependencies": [
+        "01BFE2394AFDC2B2"
+      ],
+      "description": [
+        "对照 JEI 制作百锻砧，腾出锤打台面。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:warrior_anvil",
+      "id": "04C69C45D2B6FFCD",
+      "shape": "circle",
+      "size": 1.07,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0EF2F3C497E93FD2",
+          "item": "tnc:warrior_anvil",
+          "type": "item"
+        }
+      ],
+      "title": "第一座百锻砧",
+      "x": -0.3,
+      "y": -2.0
+    },
+    {
+      "dependencies": [
+        "01BFE2394AFDC2B2"
+      ],
+      "description": [
+        "在砧边准备淬锋槽，等待刚敲好的铁坯。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:warrior_quench_bath",
+      "id": "0A616666CDC0D9A3",
+      "shape": "circle",
+      "size": 1.07,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "068DEE6E48D4D027",
+          "item": "tnc:warrior_quench_bath",
+          "type": "item"
+        }
+      ],
+      "title": "冷水与热铁",
+      "x": -0.4,
+      "y": 2.4
+    },
+    {
+      "dependencies": [
+        "04C69C45D2B6FFCD"
+      ],
+      "description": [
+        "在铁匠铺选择古铜大剑，做完加热、锤打、淬火和装配后领取。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": {
+        "Count": 1,
+        "id": "tnc:bronze_greatsword",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "id": "06961B6587F1839B",
+      "shape": "diamond",
+      "size": 1.83,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0867EF9168A9CDC4",
+          "item": {
+            "Count": 1,
+            "id": "tnc:bronze_greatsword",
+            "tag": {
+              "Damage": 0
+            }
+          },
+          "type": "item"
+        }
+      ],
+      "title": "第一柄古铜大剑",
+      "x": 3.4,
+      "y": -0.3
+    },
+    {
+      "dependencies": [
+        "06961B6587F1839B"
+      ],
+      "description": [
+        "在云溪酒馆找艾琳登记。登记完成后，冒险手册里就能接初级委托。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:forge_guide",
+      "id": "03CE26BD20CCF939",
+      "shape": "hexagon",
+      "size": 1.44,
+      "tasks": [
+        {
+          "advancement": "tnc:ftb_origin/guild_rank_0",
+          "criterion": "",
+          "id": "04671B007C8D87D0",
+          "type": "advancement"
+        }
+      ],
+      "title": "初级 · 协会记载",
+      "x": 6.2,
+      "y": -0.3
+    }
+  ],
+  "title": "&c&l初级 · 炉边的第一柄剑"
+}

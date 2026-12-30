@@ -18,8 +18,8 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid="tnc",bus=Mod.EventBusSubscriber.Bus.MOD)
 public final class FreeMagicNetwork {
     public static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(
-            ResourceLocation.fromNamespaceAndPath("tnc","free_magic"),()->"5","5"::equals,"5"::equals);
-    public static final int BEGIN=0,PARTIAL=1,FINAL=2,CANCEL=3,STOP=4;
+            ResourceLocation.fromNamespaceAndPath("tnc","free_magic"),()->"6","6"::equals,"6"::equals);
+    public static final int BEGIN=0,PARTIAL=1,FINAL=2,CANCEL=3,STOP=4,CAST_NOTE=5;
     public static final int CHANT=0,SHOT=1,HIT=2,CLEAR=3,ERROR=4,CHARGE=5,CAST_END=6,IMPACT=7,EQUIPPED_CAST=8;
     public record Input(int action,long session,String text) {
         void encode(FriendlyByteBuf b){b.writeByte(action);b.writeLong(session);b.writeUtf(text,128);}

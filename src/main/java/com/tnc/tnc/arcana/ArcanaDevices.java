@@ -11,7 +11,7 @@ import net.minecraft.world.entity.*;
 import java.util.*;
 /** Advanced nodes reuse the existing owner-bound network and material inventory. */
 public final class ArcanaDevices {
-    public static boolean advanced(RouteNodeEntity n){return n.kind().ordinal()>=RouteKind.ABYSS_TOWER.ordinal();}
+    public static boolean advanced(RouteNodeEntity n){return n.kind().ordinal()>=RouteKind.ABYSS_TOWER.ordinal()&&n.kind().ordinal()<=RouteKind.PHASE_SHIFTER.ordinal();}
     public static boolean formed(ServerLevel l,BlockPos p){for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++)for(int y=0;y<3;y++){
         if(x==0&&z==0)continue;var q=p.offset(x,y,z);if(!l.hasChunkAt(q)||!l.getBlockState(q).is(ArcanaContent.TOWER_BRICK))return false;
     }return l.getBlockState(p.above()).isAir()&&l.getBlockState(p.above(2)).isAir();}
@@ -60,7 +60,7 @@ public final class ArcanaDevices {
     }}
     private static void tower(ServerLevel l,RouteNodeEntity n){var t=n.getPersistentData();long now=l.getGameTime();boolean formed=formed(l,n.getBlockPos());ArcanaTowerBrick.shell(l,n.getBlockPos(),formed);if(formed!=t.getBoolean("ShellFormed")){t.putBoolean("ShellFormed",formed);t.putLong("TowerFormedAt",now);ArcanaTowerBrick.shell(l,n.getBlockPos(),formed);if(formed)l.playSound(null,n.getBlockPos(),net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE,net.minecraft.sounds.SoundSource.BLOCKS,1,.65f);for(var at:BlockPos.betweenClosed(n.getBlockPos().offset(-2,-1,-2),n.getBlockPos().offset(2,3,2)))if(l.hasChunkAt(at)&&ArcanaTowerPorts.socket(n.getBlockPos(),at)&&l.getBlockState(at).getBlock() instanceof RouteWireBlock wire)wire.refresh(l,at);}
         if(t.hasUUID("Devourer")&&ArcanaDisasters.get(l).dead(t.getUUID("Devourer"))){t.remove("Devourer");t.putDouble("overload_level",40);}
-        double pressure=RitualRules.pressure(t.getDouble("overload_level"),n.inRate+t.getInt("AmbientRate"),formed);t.putDouble("overload_level",pressure);int stage=RitualRules.pressureStage(pressure);t.putInt("OverloadStage",stage);n.status=!formed?"未成型 · 3×3周边三层聚能砖，中心上方两格留空":"过载 "+(int)pressure+"% · 进流 "+(n.inRate+t.getInt("AmbientRate"))+"/320M/s · 直收 "+t.getInt("AmbientRate")+"M/s";
+        double pressure=RitualRules.pressure(t.getDouble("overload_level"),n.inRate+t.getInt("AmbientRate"),formed);t.putDouble("overload_level",pressure);int stage=RitualRules.pressureStage(pressure);t.putInt("OverloadStage",stage);if(formed&&stage>0)com.tnc.tnc.life.routes.RouteProgress.awardOwner(l,n.owner,"realm/tower_warning");n.status=!formed?"未成型 · 3×3周边三层聚能砖，中心上方两格留空":"过载 "+(int)pressure+"% · 进流 "+(n.inRate+t.getInt("AmbientRate"))+"/320M/s · 直收 "+t.getInt("AmbientRate")+"M/s";
         if(stage==1)boostConnected(l,n,now+30);
         if(stage>=2&&formed){if(now%100==0){for(var p:l.players())if(p.distanceToSqr(Vec3.atCenterOf(n.getBlockPos()))<1024){p.playNotifySound(net.minecraft.sounds.SoundEvents.WARDEN_HEARTBEAT,net.minecraft.sounds.SoundSource.BLOCKS,.6f,.7f);if(com.tnc.tnc.mana.sight.ManaSightServer.enabled(p)){var state=new CompoundTag();state.putString("Type","overload");state.putLong("Until",now+100);state.putInt("Stage",stage);ArcanaNetwork.sync(p,state);}}}
             for(int i=0;i<3;i++){var at=n.getBlockPos().offset(l.random.nextInt(65)-32,l.random.nextInt(9)-4,l.random.nextInt(65)-32);if(l.hasChunkAt(at)&&RouteAccess.allowed(l,at,n.owner)&&l.getBlockState(at).is(Blocks.GRASS_BLOCK))l.setBlock(at,ArcanaContent.RED_GRASS.defaultBlockState(),3);}
@@ -80,6 +80,9 @@ public final class ArcanaDevices {
         }
     }
     private static void relieve(ServerPlayer p,RouteNodeEntity valve){for(var at:BlockPos.betweenClosed(valve.getBlockPos().offset(-3,-3,-3),valve.getBlockPos().offset(3,3,3)))if(p.serverLevel().hasChunkAt(at)&&p.serverLevel().getBlockEntity(at) instanceof RouteNodeEntity tower&&tower.kind()==RouteKind.ABYSS_TOWER&&tower.mayUse(p)&&tower.spend(5000)){
+        valve.getPersistentData().putLong("VentStart",p.serverLevel().getGameTime());
+        valve.setChanged();p.serverLevel().sendBlockUpdated(valve.getBlockPos(),valve.getBlockState(),valve.getBlockState(),2);
+        p.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD,valve.getBlockPos().getX()+.5,valve.getBlockPos().getY()+.8,valve.getBlockPos().getZ()+.5,14,.24,.08,.24,.035);
         var t=tower.getPersistentData();t.putDouble("overload_level",Math.max(0,t.getDouble("overload_level")-20));tower.setChanged();for(var player:p.serverLevel().players())if(player.distanceToSqr(Vec3.atCenterOf(tower.getBlockPos()))<144){ArcanaPhysiology.detox(player,8);p.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH,player.getX(),player.getY()+6,player.getZ(),100,2,1,2,.02);}return;}}
     private static void spray(ServerLevel l,RouteNodeEntity n){if(l.getGameTime()%100!=0||n.mana<10)return;var s=n.inventory.getItem(0);var output=n.inventory.getItem(5);if(!(s.getItem() instanceof ArcanaItem a)||!a.id.endsWith("elixir")||!output.isEmpty()&&(!output.is(Items.GLASS_BOTTLE)||output.getCount()>=64))return;
         var owner=l.getServer().getPlayerList().getPlayer(n.owner);if(owner==null||owner.serverLevel()!=l)return;

@@ -89,6 +89,28 @@ public class MagicStoneData {
 
     /** 当前翻到第几页（0 基）。服务端权威，客户端只是镜像。 */
     private int loadoutPage;
+    public static final int VOICE_SLOTS = 9;
+    private final String[] voiceNotes = new String[VOICE_SLOTS];
+    public static final int MAX_VOICE_COLLECTION = 224;
+    private final List<String> voiceCollection = new ArrayList<>();
+
+    public List<String> voiceCollection() { return List.copyOf(voiceCollection); }
+
+    public void collectVoiceNote(String text) {
+        String cleaned = com.tnc.tnc.magic.free.FreeMagicIntent.clean(text).strip();
+        if (!cleaned.isBlank() && voiceCollection.size() < MAX_VOICE_COLLECTION
+                && !voiceCollection.contains(cleaned)) voiceCollection.add(cleaned);
+    }
+
+    public void removeVoiceNote(String text) { voiceCollection.remove(text); }
+
+    public String voiceNote(int slot) {
+        return java.util.Objects.requireNonNullElse(voiceNotes[slot], "");
+    }
+
+    public void setVoiceNote(int slot, String text) {
+        voiceNotes[slot] = com.tnc.tnc.magic.free.FreeMagicIntent.clean(text).strip();
+    }
     private boolean manualLoadout;
 
     // ---- 配装（loadout）对外方法 ----
@@ -325,6 +347,9 @@ public class MagicStoneData {
     private int bonusPoints;
     /** -1 denotes an account not yet migrated to permanent adventure growth. */
     private int adventurePoints = -1;
+    private int studyRank;
+    public void setStudyRank(int rank){studyRank=Math.max(0,Math.min(6,rank));}
+    public int studyRank(){return studyRank;}
 
     /**
      * 元素附身冷却结束的主世界 gameTime；0 = 就绪。
@@ -680,11 +705,15 @@ public class MagicStoneData {
         this.loadout.clear();
         this.loadout.addAll(other.loadout);
         this.loadoutPage = other.loadoutPage;
+        System.arraycopy(other.voiceNotes, 0, voiceNotes, 0, VOICE_SLOTS);
+        voiceCollection.clear();
+        voiceCollection.addAll(other.voiceCollection);
         this.manualLoadout = other.manualLoadout;
         this.mana = other.mana;
         this.maxMana = other.maxMana;
         this.pointsSpent = other.pointsSpent;
         this.bonusPoints = other.bonusPoints;
+        this.studyRank=other.studyRank;
         this.adventurePoints = other.adventurePoints;
         this.travelCooldownUntil = other.travelCooldownUntil;
         this.initialized = other.initialized;
@@ -744,6 +773,12 @@ public class MagicStoneData {
             loadoutList.add(StringTag.valueOf(id == null ? "" : id));
         }
         tag.put("Loadout", loadoutList);
+        ListTag notes = new ListTag();
+        for (int slot = 0; slot < VOICE_SLOTS; slot++) notes.add(StringTag.valueOf(voiceNote(slot)));
+        tag.put("VoiceNotes", notes);
+        ListTag collection = new ListTag();
+        for (String phrase : voiceCollection) collection.add(StringTag.valueOf(phrase));
+        tag.put("VoiceCollection", collection);
         tag.putBoolean("ManualLoadout",manualLoadout);
         tag.putInt("LoadoutPage", getLoadoutPage());
 
@@ -751,6 +786,7 @@ public class MagicStoneData {
         tag.putInt("MaxMana", maxMana);
         tag.putInt("PointsSpent", pointsSpent);
         tag.putInt("BonusPoints", bonusPoints);
+        tag.putInt("StudyRank",studyRank);
         tag.putInt("AdventurePoints", adventurePoints);
         tag.putLong("TravelCooldownUntil", travelCooldownUntil);
         tag.putBoolean("Initialized", initialized);
@@ -799,6 +835,13 @@ public class MagicStoneData {
 
         mana = tag.getInt("Mana");
         loadoutPage = clamp(tag.getInt("LoadoutPage"), 0, PAGE_COUNT - 1);
+        ListTag notes = tag.getList("VoiceNotes", Tag.TAG_STRING);
+        for (int slot = 0; slot < VOICE_SLOTS; slot++) setVoiceNote(slot, notes.getString(slot));
+        voiceCollection.clear();
+        ListTag collection = tag.getList("VoiceCollection", Tag.TAG_STRING);
+        for (int index = 0; index < Math.min(collection.size(), MAX_VOICE_COLLECTION); index++) {
+            collectVoiceNote(collection.getString(index));
+        }
         manualLoadout=tag.getBoolean("ManualLoadout");
         // 配装：老存档没有 Loadout 键 → 空表 → 走下面的"按链进度自动补默认配装"✓
         loadout.clear();
@@ -824,6 +867,7 @@ public class MagicStoneData {
         maxMana = tag.getInt("MaxMana");
         pointsSpent = tag.getInt("PointsSpent");
         bonusPoints = Math.max(0, tag.getInt("BonusPoints"));
+        setStudyRank(tag.getInt("StudyRank"));
         adventurePoints = tag.contains("AdventurePoints") ? Math.max(-1, tag.getInt("AdventurePoints")) : -1;
         travelCooldownUntil = Math.max(0L, tag.getLong("TravelCooldownUntil"));
         initialized = tag.getBoolean("Initialized");

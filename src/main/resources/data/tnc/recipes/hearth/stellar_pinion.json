@@ -1,0 +1,28 @@
+{
+  "type": "tnc:mana_forging",
+  "ingredients": [
+    {
+      "item": "tnc:star_marrow",
+      "count": 1
+    },
+    {
+      "item": "tnc:pattern_scroll",
+      "count": 1
+    },
+    {
+      "item": "tnc:prism_crown_petal",
+      "count": 1
+    },
+    {
+      "item": "tnc:chime_bobbin",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "tnc:stellar_pinion",
+    "count": 2
+  },
+  "mana": 240,
+  "work_ticks": 100,
+  "category": "workshop"
+}

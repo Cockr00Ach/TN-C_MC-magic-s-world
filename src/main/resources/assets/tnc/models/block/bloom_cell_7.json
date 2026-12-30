@@ -1,0 +1,53 @@
+{
+  "textures": {
+    "particle": "minecraft:block/oxidized_copper",
+    "c": "minecraft:block/cut_copper",
+    "d": "minecraft:block/oxidized_copper",
+    "g": "minecraft:block/glass",
+    "l": "minecraft:block/sea_lantern",
+    "a": "minecraft:block/gold_block"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#c"
+        },
+        "up": {
+          "texture": "#c"
+        },
+        "down": {
+          "texture": "#c"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        7,
+        0
+      ],
+      "to": [
+        16,
+        9,
+        16.02
+      ],
+      "faces": {
+        "south": {
+          "texture": "#l"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

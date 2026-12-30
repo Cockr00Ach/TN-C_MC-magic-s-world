@@ -1,0 +1,43 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/aurum/mana_bottle"
+  },
+  "base": {
+    "parent": "tnc:item/aurum_held/mana_bottle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/aurum/mana_bottle"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "tnc:mana_fill": 0.25
+      },
+      "model": "tnc:item/mana_bottle_1"
+    },
+    {
+      "predicate": {
+        "tnc:mana_fill": 0.5
+      },
+      "model": "tnc:item/mana_bottle_2"
+    },
+    {
+      "predicate": {
+        "tnc:mana_fill": 0.75
+      },
+      "model": "tnc:item/mana_bottle_3"
+    },
+    {
+      "predicate": {
+        "tnc:mana_fill": 1.0
+      },
+      "model": "tnc:item/mana_bottle_4"
+    }
+  ]
+}

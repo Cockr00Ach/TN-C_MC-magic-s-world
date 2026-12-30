@@ -87,7 +87,7 @@ public final class AdventureScreen extends Screen {
     private long remainingSeconds(){
         return Math.max(0,(data.getLong("SmithReady")-data.getLong("ActiveTicks")+19)/20);
     }
-    private static final int[] WAND_LEVELS={0,1,10,25,50,85};
+    private int wandRank(){return ElementWands.rankFor(tier);}
     private static final List<String> ELEMENTS=List.of("水","火","雷","风","土","光","暗");
     private static final List<String> GEAR_CATEGORIES=List.of("全身身甲","魔法帽","遗物修复");
 
@@ -104,7 +104,7 @@ public final class AdventureScreen extends Screen {
     private Work selectedWork(){
         if(wandCounter()){
             var wand=design();
-            return new Work(wand.id(),wand.name(),ElementWands.stack(wand),WAND_LEVELS[tier],
+            return new Work(wand.id(),wand.name(),ElementWands.stack(wand),CommissionRanks.requiredLevel(wandRank()),
                     !data.getBoolean("Crafted")&&tier==1?0:wand.fee(),wand.seconds(),wand.materials());
         }
         var gear=gear();var recipe=EquipmentOrders.find(gear.id());
@@ -163,7 +163,7 @@ public final class AdventureScreen extends Screen {
                     send(AdventurePackets.Action.ORDER,work.id());
                     orderConfirmation="";
                     rebuildWidgets();
-                },near&&p.registered()&&p.level()>=work.level()&&p.coins()>=work.fee()));
+                },near&&p.registered()&&(!wandCounter()||p.rank()>=wandRank())&&p.level()>=work.level()&&p.coins()>=work.fee()));
                 control("返回选型",left+22+sealWidth,y+1,57,()->select(()->{}));
             }else{
                 int topControl=top+72;
@@ -258,11 +258,11 @@ public final class AdventureScreen extends Screen {
         String time=work.seconds()+" 秒";
         g.drawString(font,time,x+w-font.width(time),y+46,CounterStyle.SOFT_INK,false);
         if(end-y>69){
-            String requirement="冒险 Lv."+work.level();
+            String requirement=wandCounter()?CommissionRanks.title(wandRank())+" · 法强 +"+ElementWands.power(tier):"冒险 Lv."+work.level();
             if(!profile.registered())requirement="先向艾琳登记";
-            else if(profile.level()<work.level())requirement+=" · 尚未达到";
+            else if((wandCounter()&&profile.rank()<wandRank())||profile.level()<work.level())requirement+=" · 尚未达到";
             else if(profile.coins()<work.fee())requirement="钱袋余额不足";
-            int ink=profile.registered()&&profile.level()>=work.level()&&profile.coins()>=work.fee()?CounterStyle.SOFT_INK:0xff974a32;
+            int ink=profile.registered()&&(!wandCounter()||profile.rank()>=wandRank())&&profile.level()>=work.level()&&profile.coins()>=work.fee()?CounterStyle.SOFT_INK:0xff974a32;
             g.drawString(font,requirement,rx,y+63,ink,false);
         }
         if(wandCounter()&&end-y>=96){

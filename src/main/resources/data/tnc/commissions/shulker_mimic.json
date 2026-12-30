@@ -1,0 +1,12 @@
+{
+  "title": "空壳塔的回信",
+  "story": "末地 · 潜影塔｜先取得不朽护符。外岛的塔里藏着一副过大的壳。进塔前备好缓降，沿内壁上行，在有顶的地方交手。辨清潜影拟态者，寻常潜影贝不计入战报。大型潜影壳是值得留下的纪念。",
+  "goal": "击败潜影拟态者",
+  "kind": "boss",
+  "target": "legendary_monsters:shulker_mimic",
+  "level": 33,
+  "count": 1,
+  "coins": 775,
+  "xp": 1317,
+  "cooldown_seconds": 86400
+}

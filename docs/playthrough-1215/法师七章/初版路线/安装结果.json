@@ -1,0 +1,22 @@
+{
+  "chapter_files": [
+    "om_review_mage.snbt",
+    "om_review_mage_expert.snbt",
+    "om_review_mage_hero.snbt",
+    "om_review_mage_king.snbt",
+    "om_review_mage_saint.snbt",
+    "om_review_mage_god.snbt",
+    "om_review_mage_legend.snbt"
+  ],
+  "texture_files": [
+    "route_m1.png",
+    "route_m2.png",
+    "route_m3.png",
+    "route_m4.png",
+    "route_m5.png",
+    "route_m6.png",
+    "route_m7.png"
+  ],
+  "other_chapters_verified": 60,
+  "progress_files_verified": 7
+}

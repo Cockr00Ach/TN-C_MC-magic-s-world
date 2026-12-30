@@ -1,0 +1,139 @@
+{
+ "variants": {
+  "cell=0": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=1": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=2": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=3": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=4": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=5": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=6": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=7": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=8": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=9": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=10": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=11": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=12": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=13": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=14": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=15": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=16": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=17": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=18": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=19": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=20": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=21": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=22": {
+   "model": "tnc:block/bloom_chamber"
+  },
+  "cell=23": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=24": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=25": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=26": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=27": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=28": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=29": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=30": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=31": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=32": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=33": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=34": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=35": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=36": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=37": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=38": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=39": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=40": {
+   "model": "tnc:block/bloom_crown"
+  },
+  "cell=41": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=42": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=43": {
+   "model": "tnc:block/bloom_space"
+  },
+  "cell=44": {
+   "model": "tnc:block/bloom_space"
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:spirit_iron"
+    },
+    {
+      "item": "tnc:spirit_iron"
+    },
+    {
+      "item": "tnc:sealed_tile"
+    },
+    {
+      "item": "tnc:loom_filament"
+    },
+    {
+      "item": "tnc:loom_filament"
+    }
+  ],
+  "result": {
+    "item": "tnc:workshop_spillway"
+  }
+}

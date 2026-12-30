@@ -1,0 +1,236 @@
+{
+ default_hide_dependency_lines: 0b, 
+ default_quest_shape: "", 
+ filename: "om_review_workshop_arcana", 
+ group: "0A48B151D1EC2098", 
+ icon: {
+  Count: 1, 
+  id: "tnc:mana_mech", 
+  tag: {
+   Damage: 0
+  }
+ }, 
+ id: "0972172216B3FB00", 
+ order_index: 2, 
+ quest_links: [], 
+ quests: [
+  {
+   dependencies: ["0A18FC5455BD55AD"], 
+   description: ["制作魔力注入端，把星髓储池接入需要高供能的设备。"], 
+   entity_vis_size: 1.0f, 
+   icon: "tnc:forge_mana_injector", 
+   id: "0D506D133DA508C6", 
+   shape: "hexagon", 
+   size: 1.1d, 
+   tasks: [
+    {
+     consume_items: 0b, 
+     id: "09451E510C52E333", 
+     item: "tnc:forge_mana_injector", 
+     type: "item"
+    }
+   ], 
+   title: "向工坊引入高通量魔力", 
+   x: -7.525d, 
+   y: -1.15d
+  }, 
+  {
+   dependencies: ["0D506D133DA508C6"], 
+   description: ["对照 JEI 和工坊手记搭建熔炉多方块，核对炉心、燃料与出料端。"], 
+   entity_vis_size: 1.0f, 
+   icon: "tnc:magic_forge", 
+   id: "086168F0A5FEA8EE", 
+   shape: "circle", 
+   size: 1.1d, 
+   tasks: [
+    {
+     consume_items: 0b, 
+     id: "0E74288DFC36ABBD", 
+     item: "tnc:magic_forge", 
+     type: "item"
+    }
+   ], 
+   title: "搭起魔法熔炉", 
+   x: -3.5d, 
+   y: -0.4625d
+  }, 
+  {
+   dependencies: ["0D506D133DA508C6"], 
+   description: ["沿原有星界交换与更高阶的魔导配方寻找棱镜。", "", "&7可选支线"], 
+   entity_vis_size: 1.0f, 
+   icon: "tnc:dimensional_mana_prism", 
+   id: "0154D5785E3B07B7", 
+   shape: "circle", 
+   size: 1.1d, 
+   tasks: [
+    {
+     consume_items: 0b, 
+     id: "0B4E580F0F5DEF1D", 
+     item: "tnc:dimensional_mana_prism", 
+     type: "item"
+    }
+   ], 
+   title: "次元棱镜", 
+   x: 3.25d, 
+   y: -3.325d
+  }, 
+  {
+   dependencies: ["086168F0A5FEA8EE"], 
+   description: ["按现行原配方获取普通天穹铠，先充能再练习悬停和飞行。"], 
+   entity_vis_size: 1.0f, 
+   icon: {
+    Count: 1, 
+    id: "tnc:mana_mech", 
+    tag: {
+     Damage: 0
+    }
+   }, 
+   id: "0CDCECBF40BF88CC", 
+   shape: "diamond", 
+   size: 1.72d, 
+   tasks: [
+    {
+     consume_items: 0b, 
+     id: "0E912B743F7DB75F", 
+     item: {
+      Count: 1, 
+      id: "tnc:mana_mech", 
+      tag: {
+       Damage: 0
+      }
+     }, 
+     type: "item"
+    }
+   ], 
+   title: "天穹铠", 
+   x: 6.575d, 
+   y: -0.325d
+  }, 
+  {
+   id: "0B2029F810DFE438", 
+   title: "准备炉体耐火砖", 
+   icon: "tnc:forge_firebrick", 
+   shape: "hexagon", 
+   description: ["工坊手册的3×3×3炉体需要24块耐火炉砖。另备载魔锻造炉、炉核和排烟顶。"], 
+   tasks: [
+    {
+     id: "02B23646D63D8990", 
+     type: "item", 
+     item: "tnc:forge_firebrick", 
+     count: 24L, 
+     consume_items: 0b
+    }
+   ], 
+   x: -9.9375d, 
+   y: -3.45d, 
+   size: 1.04d
+  }, 
+  {
+   id: "06E85E91E5D9761E", 
+   title: "魔力炉核", 
+   icon: "tnc:forge_core", 
+   shape: "hexagon", 
+   description: ["按 JEI 备魔力炉核，具体摆放看工坊手册。"], 
+   tasks: [
+    {
+     id: "03C154463349EA5D", 
+     type: "item", 
+     item: "tnc:forge_core", 
+     count: 1L, 
+     consume_items: 0b
+    }
+   ], 
+   x: -7.625d, 
+   y: -4.0d, 
+   size: 1.04d
+  }, 
+  {
+   id: "0D4AC2F832C92F99", 
+   title: "排烟顶", 
+   icon: "tnc:forge_exhaust", 
+   shape: "hexagon", 
+   description: ["按工坊手册把炉体组件拼完整。本任务检测持有组件。"], 
+   tasks: [
+    {
+     id: "003ADCB04C0FC6AB", 
+     type: "item", 
+     item: "tnc:forge_exhaust", 
+     count: 1L, 
+     consume_items: 0b
+    }
+   ], 
+   x: -5.425d, 
+   y: -3.525d, 
+   size: 1.04d
+  }, 
+  {
+   id: "08C3DABBFB5550F2", 
+   title: "天穹铠的柔性层", 
+   icon: "tnc:mist_cloth", 
+   shape: "hexagon", 
+   description: ["用雾棉纤维与线制作八份雾布，或按工坊手册中的自动加工路线备货。"], 
+   tasks: [
+    {
+     id: "069886B5D330BFF6", 
+     type: "item", 
+     item: "tnc:mist_cloth", 
+     count: 8L, 
+     consume_items: 0b
+    }
+   ], 
+   x: -9.3625d, 
+   y: 2.5125d, 
+   size: 1.04d
+  }, 
+  {
+   id: "02C696FD84AF3EA5", 
+   title: "八枚星髓", 
+   icon: "tnc:star_marrow", 
+   shape: "hexagon", 
+   description: ["托起生存版天穹铠的星髓。铠甲另需两枚下界合金锭、四根烈焰棒和八份雾布，消耗1600魔力、800刻。"], 
+   tasks: [
+    {
+     id: "090AC1BB99AE9240", 
+     type: "item", 
+     item: "tnc:star_marrow", 
+     count: 8L, 
+     consume_items: 0b
+    }
+   ], 
+   x: -5.975d, 
+   y: 3.125d, 
+   size: 1.04d
+  }, 
+  {
+   id: "02D7C6CE0B578C02", 
+   title: "另一边的工坊成果", 
+   icon: "tnc:astral_wand_core", 
+   shape: "hexagon", 
+   description: ["星界杖心是独立加工线。八枚星髓、四份暗影结晶、一枚下界之星，加1000魔力、100刻制成。"], 
+   tasks: [
+    {
+     id: "04E47E596B56C184", 
+     type: "item", 
+     item: "tnc:astral_wand_core", 
+     count: 1L, 
+     consume_items: 0b
+    }
+   ], 
+   x: 3.05d, 
+   y: 2.5625d, 
+   size: 1.04d
+  }
+ ], 
+ title: "&b&l高阶 · 工坊与天穹铠", 
+ images: [
+  {
+   click: "", 
+   image: "tnc:textures/quest/origin_miracle_review/route_t3.png", 
+   width: 28.0d, 
+   height: 15.75d, 
+   x: 0.0d, 
+   y: 0.0d, 
+   order: 0
+  }
+ ]
+}

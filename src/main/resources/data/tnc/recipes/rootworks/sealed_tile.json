@@ -1,0 +1,20 @@
+{
+  "type": "tnc:mana_forging",
+  "ingredients": [
+    {
+      "item": "tnc:forge_firebrick",
+      "count": 1
+    },
+    {
+      "item": "minecraft:clay_ball",
+      "count": 2
+    }
+  ],
+  "result": {
+    "item": "tnc:sealed_tile",
+    "count": 6
+  },
+  "mana": 30,
+  "work_ticks": 80,
+  "category": "workshop"
+}

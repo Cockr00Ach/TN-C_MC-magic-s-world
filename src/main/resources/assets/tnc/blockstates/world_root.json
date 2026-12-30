@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "tnc:block/world_root"
+    }
+  }
+}

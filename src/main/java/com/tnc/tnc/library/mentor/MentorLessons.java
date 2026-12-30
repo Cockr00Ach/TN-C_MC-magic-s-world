@@ -30,9 +30,9 @@ public final class MentorLessons {
     public static final String COMPLETED = "AstralMentorLessons";
     private static final String GREETED = "AstralMentorGreeted";
     private static final String TARGET = "AstralMentorTrainingTarget";
-    private static final int[] RELEASE = {24, 32, 38};
-    private static final int[] LENGTH = {40, 52, 58};
-    private static final String[] MOTION = {"demo", "modifier", "chant"};
+    private static final int[] RELEASE = {24, 32, 32, 38};
+    private static final int[] LENGTH = {40, 52, 52, 58};
+    private static final String[] MOTION = {"demo", "modifier", "modifier", "chant"};
     private static final Map<UUID, Lesson> STUDENTS = new HashMap<>();
     // An actor's recovery survives a pupil departing at the transfer frame.
     private static final Map<UUID, Long> BUSY = new HashMap<>();
@@ -56,7 +56,7 @@ public final class MentorLessons {
         Lesson(ServerPlayer p, LibraryArchmage mage) {
             this.mage = mage;
             this.element = LibraryAccess.recommend(p);
-            this.stage = Math.min(3, Math.max(0, JourneyData.get(p.server).player(p.getUUID()).getInt(COMPLETED)));
+            this.stage = Math.min(4, Math.max(0, JourneyData.get(p.server).player(p.getUUID()).getInt(COMPLETED)));
         }
         void change(Phase next, long time) { phase = next; began = time; listening = false; }
         void discardTarget() {
@@ -77,7 +77,17 @@ public final class MentorLessons {
 
     private static long time(ServerPlayer p) { return p.serverLevel().getGameTime(); }
     private static String spell(Lesson s, int stage) {
-        return LibraryCatalog.entries("tutorial", s.element).get(stage).spell();
+        return prompt(s.element,stage);
+    }
+    static String prompt(String element,int stage){
+        var pages=LibraryCatalog.entries("tutorial",element);
+        String name="water".equals(element)?"水球":pages.get(0).spell();
+        return switch(stage){
+            case 1 -> "齐发的"+name;
+            case 2 -> "巨大的"+name;
+            case 3 -> pages.get(2).spell();
+            default -> name;
+        };
     }
     private static void tell(ServerPlayer p, String text) { p.displayClientMessage(Component.literal(text), true); }
     private static void wrong(ServerPlayer p, String text) {
@@ -133,7 +143,7 @@ public final class MentorLessons {
             s.cue(p, "return", p.position());
             tell(p, "站在归途法阵内，等杖跟落地。");
         } else if ("demo".equals(a.choice())) {
-            int stage = s.stage == 3 ? 0 : s.stage;
+            int stage = s.stage == 4 ? 0 : s.stage;
             if (!takeTurn(s, now, LENGTH[stage])) { busy(p, s); return; }
             s.stage = stage;
             s.change(Phase.DEMO, now);
@@ -176,11 +186,11 @@ public final class MentorLessons {
     private static void submit(ServerPlayer p, Lesson s, String words) {
         if (s.acceptedAt > 0 && time(p) - s.acceptedAt < 4) return;
         s.acceptedAt = time(p);
-        var cast = MentorPracticeCast.read(s.element, words, spell(s, 0));
+        var cast = MentorPracticeCast.read(s.element, words, LibraryCatalog.entries("tutorial",s.element).get(0).spell());
         if (cast == null || !cast.matches(s.stage)) {
             String note = switch(s.stage) {
                 case 0 -> "先只读术名：「" + spell(s, 0) + "」。";
-                case 1 -> "先叠上“巨大”和“急速”，最后说术名。";
+                case 1,2 -> "这次只加一个词，试试「"+spell(s,s.stage)+"」。";
                 default -> "先呼名，再用另一组词作祈愿或回应。把术名留在最后。";
             };
             wrong(p, note); return;

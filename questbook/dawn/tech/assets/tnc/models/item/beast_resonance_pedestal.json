@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/aurum/beast_resonance_pedestal"
+  },
+  "base": {
+    "parent": "tnc:item/aurum_held/beast_resonance_pedestal"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/aurum/beast_resonance_pedestal"
+      }
+    }
+  }
+}

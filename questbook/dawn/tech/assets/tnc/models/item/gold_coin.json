@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/coin_gold"
+  },
+  "base": {
+    "parent": "tnc:item/aurum_held/gold_coin"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/aurum/gold_coin"
+      }
+    }
+  }
+}

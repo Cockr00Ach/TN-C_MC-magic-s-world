@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:arcwood_rod"
+    },
+    {
+      "item": "tnc:resonant_fleece"
+    },
+    {
+      "item": "tnc:dewgrass_thread"
+    }
+  ],
+  "result": {
+    "item": "tnc:chime_bobbin",
+    "count": 2
+  }
+}

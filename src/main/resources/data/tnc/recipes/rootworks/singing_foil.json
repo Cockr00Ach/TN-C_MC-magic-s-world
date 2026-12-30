@@ -1,0 +1,20 @@
+{
+  "type": "tnc:mana_forging",
+  "ingredients": [
+    {
+      "item": "tnc:pure_gold_crystal",
+      "count": 1
+    },
+    {
+      "item": "tnc:loom_filament",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "tnc:singing_foil",
+    "count": 4
+  },
+  "mana": 90,
+  "work_ticks": 80,
+  "category": "workshop"
+}

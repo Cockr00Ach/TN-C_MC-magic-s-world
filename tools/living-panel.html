@@ -1,0 +1,23 @@
+<div id=sim>
+<b>工坊试车　/　30 秒平均负荷</b>　<button onclick="preset(20,0,0,0)">一座小作坊</button><button onclick="preset(96,32,0,0)">高负荷赶工</button><button onclick="preset(96,32,1,2)">加阀和花坛</button>
+<br><label>生产耗魔 <input type=range min=0 max=192 value=96 id=work><span id=w></span></label>
+<label>满池弃能 <input type=range min=0 max=96 value=32 id=spill><span id=q></span></label>
+<label><input type=checkbox id=valve>溢流阀</label>
+<label>花坛 <select id=beds><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+<label>运行 <select id=duration><option>60</option><option selected>120</option><option>300</option></select> 秒</label>
+<label><input type=checkbox id=guard checked>预留防线</label>
+<progress max=100 value=0 id=bar></progress><output id=readout></output><output id=defense></output>
+<p>演算从零压力、稳定负荷起算，不模拟战斗胜负。安全线 48，花坛每座再抵消 24，阀优先分走 32 弃能。每秒压力变化为超额除以 80，低于安全线时每秒回落 0.5。防御用魔不计入生产负荷。</p>
+</div>
+<details open><summary>第一座工坊怎么试 · 两枚粗铁到一对合金</summary>
+<table><tr><td>先留母体</td><td>暖椒和腐肉培育食人花颚，取两片颚芽，装绞盘和消化囊。机器都能用基础材料造，开局无需遇袭。</td></tr>
+<tr><td>开第一炉</td><td>两粗铁 → 三湿矿砂 → 三纯铁晶。用两晶和一凝胶炼两锭生纹合金，剩一晶种花坛。炮用两锭，守卫母巢需另开一批。首批 212 M 含一锅四剂蜜露、粉碎、酸洗和合金，不含制胶和造机。</td></tr>
+<tr><td>自选风险</td><td>每个维度按固定 32×32 区域统计真实生产耗魔和发电端因满仓放弃的可用魔力。传输、储池互倒、守卫和泄压不重复计入。只在主人或队友在线且在附近时推进，不离线追债。共享区按工坊归属隔离。</td></tr>
+<tr><td>事故有上限</td><td>40 花瓣转紫并预警。60 两簇荆棘，85 一只寄生兽和两簇荆棘。100 自动停工业支路，保留生活和拘束供电。每轮只触发一次各档，回落到 20 以下并冷却五分钟再武装。无合法落点只降速。降到 20 后残敌消散，不摧毁方块、不传播、不袭击邻居。</td></tr>
+<tr><td>主动挑战</td><td>满压时可采一份样本，工坊恢复后放入守卫演练场召唤孢冠母体。局部常规事件无须召首领。末期虚空巨兽沿用独立规则，不能靠关小工坊绕过。</td></tr></table></details>
+<script>
+function preset(a,b,c,d){work.value=a;spill.value=b;valve.checked=!!c;beds.value=d;updateTrial()}
+function updateTrial(){let a=+work.value,b=+spill.value,e=a+Math.max(0,b-(valve.checked?32:0))-48-24*beds.value,r=e>0?e/80:e<0?-.5:0,P=Math.max(0,Math.min(100,r*duration.value));w.textContent=a+' M/s';q.textContent=b+' M/s';bar.value=P;bar.style.accentColor=P>=60?'#ff896f':'#81dfbb';readout.textContent='压力 '+P.toFixed(1)+'%　'+(r>0?'预警 '+Math.ceil(40/r)+' 秒　荆棘 '+Math.ceil(60/r)+' 秒　寄生兽 '+Math.ceil(85/r)+' 秒　停机 '+Math.ceil(100/r)+' 秒':'可稳定运行')+'　当前预测 · '+(P>=100?'停机采样':P>=85?'寄生兽来袭':P>=60?'机器缠根':P>=40?'花瓣变紫':'未触发事件');defense.textContent=guard.checked?'预留 120 M · 十发缠根弹 80 M + 一次树墙 20 M + 一次吞噬 12 M，剩 8 M。返魔另算。':'未留守卫魔力 · 可手动剪根破壳，或主动停机降压。'}
+document.getElementById('sim').oninput=updateTrial;updateTrial()
+</script>
+

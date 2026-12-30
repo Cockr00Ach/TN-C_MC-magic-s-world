@@ -104,8 +104,7 @@ final class WaterAttackEngine {
     }
 
     static void launchFrom(ServerPlayer owner,Intent intent,Vec3 origin){
-        Vec3 eye=owner.getEyePosition(),look=owner.getLookAngle();
-        Vec3 aim = WaterCastGeometry.direction(eye, look, origin);
+        Vec3 aim = ElementalTargets.releaseDirection(owner,origin,48);
         var attack = new Attack(owner, intent, origin, aim);
         playRelease(attack);
         if (!advanceSegment(attack, origin, true)) start(attack);

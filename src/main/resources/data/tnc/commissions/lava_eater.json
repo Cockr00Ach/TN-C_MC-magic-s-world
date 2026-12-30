@@ -1,0 +1,12 @@
+{
+  "title": "熔海蜕皮",
+  "story": "下界 · 噬焰蜥栖地｜先取得邪恶之眼。往下界荒地去。先喝抗火药水，沿岩岸搭好往返石道，尽量让噬焰蜥留在实地上，免得猎物与战利品一同沉入熔岩。剥落的噬焰蜥皮归猎人所有。",
+  "goal": "击败噬焰蜥",
+  "kind": "boss",
+  "target": "legendary_monsters:lava_eater",
+  "level": 26,
+  "count": 1,
+  "coins": 520,
+  "xp": 884,
+  "cooldown_seconds": 86400
+}

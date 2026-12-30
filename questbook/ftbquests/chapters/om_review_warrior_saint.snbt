@@ -1,0 +1,161 @@
+{
+  "default_hide_dependency_lines": 0,
+  "default_quest_shape": "",
+  "filename": "om_review_warrior_saint",
+  "group": "0CD9C219B610574C",
+  "icon": {
+    "Count": 1,
+    "id": "tnc:dragon_sword",
+    "tag": {
+      "Damage": 0
+    }
+  },
+  "id": "060A246401672F8A",
+  "order_index": 4,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "0E1F65566F4B908C"
+      ],
+      "description": [
+        "带回沼铁样品记录对外远征材料。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "kingsandmonsters:bog_iron",
+      "id": "0A351A8467CAB815",
+      "shape": "hexagon",
+      "size": 2.2,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0EEFA391863287DB",
+          "item": "kingsandmonsters:bog_iron",
+          "type": "item"
+        }
+      ],
+      "title": "从王堡回火炉",
+      "x": -3.8,
+      "y": 0.0
+    },
+    {
+      "dependencies": [
+        "0A351A8467CAB815"
+      ],
+      "description": [
+        "从地脉与探险的原生入口追踪眠星碎片。",
+        "",
+        "&7可选支线"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:star_dream_shard",
+      "id": "003E487994DE8A15",
+      "shape": "circle",
+      "size": 1.07,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0C2BAF946FFC001A",
+          "item": "tnc:star_dream_shard",
+          "type": "item"
+        }
+      ],
+      "title": "深入地脉的晶体",
+      "x": -0.3,
+      "y": -2.0
+    },
+    {
+      "dependencies": [
+        "0A351A8467CAB815"
+      ],
+      "description": [
+        "沿饰品配方做净世护符，放进配装路线。",
+        "",
+        "&7可选支线"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:purity_amulet",
+      "id": "0C1EA751D58CCC04",
+      "shape": "circle",
+      "size": 1.07,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0ECB29D35B8D69DD",
+          "item": "tnc:purity_amulet",
+          "type": "item"
+        }
+      ],
+      "title": "净化装备备选",
+      "x": -0.4,
+      "y": 2.4
+    },
+    {
+      "dependencies": [
+        "0A351A8467CAB815"
+      ],
+      "description": [
+        "在铁匠铺的自制兵器名单选择龙剑，按订单备齐材料。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": {
+        "Count": 1,
+        "id": "tnc:dragon_sword",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "id": "02317A2196A0846A",
+      "shape": "diamond",
+      "size": 1.83,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "073E7CCA16BFA2A9",
+          "item": {
+            "Count": 1,
+            "id": "tnc:dragon_sword",
+            "tag": {
+              "Damage": 0
+            }
+          },
+          "type": "item"
+        }
+      ],
+      "title": "一柄龙剑",
+      "x": 3.4,
+      "y": -0.3
+    },
+    {
+      "dependencies": [
+        "02317A2196A0846A"
+      ],
+      "description": [
+        "达到冒险 Lv.30 和 450 声望后，到酒馆找艾琳审核晋升。此处读取协会登记。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": {
+        "Count": 1,
+        "id": "tnc:dragon_sword",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "id": "0C59C2F292D6DE64",
+      "shape": "hexagon",
+      "size": 1.44,
+      "tasks": [
+        {
+          "advancement": "tnc:ftb_origin/guild_rank_4",
+          "criterion": "",
+          "id": "08E9D15F986156CE",
+          "type": "advancement"
+        }
+      ],
+      "title": "圣级 · 协会记载",
+      "x": 6.2,
+      "y": -0.3
+    }
+  ],
+  "title": "&c&l圣级 · 远征的锻样"
+}

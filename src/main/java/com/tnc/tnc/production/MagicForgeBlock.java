@@ -91,6 +91,7 @@ public final class MagicForgeBlock extends BaseEntityBlock {
         }
         if (player.getItemInHand(hand).getItem() instanceof com.tnc.tnc.life.pasture.ManaBottleItem bottle)
             return bottle.useOn(new net.minecraft.world.item.context.UseOnContext(player, hand, hit));
+        if(com.tnc.tnc.life.routes.Hearth.forge(serverPlayer,forge,hand))return InteractionResult.CONSUME;
         NetworkHooks.openScreen(serverPlayer, forge, pos);
         return InteractionResult.CONSUME;
     }

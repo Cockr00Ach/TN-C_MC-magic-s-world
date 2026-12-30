@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:sealed_tile"
+    },
+    {
+      "item": "tnc:sealed_tile"
+    },
+    {
+      "item": "tnc:trail_pack"
+    }
+  ],
+  "result": {
+    "item": "tnc:root_cell",
+    "count": 1
+  }
+}

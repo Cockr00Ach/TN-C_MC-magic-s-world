@@ -197,6 +197,10 @@ public abstract class TNMachineEntity extends BlockEntity {
         settledAt = level.getGameTime();
         int payout = Math.max(0, payoutFor(result, stake));
         boolean profit=payout>stake&&stake>0;
+        if (bettor!=null && stake>0 && payout!=stake && (this instanceof TNGambleTableEntity || this instanceof TNRouletteTableEntity)) {
+            var gambler=level.getServer().getPlayerList().getPlayer(bettor);
+            if(gambler!=null)com.tnc.tnc.titles.TitleLife.guess(gambler,getClass().getSimpleName(),profit);
+        }
         lastPayout = payout;
         if (payout > 0) {
             owed += payout;

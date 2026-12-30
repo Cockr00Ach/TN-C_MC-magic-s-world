@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:solar_heart"
+    },
+    {
+      "item": "tnc:lunar_crown"
+    },
+    {
+      "item": "tnc:deep_bank"
+    },
+    {
+      "item": "tnc:stellar_pinion"
+    },
+    {
+      "item": "tnc:stellar_pinion"
+    },
+    {
+      "item": "tnc:fiend_core"
+    },
+    {
+      "item": "tnc:fiend_core"
+    },
+    {
+      "item": "tnc:star_marrow"
+    },
+    {
+      "item": "tnc:star_marrow"
+    }
+  ],
+  "result": {
+    "item": "tnc:artificial_sun"
+  }
+}

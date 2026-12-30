@@ -1,0 +1,74 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "tnclens:block/memory_bloom",
+    "flower": "tnclens:block/memory_bloom"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        5
+      ],
+      "to": [
+        16,
+        16,
+        5.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#flower",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#flower",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        0,
+        3
+      ],
+      "to": [
+        8.25,
+        15,
+        13
+      ],
+      "faces": {
+        "east": {
+          "texture": "#flower",
+          "uv": [
+            2,
+            1,
+            14,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#flower",
+          "uv": [
+            2,
+            1,
+            14,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

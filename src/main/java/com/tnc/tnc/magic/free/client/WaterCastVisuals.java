@@ -20,7 +20,8 @@ final class WaterCastVisuals {
             Vec3 direction=WaterCastGeometry.direction(eye,look,at);
             local(pose,at,camera,effective.stationary()?new Vec3(0,1,0):direction);double size=(effective.large()?1.5:1)*(spell.has(FreeMagicIntent.GIANT)?3.0:1);
             double open=confirmed?Math.min(1,progress*5):.32;
-            circle(pose,buffers,size*open,now*.018,.55*open,-.45);
+            if(confirmed)StoneResonance.seal(pose,buffers,com.tnc.tnc.magic.Element.WATER,Math.min(1,progress),size,-.45,0);
+            else circle(pose,buffers,size*open,now*.018,.55*open,-.45);
             if(spell.chantPower()>0)for(int j=0;j<spell.chantPower()*3;j++){
                 double a=j*Math.PI*2/(spell.chantPower()*3)+now*.025;
                 Vec3 p=new Vec3(Math.cos(a)*size*1.12,Math.sin(a)*size*1.12,-.43);
@@ -152,9 +153,18 @@ final class WaterCastVisuals {
             local(pose,at,camera,dir);
             double width=intent.has(FreeMagicIntent.GIANT)?1.1:.38;
             double tail=intent.has(FreeMagicIntent.FAST)?7:2;
-            for(int j=0;j<(intent.has(FreeMagicIntent.FAST)?10:5);j++){double a=j*Math.PI*2/10+now*.09;
-                line(pose,buffers,new Vec3(Math.cos(a)*width,Math.sin(a)*width,-.3),
-                        new Vec3(Math.cos(a+.25)*width*1.4,Math.sin(a+.25)*width*1.4,-tail),intent.has(FreeMagicIntent.FAST)?.035:.018,.7);}
+            int streams=intent.has(FreeMagicIntent.FAST)?5:3;
+            tail=Math.min(tail,age*velocity.length()+.2);
+            for(int j=0;j<streams;j++){
+                double a=j*Math.PI*2/streams+now*.09;
+                Vec3 last=new Vec3(Math.cos(a)*width,Math.sin(a)*width,-.12);
+                for(int k=1;k<=9;k++){
+                    double t=k/9.,r=width*(1+.22*Math.sin(t*4)-.45*t);
+                    Vec3 next=new Vec3(Math.cos(a-2*t)*r,Math.sin(a-2*t)*r,-.12-tail*t);
+                    line(pose,buffers,last,next,.043*(1-.88*t),.8*(1-t*t),.32f,.88f,1);
+                    last=next;
+                }
+            }
             if(intent.has(FreeMagicIntent.EMPOWER))for(int j=0;j<4;j++)for(int k=0;k<10;k++){
                 double a=j*Math.PI/2+now*.12-k*.24,r=width*(1+k*.06);
                 line(pose,buffers,new Vec3(Math.cos(a)*r,Math.sin(a)*r,-k*.45),new Vec3(Math.cos(a-.24)*r,Math.sin(a-.24)*r,-(k+1)*.45),.045,.85*(1-k/12.0),1f,.72f,.18f);
@@ -173,10 +183,14 @@ final class WaterCastVisuals {
             local(pose,at,camera,velocity.normalize());
             pose.mulPose(Axis.XP.rotationDegrees((float)motion(shape,age/12)));
             pose.scale((float)fade,(float)fade,(float)fade);
-            ElementalMeshes.draw(pose,buffers,"water/dragon-jaw",1,now);
+            double size=intent.scale();
+            pose.scale((float)size,(float)size,(float)size);
+            pose.translate(0,0,-1.32);
+            ElementalMeshes.drawDragon(pose,buffers,Math.min(1,fade*1.25),now,null);
             pose.popPose();
         }
         local(pose,at,camera,new Vec3(0,1,0));
+        if(age<10)StoneResonance.burst(pose,buffers,com.tnc.tnc.magic.Element.WATER,age,Math.min(2,intent.scale()),intent.has(FreeMagicIntent.SHOCK));
         double radius=shape.behavior==FreeMagicIntent.Behavior.EXPLODE?intent.radius()*3.6:1.74;
         double q=Math.min(1,age/12);
         switch(shape.behavior){
@@ -267,8 +281,8 @@ final class WaterCastVisuals {
     private static void line(PoseStack pose,MultiBufferSource buffers,Vec3 a,Vec3 b,double width,double alpha){
         line(pose,buffers,a,b,width,alpha,.7f,.95f,1f);
     }
-    private static void line(PoseStack pose,MultiBufferSource buffers,Vec3 a,Vec3 b,double width,double alpha,float red,float green,float blue){
-        if(alpha<=.01)return;Vec3 delta=b.subtract(a),side=delta.cross(new Vec3(0,0,1)).normalize().scale(width);
+    static void line(PoseStack pose,MultiBufferSource buffers,Vec3 a,Vec3 b,double width,double alpha,float red,float green,float blue){
+        if(alpha<=.01)return;Vec3 delta=b.subtract(a),side=StoneResonance.side(pose,delta,width);
         if(side.lengthSqr()<1e-8)side=new Vec3(width,0,0);
         var v=buffers.getBuffer(LINES);var matrix=pose.last().pose();
         for(Vec3 p:new Vec3[]{a.add(side),b.add(side),b.subtract(side),a.subtract(side)})

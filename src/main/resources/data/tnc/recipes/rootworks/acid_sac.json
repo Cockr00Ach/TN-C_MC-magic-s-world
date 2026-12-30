@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:foldleaf_film"
+    },
+    {
+      "item": "tnc:foldleaf_film"
+    },
+    {
+      "item": "tnc:singing_foil"
+    },
+    {
+      "item": "tnc:spirit_iron"
+    }
+  ],
+  "result": {
+    "item": "tnc:acid_sac",
+    "count": 1
+  }
+}

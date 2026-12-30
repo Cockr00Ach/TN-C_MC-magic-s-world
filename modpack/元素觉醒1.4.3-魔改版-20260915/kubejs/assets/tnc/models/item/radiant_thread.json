@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/dawn/radiant_thread"
+  },
+  "base": {
+    "parent": "tnc:item/dawn_held/radiant_thread"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/dawn/radiant_thread"
+      }
+    }
+  }
+}

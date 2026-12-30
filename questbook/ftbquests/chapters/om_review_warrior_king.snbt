@@ -1,0 +1,161 @@
+{
+  "default_hide_dependency_lines": 0,
+  "default_quest_shape": "",
+  "filename": "om_review_warrior_king",
+  "group": "0CD9C219B610574C",
+  "icon": {
+    "Count": 1,
+    "id": "tnc:crimson_warblade",
+    "tag": {
+      "Damage": 0
+    }
+  },
+  "id": "02FF5D2F6175FFF6",
+  "order_index": 3,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "012AF46E1759DA95"
+      ],
+      "description": [
+        "做一座加热炉，和淬锋槽、百锻砧、装配座连成完整工位。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:warrior_hearth",
+      "id": "0DF95D26C0E8F34A",
+      "shape": "hexagon",
+      "size": 2.2,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "09D1B9FBCF16947F",
+          "item": "tnc:warrior_hearth",
+          "type": "item"
+        }
+      ],
+      "title": "在热炉前重整工序",
+      "x": -3.8,
+      "y": 0.0
+    },
+    {
+      "dependencies": [
+        "0DF95D26C0E8F34A"
+      ],
+      "description": [
+        "到盟镇打听矿料与交易，带回一枚秘银锭作为工坊藏样。",
+        "",
+        "&7可选支线"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "dwarfs_tyranny:mythril_ingot",
+      "id": "00FC1DC72C4EED3F",
+      "shape": "circle",
+      "size": 1.07,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "09AC7BD3E8352F59",
+          "item": "dwarfs_tyranny:mythril_ingot",
+          "type": "item"
+        }
+      ],
+      "title": "让盟镇研磨一块宝石",
+      "x": -0.3,
+      "y": -2.0
+    },
+    {
+      "dependencies": [
+        "0DF95D26C0E8F34A"
+      ],
+      "description": [
+        "取得符文弩，让遗迹中难近身的敌人有可用的应对手段。",
+        "",
+        "&7可选支线"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": "tnc:rune_crossbow",
+      "id": "0E8FC1A7E1D0D5BC",
+      "shape": "circle",
+      "size": 1.07,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "0FD428469109C32F",
+          "item": "tnc:rune_crossbow",
+          "type": "item"
+        }
+      ],
+      "title": "为遗迹留一手远程",
+      "x": -0.4,
+      "y": 2.4
+    },
+    {
+      "dependencies": [
+        "0DF95D26C0E8F34A"
+      ],
+      "description": [
+        "在实战前准备一柄重型长兵。位置狭窄时仍可换回短兵。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": {
+        "Count": 1,
+        "id": "tnc:crimson_warblade",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "id": "0DB851906841F2BB",
+      "shape": "diamond",
+      "size": 1.83,
+      "tasks": [
+        {
+          "consume_items": 0,
+          "id": "00F34708AD3F149F",
+          "item": {
+            "Count": 1,
+            "id": "tnc:crimson_warblade",
+            "tag": {
+              "Damage": 0
+            }
+          },
+          "type": "item"
+        }
+      ],
+      "title": "赤霄斩马刀",
+      "x": 3.4,
+      "y": -0.3
+    },
+    {
+      "dependencies": [
+        "0DB851906841F2BB"
+      ],
+      "description": [
+        "达到冒险 Lv.23 和 300 声望后，到酒馆找艾琳审核晋升。此处读取协会登记。"
+      ],
+      "entity_vis_size": 1.0,
+      "icon": {
+        "Count": 1,
+        "id": "tnc:crimson_warblade",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "id": "0E1F65566F4B908C",
+      "shape": "hexagon",
+      "size": 1.44,
+      "tasks": [
+        {
+          "advancement": "tnc:ftb_origin/guild_rank_3",
+          "criterion": "",
+          "id": "0D214F1A6B7CE381",
+          "type": "advancement"
+        }
+      ],
+      "title": "王级 · 协会记载",
+      "x": 6.2,
+      "y": -0.3
+    }
+  ],
+  "title": "&c&l王级 · 前线的重兵"
+}

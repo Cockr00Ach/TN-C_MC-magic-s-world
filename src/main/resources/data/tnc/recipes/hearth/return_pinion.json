@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:stellar_pinion"
+    },
+    {
+      "item": "tnc:star_mirror"
+    },
+    {
+      "item": "tnc:fiend_core"
+    }
+  ],
+  "result": {
+    "item": "tnc:return_pinion"
+  }
+}

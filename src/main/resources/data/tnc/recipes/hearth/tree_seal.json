@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:singing_foil"
+    },
+    {
+      "item": "tnc:resonance_gel"
+    },
+    {
+      "item": "tnc:rune_vellum"
+    }
+  ],
+  "result": {
+    "item": "tnc:tree_seal"
+  }
+}

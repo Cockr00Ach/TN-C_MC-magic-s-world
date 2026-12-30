@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:ironwood_winch"
+    },
+    {
+      "item": "tnc:mutant_thorn"
+    },
+    {
+      "item": "tnc:mutant_thorn"
+    },
+    {
+      "item": "tnc:singing_foil"
+    }
+  ],
+  "result": {
+    "item": "tnc:jaw_winch"
+  }
+}

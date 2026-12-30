@@ -1,0 +1,175 @@
+{
+  "id": "BE85D2746C188761",
+  "filename": "om_travel_03",
+  "group": "AD5962B50FAB5339",
+  "title": "&603  &f有火的地方",
+  "icon": "minecraft:campfire",
+  "order_index": 3,
+  "disable_toast": true,
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "A495B05FFD9F381F",
+      "icon": "minecraft:wheat_seeds",
+      "title": "播下第一行",
+      "description": [
+        "在农圃选一种当季作物，按四时农圃的种法播种。种子在背包里不算。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "68B53291E680E6ED",
+          "type": "advancement",
+          "advancement": "tnc:life_routes/traditional/planted",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "881D283F9BC5F4E0",
+      "icon": "minecraft:wheat",
+      "title": "等它成熟",
+      "description": [
+        "收下成熟作物，先留一份种子。远征归来时看看田里发生了什么。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 2,
+      "y": 0,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "107F21522E07D13B",
+          "type": "advancement",
+          "advancement": "tnc:life_routes/traditional/harvested",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "A495B05FFD9F381F"
+      ]
+    },
+    {
+      "id": "8197B3B015CB5E54",
+      "icon": "minecraft:bowl",
+      "title": "开火",
+      "description": [
+        "按四时农圃的料理页做一次加工。只拿到现成饭菜不代表学会下厨。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 4,
+      "y": 0,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "080D6D718919494F",
+          "type": "advancement",
+          "advancement": "tnc:life_routes/traditional/cooked",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "881D283F9BC5F4E0"
+      ]
+    },
+    {
+      "id": "915BAC3F69529053",
+      "icon": "minecraft:bread",
+      "title": "给自己留一口",
+      "description": [
+        "吃一份可记录的餐食。准备远行时，另带一组容易补充的口粮。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 2,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "DBBC44E2413B3035",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/meal",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "F7F4F174827C2F0D",
+      "icon": "minecraft:oak_door",
+      "title": "推开自己的门",
+      "description": [
+        "有余钱时再去归航银行看房。先出城也可以，买房不作本页其余目标的前置。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 4,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "C522B3447929918D",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/home_bought",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "FFE35BD6E0C8D182",
+      "icon": "minecraft:poppy",
+      "title": "去认识邻居",
+      "description": [
+        "找城里可结识的居民聊聊。下一步试试一起吃饭。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 0,
+      "y": 6,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "7C0F7BB420525F93",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/neighbor_met",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "3B8F5E941CB68743",
+      "icon": "minecraft:cake",
+      "title": "多添一副碗筷",
+      "description": [
+        "按居民交互里的共餐条件分享一顿饭。独自吃掉不会记作分享。",
+        "",
+        "&7按对应游戏进度记录。"
+      ],
+      "x": 2,
+      "y": 6,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "4F02D1DCD7AFE441",
+          "type": "advancement",
+          "advancement": "tnc:onboarding/shared_meal",
+          "criterion": ""
+        }
+      ],
+      "dependencies": [
+        "FFE35BD6E0C8D182"
+      ]
+    }
+  ]
+}

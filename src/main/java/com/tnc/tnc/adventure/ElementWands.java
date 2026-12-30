@@ -15,25 +15,29 @@ import java.util.*;
 
 /** Seven independent silhouettes per tier; item identity is never inferred from client NBT. */
 public final class ElementWands {
+    public static final List<ContractCatalog.Material> APPRENTICE=List.of(
+            new ContractCatalog.Material("tnc:arcwood_rod",false,2),new ContractCatalog.Material("tnc:loom_filament",false,2),new ContractCatalog.Material("minecraft:iron_ingot",false,2),new ContractCatalog.Material("tnc:mana_crystal_1",false,1));
     public record Design(String id,Element element,int tier,String name,long fee,int seconds,List<ContractCatalog.Material> materials){}
     public static final List<Design> ALL=new ArrayList<>();
     public static final Map<String,RegistryObject<Item>> ITEMS=new LinkedHashMap<>();
     private static final String[] TIERS={"","冒险者法杖","精良法杖","王级法杖","传说法杖","神杖"};
     static {
         var gods=Map.of(Element.WATER,"傲慢的水龙王",Element.FIRE,"冠烬烈阳",Element.LIGHTNING,"审判的天穹",Element.WIND,"无拘的长风",Element.EARTH,"不动的山君",Element.LIGHT,"不灭的晨星",Element.DARK,"吞夜的君主");
-        var gems=Map.of(Element.WATER,"prismarine_shard",Element.FIRE,"blaze_powder",Element.LIGHTNING,"amethyst_shard",Element.WIND,"feather",Element.EARTH,"quartz",Element.LIGHT,"glowstone_dust",Element.DARK,"ender_pearl");
         long[] fees={0,30,250,1500,8000,50000};int[] times={0,20,35,60,90,120};
         for(var e:Element.values())for(int tier=1;tier<=5;tier++){
             String id=e.id()+"_wand_"+tier;String cn=e==Element.DARK?"暗":e.cn();
-            var mats=new ArrayList<ContractCatalog.Material>();mats.add(new ContractCatalog.Material("minecraft:stick",false,4));mats.add(new ContractCatalog.Material("minecraft:copper_ingot",false,2));
-            if(tier>=2)mats.add(new ContractCatalog.Material("minecraft:"+gems.get(e),false,tier*2));
-            if(tier>=3)mats.add(new ContractCatalog.Material("minecraft:diamond",false,tier-1));
-            if(tier>=4)mats.add(new ContractCatalog.Material("minecraft:netherite_ingot",false,tier-3));
-            if(tier==5)mats.add(new ContractCatalog.Material("kubejs:war_magic_prism",false,1));
+            var mats=new ArrayList<ContractCatalog.Material>();
+            if(tier==1) mats.addAll(APPRENTICE);
+            else {
+                mats.add(new ContractCatalog.Material("tnc:arcwood_rod",false,2));
+                mats.add(new ContractCatalog.Material("tnc:mana_crystal_"+(rankFor(tier)+1),false,1));
+            }
             var d=new Design(id,e,tier,tier==5?gods.get(e):cn+" · "+TIERS[tier],fees[tier],times[tier],List.copyOf(mats));ALL.add(d);
             ITEMS.put(id,TNMod.ITEMS.register(id,()->new Wand(d)));
         }
     }
+    public static int rankFor(int tier){return switch(tier){case 1->0;case 2->1;case 3->3;case 4->5;case 5->6;default->throw new IllegalArgumentException();};}
+    public static int power(int tier){return switch(tier){case 1->10;case 2->25;case 3->45;case 4->70;case 5->100;default->throw new IllegalArgumentException();};}
     public static void register(){} // Called while TNMod's DeferredRegister is being populated.
     public static Design find(String id){return ALL.stream().filter(d->d.id.equals(id)).findFirst().orElse(null);}
     public static ItemStack stack(Design d){return new ItemStack(ITEMS.get(d.id).get());}
@@ -82,6 +86,7 @@ public final class ElementWands {
             if (design.element == Element.LIGHTNING) {
                 lines.add(Component.translatable("item.tnc." + design.id + ".lore").withStyle(ChatFormatting.GRAY));
             }
+            lines.add(Component.literal("§6法强 +"+power(design.tier)+" §7· 法术伤害 +"+power(design.tier)+"%"));
             lines.add(Component.literal("承载 1～"+design.tier+" 阶已学法术（不分元素）；知识保存在魔法石"));
             lines.add(Component.literal("共鸣：用它放"+design.element.cn()+"系法术，伤害 +25%"));
             lines.add(Component.literal("前往铸器师打造；神杖不会自动授予神法"));

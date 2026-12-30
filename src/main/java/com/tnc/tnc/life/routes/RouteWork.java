@@ -6,10 +6,19 @@ import net.minecraft.world.level.block.*;
 /** Atomic real-material processing, with output space checked before charging. */
 public final class RouteWork {
     public static void tick(ServerLevel l,RouteNodeEntity node){switch(node.kind()){
-        case PAPER_PRESS->{if(hasWater(l,node)){var s=node.inventory.getItem(0);if(s.is(RouteContent.item("tide_reed_stem")))process(node,s.getItem(),2,Items.PAPER,3,16,4);else process(node,Items.SUGAR_CANE,2,Items.PAPER,3,16,4);}else node.status="纸皮压机需要相邻清水";}
+        case BLOOD,IDOL,NIGHTLIGHT,CHIME->Hearth.tick(l,node);
+        case PULSE_PRESS->PulsePress.tick(l,node);
+        case ARTIFICIAL_SUN->StarEngine.tick(l,node);
+        case GROVE_GATE->GroveGate.tick(l,node);
+        case NEST->GardenGuard.run(l,node);
+        case TREE->TreeLedger.tick(l,node);
+        case JAW,PITCHER,BLEND,STILL,DIGEST,SPRING->RootWorks.tick(l,node);
+
+        case PAPER_PRESS->{if(hasWater(l,node)){if(node.inventory.getItem(0).is(RouteContent.item("paper_bark"))){RootWorks.tick(l,node);return;}var s=node.inventory.getItem(0);if(s.is(RouteContent.item("tide_reed_stem")))process(node,s.getItem(),2,Items.PAPER,3,16,4);else process(node,Items.SUGAR_CANE,2,Items.PAPER,3,16,4);}else node.status="纸皮压机需要相邻清水";}
         case SAWMILL->{
             var input=node.inventory.getItem(0);
-            if(input.is(com.tnc.tnc.arcana.ArcanaContent.item("giant_mana_fruit"))){process(node,input.getItem(),1,com.tnc.tnc.arcana.ArcanaEcology.giantProduct(input),8,40,6);}
+            if(input.is(RouteContent.item("arcwood_blank")))process(node,input.getItem(),1,RouteContent.item("arcwood_rod"),4,12,4);
+            else if(input.is(com.tnc.tnc.arcana.ArcanaContent.item("giant_mana_fruit"))){process(node,input.getItem(),1,com.tnc.tnc.arcana.ArcanaEcology.giantProduct(input),8,40,6);}
             else if(input.is(net.minecraft.tags.ItemTags.LOGS)){
                 var id=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(input.getItem());
                 String path=id.getPath();
@@ -37,7 +46,11 @@ public final class RouteWork {
         default->{}
     }}
     private static void process(RouteNodeEntity n,Item input,int needed,Item output,int count,int cost,int seconds){if(input==null||output==null)return;var source=n.inventory.getItem(0);var target=n.inventory.getItem(4);if(!source.is(input)||source.getCount()<needed||!target.isEmpty()&&(!target.is(output)||target.getCount()+count>target.getMaxStackSize())){n.status="等待材料或成品空间";return;}if(n.kind()==RouteKind.DRYER&&!n.inventory.getItem(1).is(Items.PAPER))return;
-        String id=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(output).toString();if(!id.equals(n.job)){n.progress=0;n.job=id;}if(n.mana<cost){n.status="需要 "+cost+" 魔力";return;}n.progress+=n.getPersistentData().getLong("OverloadBoostUntil")>n.getLevel().getGameTime()&&n.getLevel().getGameTime()%40==0||n.getPersistentData().getLong("MealBoostUntil")>n.getLevel().getGameTime()&&n.getLevel().getGameTime()%80==0?2:1;n.status="加工 "+n.progress+"/"+seconds+" 秒";if(n.progress<seconds)return;if(!n.spend(cost))return;source.shrink(needed);if(n.kind()==RouteKind.DRYER)n.inventory.getItem(1).shrink(1);if(target.isEmpty())n.inventory.setItem(4,new ItemStack(output,count));else target.grow(count);RouteProgress.awardOwner((ServerLevel)n.getLevel(),n.owner,"network/worked");n.progress=0;n.job="";}
+        String id=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(output).toString();if(!id.equals(n.job)){n.progress=0;n.job=id;}if(n.mana<cost){n.status="需要 "+cost+" 魔力";return;}n.progress+=n.getPersistentData().getLong("OverloadBoostUntil")>n.getLevel().getGameTime()&&n.getLevel().getGameTime()%40==0||n.getPersistentData().getLong("MealBoostUntil")>n.getLevel().getGameTime()&&n.getLevel().getGameTime()%80==0?2:1;if(n.kind()==RouteKind.SAWMILL){
+            n.getPersistentData().putLong("CutTick",n.getLevel().getGameTime());
+            n.getPersistentData().putFloat("CutPhase",(float)n.progress/seconds);
+        }
+        n.status="加工 "+n.progress+"/"+seconds+" 秒";if(n.progress<seconds)return;if(!n.spend(cost))return;source.shrink(needed);if(n.kind()==RouteKind.DRYER)n.inventory.getItem(1).shrink(1);if(target.isEmpty())n.inventory.setItem(4,new ItemStack(output,count));else target.grow(count);RouteProgress.awardOwner((ServerLevel)n.getLevel(),n.owner,"network/worked");n.progress=0;n.job="";}
     private static void irrigate(ServerLevel l,RouteNodeEntity n){if(l.getGameTime()%200!=0||n.mana<8)return;boolean changed=false;for(BlockPos p:BlockPos.betweenClosed(n.getBlockPos().offset(-4,-1,-4),n.getBlockPos().offset(4,0,4))){if(RouteAccess.allowed(l,p,n.owner)&&l.getBlockState(p).is(Blocks.FARMLAND)&&l.getBlockState(p).getValue(FarmBlock.MOISTURE)<7){l.setBlock(p,l.getBlockState(p).setValue(FarmBlock.MOISTURE,7),3);changed=true;}}if(changed)n.spend(8);n.status="只轻灌传统耕地；魔植需流动魔力";}
     private static void harvest(ServerLevel l,RouteNodeEntity n){if(n.mana<4)return;for(BlockPos p:BlockPos.betweenClosed(n.getBlockPos().offset(-4,0,-4),n.getBlockPos().offset(4,1,4))){if(!RouteAccess.allowed(l,p,n.owner))continue;var s=l.getBlockState(p);if(s.getBlock() instanceof CropBlock crop&&crop.isMaxAge(s)){var drops=Block.getDrops(s,l,p,l.getBlockEntity(p));Item seed=crop.getCloneItemStack(l,p,s).getItem();boolean replant=false;for(var drop:drops)if(drop.is(seed)&&drop.getCount()>0){drop.shrink(1);replant=true;break;}if(!replant)continue;var outputs=simulateOutputs(n,drops);if(outputs==null)return;if(!n.spend(4))return;n.inventory.setItem(4,outputs[0]);n.inventory.setItem(5,outputs[1]);l.setBlock(p,crop.getStateForAge(0),3);n.status="已采收并扣除一份种源补种";return;}}}
     private static boolean hasWater(ServerLevel l,RouteNodeEntity n){for(var d:Direction.values()){var p=n.getBlockPos().relative(d);if(l.hasChunkAt(p)&&l.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER))return true;}return false;}

@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/aurum/symbiosis_marker"
+  },
+  "base": {
+    "parent": "tnc:item/aurum_held/symbiosis_marker"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/aurum/symbiosis_marker"
+      }
+    }
+  }
+}

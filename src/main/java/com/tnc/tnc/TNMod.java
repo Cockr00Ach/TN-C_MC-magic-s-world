@@ -73,6 +73,13 @@ public class TNMod
     // ------------------------------------------------------------------
 
     // 战士的正式武器：重剑、锤、长枪、弓。
+    public static final RegistryObject<Item> MANA_CRYSTAL_1 = ITEMS.register("mana_crystal_1", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> MANA_CRYSTAL_2 = ITEMS.register("mana_crystal_2", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> MANA_CRYSTAL_3 = ITEMS.register("mana_crystal_3", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> MANA_CRYSTAL_4 = ITEMS.register("mana_crystal_4", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> MANA_CRYSTAL_5 = ITEMS.register("mana_crystal_5", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> MANA_CRYSTAL_6 = ITEMS.register("mana_crystal_6", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> MANA_CRYSTAL_7 = ITEMS.register("mana_crystal_7", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> GREATSWORD = ITEMS.register("greatsword",
             () -> new SwordItem(Tiers.IRON, 5, -3.0F, new Item.Properties().durability(900)));
     public static final RegistryObject<Item> HAMMER = ITEMS.register("hammer",

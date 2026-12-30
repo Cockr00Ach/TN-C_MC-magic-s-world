@@ -1,0 +1,33 @@
+.board{--board-gold:#d6b77e;--ink:#243731;background:#102320}
+.boardhead{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;padding:22px 30px 18px;background:radial-gradient(ellipse at 85% -10%,#3a5045,transparent 60%),#172823;border-bottom:1px solid #cba96770}
+.boardhead h1{font-size:37px;margin-top:4px}.boardhead>span{color:#d8c7a6;font-size:12px}
+.boardfilter{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px 29px 4px}.boardfilter.secondary{padding-bottom:10px;border-bottom:1px solid #a88b575e}
+.boardlabel{font-size:12px;color:#d0b88b;letter-spacing:2px;padding-right:7px}
+.boardfilter button{background:#1c3430;color:#dedbba;border:1px solid #be9b6452;padding:4px 10px;font-size:13px}
+.boardfilter .on{background:#e3ca91;color:#263129;border-color:#e3ca91}
+.boardbody{display:grid;grid-template-columns:minmax(260px,.96fr) minmax(0,1.55fr);min-height:505px}
+.boardlist{background:#172c28;max-height:545px;overflow:auto;padding:8px 12px 13px;scrollbar-color:#937952 #1d342d;scrollbar-width:thin}
+.board-count{font-size:12px;color:#c0c4ad;margin:8px 8px 10px}
+.order-row{width:100%;display:grid;align-items:center;grid-template-columns:43px 1fr auto;gap:10px;min-height:57px;text-align:left;color:#eee1c1;padding:5px 8px;border:0;border-bottom:1px solid #a98f604e;background:transparent}
+.order-row.on{background:linear-gradient(90deg,#64553580,#263c2c);box-shadow:inset 2px 0 #d5ac69}.order-row:hover{background:#785c4049}
+.order-sigil{width:38px;height:38px;display:grid;place-items:center;border:1px solid #aa9b6660;border-radius:11px;background:#132929}.order-sigil img{width:25px;height:25px}
+.order-names strong,.order-names small{display:block}.order-names strong{font-size:15px}.order-names small{font-size:11px;color:#c3cfb6}.order-kind{font-size:11px;color:#dcbf88}
+.order-paper{background:radial-gradient(ellipse at top,#f7edd0,#ddd0a4);color:var(--ink);padding:18px 21px 21px;min-width:0;border-left:2px solid #907349}
+.order-paper .scroll-frame{padding-inline:15px}.order-paper .detail-lead{padding:15px 81px 14px 18px;min-height:124px}.order-paper .detail-lead h2{font-size:clamp(24px,3vw,36px)}
+.order-objective{margin:12px 2px;border-left:3px solid #9d7950;background:#b296522a;padding:8px 11px;font-size:14px}
+.order-objective span,.order-origin span,.order-drops span{font-size:11px;letter-spacing:1px;font-weight:700;color:#745b40}
+.order-stats{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid #927b4d6e;margin:12px 0}
+.order-stats div{padding:6px 10px;border-right:1px solid #927b4d6e}.order-stats div:last-child{border:none}.order-stats strong{font:25px Georgia,serif;color:#295047;font-variant-numeric:tabular-nums;display:block}.order-stats span{font-size:12px;color:#524d40}
+.order-drops{padding:8px 10px;margin:0 0 9px;background:#a27b4d21;display:grid;gap:3px}
+.order-origin{padding:0 10px;font-size:12px;color:#464a3b}.order-empty{min-height:300px}
+.promotion-review{margin-top:12px;border-top:1px solid #98864c5c;padding-top:6px;font-size:12px;color:#c5c6a7}.promotion-review p{font-size:12px}.promotion-review summary{cursor:pointer;color:#ecd195}
+@media(max-width:750px){.boardbody{grid-template-columns:1fr}.boardlist{max-height:210px}.boardhead,.boardfilter{padding-left:15px}.boardhead h1{font-size:29px}.boardhead>span{display:none}.order-paper{border-left:0;padding:12px}}
+
+.order-paper .scroll-frame{position:relative;isolation:isolate;padding:8px 15px}
+.board-switch button{background:#234036;border:1px solid #ae9460;color:#f1dcaa;padding:6px 12px}
+.boss-scroll{max-height:535px;overflow:auto}
+.boss-table{border-collapse:collapse;text-align:left;width:100%;font-size:13px;color:#dddcc9}
+.boss-table th{position:sticky;top:0;padding:10px 15px;background:#263c32;color:#f0d8a7}
+.boss-table td{padding:9px 15px;border-bottom:1px solid #a58b5642}.boss-table tr:nth-child(even){background:#243731}
+.boss-table td:nth-child(1){width:27%}.boss-table td:nth-child(2){width:10%}.boss-table td:nth-child(3){width:13%}
+.boss-table td small{display:block;font-family:monospace;font-size:11px;color:#aec4b6;overflow-wrap:anywhere}

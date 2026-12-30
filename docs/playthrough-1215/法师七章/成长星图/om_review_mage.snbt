@@ -1,0 +1,210 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "om_review_mage"
+	group: "0C9AEE79324D0698"
+	icon: "tnc:dew_ward_charm"
+	id: "083CA1195A1B72B6"
+	images: [{
+		height: 15.75d
+		image: "tnc:textures/quest/origin_miracle_review/route_m1.png"
+		rotation: 0.0d
+		width: 28.0d
+		x: 0.0d
+		y: 0.0d
+	}]
+	order_index: 0
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["0FAE019C94E59219"]
+			description: ["带冒险手册去潮生制杖屋。首杖从铜锭和木棍开始，先选最想玩的元素。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:adventure_handbook"
+			id: "04A51FFEF4A23C95"
+			shape: "hexagon"
+			size: 1.12d
+			tasks: [{
+				consume_items: false
+				id: "0556B2878D1B65E5"
+				item: "tnc:adventure_handbook"
+				type: "item"
+			}]
+			title: "向莉娅询问制杖"
+			x: -8.25d
+			y: -2.8125d
+		}
+		{
+			dependencies: ["04A51FFEF4A23C95"]
+			description: ["准备两枚铜锭，用于莉娅的一阶制杖单。制杖台还要四根木棍。"]
+			entity_vis_size: 1.0f
+			icon: "minecraft:copper_ingot"
+			id: "09FE66499A995B29"
+			shape: "circle"
+			size: 1.12d
+			tasks: [{
+				consume_items: false
+				count: 2L
+				id: "079F3B9D32CA99F2"
+				item: "minecraft:copper_ingot"
+				type: "item"
+			}]
+			title: "杖胚的第一抹铜"
+			x: -3.5d
+			y: 1.75d
+		}
+		{
+			dependencies: ["04A51FFEF4A23C95"]
+			description: [
+				"采集归巢花的花瓣和魔植原料，从 JEI 查看守露护符的完整配方。"
+				""
+				"&7可选支线"
+			]
+			entity_vis_size: 1.0f
+			icon: "tnc:dew_ward_charm"
+			id: "0A82E53073168A25"
+			shape: "circle"
+			size: 1.12d
+			tasks: [{
+				consume_items: false
+				id: "0EE54FAFC046286A"
+				item: "tnc:dew_ward_charm"
+				type: "item"
+			}]
+			title: "花圃护符"
+			x: 6.625d
+			y: 1.375d
+		}
+		{
+			dependencies: ["09FE66499A995B29", "05E19A8362D0A33A"]
+			description: ["持有任一元素的同阶法杖。先取得初级职称。带 4 根木棍和 2 枚铜锭到潮生制杖屋，向莉娅选一个元素。领到成品后用 V 学法术，法杖承载你已学的法术。一阶冒险者杖 · 法强 10。首单免工费。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:water_wand_1"
+			id: "04E182260F8BDC6B"
+			shape: "diamond"
+			size: 1.85d
+			tasks: [{
+				advancement: "tnc:ftb_origin/wand_1"
+				criterion: ""
+				id: "062EA8850C475644"
+				type: "advancement"
+			}]
+			title: "第一把元素杖"
+			x: -0.875d
+			y: -0.25d
+		}
+		{
+			dependencies: ["04A51FFEF4A23C95"]
+			description: ["向云溪酒馆的艾琳登记。一阶冒险者杖 · 法强 10。首单免工费。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:dew_ward_charm"
+			id: "05E19A8362D0A33A"
+			shape: "hexagon"
+			size: 1.42d
+			tasks: [{
+				advancement: "tnc:ftb_origin/guild_rank_0"
+				criterion: ""
+				id: "04D5FAA91F991775"
+				type: "advancement"
+			}]
+			title: "初级 · 协会记载"
+			x: 7.75d
+			y: -1.8125d
+		}
+		{
+			description: ["任意木材加工成四根木棍，带给潮生制杖屋。"]
+			entity_vis_size: 1.0f
+			icon: "minecraft:stick"
+			id: "021271777B79BDE6"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				count: 4L
+				id: "0FAEBB00BC3FAD99"
+				item: "minecraft:stick"
+				type: "item"
+			}]
+			title: "杖胚木料"
+			x: -3.2625d
+			y: -2.3125d
+		}
+		{
+			description: ["驯养并喂养暮灯鹿，收取自然掉落的鹿角，也可在商店采购。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:lantern_antler"
+			id: "0CDABB78C1D6CE37"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				id: "0BE85DEFC9E4FF54"
+				item: "tnc:lantern_antler"
+				type: "item"
+			}]
+			title: "暮灯鹿的赠礼"
+			x: -10.725d
+			y: -0.3d
+		}
+		{
+			description: ["采收成熟雾棉，留两份纤维。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:mist_cotton_fiber"
+			id: "065871250BDBCC77"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				count: 2L
+				id: "0D5A24A5A0CF8517"
+				item: "tnc:mist_cotton_fiber"
+				type: "item"
+			}]
+			title: "采收雾棉"
+			x: -9.6875d
+			y: 1.875d
+		}
+		{
+			dependencies: ["065871250BDBCC77"]
+			description: ["两份雾棉纤维加一份线制作雾布。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:mist_cloth"
+			id: "01146B4F7535EDB0"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				id: "0321751E3A9DFA81"
+				item: "tnc:mist_cloth"
+				type: "item"
+			}]
+			title: "把雾织成布"
+			x: -7.5125d
+			y: 2.475d
+		}
+		{
+			description: ["用载魔锻造炉给铁锭注入60魔力，制成灵纹铁。"]
+			entity_vis_size: 1.0f
+			icon: "tnc:spirit_iron"
+			id: "0412554FA89A54D4"
+			shape: "hexagon"
+			size: 1.04d
+			tasks: [{
+				consume_items: false
+				id: "0D76C6ADF8ECFF74"
+				item: "tnc:spirit_iron"
+				type: "item"
+			}]
+			title: "让铁留下魔力"
+			x: -5.5875d
+			y: 3.5d
+		}
+		{"title": "书墙另一侧", "icon": "minecraft:bookshelf", "description": ["持杖回天空岛图书馆，右键庄鹊让身后的书墙，跨入星界大书库。先向馆内教学官了解元素，再选择一本感兴趣的术卷。"], "id": "0A97DC469CE7E176", "shape": "circle", "size": 1.0, "x": 3.625, "y": -3.9375, "tasks": [{"type": "advancement", "advancement": "tnc:ftb_origin/enter_library", "criterion": "", "id": "064CAB0AF91E536D"}], "dependencies": ["04E182260F8BDC6B"], "hide_dependency_lines": true}
+		{"title": "翻开元素卷", "icon": "minecraft:enchanted_book", "description": ["右键七系之一的书架，翻开元素术卷。固有魔法靠魔法石研习，化形魔法只要知道说法就能吟唱。"], "id": "092194D698BDA347", "shape": "circle", "size": 1.0, "x": 6.1875, "y": -4.9375, "tasks": [{"type": "advancement", "advancement": "tnc:ftb_origin/read_element", "criterion": "", "id": "0B951F6D30AF59A5"}], "dependencies": ["0A97DC469CE7E176"], "hide_dependency_lines": true}
+		{"title": "固有术 · 研习与装配", "icon": "tnc:water_wand_1", "description": ["V 打开魔法石。主修取最高亲和，同值依水、火、雷、风、土、光、暗择先。初级从一阶起，勇者后旁系低一阶，仍需亲和、前阶与点数。学完装入槽位，持杖用右键和 2–9 施放，1 翻页。"], "id": "062D97F43E36C044", "shape": "circle", "size": 1.0, "x": 9.0, "y": -4.375, "tasks": [{"type": "checkmark", "id": "002BAB2D6AA14A1A"}], "dependencies": ["092194D698BDA347"], "hide_dependency_lines": true}
+		{"title": "化形术 · 吟唱与笔记", "icon": "minecraft:writable_book", "description": ["从元素书记录喜欢的咒词。语音施法无需先抄录，笔记只供回查与调配。忘了念法时，在魔法石里翻查收藏。"], "id": "03E5B03B45899BCC", "shape": "circle", "size": 1.0, "x": 10.125, "y": -1.625, "tasks": [{"type": "checkmark", "id": "09900D569CB264E7"}], "dependencies": ["092194D698BDA347"], "hide_dependency_lines": true}
+		{"title": "附加词 · 调配", "icon": "tnc:mana_bottle", "description": ["先试原句，再从该术允许的附加词里选一种比较效果，别把所有修饰词都套在同一个咒上。不便开麦时把咒句存入魔法笔记的九个槽，主手持杖按 Alt + 1–9 施放。"], "id": "0B3F03093EC4F284", "shape": "circle", "size": 1.0, "x": 9.5625, "y": 1.4375, "tasks": [{"type": "checkmark", "id": "0E06513F31F0EE85"}], "dependencies": ["092194D698BDA347"], "hide_dependency_lines": true}
+		{"title": "杖与共鸣", "icon": "tnc:fire_wand_1", "description": ["每点法强提升 1% 的法术引擎伤害，同系共鸣另乘 1.25。由本人直接引出的间接魔法伤害也受法强加成。手持法杖只提升承载和威力，学习仍需到魔法石。"], "id": "024F7B422B9CF182", "shape": "circle", "size": 1.0, "x": 7.375, "y": 3.9375, "tasks": [{"type": "checkmark", "id": "0A459ECC27383956"}], "dependencies": ["092194D698BDA347"], "hide_dependency_lines": true}
+	]
+	title: "&d&l初级 · 第一缕魔力"
+}

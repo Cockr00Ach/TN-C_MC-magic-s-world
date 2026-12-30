@@ -1,3 +1,17 @@
 {
-  "parent": "tnc:block/warning_moss_lantern_dark"
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/warning_moss_lantern"
+  },
+  "base": {
+    "parent": "tnc:item/material_held/warning_moss_lantern"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/warning_moss_lantern"
+      }
+    }
+  }
 }

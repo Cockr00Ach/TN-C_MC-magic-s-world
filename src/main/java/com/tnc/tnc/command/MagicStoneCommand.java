@@ -350,6 +350,7 @@ public class MagicStoneCommand {
                     "§c法术目录里没有 " + id + " §7（目前只有雷系 5 个，用 /tnc spells 看列表）"));
             return 0;
         }
+        data.setStudyRank(com.tnc.tnc.adventure.AdventureService.profile(player).rank());
         MagicStoneLearning.Result result = MagicStoneLearning.unlock(data, entry);
         if(result==MagicStoneLearning.Result.OK)com.tnc.tnc.magic.LearningVisuals.start(player,entry.element());
         ctx.getSource().sendSuccess(() -> MagicStoneLearning.describe(result, entry, data), false);
@@ -372,6 +373,7 @@ public class MagicStoneCommand {
         return switch (state) {
             case OK -> "可解锁";
             case ALREADY_LEARNED -> "已学";
+            case RANK_TOO_LOW -> "职称不足";
             case AFFINITY_TOO_LOW -> "亲和力不足";
             case OUT_OF_ORDER -> "需先学上一级";
             case NOT_ENOUGH_POINTS -> "点数不足";

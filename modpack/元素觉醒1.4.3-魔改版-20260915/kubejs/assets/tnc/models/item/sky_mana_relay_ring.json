@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/dawn/sky_mana_relay_ring"
+  },
+  "base": {
+    "parent": "tnc:item/dawn_held/sky_mana_relay_ring"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/dawn/sky_mana_relay_ring"
+      }
+    }
+  }
+}

@@ -16,8 +16,7 @@ import net.minecraftforge.network.PacketDistributor;
 import java.util.*;
 
 public final class AdventureService {
-    public static final List<ContractCatalog.Material> WAND_MATERIALS=List.of(
-            new ContractCatalog.Material("minecraft:stick",false,4),new ContractCatalog.Material("minecraft:copper_ingot",false,2));
+    public static final List<ContractCatalog.Material> WAND_MATERIALS=ElementWands.APPRENTICE;
     private AdventureService() {}
     public static AdventureProfile profile(ServerPlayer player) {
         var store=AdventureSavedData.get(player.server);
@@ -36,7 +35,7 @@ public final class AdventureService {
     }
     public static void refreshGrowth(ServerPlayer player) {
         var p=profile(player);var magic=MagicStone.getOrNull(player);
-        if(magic!=null) {magic.setAdventurePoints(p.learningPoints());MagicStone.refreshMaxMana(player,magic);MagicStoneNetwork.syncTo(player);}
+        if(magic!=null) {magic.setStudyRank(p.rank());magic.setAdventurePoints(p.learningPoints());MagicStone.refreshMaxMana(player,magic);MagicStoneNetwork.syncTo(player);}
     }
     static void syncRankAdvancements(ServerPlayer player) {
         var profile=profile(player);
@@ -88,9 +87,11 @@ public final class AdventureService {
         if(p.smithReady>=0)return "已有制作中的订单，请先领取。";
         var design=ElementWands.find(designId);var equipment=EquipmentOrders.find(designId);if(design==null&&equipment==null)return "请选择真实品种，未扣材料。旧基础杖只保留存量与旧待领奖订单。";
         if(designId.equals("equipment_leggings")||designId.equals("equipment_boots"))return "装备栏已改为帽子与全身身甲，请选择新的装备。";
-        int tier=design==null?1:design.tier();int[] levels={0,1,10,25,50,85};
-        int required=equipment!=null?equipment.level():levels[tier];
+        int tier=design==null?1:design.tier();int rank=ElementWands.rankFor(tier);
+        if(design!=null&&p.rank()<rank)return "请先向艾琳晋升至"+com.tnc.tnc.journey.CommissionRanks.title(rank)+"，未扣材料。";
+        int required=equipment!=null?equipment.level():com.tnc.tnc.journey.CommissionRanks.requiredLevel(rank);
         if(p.level()<required)return "这一档铸造需要冒险Lv"+required+"，未扣材料。";
+        if(design!=null && tier>=3){String missing=MagePath.missing(player,rank+1);if(!missing.isEmpty())return missing;}
         long fee=equipment!=null?(!p.armorCrafted&&required==1?0:equipment.fee()):(!p.crafted&&tier==1?0:design.fee());
         if(p.coins<fee)return "人工费不足：需要"+fee+"铜。首次一阶订单免人工费。";
         var tx=new InventoryTransaction(player.getInventory());if(!tx.take(equipment!=null?equipment.materials():design.materials(),false))return "材料不足，全部材料和金币保留。";
@@ -124,7 +125,7 @@ public final class AdventureService {
                 ||p.reputation<com.tnc.tnc.journey.CommissionRanks.requiredReputation(next)){
             return com.tnc.tnc.journey.CommissionRanks.next(p.rank);
         }
-        p.rank=next;milestone(player,"promoted");syncRankAdvancements(player);AdventureSavedData.get(player.server).setDirty();
+        p.rank=next;refreshGrowth(player);milestone(player,"promoted");syncRankAdvancements(player);AdventureSavedData.get(player.server).setDirty();
         return "晋升为"+com.tnc.tnc.journey.CommissionRanks.title(next)+"冒险者。冒险委托栏已更新。";
     }
     public static void action(ServerPlayer player,AdventurePackets.Action action,String id) {

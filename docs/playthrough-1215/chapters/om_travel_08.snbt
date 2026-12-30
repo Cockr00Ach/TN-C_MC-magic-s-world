@@ -1,0 +1,200 @@
+{
+  "id": "DEF361EA44BE2498",
+  "filename": "om_travel_08",
+  "group": "AD5962B50FAB5339",
+  "title": "&608  &f异乡手记",
+  "icon": "minecraft:writable_book",
+  "order_index": 8,
+  "disable_toast": true,
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "DB17DA887696F19A",
+      "icon": "minecraft:book",
+      "title": "比矿层更深",
+      "description": [
+        "翻阅洞穴书，挑一个想研究的洞穴。稀有地貌未找到时可以先走别线。",
+        "",
+        "&7随身持有即可，不消耗。"
+      ],
+      "x": 0,
+      "y": 0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "B7B82AA59AC1503B",
+          "type": "item",
+          "item": "alexscaves:cave_book",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "5AF24C29FEBE2D3D",
+      "icon": "minecraft:iron_ingot",
+      "title": "森林里的铁",
+      "description": [
+        "从暮色带回铁木锭。跟随当地进度探索，遇到区域屏障先回看前一位首领。",
+        "",
+        "&7随身持有即可，不消耗。"
+      ],
+      "x": 0,
+      "y": 2,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "D47A0CEFD83C590C",
+          "type": "item",
+          "item": "twilightforest:ironwood_ingot",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "701A787A6307DC33",
+      "icon": "minecraft:chainmail_helmet",
+      "title": "堡垒余响",
+      "description": [
+        "留下一枚骑士金属锭，记录它从哪里来。回来再决定做成什么。",
+        "",
+        "&7随身持有即可，不消耗。"
+      ],
+      "x": 2,
+      "y": 2,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "178D5476873394E7",
+          "type": "item",
+          "item": "twilightforest:knightmetal_ingot",
+          "consume_items": false
+        }
+      ],
+      "dependencies": [
+        "5AF24C29FEBE2D3D"
+      ]
+    },
+    {
+      "id": "3A3AA6319283634D",
+      "icon": "minecraft:torch",
+      "title": "另一片天空",
+      "description": [
+        "准备天境火把。在天境给归途留光，云溪界的出生岛与天境是两处地方。",
+        "",
+        "&7随身持有即可，不消耗。"
+      ],
+      "x": 0,
+      "y": 4,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "855B5E6D09D4D3F2",
+          "type": "item",
+          "item": "aether:ambrosium_torch",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "14CCA3FF2B8A4058",
+      "icon": "minecraft:iron_pickaxe",
+      "title": "天空矿脉",
+      "description": [
+        "取得紫晶镐，试一试当地工具在天境里的手感。",
+        "",
+        "&7随身持有即可，不消耗。"
+      ],
+      "x": 2,
+      "y": 4,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "4370ECC162A7F11E",
+          "type": "item",
+          "item": "aether:zanite_pickaxe",
+          "consume_items": false
+        }
+      ],
+      "dependencies": [
+        "3A3AA6319283634D"
+      ]
+    },
+    {
+      "id": "D7041C0974623228",
+      "icon": "minecraft:feather",
+      "title": "失重之石",
+      "description": [
+        "收集加工后的重力矿材。查当地加工配方，注意不要把矿掉进虚空。",
+        "",
+        "&7随身持有即可，不消耗。"
+      ],
+      "x": 4,
+      "y": 4,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "CBD312EF75CF990A",
+          "type": "item",
+          "item": "aether:enchanted_gravitite",
+          "consume_items": false
+        }
+      ],
+      "dependencies": [
+        "14CCA3FF2B8A4058"
+      ]
+    },
+    {
+      "id": "7747EFFDC63DEC48",
+      "icon": "minecraft:bone",
+      "title": "给龙的晚餐",
+      "description": [
+        "先准备龙食。查驯龙指南，再决定是否长期照料。",
+        "",
+        "&7随身持有即可，不消耗。"
+      ],
+      "x": 0,
+      "y": 6,
+      "shape": "hexagon",
+      "size": 1.25,
+      "tasks": [
+        {
+          "id": "A4556E5CC72BC975",
+          "type": "item",
+          "item": "iceandfire:dragon_meal",
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "3DE81227EEB3ABB5",
+      "icon": "minecraft:goat_horn",
+      "title": "同行之前",
+      "description": [
+        "准备龙角。确认是自己驯养的龙后再尝试收纳，别在城镇试飞。",
+        "",
+        "&7随身持有即可，不消耗。"
+      ],
+      "x": 2,
+      "y": 6,
+      "shape": "circle",
+      "size": 1.0,
+      "tasks": [
+        {
+          "id": "A2643D7A3E18AF27",
+          "type": "item",
+          "item": "iceandfire:dragon_horn",
+          "consume_items": false
+        }
+      ],
+      "dependencies": [
+        "7747EFFDC63DEC48"
+      ]
+    }
+  ]
+}

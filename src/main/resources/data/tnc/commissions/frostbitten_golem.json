@@ -1,0 +1,12 @@
+{
+  "title": "雪原不熄的蓝火",
+  "story": "主世界 · 霜冻神庙｜雪原、冰刺地与积雪针叶林都可能藏着庙门。踏上结冰的地面前备好垫脚石，给自己留一条不打滑的退路。取胜后查看冰冻符文，传闻还有旅人从这里带回过一枚戒指。",
+  "goal": "击败霜冻傀儡",
+  "kind": "boss",
+  "target": "legendary_monsters:frostbitten_golem",
+  "level": 20,
+  "count": 1,
+  "coins": 340,
+  "xp": 578,
+  "cooldown_seconds": 86400
+}

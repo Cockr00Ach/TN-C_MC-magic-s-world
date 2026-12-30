@@ -1,0 +1,140 @@
+﻿建议职称,首领,产物,实体ID,物品ID,匹配范围,配置等级,委托,说明
+精锐,苔藓傀儡,totem_of_moss,legendary_monsters:mossy_golem,legendary_monsters:totem_of_moss,模组原生,,候选精英 / 守卫,备选 · 图腾拓印铭纹纸。已找到掉落表，名称暂译，生成与掉率待实测。 data/legendary_monsters/loot_tables/entities/mossy_golem.json
+勇者,ancient_guardian,无专属掉落映射,legendary_monsters:ancient_guardian,,酒馆委托,22,锚落在森林里,主世界 · 荒古要塞｜深色森林和针叶林间，有船锚拖过石板的印子。进要塞后先用火把标出岔道，扫清暗伏者和蠕虫，免得交锋时背后受敌。协会要找的是守卫者本尊，散落的锚把手可自行留下。
+勇者,draugr_boss,无专属掉落映射,soulsweapons:draugr_boss,,酒馆委托,19,松林里的旧战歌,主世界 · 英雄墓地｜沿针叶林寻找成片的古墓。记下入口，逐座查看墓地，给复苏的英雄留出走出墓室的空间。普通亡灵无须带回，协会只认古英雄的遗骸这一战。
+勇者,dune_sentinel,无专属掉落映射,legendary_monsters:dune_sentinel,,酒馆委托,18,沙下的哨声,主世界 · 残破金字塔｜向沙漠深处走，辨认半埋在沙里的残塔。入内前在出口插一支火把，交锋时把哨兵引离窄道。风沙止息后留意沙暴水晶，别让它混进砂砾里。
+勇者,excavator,无专属掉落映射,ydtwo:excavator,,酒馆委托,17,矿灯背后是背包,矿灯照到的背包有时还挂在主人身上。去主世界的地底矿道找掘矿者，留意手里的镐。想找补给的话，优先盯带背包的个体，袋里会掉出额外煤和矿料。尽量引到能绕开的石台上交战。击败一名掘矿者即可向酒馆复命，战利品自己收好。
+勇者,frostbitten_golem,无专属掉落映射,legendary_monsters:frostbitten_golem,,酒馆委托,20,雪原不熄的蓝火,主世界 · 霜冻神庙｜雪原、冰刺地与积雪针叶林都可能藏着庙门。踏上结冰的地面前备好垫脚石，给自己留一条不打滑的退路。取胜后查看冰冻符文，传闻还有旅人从这里带回过一枚戒指。
+勇者,gt,无专属掉落映射,smop:gt,,酒馆委托,22,睡着的陆地,沙地里的躯体有时像半埋的岩脊。去远离聚落的沙漠找巨暴君，先确认是活体而非遗骸。准备一条绕过沙丘的回撤线，在开阔地独立迎战。带回的记录只核这只巨兽被击败，旁边的小型生物不计数。
+勇者,maze_mother,无专属掉落映射,aquamirae:maze_mother,,酒馆委托,18,冰迷宫下的触须,冰封海面下寻找水道。先在安全岸上换好水下装备，再下潜寻找迷宫之母。
+勇者,nehemoth,无专属掉落映射,fromtheshadows:nehemoth,,酒馆委托,21,苔岩后的重影,在主世界洞穴探索时查找 Nehemoth。先退到有侧向空间的位置再接战。
+勇者,overgrown_colossus,无专属掉落映射,legendary_monsters:overgrown_colossus,,酒馆委托,16,林冠下的石心,主世界 · 覆苔神庙｜丛林里有一片藤叶，雨落下来也不曾动过。循标记穿过稀疏丛林，先在神庙两侧清出绕行的空地。等巨像挪步，再从侧翼逼近。若拾到自然水晶，带回工坊查一查它能唤醒什么。
+勇者,slider,无专属掉落映射,aether:slider,,酒馆委托,16,浮岛下的青铜门,到天境青铜地牢。先带一柄顺手的镐，从石构入口辨认地下牢室，留一格侧向退路。滑行者沿直线冲来时先让开，用镐攻击它。收好掉落的铜钥匙，离开前可用来开青铜战利品箱。
+勇者,valkyrie_queen,无专属掉落映射,aether:valkyrie_queen,,酒馆委托,22,银厅的试炼,到天境白银地牢向女武神发起挑战，从沿路决斗里攒十枚胜利奖章。保持背包里有整叠奖章，找到女王后用原生对话交给她，确认决斗开始再动手。战后银钥匙可开对应的战利品箱。
+勇者,九头蛇,九首活髓,iceandfire:hydra,kubejs:war_drop_iceandfire_hydra,酒馆委托,19,沼地里的三个头,去沼泽找有九头蛇的巢塘。准备火焰伤害阻止再生，别一头钻进深水。
+勇者,太阳酋长,日祭金面,mowziesmobs:umvuthi,kubejs:war_drop_mowziesmobs_umvuthi,酒馆委托,22,日祭场的席位,在稀树草原找日祭场。观望守卫和太阳祭司的动作后再进入。
+勇者,巫妖,夜巫命匣,bosses_of_mass_destruction:lich,kubejs:war_drop_bosses_of_mass_destruction_lich,酒馆委托,22,积雪下的灵魂星,在寒地用灵魂星找巫妖塔，备齐原生祭坛材料。塔外先标记撤退路线，再和暗夜巫妖交锋。
+勇者,怪诞灾厄村民,戏法面甲,illageandspillage:freakager,kubejs:war_drop_illageandspillage_freakager,酒馆委托,21,面具队伍的末班,参与原生袭击。先远离怪人留在地面的威胁，把遭遇带到开阔处。
+勇者,断首骑士,somber_key_blade,legendary_monsters:beheaded_knight,legendary_monsters:somber_key_blade,模组原生,,候选精英 / 守卫,备选 · 作为凝胶定形模具，不消耗钥匙。已找到掉落表，名称暂译，生成与掉率待实测。 data/legendary_monsters/loot_tables/entities/beheaded_knight.json
+勇者,暮色娜迦,翠庭鳞甲,twilightforest:naga,kubejs:war_drop_twilightforest_naga,特别委托,20,庭院里的蜕皮,特别委托 · 暮色森林纳迦庭院，击败纳迦后继续巫妖塔。
+勇者,混沌刷怪笼,混沌笼栓,dungeonnowloading:chaos_spawner,kubejs:war_drop_dungeonnowloading_chaos_spawner,酒馆委托,21,锁链上的头颅,主世界 · 地下迷宫｜搜查迷宫的材料宝箱。工作台上排中央放锁链，中排放三个刷怪笼框架，下排用两个框架夹住刷怪笼锋刃。带合成的混沌头颅到首领室，右击笼体唤醒它。击倒苏醒的笼体，普通刷怪笼不算。
+勇者,米诺菇,菌王犄角,twilightforest:minoshroom,kubejs:war_drop_twilightforest_minoshroom,酒馆委托,22,菌斧的回声,在暮色沼泽找迷宫的入口。带一叠容易认的标记，往下一层前在岔路标出回楼梯的方向。到深层找到米诺菇，把战场清在能躲开直线冲撞的位置。胜利后保留炖肉以备后续暮色路线。
+勇者,钢铁守护者,不朽铆心,mowziesmobs:ferrous_wroughtnaut,kubejs:war_drop_mowziesmobs_ferrous_wroughtnaut,特别委托,15,炉门里的人,特别委托 · 锻铁密室。先确认铁甲巨人的攻击间隙，绕到背面。
+勇者,雕塑家,刻山石楔,mowziesmobs:sculptor,kubejs:war_drop_mowziesmobs_sculptor,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+勇者,雪怪,雪岭霜皮,block_factorys_bosses:yeti,kubejs:war_drop_block_factorys_bosses_yeti,酒馆委托,21,雪地里多了一处洞口,去主世界雪原找雪怪藏身处，沿洞口下行前先在上坡侧做一个回程记号。留一段可以横向躲闪的空间，别站在窄道里硬吃正面重击。目标只核 Block Factory 的雪怪，暮色森林的雪怪首领另有委托。
+勇者,霜冻巨兽,极寒臼齿,mowziesmobs:frostmaw,kubejs:war_drop_mowziesmobs_frostmaw,酒馆委托,18,被雪埋住的呼吸,在雪地找沉睡的霜喉，认清它抬臂和吸气再近身。
+王级,apostle,无专属掉落映射,goety:apostle,,酒馆委托,29,狱火之后,按《黑暗之书》的使徒章节准备召唤。去远离村庄的空地迎战，留意半血后的第二阶段。
+王级,big_witch,无专属掉落映射,jerotesvillage:big_witch,,酒馆委托,27,紫沙药师的高帽,二轮世界 · 巫婆居所｜用密钥将村民金属块化为传送门。抵达二轮世界后去紫色沙漠，沿标记寻找独居的巫婆。带奶桶，进屋前给自己留一扇退路。要找的是大巫婆，主世界的女巫不算。
+王级,cloud_golem,无专属掉落映射,legendary_monsters:cloud_golem,,酒馆委托,23,通往暮色的鞋印,主世界 · 云端神庙｜雪峰与高山草甸之上有座云殿。带缓降药水和搭桥方块，先把落脚点接稳，再到高处迎战。若寻得大气之靴，收入背包就能登记暮色森林的通行资格。未得靴子也可交差。
+王级,draugr_overlord,无专属掉落映射,mebahelcreaturesdraugr:draugr_overlord,,酒馆委托,26,墓门还认得守墓人,到尸鬼墓穴认来路，在墓穴或尸鬼堡垒的箱中搜齐五片黄金龙爪碎片。照 JEI 拼成完整龙爪，持它对墓穴里的尸鬼祭坛使用，再退到能躲过冲锋的位置。打倒唤醒的尸鬼领主就是完结，普通守墓尸鬼另算。
+王级,echo_core,无专属掉落映射,tnc:echo_core,,酒馆委托,25,水银退尽以后,去主世界定位星眠幻庭界门，沿地宫下到第三十层。踏入镜殿后，先与自己的法术镜像交手，再打完静默肉搏。最后走到岩壳露出的小镜前亲手击碎它。旁观、只打倒镜像都不会结案。
+王级,forsaken,无专属掉落映射,alexscaves:forsaken,,酒馆委托,28,阴影里有第二道脚步,用洞穴地图寻找荒寂洞窟。把坐标记下再深入，远离黑暗里的声波。
+王级,gum_worm,无专属掉落映射,alexscaves:gum_worm,,酒馆委托,25,糖壳下的蠕动,循洞穴地图到糖果洞窟。观察地面动静，留一条不会被蠕虫挡住的退路。
+王级,hadean_blaster,无专属掉落映射,hadean_breathe:hadean_blaster,,酒馆委托,29,灰烬里的枪声,先划好能躲过远射的掩体，按幽焰之息原流程挑战骇影铳将。
+王级,hadean_enforcer,无专属掉落映射,hadean_breathe:hadean_enforcer,,酒馆委托,26,暗火执法者,到下界幽焰竞技场前，在 JEI 查好狱火残响并带一份。进灵魂黑石大厅后，把残响作为掉落物丢到诡将祭坛，看到地面开裂就退到大厅边缘，等冥焰诡将完成出场再打。击败诡将可回酒馆领赏；现场的钥匙留给原生战利品箱。
+王级,hullbreaker,无专属掉落映射,alexscaves:hullbreaker,,酒馆委托,29,海沟尽头的眼睛,用洞穴地图去深黯海沟，备下水肺或潜艇，挑能回撤的一侧迎战。
+王级,knight_phantom,无专属掉落映射,twilightforest:knight_phantom,,酒馆委托,25,地下的黑骑士,通过战利品底座进入黑森林要塞，感应相位切换后再接近骑士。
+王级,lava_eater,无专属掉落映射,legendary_monsters:lava_eater,,酒馆委托,26,熔海蜕皮,下界 · 噬焰蜥栖地｜先取得邪恶之眼。往下界荒地去。先喝抗火药水，沿岩岸搭好往返石道，尽量让噬焰蜥留在实地上，免得猎物与战利品一同沉入熔岩。剥落的噬焰蜥皮归猎人所有。
+王级,nameless_guardian,无专属掉落映射,eeeabsmobs:nameless_guardian,,酒馆委托,23,旧炉的无名守卫,在核心熔炉遗迹里先看清房间出入口。守卫抬手时脱离正前方，等攻击结束再追。
+王级,realm_warden,无专属掉落映射,eeeabsmobs:realm_warden,,酒馆委托,23,核心熔炉的戍卫,在主世界用核心熔炉之眼或委托定位找地下遗迹，到了地表先找可通行的洞道。备抗火和远程武器，沿遗迹走到最大的戍卫战厅。看到范围攻击的前兆先拉开，击败现版本的界域戍卫后再检查机械战利品。
+王级,skeletosaurus,无专属掉落映射,legendary_monsters:skeletosaurus,,酒馆委托,29,谷中骨鸣,下界 · 骸骨巨龙巢｜先取得邪恶之眼。在灵魂沙峡谷听见骨节撞响时，先抬头清理恶魂。在巢外铺一段石路，别让灵魂沙拖住脚步。巨龙倒下才算收工，附近的骸骨幼龙不在悬赏之列。记得拾取恐龙骨头。
+王级,sun_spirit,无专属掉落映射,aether:sun_spirit,,酒馆委托,27,太阳不肯落山,到天境黄金地牢，先听太阳之灵把话说完，开战后躲开火焰，留意混在其中的冰弹。站到能把冰弹打回它身上的位置，击中后趁受制时继续打。击倒后用金钥匙打开黄金战利品箱。
+王级,warped_fungussus,无专属掉落映射,legendary_monsters:warped_fungussus,,酒馆委托,24,菌伞会呼吸,下界 · 诡异菌巢｜先取得邪恶之眼。穿过下界诡异森林，沿标记寻找异样的巨大菌伞。先检查菌群背后有没有熔岩裂口，再在宽阔处交手。战后辨认诡异蘑菇伞碎片，普通菌类不能替它作证。
+王级,亡灵狂战士,荒冢盔钉,cataclysm:aptrgangr,kubejs:war_drop_cataclysm_aptrgangr,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+王级,冰雪女王,极光冰冠,twilightforest:snow_queen,kubejs:war_drop_twilightforest_snow_queen,酒馆委托,29,白塔晴空,从雪怪区域继续走暮色原生进度，找冰原上的极光宫殿。沿楼层攀到最高寒厅，把跌落时能立足的位置提前看好。等女王结束一轮飞行再接近，击败后沿标好的路下楼。
+王级,凋灵,冥星残冠,minecraft:wither,kubejs:war_drop_minecraft_wither,酒馆委托,23,废矿里的第三颗头,在远离住宅的试场摆灵魂沙与三颗头颅。留好退路，再挑战重生后的凋灵。
+王级,唤魂师,招魂灯芯,illageandspillage:spiritcaller,kubejs:war_drop_illageandspillage_spiritcaller,酒馆委托,24,响铃之后的魂声,从原生袭击中迎战唤灵者，先辨认浮游召唤物再选输出时机。
+王级,地狱之手,狱铸指节,bosses_of_mass_destruction:gauntlet,kubejs:war_drop_bosses_of_mass_destruction_gauntlet,酒馆委托,26,燃烧石席上的铁掌,在下界寻找铁掌竞技场，从黑石祭坛开启遭遇。拳头蓄力时横移，预留能挡视线的柱子。
+王级,巨蛛拉格诺,织惧毒钩,illageandspillage:ragno,kubejs:war_drop_illageandspillage_ragno,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+王级,徘徊者,猎行齿轴,cataclysm:the_prowler,kubejs:war_drop_cataclysm_the_prowler,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+王级,暮色九头蛇,焦沼颈甲,twilightforest:hydra,kubejs:war_drop_twilightforest_hydra,酒馆委托,25,三头的火湖,按暮色森林的原生解锁推进到火焰沼泽。挑一个能挡火球同时看清三头的地方，等有头张嘴再打弱点。混战时先避开火息与爆炸，留一瓶抗火给回程。
+王级,暮色巫妖,暮光王冠,twilightforest:lich,kubejs:war_drop_twilightforest_lich,酒馆委托,21,庭院之后的塔,先清暮色森林的纳迦路线，再到巫妖塔。爬楼前留出有掩体的退路。护盾在时看准可反弹的弹体，挡住或躲开其余攻击；盾碎之后再追打真正的巫妖。
+王级,暮色恶魂,高塔泪核,twilightforest:ur_ghast,kubejs:war_drop_twilightforest_ur_ghast,酒馆委托,28,黑塔的上空,进暮色黑暗高塔前先按原生进度打开对应区域。上到塔顶找恶魂陷阱，先观察附近小恶魂与陷阱的关系。等陷阱能把暮初恶魂拖下来时再集中攻击，别站在塔边和它硬换。
+王级,末影龙,终末龙脊,minecraft:ender_dragon,kubejs:war_drop_minecraft_ender_dragon,酒馆委托,28,他在岛心盘旋,前往末地中心岛，先摧毁治疗水晶，再趁龙落在祭坛时攻击。
+王级,沙虫,鸣沙颚片,block_factorys_bosses:sandworm,kubejs:war_drop_block_factorys_bosses_sandworm,酒馆委托,23,沙丘底下的动静,定位主世界沙漠里的沙虫巢穴。站在巢穴边先找硬地，和队友分开预留至少两条回撤线。沙面抬起时不要追着阴影跑，等沙虫露出后再靠近。回酒馆凭讨伐记录交单。
+王级,珊瑚傀儡,crystallized_coral_fragments,cataclysm:coral_golem,cataclysm:crystallized_coral_fragments,模组原生,,候选精英 / 守卫,备选 · 海洋路线的晶格材料。已找到掉落表，名称暂译，生成与掉率待实测。 data/cataclysm/loot_tables/entities/coral_golem.json
+王级,监视者,侦察镜片,cataclysm:the_watcher,kubejs:war_drop_cataclysm_the_watcher,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+王级,科妮莉亚船长,沉船罗盘,aquamirae:captain_cornelia,kubejs:war_drop_aquamirae_captain_cornelia,酒馆委托,27,冰船的最后一声号令,从冰封海盗船的船队取得贝壳号角，在冰海迷宫的水域附近按原流程召唤科妮莉亚。
+王级,紫水晶巨蟹,紫晶螯尖,cataclysm:amethyst_crab,kubejs:war_drop_cataclysm_amethyst_crab,酒馆委托,24,紫晶守窟,到主世界的紫水晶巢穴，洞内先留一条能避开钳击的侧路。守巢巨蟹挥完钳时接近，见它重新转向就拉开。战果只核紫水晶巨蟹，大卫城的巨钳守卫属于另一单。
+王级,虚空之花,空寂花蕊,bosses_of_mass_destruction:void_blossom,kubejs:war_drop_bosses_of_mass_destruction_void_blossom,酒馆委托,25,越往下越有花香,在主世界用虚空百合寻找低处花窟，从侧面靠近。处理醒来的荆棘，别让退路被封。
+王级,蛇发女妖,石凝蛇瞳,iceandfire:gorgon,kubejs:war_drop_iceandfire_gorgon,酒馆委托,25,别回头看她,主世界 · 蛇发女妖神庙｜走进神庙前先在配方书中查找眼罩，戴好再靠近。与同伴约定撤退方向，别为了瞄准而迎上她的目光。胜后留意女妖头颅，使用前确认同伴已经离开正前方。
+王级,遗迹歼灭者,歼灭残轴,eeeabsmobs:relic_annihilator,kubejs:war_drop_eeeabsmobs_relic_annihilator,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+王级,雪怪首领,冻原兽骨,twilightforest:alpha_yeti,kubejs:war_drop_twilightforest_alpha_yeti,酒馆委托,27,雪地深处的洞口,寻找雪怪洞窟。荒雪中留出空间，首领拍地后看准落冰与转身。
+王级,魔咒师,诡术咒印,illageandspillage:magispeller,kubejs:war_drop_illageandspillage_magispeller,酒馆委托,23,村口最后一阵魔力,在准备好疏散路线的村庄参与原生袭击，找出魔法师。战斗优先引离房屋。
+圣级,clawdian,无专属掉落映射,cataclysm:clawdian,,酒馆委托,32,海台下的巨钳,来往船只看到的是结构投在暖海上的影子，守卫在海面上方的大卫城。准备能抵达高处的交通与防坠手段，登上石台后找持大钳的守卫。被逼向边缘时先退回有掩护的中央，击倒一只就能回城。
+圣级,corpse_warlock,无专属掉落映射,eeeabsmobs:corpse_warlock,,酒馆委托,31,血腥祭坛的术士,带抗火和恢复品去下界血腥祭坛。可从 JEI 合成祭坛之眼，在下界掷出确认方向，也能用委托定位。沿祭坛的通路走到术士场地，先清身边小怪，再绕开它铺开的血色攻击。打倒死尸术士便可回酒馆记功。
+圣级,endersent,无专属掉落映射,legendary_monsters:endersent,,酒馆委托,31,塔顶的紫颂信使,末地 · 古塔残迹｜先取得不朽护符。在末地高地或内陆岛间搜寻断塔。带末影珍珠与缓降药水，先封住塔边的缺口，再逐层寻找紫颂遣使。击败它后留意紫颂水晶，塔下的紫颂灵不在名单上。
+圣级,eots_controller,无专属掉落映射,deep_aether:eots_controller,,酒馆委托,35,浮空黄铜里的风眼,到天境的黄铜地牢，顺结构入口抵达风暴场地。开打前把返程和防坠补给放在手边，多人约定两侧换位。等风暴战的原生首领结算后再撤，找到黄铜结构只算抵达。
+圣级,flame_guardian,无专属掉落映射,hadean_breathe:flame_guardian,,酒馆委托,30,唤醒持剑的烈焰守卫,幽焰竞技场藏在下界岩层里。进场后沿入口找握大剑、仍在休眠的烈焰守卫。把返程通道留出来，再右键唤醒它。等重剑落下后绕到侧面，从空隙还击。击败持剑守卫即可复命，想见冥焰诡将还有另一张祭坛悬赏。
+圣级,hadean_smasher,无专属掉落映射,hadean_breathe:hadean_smasher,,酒馆委托,30,熔坊里的重锤,准备远近两种打法，以余焰场地为据点，注意炽魂悍将重击的落点。
+圣级,immortal_golem,无专属掉落映射,eeeabsmobs:immortal_golem,,酒馆委托,31,熔炉深处的重响,沿原生遗迹探索路线找到不朽傀儡，注意抬手重击前的间隔。
+圣级,ogre_lord,无专属掉落映射,kingsandmonsters:ogre_lord,,酒馆委托,32,沼铁王座,带着从哨站取得的王堡地图去主世界的食人魔王堡，手册也可以标出王堡入口。先识认外院和平民区，进王廷按当地的试炼取得挑战资格。等挑战正式开始才拔剑。击倒王座的国王后回酒馆结算，先把战利品与返程补给收好。
+圣级,shulker_mimic,无专属掉落映射,legendary_monsters:shulker_mimic,,酒馆委托,33,空壳塔的回信,末地 · 潜影塔｜先取得不朽护符。外岛的塔里藏着一副过大的壳。进塔前备好缓降，沿内壁上行，在有顶的地方交手。辨清潜影拟态者，寻常潜影贝不计入战报。大型潜影壳是值得留下的纪念。
+圣级,tunnel_gore,无专属掉落映射,skarrier_mobs:tunnel_gore,,酒馆委托,30,矿道里的啃咬声,在手册标记主世界的骸骨巢道，先记下返程岔口两边的地形，再往主巢走。听到啃咬声时回到能横向躲避的宽处，别把退路留给狭窄的矿缝。击败大型巢道首领后回酒馆结案；如果这趟只打算找入口，可以先接巢道勘察。
+圣级,twisted_warden,无专属掉落映射,ydtwo:twisted_warden,,酒馆委托,30,回响裂成了两半,先找到深暗之域的封印密窟。将回响碎片拿在主手，蹲下右键石室内的强化深板岩。把身旁石堆和积水留够空间，等扭曲监守者现身。普通古城的监守者不计入这份悬赏。
+圣级,underworld_knight,无专属掉落映射,block_factorys_bosses:underworld_knight,,酒馆委托,35,冥界的决斗书,下界 · 冥界竞技场｜先取得邪恶之眼。下界荒地与灵魂沙峡谷交界处常有决斗者失踪。沿标记寻找竞技场，先处理侧面的灵魂骷髅，把场心留作闪避的地方。击败赫尔瓦后留意他的骑士剑。
+圣级,withered_abomination,无专属掉落映射,legendary_monsters:withered_abomination,,酒馆委托,32,要塞的最后一根骨头,下界 · 灵魂要塞遗迹｜先取得邪恶之眼。沿灵魂沙峡谷与下界荒地寻找残垣。带奶桶解围，饮奶后记得补上抗火。穿过堡墙找到凋零恶煞，别把普通凋灵骷髅记作首领。战后可从遗骸中寻找凋零骨头。
+圣级,wretch,无专属掉落映射,skarrier_mobs:wretch,,酒馆委托,32,洞穴里的饥饿,矿工在黑里听见拖爪，灯照过去时只剩碎石落下的声响。去主世界的天然矿洞寻找洞穴饿鬼（Wretch）。在岔口留下返程灯，选一处能侧退的洞厅再交手。亲自击败它后，酒馆会记下讨伐。它掉的畸变尖牙可以自行留作工坊材料。
+圣级,下界合金巨兽,熔炉脊板,cataclysm:netherite_monstrosity,kubejs:war_drop_cataclysm_netherite_monstrosity,酒馆委托,32,铸造厂最后一个造物,前往下界的魂黑熔炉，带抗火和能标出安全陆地的方块。进炉厅先找离开岩浆池的通道，等下界合金巨兽重击落地再绕向它侧面。打完检查脚下和口袋，别为了掉落把活路走丢。
+圣级,先驱者,脉冲机核,cataclysm:the_harbinger,kubejs:war_drop_cataclysm_the_harbinger,特别委托,35,没有下班的工厂,特别委托 · 远古工厂。先核实本包唤醒条件，再放进必经路径。
+圣级,冰龙,永冻逆鳞,iceandfire:ice_dragon,kubejs:war_drop_iceandfire_ice_dragon,酒馆委托,31,积雪下的冰巢,从寒地冰龙巢外确认空域与冰面，面对野生冰龙时在岩石后换气与补给。
+圣级,受诅领主,受咒残剑,soulsweapons:accursed_lord_boss,kubejs:war_drop_soulsweapons_accursed_lord_boss,酒馆委托,34,灰烬王座,下界 · 腐朽王国｜先取得邪恶之眼。下界残城里仍有王在等人朝见。备好抗火补给，先从外墙确认回程，再向王座推进。等王倒下，留意王的灵魂与暗裔之刃，别急着穿门离开。
+圣级,墨渊螭,墨渊鳞笺,tnc:ink_abyss_drake,kubejs:war_drop_tnc_ink_abyss_drake,酒馆委托,34,笔墨蓝黑的深处,在墨境的原场地寻找墨渊螭。进到危险水域前先确认回岸位置。
+圣级,守卫欧罗斯,月轮半玺,dungeonnowloading:fairkeeper_ouros,kubejs:war_drop_dungeonnowloading_fairkeeper_ouros,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+圣级,守卫波罗斯,日轮半玺,dungeonnowloading:fairkeeper_boros,kubejs:war_drop_dungeonnowloading_fairkeeper_boros,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+圣级,归来骑士,归誓护手,soulsweapons:returning_knight,kubejs:war_drop_soulsweapons_returning_knight,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+圣级,末影傀儡,void_core,cataclysm:ender_golem,cataclysm:void_core,模组原生,,候选精英 / 守卫,备选 · 空间压缩用的稳定核心。已找到掉落表，名称暂译，生成与掉率待实测。 data/cataclysm/loot_tables/entities/ender_golem.json
+圣级,海怪克拉肯,海渊吸盘,block_factorys_bosses:kraken,kubejs:war_drop_block_factorys_bosses_kraken,酒馆委托,33,一艘船压在触须上,从主世界深海寻找巨怪船，先在有坡道的一侧登上甲板并记下船头方向。甲板上布置了火炮与炮弹，沿炮位查看可用的交互，保留登船的绳梯或小船。战斗结束后留着一份能浮回海面的补给。
+圣级,深渊腐化者,渊蚀骨刺,abyssal_corrupter:abyssal_corrupter,kubejs:war_drop_abyssal_corrupter_abyssal_corrupter,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+圣级,火龙,赤焰逆鳞,iceandfire:fire_dragon,kubejs:war_drop_iceandfire_fire_dragon,酒馆委托,32,山腹里的炭火,从野外火龙的烧焦巢地向内调查，公共讨伐针对野生火龙。用耐火补给准备好撤退。
+圣级,玄翎墨鹤,玄翎飞白,tnc:ink_crane_boss,kubejs:war_drop_tnc_ink_crane_boss,酒馆委托,35,宣纸尽头的羽翼,从墨境入口进原场地，查到玄翎墨鹤后迎战。以最后一段战斗收场记一次。
+圣级,电龙,震霆逆鳞,iceandfire:lightning_dragon,kubejs:war_drop_iceandfire_lightning_dragon,酒馆委托,33,风暴把巢烧亮,调查野生雷龙的巢地，远离边崖和高处无遮蔽的坡顶。接战前标记回撤线路。
+圣级,监守者,幽匿心鼓,minecraft:warden,kubejs:war_drop_minecraft_warden,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+圣级,远古遗魂,沙皇骨玺,cataclysm:ancient_remnant,kubejs:war_drop_cataclysm_ancient_remnant,酒馆委托,32,沙中有一具旧骨,到沙漠失落古城，查考古物和祭坛，按原流程唤醒远古遗骸。
+圣级,骨奇美拉,嵌合胸骨,dodosmobs:bone_chimera,kubejs:war_drop_dodosmobs_bone_chimera,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+神级,aerwhale_king,无专属掉落映射,lost_aether_content:aerwhale_king,,酒馆委托,36,帝王云鲸的领空,去天境白金地牢，从有墙的一侧查进场道路。给同行者留防坠装备和退路，进入首领场后把队伍分开，别被同一轮冲击逼向边缘。真正击败白金地牢的海鲸王便可向协会交付。
+神级,azazel,无专属掉落映射,netherman:azazel,,酒馆委托,36,下界巢穴的神圣战车,换上耐火补给，从下界寻找教团宅邸。跟手册先到外门厅，再逐间辨认可通往里侧的门，沿途记下能退回的转角。深入后依宅邸原有的机关与线索发起战斗。击败战车形态的阿撒泻勒后，回酒馆交付这一单。
+神级,azazel_human,无专属掉落映射,netherman:azazel_human,,酒馆委托,39,迷宫深处的真名,在主世界定位教团迷宫。带照明、用来标记岔路的方块，先走侧廊找钥匙和箱中的信仰碎片，再沿内部房间找到首领厅。开打前留出一条可撤回门厅的路。协会查的是这里的人形阿撒泻勒；下界的神圣战车另有单独的悬赏。
+神级,posessed_paladin,无专属掉落映射,legendary_monsters:posessed_paladin,,酒馆委托,36,失冠者的誓言,主世界 · 陷落王国｜从林地或平原的废都入口下行，在岔路留下标志。沿途的缠魂守卫只是旧日禁军，穿过地牢，找到竞技场里的堕落圣骑才算抵达。战后留意堕落之魂与幽灵之眼。
+神级,ruler_of_the_land,无专属掉落映射,twilight_endgame:ruler_of_the_land,,酒馆委托,40,最高的圆顶,完成暮色的地区进度后前往最终城堡最高处，寻找领土统治者。
+神级,sediment_lord,无专属掉落映射,jerotesvillage:sediment_lord,,酒馆委托,37,沉降墓穴的旧袍,二轮世界 · 沉降墓穴｜穿过村民金属块开启的门户，在明路草原、苦寒之地或沙屿海岸探寻墓道。岔路口用同一侧的火把标记回程。深入首领室击败沉降领主，搜寻遗落的长袍碎片。
+神级,严厉,裁决锋片,fdbosses:geburah,kubejs:war_drop_fdbosses_geburah,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+神级,冰霜巨人,霜巨人指骨,soulsweapons:frost_giant,kubejs:war_drop_soulsweapons_frost_giant,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+神级,咒翼灵骸,断誓翎骨,cataclysm:maledictus,kubejs:war_drop_cataclysm_maledictus,酒馆委托,37,古坟里的蓝火,寻找诅咒大墓。见弓与战斧起手时拉开，再从侧面回击。
+神级,巨兽人领主,黯铁獠牙,tnc:dark_giant,kubejs:war_drop_tnc_dark_giant,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+神级,御风将军,逐风缨羽,tnc:wind_general,kubejs:war_drop_tnc_wind_general,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+神级,慈悲,慈悲轮芯,fdbosses:chesed,kubejs:war_drop_fdbosses_chesed,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+神级,末影守卫,虚空拳枢,cataclysm:ender_guardian,kubejs:war_drop_cataclysm_ender_guardian,酒馆委托,38,不倒的黑曜守卫,进入末地外岛寻找废墟城堡。准备珍珠和可补桥的方块，从外墙找进主厅的路。清掉挡路的末影傀儡后，认清末影守卫震击的范围再绕入近身。傀儡遇敌记录不能代替大厅里的首领结算。
+神级,湮灭追猎者,eye_crystal,legendary_monsters:annihilation_pursuer,legendary_monsters:eye_crystal,模组原生,,候选精英 / 守卫,备选 · 透镜的另一种聚焦介质。已找到掉落表，名称暂译，生成与掉率待实测。 data/legendary_monsters/loot_tables/entities/annihilation_pursuer.json
+神级,火山巨龟,熔岩龟甲,tnc:volcanic_tortoise,kubejs:war_drop_tnc_volcanic_tortoise,酒馆委托,40,熔壳里的余烬,进入火系巨龟战场，先点齐抗火补给和换位通路，再挑战火山巨龟。
+神级,炼狱巨龙,狱火龙角,block_factorys_bosses:infernal_dragon,kubejs:war_drop_block_factorys_bosses_infernal_dragon,酒馆委托,39,炼狱塔上的影子,先在主世界定位炼狱飞龙塔。带抗火与防坠补给，清出爬塔和回头的通路。沿塔体进入上层遭遇区，留意近身前的吐息方向。在塔外打其他野生龙无效，击倒这座塔里的炼狱飞龙才算。
+神级,焰魔,焚天烙心,cataclysm:ignis,kubejs:war_drop_cataclysm_ignis,酒馆委托,39,熔岩并未熄灭,去下界点亮燃烧竞技场的路。沿结构找受守护的燃烧余烬，带到顶层火之祭坛使用，退到能侧向躲剑的空地。目标是从祭坛唤醒的焰魔伊格尼斯。场地受击较频繁，补给和撤退标记放在外围。
+神级,王国,双极王徽,fdbosses:malkuth,kubejs:war_drop_fdbosses_malkuth,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+神级,翠岚武尊,翠岚武印,tnc:wind_warden,kubejs:war_drop_tnc_wind_warden,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+神级,雷德,猩红刃羽,torchesbecomesunlight:red,kubejs:war_drop_torchesbecomesunlight_red,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+神级,霜星,白霜源晶,torchesbecomesunlight:frost_nova,kubejs:war_drop_torchesbecomesunlight_frost_nova,酒馆委托,37,雪原上的障壁,沿原模组雪原剧情与场地完成挑战，在冷区携带足够的复原补给。
+神级,魔力吞噬者,星渊胃石,tnc:void_devourer,kubejs:war_drop_tnc_void_devourer,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+神级,黑曜石巨柱,黑曜碑心,bosses_of_mass_destruction:obsidilith,kubejs:war_drop_bosses_of_mass_destruction_obsidilith,酒馆委托,36,末岛会移动的黑柱,在外末地找黑曜祭坛和整块场地，带末影之眼。保持离岛缘的距离，观察地面冲击。
+传奇,illusioner,无专属掉落映射,illusioner:illusioner,,酒馆委托,41,府邸下的回声,林地府邸的地板下，竟有人照着远古城市砌了一座门。带上林地探险家地图，寻找一座新生成、尚未攻略的府邸。搜过底层，沿通往地下的入口下行。在仿制的古城门前，找到顶上覆着幽匿块的音符盒，右击它便能撕开裂隙。先清出退路再叩响机关。幻影无数，协会只认本体；同一座府邸的机会仅有一次。
+传奇,the_obliterator,无专属掉落映射,legendary_monsters:the_obliterator,,酒馆委托,41,群星尽头的传送装置,末地 · 空间站｜先取得不朽护符。从末地外岛接近空间站，先猎杀湮灭猎影，找齐启动所需的眼之水晶。循通道进入主舱，把眼之水晶放入传送装置再迎战。别把猎影当作最终目标，真正的构造体倒下后再收集传送门碎片。
+传奇,不朽者,不朽战冠,eeeabsmobs:immortal,kubejs:war_drop_eeeabsmobs_immortal,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+传奇,公孙衍（迷失）,魔·棱晶,tnc:yan_dark,kubejs:war_magic_prism,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+传奇,利维坦,深渊潮珠,cataclysm:the_leviathan,kubejs:war_drop_cataclysm_the_leviathan,酒馆委托,42,礁外的潮汐,查找深海沉城，沿原祭坛开启挑战。准备水下呼吸，先标出回到水面的路线。
+传奇,夜行者,永夜翼骨,soulsweapons:night_prowler,kubejs:war_drop_soulsweapons_night_prowler,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+传奇,天界水母,星海浮珠,bossesunleashed:celestial_jellyfish,kubejs:war_drop_bossesunleashed_celestial_jellyfish,酒馆委托,41,星海垂钓者,末地高地的巡游者见过一扇悬空的虫洞。备足远程弹药，等同伴到齐再穿行，首人进入十秒后入口便会消失。彼端的小水母看似无害，击中它才会显出真身。分身齐射时命中本体可破除幻象，终局别停手，及时击中它打断攻势。胜后从虫洞折返，恢复原重生点。带回的天界凝胶可用于制作水母护甲或伞。
+传奇,斯库拉,风暴螺心,cataclysm:scylla,kubejs:war_drop_cataclysm_scylla,酒馆委托,44,雷光照着巨钳,到暖海上空的大卫城，先备能返程的飞行或防坠手段，在上层认清石台间的落差。沿建筑里的守卫与线索继续向内。多人先约好换位方向，风暴来时拉开间距，专门讨伐海妖斯库拉。
+传奇,暝煌龙,熔核背棘,alexscaves:luxtructosaurus,kubejs:war_drop_alexscaves_luxtructosaurus,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+传奇,月之骑士终相,月魄骑印,soulsweapons:moonknight_phase_2,kubejs:war_drop_soulsweapons_moonknight_phase_2,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+传奇,混沌君主,乱世冠冕,soulsweapons:chaos_monarch,kubejs:war_drop_soulsweapons_chaos_monarch,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+传奇,火焰巨人,魔·棱晶,tnc:flame_titan,kubejs:war_magic_prism,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+传奇,点墨山河,山河笔锋,tnc:ink_brush_boss,kubejs:war_drop_tnc_ink_brush_boss,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+传奇,爱国者,百战盾骨,torchesbecomesunlight:patriot,kubejs:war_drop_torchesbecomesunlight_patriot,酒馆委托,43,破阵前的盾,完成原模组与爱国者有关的遭遇线，整队进原生战场并留传送回路。
+传奇,玄墨天龙,天龙墨宝,tnc:ink_celestial_dragon,kubejs:war_drop_tnc_ink_celestial_dragon,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+传奇,玄墨翼虎,裂卷虎牙,tnc:ink_winged_tiger,kubejs:war_drop_tnc_ink_winged_tiger,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+传奇,磐岳 · 岩枪古像,魔·棱晶,tnc:stone_lancer,kubejs:war_magic_prism,酒馆委托,24,岩枪指向山口,沿本包地系场地进入磐岳战阵。留出足够横移空间，看清岩枪蓄势再挪步。
+传奇,苍岚战将,魔·棱晶,tnc:canglan_warlord,kubejs:war_magic_prism,酒馆委托,41,风暴后的第二把长枪,进入风系战将的原生场。战将转成持枪幻影后继续迎战，必须拿下最终一相。
+传奇,蓝金水渊兽,魔·棱晶,tnc:water_leviathan,kubejs:war_magic_prism,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+传奇,蚀月,蚀月牙轮,tnc:eclipse_leviathan,kubejs:war_drop_tnc_eclipse_leviathan,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+传奇,逐日者,白昼焰羽,soulsweapons:day_stalker,kubejs:war_drop_soulsweapons_day_stalker,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+传奇,阿波罗,魔·棱晶,tnc:apollo,kubejs:war_magic_prism,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。
+传奇,黑魔法师,魔·棱晶,tnc:dark_mage,kubejs:war_magic_prism,未匹配,,未匹配,先核对生成、召唤与重复挑战条件。

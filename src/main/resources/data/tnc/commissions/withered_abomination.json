@@ -1,0 +1,12 @@
+{
+  "title": "要塞的最后一根骨头",
+  "story": "下界 · 灵魂要塞遗迹｜先取得邪恶之眼。沿灵魂沙峡谷与下界荒地寻找残垣。带奶桶解围，饮奶后记得补上抗火。穿过堡墙找到凋零恶煞，别把普通凋灵骷髅记作首领。战后可从遗骸中寻找凋零骨头。",
+  "goal": "击败凋零恶煞",
+  "kind": "boss",
+  "target": "legendary_monsters:withered_abomination",
+  "level": 32,
+  "count": 1,
+  "coins": 736,
+  "xp": 1251,
+  "cooldown_seconds": 86400
+}

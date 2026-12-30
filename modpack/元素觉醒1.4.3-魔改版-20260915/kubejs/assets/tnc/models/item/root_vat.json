@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/dawn/root_vat"
+  },
+  "base": {
+    "parent": "tnc:item/dawn_held/root_vat"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/dawn/root_vat"
+      }
+    }
+  }
+}

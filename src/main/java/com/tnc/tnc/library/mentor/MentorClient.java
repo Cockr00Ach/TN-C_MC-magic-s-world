@@ -73,7 +73,7 @@ public final class MentorClient {
         var mc = Minecraft.getInstance();
         if (active == null || mc.screen != null || mc.options.hideGui || mc.level == null || mc.player == null) return;
         String line = switch(active.cue()) {
-            case "practice" -> written.isEmpty() ? "瞄准星盘　按住 " + MentorScreen.key() + " 吟唱　｜　潜行＋右键写咒" : "咒札已就绪　瞄准星盘后右键施放";
+            case "practice" -> written.isEmpty() ? "瞄准星盘　"+MentorScreen.key()+"「"+MentorScreen.words(active)+"」　潜行＋右键写咒" : "咒札已就绪　瞄准星盘后右键施放";
             case "charge" -> "维持准星　等术式飞出";
             case "demo" -> "星穹大法师　「" + MentorScreen.words(active) + "」";
             case "return" -> "归途法阵　站在环内";
@@ -129,10 +129,10 @@ public final class MentorClient {
         return observed != null ? observed : mage.socketAt(clip, tick, bone);
     }
     static String clip(int stage) {
-        return switch(stage){case 1 -> "modifier"; case 2 -> "chant"; default -> "basic_bolt";};
+        return switch(stage){case 1,2 -> "modifier"; case 3 -> "chant"; default -> "basic_bolt";};
     }
-    static int releaseTick(int stage) { return switch(stage){case 1 -> 32; case 2 -> 38; default -> 24;}; }
-    static int flight(MentorNetwork.Scene s) { return s.stage()==1 ? 5 : 11; }
+    static int releaseTick(int stage) { return switch(stage){case 1,2 -> 32; case 3 -> 38; default -> 24;}; }
+    static int flight(MentorNetwork.Scene s) { return s.stage()==2 ? 14 : 11; }
     private static void sound(Vec3 v, SoundEvent sound, float pitch) {
         var level = Minecraft.getInstance().level;
         if(level!=null) level.playLocalSound(v.x,v.y,v.z,sound,SoundSource.PLAYERS,.65f,pitch,false);
@@ -146,10 +146,12 @@ public final class MentorClient {
         var entry = LibraryCatalog.entries("tutorial",s.element()).get(0);
         var cast = MentorPracticeCast.read(s.element(),MentorScreen.words(s),entry.spell());
         if (cast == null) return;
-        long id = Long.MIN_VALUE / 2 + s.token() * 4 + s.stage();
+        for(int ray=0;ray<cast.rays();ray++){
+        long id = Long.MIN_VALUE / 2 + s.token()*16+s.stage()*4+ray;
+        var start=s.point().add(com.tnc.tnc.magic.free.WaterCastGeometry.right(MentorLessons.STAR.subtract(s.point())).scale((ray-cast.rays()/2)*1.1));
         var dim = mc.level.dimension().location();
-        var at = ending == 0 ? s.point().lerp(MentorLessons.STAR, (double)elapsed/flight(s)) : MentorLessons.STAR;
-        var velocity = MentorLessons.STAR.subtract(s.point()).scale(1.0/flight(s));
+        var at = ending == 0 ? start.lerp(MentorLessons.STAR, (double)elapsed/flight(s)) : MentorLessons.STAR;
+        var velocity = MentorLessons.STAR.subtract(start).scale(1.0/flight(s));
         int phase = ending == 0 ? ElementalNetwork.ACTIVE : ElementalNetwork.END;
         if (cast.water() != null) {
             int kind = ending == 0 ? FreeMagicNetwork.SHOT : FreeMagicNetwork.HIT;
@@ -161,6 +163,7 @@ public final class MentorClient {
                 ElementalVisuals.accept(new ElementalNetwork.Visual(dim,actor.getUUID(),id,k,cast.other().ability().ordinal(),
                         cast.flags(),cast.power(),at,velocity,ending==0?s.start():mc.level.getGameTime(),ending==0?flight(s):14,-1));
         }
+    }
     }
     private MentorClient() {}
 }

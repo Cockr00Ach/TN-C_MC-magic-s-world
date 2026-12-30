@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "tnc:block/vine_rail",
+      "x": 0,
+      "y": 0
+    },
+    "facing=south": {
+      "model": "tnc:block/vine_rail",
+      "x": 0,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "tnc:block/vine_rail",
+      "x": 0,
+      "y": 270
+    },
+    "facing=east": {
+      "model": "tnc:block/vine_rail",
+      "x": 0,
+      "y": 90
+    },
+    "facing=up": {
+      "model": "tnc:block/vine_rail",
+      "x": 270,
+      "y": 0
+    },
+    "facing=down": {
+      "model": "tnc:block/vine_rail",
+      "x": 90,
+      "y": 0
+    }
+  }
+}

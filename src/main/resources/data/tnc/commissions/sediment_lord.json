@@ -1,0 +1,12 @@
+{
+  "title": "沉降墓穴的旧袍",
+  "story": "二轮世界 · 沉降墓穴｜穿过村民金属块开启的门户，在明路草原、苦寒之地或沙屿海岸探寻墓道。岔路口用同一侧的火把标记回程。深入首领室击败沉降领主，搜寻遗落的长袍碎片。",
+  "goal": "击败沉降领主",
+  "kind": "boss",
+  "target": "jerotesvillage:sediment_lord",
+  "level": 37,
+  "count": 1,
+  "coins": 943,
+  "xp": 1603,
+  "cooldown_seconds": 86400
+}

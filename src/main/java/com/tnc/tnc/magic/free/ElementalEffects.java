@@ -48,7 +48,9 @@ final class ElementalEffects {
         case LIGHTNING->LightningMagicEngine.requirement(p,intent,target,at);case DARK->DarkMagicEngine.requirement(p,intent,target);
         case LIGHT->LightMagicEngine.requirement(p,intent,target);default->"";};}
     static void launch(ElementalRuntime.Charge c,int index){
-        var p=c.placements.get(index);var direction=c.owner.getEyePosition().add(c.owner.getLookAngle().scale(40)).subtract(p.at());
+        var p=c.placements.get(index);var direction=c.intent.ability().target==ElementalIntent.Target.PROJECTILE
+                ?ElementalTargets.releaseDirection(c.owner,p.at(),40)
+                :c.owner.getEyePosition().add(c.owner.getLookAngle().scale(40)).subtract(p.at());
         var e=new Effect(c.owner,c.intent,p.at(),direction,p.target());
         if(e.ability()==Ability.LIGHT_PATH || e.ability()==Ability.LIGHT_CURTAIN || e.ability()==Ability.WIND_WALL || e.ability()==Ability.WIND_CORRIDOR)
             WindMagicEngine.lockGroundDirection(e,c.look);

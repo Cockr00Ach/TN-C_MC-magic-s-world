@@ -44,7 +44,20 @@ public final class ArcanaHighway {
                     if(at>.96&&i==raw.length-1){
                         if(entity instanceof ItemEntity item){var end=BlockPos.of(raw[i]);net.minecraft.world.Container box=null;for(var q:List.of(end.below(),end.below(2),end.above()))if(l.hasChunkAt(q)&&RouteAccess.allowed(l,q,source.owner)&&(!(l.getBlockEntity(q) instanceof RouteNodeEntity owned)||source.owner.equals(owned.owner))&&l.getBlockEntity(q) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity c){box=c;break;}
                             if(box!=null){var remaining=net.minecraft.world.level.block.entity.HopperBlockEntity.addItem(null,box,item.getItem().copy(),null);item.setItem(remaining);if(remaining.isEmpty()){item.discard();continue;}}item.setDeltaMovement(Vec3.ZERO);if(!item.getPersistentData().contains("SkyWasNoGravity"))item.getPersistentData().putBoolean("SkyWasNoGravity",item.isNoGravity());item.setNoGravity(true);CARRIED.put(item.getUUID(),item);moved.add(item.getUUID());continue;
-                        }else{entity.setDeltaMovement(b.subtract(a).normalize().scale(.10));entity.getPersistentData().putLong("SkyExitUntil",l.getGameTime()+40);continue;}
+                        }else{boolean stop=entity instanceof ServerPlayer rider&&rider.getOffhandItem().is(com.tnc.tnc.life.routes.RouteContent.item("wind_brake"))&&source.spend(12);
+                            entity.setDeltaMovement(stop?Vec3.ZERO:b.subtract(a).normalize().scale(.10));
+                            if(entity instanceof ServerPlayer passenger){
+                                passenger.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(passenger));
+                                var log=passenger.getPersistentData();
+                                if(l.dimension().location().toString().equals(log.getString("LastRouteDim"))
+                                    &&log.contains("LastRouteStart")&&log.getLong("LastRouteStart")!=raw[0]
+                                    &&BlockPos.of(log.getLong("LastRouteStart")).distSqr(BlockPos.of(raw[i]))<=36
+                                    &&BlockPos.of(log.getLong("LastRouteEnd")).distSqr(BlockPos.of(raw[0]))<=36
+                                    &&BlockPos.of(raw[0]).distSqr(BlockPos.of(raw[i]))>36)
+                                    com.tnc.tnc.life.routes.RouteProgress.award(passenger,"realm/home");
+                                log.putLong("LastRouteStart",raw[0]);log.putLong("LastRouteEnd",raw[i]);
+                                log.putString("LastRouteDim",l.dimension().location().toString());
+                            }entity.getPersistentData().putLong("SkyExitUntil",l.getGameTime()+40);continue;}
                     }
                     carry.putLong("SkyCarrySource",source.getBlockPos().asLong());carry.putInt("SkyCarryIndex",i);
                     int carried=entity.getPersistentData().getInt("SkyCarryTicks")+1;entity.getPersistentData().putInt("SkyCarryTicks",Math.min(60,carried));

@@ -155,6 +155,8 @@ public final class ElementalVisuals {
                         caster.getLookAngle(), at, age, p.duration());
             }
             pose.pushPose();pose.translate(at.x-camera.x,at.y-camera.y,at.z-camera.z);
+            if(at.distanceToSqr(camera)<48*48)
+                StoneResonance.show(pose,BUFFER,p,intent,age);
             if (isFire) fire.draw(p, intent, age, Math.max(0, now - seen.received));
             else
                 if(localClock(ability)){
@@ -183,7 +185,7 @@ public final class ElementalVisuals {
         }
         return at;
     }
-    static void line(PoseStack pose,Vec3 from,Vec3 to,double width,float r,float g,float b,double alpha){Vec3 right=to.subtract(from).cross(new Vec3(0,0,1)).normalize().scale(width);if(right.lengthSqr()<1e-8)right=new Vec3(width,0,0);quad(pose,BUFFER.getBuffer(GLOW),from.subtract(right),from.add(right),to.add(right),to.subtract(right),r,g,b,(float)alpha,0,1);}
+    static void line(PoseStack pose,Vec3 from,Vec3 to,double width,float r,float g,float b,double alpha){Vec3 right=StoneResonance.side(pose,to.subtract(from),width);if(right.lengthSqr()<1e-8)right=new Vec3(width,0,0);quad(pose,BUFFER.getBuffer(GLOW),from.subtract(right),from.add(right),to.add(right),to.subtract(right),r,g,b,(float)alpha,0,1);}
     private static void quad(PoseStack pose,VertexConsumer out,Vec3 a,Vec3 b,Vec3 c,Vec3 d,float r,float g,float blue,float alpha,float bottom,float top){Vec3[] points={a,b,c,d};for(int n=0;n<4;n++){Vec3 v=points[n];out.vertex(pose.last().pose(),(float)v.x,(float)v.y,(float)v.z).color(r,g,blue,Math.max(0,Math.min(1,alpha))).uv(n==0||n==3?0:1,n<2?bottom:top).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.last().normal(),0,0,1).endVertex();}}
     private ElementalVisuals(){}
 }

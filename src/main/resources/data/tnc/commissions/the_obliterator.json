@@ -1,0 +1,12 @@
+{
+  "title": "群星尽头的传送装置",
+  "story": "末地 · 空间站｜先取得不朽护符。从末地外岛接近空间站，先猎杀湮灭猎影，找齐启动所需的眼之水晶。循通道进入主舱，把眼之水晶放入传送装置再迎战。别把猎影当作最终目标，真正的构造体倒下后再收集传送门碎片。",
+  "goal": "击败湮灭构造体",
+  "kind": "boss",
+  "target": "legendary_monsters:the_obliterator",
+  "level": 41,
+  "count": 1,
+  "coins": 1127,
+  "xp": 1915,
+  "cooldown_seconds": 86400
+}

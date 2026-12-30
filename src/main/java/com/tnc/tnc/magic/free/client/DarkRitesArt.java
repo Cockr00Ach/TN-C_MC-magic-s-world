@@ -107,7 +107,7 @@ final class DarkRitesArt {
     }
     private void projectile(Ability a,boolean form,double q){
         if(a==Ability.DARK_BALL){
-            pose.mulPose(Axis.ZP.rotationDegrees((float)(time*3%360)));
+            pose.mulPose(Axis.ZP.rotationDegrees((float)(6*Math.sin(time*.09))));
             mesh("shadow-orb",Vec3.ZERO,1.26,0,0,0);
             for(int i=0;i<3;i++){
                 pose.pushPose();pose.mulPose(Axis.ZP.rotationDegrees(i*120));

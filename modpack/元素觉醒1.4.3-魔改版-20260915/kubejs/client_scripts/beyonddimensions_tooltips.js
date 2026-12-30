@@ -1,6 +1,4 @@
 ItemEvents.tooltip(event => {
-  event.add('beyonddimensions:net_creater', [
-    Text.of('§f手持对应物品并§e右键使用§f，即可激活维度网络。'),
-    Text.of('§f激活后，按下 §eO 键§f可直接打开维度网络界面；也可以按下 §eG 键§f，通过快捷轮盘进入')
-  ])
+  event.add('tnc:life_tree', ['§a树下铺魔法土，土旁放水，接晶纤供魔。','§e右键树干打开共享仓库，FTB 同队成员可直接使用。','§b稳定供魔 30 秒扩容 · 2 / 8 / 32 / 128 M 每秒','§7断魔封存。降档后先取出超额部分再存入。'])
+  event.add('tnc:travelling_leaf',['§a手持树叶右键生命之树绑定，随后对空右键远程打开。','§7可跨维度使用，保持手持。树主潜行持叶右键树干可重置所有绑定。'])
 })

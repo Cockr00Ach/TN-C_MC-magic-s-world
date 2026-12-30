@@ -97,6 +97,16 @@ public final class FreeMagicServer {
     }
 
     public static void input(ServerPlayer player, Input input) {
+        if (input.action() == CAST_NOTE) {
+            if (input.text().length() != 1 || input.text().charAt(0) < '1' || input.text().charAt(0) > '9') return;
+            var data = MagicStone.getOrNull(player);
+            if (data == null) return;
+            String note = data.voiceNote(input.text().charAt(0) - '1');
+            if (note.isBlank() || SESSIONS.containsKey(player.getUUID())) return;
+            input(player, new Input(BEGIN, input.session(), ""));
+            input(player, new Input(FINAL, input.session(), note));
+            return;
+        }
         if (com.tnc.tnc.library.mentor.MentorLessons.voice(player, input)) return;
         long now = player.serverLevel().getGameTime();
         long serverTick = player.getServer().getTickCount();

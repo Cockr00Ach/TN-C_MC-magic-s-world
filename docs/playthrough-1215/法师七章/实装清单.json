@@ -1,0 +1,247 @@
+{
+  "om_review_mage.snbt": {
+    "before": "e4bbb36190a3a656aac836a7822dcbf878db83b3edc7f0975a40705fbf703631",
+    "quests": {
+      "04A51FFEF4A23C95": {
+        "x": -9.75,
+        "y": 2.9875,
+        "size": 1.05,
+        "icon": "tnc:adventure_handbook"
+      },
+      "09FE66499A995B29": {
+        "x": -4.5,
+        "y": 1.9125,
+        "size": 1.15,
+        "icon": "minecraft:copper_ingot"
+      },
+      "0A82E53073168A25": {
+        "x": -7.1,
+        "y": 3.625,
+        "size": 1.05,
+        "icon": "tnc:dew_ward_charm"
+      },
+      "04E182260F8BDC6B": {
+        "x": -2.0625,
+        "y": -0.25,
+        "size": 2,
+        "icon": "tnc:water_wand_1"
+      },
+      "05E19A8362D0A33A": {
+        "x": 7.625,
+        "y": 2.5625,
+        "size": 1.5,
+        "icon": "tnc:dew_ward_charm"
+      }
+    }
+  },
+  "om_review_mage_expert.snbt": {
+    "before": "cbe21110eadb6b7c19068a76b3fcf4b91d5c0f0c90abfcec0cd6f5eeb18e6f9e",
+    "quests": {
+      "0BB1F3C3E7189C39": {
+        "x": -9.6875,
+        "y": 2.35,
+        "size": 1.05,
+        "icon": "tnc:water_wand_1"
+      },
+      "0E7D1D86F9671056": {
+        "x": -7.45,
+        "y": 3.5375,
+        "size": 1,
+        "icon": "ec_ad:amber"
+      },
+      "0415BC68E1130449": {
+        "x": -4.9625,
+        "y": 4.1,
+        "size": 1,
+        "icon": "tnc:ore_whisper_earring"
+      },
+      "03065EE23563B9F1": {
+        "x": -2.0625,
+        "y": -0.25,
+        "size": 2,
+        "icon": "tnc:fire_wand_2"
+      },
+      "02A84F6BD7C48835": {
+        "x": 7.625,
+        "y": 2.5625,
+        "size": 1.5,
+        "icon": "tnc:lightning_wand_2"
+      }
+    }
+  },
+  "om_review_mage_hero.snbt": {
+    "before": "11b22e2134517caba260705e10065a018c8f09e738691701ae950f42c81b85d1",
+    "quests": {
+      "02028997250EFF12": {
+        "x": -2.0625,
+        "y": -0.25,
+        "size": 2,
+        "icon": "tnc:fire_wand_2"
+      },
+      "0713AC82E739B8C3": {
+        "x": -4.7,
+        "y": -2.2,
+        "size": 1.1,
+        "icon": "netherman:faith_essence"
+      },
+      "079E6B70B76732F1": {
+        "x": -4.7,
+        "y": 1.6875,
+        "size": 1.1,
+        "icon": "goety:resonance_crystal"
+      },
+      "0B48B640C71473DA": {
+        "x": 1.0,
+        "y": 1.5,
+        "size": 1.05,
+        "icon": "tnc:purity_amulet"
+      },
+      "0B3620E547701743": {
+        "x": 7.625,
+        "y": 2.5625,
+        "size": 1.5,
+        "icon": "tnc:wind_wand_2"
+      }
+    }
+  },
+  "om_review_mage_king.snbt": {
+    "before": "7e7eb973312cc93e6e7d6cc623628ae7ae3acd2c12c601696fddf957ed723e84",
+    "quests": {
+      "099279AF9A4F3A6B": {
+        "x": -9.9375,
+        "y": 3.125,
+        "size": 1.08,
+        "icon": "netherman:faith_essence"
+      },
+      "0A6AFED086C133F6": {
+        "x": -4.5,
+        "y": 1.925,
+        "size": 1.1,
+        "icon": "minecraft:diamond"
+      },
+      "05A239DEB85B9593": {
+        "x": -7.425,
+        "y": 4.0,
+        "size": 1.05,
+        "icon": "tnc:spirit_nurture_altar"
+      },
+      "0AF04493140C160E": {
+        "x": -2.0625,
+        "y": -0.25,
+        "size": 2,
+        "icon": "tnc:textures/quest/origin_miracle_review/wind_wand_3_icon.png"
+      },
+      "03E55A349574DD63": {
+        "x": 7.625,
+        "y": 2.5625,
+        "size": 1.5,
+        "icon": "tnc:light_wand_3"
+      }
+    }
+  },
+  "om_review_mage_saint.snbt": {
+    "before": "75b3c740c5bc8e4981e4eb3b2be00e7fe070ac9e7afb6edaeb924383f22adc36",
+    "quests": {
+      "0366151CC305FABE": {
+        "x": -2.0625,
+        "y": -0.25,
+        "size": 2,
+        "icon": "tnc:textures/quest/origin_miracle_review/wind_wand_3_icon.png"
+      },
+      "0AC7D37AEF452DAA": {
+        "x": -4.4625,
+        "y": -2.5625,
+        "size": 1.1,
+        "icon": "tnc:water_boss_runestone_1"
+      },
+      "08DFADCABE8C0826": {
+        "x": 1.025,
+        "y": -2.725,
+        "size": 1.07,
+        "icon": "tnc:dimensional_mana_prism"
+      },
+      "0CA4EE4CE77FDF1E": {
+        "x": 0.625,
+        "y": 2.15,
+        "size": 1.2,
+        "icon": "tnc:astral_wand_core"
+      },
+      "0B5A6D8E3298F863": {
+        "x": 7.625,
+        "y": 2.5625,
+        "size": 1.5,
+        "icon": "tnc:dark_wand_4"
+      }
+    }
+  },
+  "om_review_mage_god.snbt": {
+    "before": "876fc21c996605255e03859913d4441630cedc4bda048b98bc50087e426d7137",
+    "quests": {
+      "0C3473E7C0601702": {
+        "x": -8.25,
+        "y": 2.775,
+        "size": 1.15,
+        "icon": "tnc:astral_wand_core"
+      },
+      "017FB7303B603D25": {
+        "x": -4.6,
+        "y": 1.75,
+        "size": 1.1,
+        "icon": "minecraft:netherite_ingot"
+      },
+      "03859CD0D27A3791": {
+        "x": -5.9375,
+        "y": 3.9875,
+        "size": 1.01,
+        "icon": "tnc:forbidden_scroll"
+      },
+      "030F1EC6E7FD0C07": {
+        "x": -2.0625,
+        "y": -0.25,
+        "size": 2,
+        "icon": "tnc:textures/quest/origin_miracle_review/dark_wand_4_icon.png"
+      },
+      "07D681BFB25B3908": {
+        "x": 7.625,
+        "y": 2.5625,
+        "size": 1.5,
+        "icon": "tnc:fire_wand_4"
+      }
+    }
+  },
+  "om_review_mage_legend.snbt": {
+    "before": "91d26aab99774e39fe450206f6783ae172ec02c1952f2404b8c01ec96a37467c",
+    "quests": {
+      "0697C13D46328914": {
+        "x": -9.6625,
+        "y": 2.4125,
+        "size": 1.08,
+        "icon": "tnc:dark_wand_4"
+      },
+      "0B275EFDE5CF3DFB": {
+        "x": -4.475,
+        "y": 1.925,
+        "size": 1.12,
+        "icon": "minecraft:nether_star"
+      },
+      "02D9487E0C96249F": {
+        "x": -5.875,
+        "y": 4.025,
+        "size": 1.01,
+        "icon": "tnc:aurora_wings"
+      },
+      "034CD9D5A07B8E25": {
+        "x": -2.0625,
+        "y": -0.25,
+        "size": 2,
+        "icon": "tnc:lightning_wand_5"
+      },
+      "0D6A450244BAE933": {
+        "x": 7.625,
+        "y": 2.5625,
+        "size": 1.5,
+        "icon": "tnc:water_wand_5"
+      }
+    }
+  }
+}

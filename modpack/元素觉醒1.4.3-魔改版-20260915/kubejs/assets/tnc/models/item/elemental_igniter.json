@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/dawn/elemental_igniter"
+  },
+  "base": {
+    "parent": "tnc:item/dawn_held/elemental_igniter"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/dawn/elemental_igniter"
+      }
+    }
+  }
+}

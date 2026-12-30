@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/aurum/meal_dryer"
+  },
+  "base": {
+    "parent": "tnc:item/aurum_held/meal_dryer"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/aurum/meal_dryer"
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/aurum/arcane_sprinkler"
+  },
+  "base": {
+    "parent": "tnc:item/aurum_held/arcane_sprinkler"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/aurum/arcane_sprinkler"
+      }
+    }
+  }
+}

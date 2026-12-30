@@ -1,0 +1,1 @@
+{"criteria":{"travel":{"trigger":"minecraft:changed_dimension","conditions":{"to":"tnc:astral_library"}}}}

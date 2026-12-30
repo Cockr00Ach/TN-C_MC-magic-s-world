@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:rune_vellum"
+    },
+    {
+      "item": "tnc:rune_vellum"
+    },
+    {
+      "item": "tnc:amber_varnish"
+    },
+    {
+      "item": "tnc:dewgrass_thread"
+    }
+  ],
+  "result": {
+    "item": "tnc:pattern_scroll",
+    "count": 2
+  }
+}

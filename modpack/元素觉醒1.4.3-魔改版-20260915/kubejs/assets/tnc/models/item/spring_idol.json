@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/dawn/spring_idol"
+  },
+  "base": {
+    "parent": "tnc:item/dawn_held/spring_idol"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/dawn/spring_idol"
+      }
+    }
+  }
+}

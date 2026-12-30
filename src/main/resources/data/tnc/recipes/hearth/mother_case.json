@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:loom_filament"
+    },
+    {
+      "item": "tnc:loom_filament"
+    },
+    {
+      "item": "tnc:resonance_gel"
+    },
+    {
+      "item": "minecraft:glass"
+    },
+    {
+      "item": "minecraft:glass"
+    }
+  ],
+  "result": {
+    "item": "tnc:mother_case"
+  }
+}

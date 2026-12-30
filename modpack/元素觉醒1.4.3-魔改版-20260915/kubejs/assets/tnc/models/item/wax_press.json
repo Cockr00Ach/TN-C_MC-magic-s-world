@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/dawn/wax_press"
+  },
+  "base": {
+    "parent": "tnc:item/dawn_held/wax_press"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/dawn/wax_press"
+      }
+    }
+  }
+}

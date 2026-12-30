@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/dawn/abyss_tower_brick"
+  },
+  "base": {
+    "parent": "tnc:item/dawn_held/abyss_tower_brick"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/dawn/abyss_tower_brick"
+      }
+    }
+  }
+}

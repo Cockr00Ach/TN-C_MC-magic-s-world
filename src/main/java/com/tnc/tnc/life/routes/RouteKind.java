@@ -17,10 +17,29 @@ public enum RouteKind {
     SKY_LAUNCHER("sky_mana_launch_ring","定向魔力喷射环",8000,512),SKY_RELAY("sky_mana_relay_ring","魔力导流中继环",1000,256),
     DIMENSION_PRISM("dimensional_mana_prism","高维魔力棱镜",64000,4096),SINGULARITY("singularity_mana_core","奇点魔力核心",2000000000,8192),
     EXTRACTOR("mana_extractor","魔力剥离台",200,8),IGNITER("elemental_igniter","元素引火桩",200,8),LEYLINE_COMPASS("leyline_compass","地脉寻迹仪",400,8),
-    RESONANCE("beast_resonance_pedestal","灵兽共鸣台",400,16),FUMIGATOR("elixir_fumigator","药雾熏蒸釜",1000,32),PHASE_SHIFTER("elemental_phase_shifter","元素折射转相仪",4000,256);
+    RESONANCE("beast_resonance_pedestal","灵兽共鸣台",400,16),FUMIGATOR("elixir_fumigator","药雾熏蒸釜",1000,32),PHASE_SHIFTER("elemental_phase_shifter","元素折射转相仪",4000,256),
+    JAW("jaw_crusher","裂颚粉碎机",240,8), PITCHER("thermal_pitcher","地热猪笼草",480,8),
+    BLEND("root_vat","灵质调和釜",600,8), STILL("sap_still","药性分馏器",240,8),
+    DIGEST("digest_pool","魔力消化池",2000,8), SPRING("mana_spring","回魔温泉",240,8),TREE("life_tree","生命之树",256,128),
+    MILL("hand_mill","手摇榨魔磨",60,0),BLOOD("blood_font","血契池",120,0),
+    NIGHTLIGHT("night_ward","逐夜灯台",120,4),IDOL("spring_idol","归泉雕像",120,4),
+    KILN("heat_rack","余热烘架",0,0),WAX("wax_press","封蜡压印台",120,0),
+    CHIME("trial_chime","试法风铃",0,0),
+    NEST("guard_nest","守卫母巢",480,16), MORTAR("thorn_mortar","荆棘迫击炮",0,0),
+    PULSE_PRESS("pulse_press","共鸣锻压机",2400,32),
+    GAUGE_FLOWER("gauge_flower","感压花",0,0),SPILLWAY("workshop_spillway","溢流阀",0,0),
+    CALM_BED("calm_bed","稳压花坛",0,0), SHELL_NUT("shell_nut","铁壳坚果",0,0), TRAP("lure_pitcher","诱捕猪笼草",0,0),
+    SOUL_LOTUS("soul_lotus","命魂莲",1600,32),
+    GROVE_GATE("grove_gate","林庭互市门",640,24),
+    ROCK_VINE("rock_vine","破岩蔓",2000,32),
+    DEEP_BANK("deep_bank","深渊蓄魔阵",256000,512),
+    ROOT_JUNCTION("root_junction","地脉分流枢纽",64000,512),
+    WORLD_ROOT("world_root","世界根锚",0,0),
+    ROOT_SATELLITE("root_satellite","地脉副锚",12000,128),
+    ARTIFICIAL_SUN("artificial_sun","人造太阳",0,0);
     public final String id,name;public final int capacity,rate;
     RouteKind(String id,String name,int capacity,int rate){this.id=id;this.name=name;this.capacity=capacity;this.rate=rate;}
     public boolean wire(){return this==WIRE||this==GOLD_WIRE||this==CRYSTAL_WIRE;}
-    public boolean storage(){return this==POOL||this==RESERVOIR||this==VAULT||this==ABYSS_TOWER||this==SINGULARITY;}
-    public boolean supply(){return storage()||this==COLLECTOR||this==ANIMAL_COLLECTOR||this==COLOR_TARGET||this==INFUSER||this==MIRROR||this==FAR_MIRROR||this==VALVE||this==SOLAR||this==LUNAR||this==DIMENSION_PRISM||this==PRESSURE_PLATE||this==HOOD||this==PHASE_SHIFTER;}
+    public boolean storage(){return this==DEEP_BANK||this==POOL||this==RESERVOIR||this==VAULT||this==ABYSS_TOWER||this==SINGULARITY;}
+    public boolean supply(){return this==DIGEST||storage()||this==COLLECTOR||this==ANIMAL_COLLECTOR||this==COLOR_TARGET||this==INFUSER||this==MIRROR||this==FAR_MIRROR||this==VALVE||this==SOLAR||this==LUNAR||this==DIMENSION_PRISM||this==PRESSURE_PLATE||this==HOOD||this==PHASE_SHIFTER;}
 }

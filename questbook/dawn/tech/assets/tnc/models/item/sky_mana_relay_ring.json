@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/aurum/sky_mana_relay_ring"
+  },
+  "base": {
+    "parent": "tnc:item/aurum_held/sky_mana_relay_ring"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/aurum/sky_mana_relay_ring"
+      }
+    }
+  }
+}

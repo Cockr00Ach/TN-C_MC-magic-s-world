@@ -1,0 +1,12 @@
+{
+  "title": "通往暮色的鞋印",
+  "story": "主世界 · 云端神庙｜雪峰与高山草甸之上有座云殿。带缓降药水和搭桥方块，先把落脚点接稳，再到高处迎战。若寻得大气之靴，收入背包就能登记暮色森林的通行资格。未得靴子也可交差。",
+  "goal": "击败云筑魔像",
+  "kind": "boss",
+  "target": "legendary_monsters:cloud_golem",
+  "level": 23,
+  "count": 1,
+  "coins": 425,
+  "xp": 722,
+  "cooldown_seconds": 86400
+}

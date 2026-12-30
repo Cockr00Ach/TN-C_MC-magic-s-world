@@ -34,6 +34,9 @@ public final class SkyWeather {
     private static final String[] LABEL = {"自然天气", "弱雷暴", "中雷暴", "强雷暴", "暴雪"};
 
     private static boolean sky(ServerLevel l) { return l.dimension().location().toString().equals("tnc:skyhaven"); }
+    public static int titleSeason(ServerLevel l){return sky(l)?SkyYear.of(l).phase(l).ordinal()/3:-1;}
+    public static int titlePhase(ServerLevel l){return sky(l)?SkyYear.of(l).phase(l).ordinal():-1;}
+    public static int titleWeather(ServerLevel l){Storm s=states.get(l);return s==null?0:s.mode;}
     private static boolean winter(ServerLevel l) { return SkyYear.of(l).phase(l).winter(); }
 
     private static int change(CommandSourceStack source,SkyPhase next){
@@ -152,7 +155,8 @@ public final class SkyWeather {
         if (bolt==null) return;
         bolt.moveTo(Vec3.atBottomCenterOf(hit));
         bolt.setVisualOnly(true);
-        if (!l.addFreshEntity(bolt) || rod.isPresent()) return;
+        if (!l.addFreshEntity(bolt)) return;
+        if (rod.isPresent()) { com.tnc.tnc.titles.TitleLife.strike(l,rod.get()); return; }
         for (var e:l.getEntitiesOfClass(LivingEntity.class,new AABB(hit).inflate(2,1,2))) {
             if (e.isAlive() && !e.isSpectator() && exposed(l,e))
                 e.hurt(l.damageSources().lightningBolt(),5f);

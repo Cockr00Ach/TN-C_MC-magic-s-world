@@ -39,3 +39,13 @@
 26	72	-17	minecraft:gold_block	minecraft:dark_oak_wood
 26	72	0	minecraft:gold_block	minecraft:dark_oak_wood
 26	72	17	minecraft:gold_block	minecraft:dark_oak_wood
+
+# Entry reading tables: dark oak joints
+-11	66	24	minecraft:dark_oak_slab[type=top]	minecraft:dark_oak_planks
+-11	66	28	minecraft:dark_oak_slab[type=top]	minecraft:dark_oak_planks
+-9	66	24	minecraft:dark_oak_slab[type=top]	minecraft:dark_oak_planks
+-9	66	28	minecraft:dark_oak_slab[type=top]	minecraft:dark_oak_planks
+9	66	25	minecraft:dark_oak_slab[type=top]	minecraft:dark_oak_planks
+9	66	29	minecraft:dark_oak_slab[type=top]	minecraft:dark_oak_planks
+11	66	25	minecraft:dark_oak_slab[type=top]	minecraft:dark_oak_planks
+11	66	29	minecraft:dark_oak_slab[type=top]	minecraft:dark_oak_planks

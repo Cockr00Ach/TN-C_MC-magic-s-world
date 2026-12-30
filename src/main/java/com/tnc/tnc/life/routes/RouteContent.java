@@ -37,7 +37,11 @@ public final class RouteContent {
     public static final Map<String,RegistryObject<? extends Block>> NODES=new LinkedHashMap<>();
     public static final Map<String,RegistryObject<? extends Block>> PLANTS=new LinkedHashMap<>();
     public static final Map<String,RegistryObject<Item>> GOODS=new LinkedHashMap<>();
+    public static final RegistryObject<Block> VINE_RAIL=BLOCKS.register("vine_rail",VineRail::new);
+    public static final RegistryObject<BlockEntityType<VineRail.Cargo>> VINE_CARGO=ENTITIES.register("vine_rail",()->BlockEntityType.Builder.of(VineRail.Cargo::new,VINE_RAIL.get()).build(null));
     static {
+        RootWorks.register();Hearth.register();
+        GOODS.put("vine_rail",ITEMS.register("vine_rail",()->new BlockItem(VINE_RAIL.get(),new Item.Properties())));
         GOODS.put("zero_spellgun",ITEMS.register("zero_spellgun",com.tnc.tnc.life.routes.mech.ZeroGunItem::new));
         GOODS.put("creative_mana_prism",ITEMS.register("creative_mana_prism",CreativeManaPrismItem::new));
         GOODS.put("beast_bone_meal",ITEMS.register("beast_bone_meal",BeastBoneMealItem::new));
@@ -63,7 +67,7 @@ public final class RouteContent {
     public static final RegistryObject<BlockEntityType<RoutePlantEntity>> PLANT_ENTITY=ENTITIES.register("mana_route_plant",()->BlockEntityType.Builder.of(RoutePlantEntity::new,PLANTS.values().stream().map(RegistryObject::get).toArray(Block[]::new)).build(null));
     public static final DeferredRegister<net.minecraft.world.inventory.MenuType<?>> MENUS=DeferredRegister.create(ForgeRegistries.MENU_TYPES,"tnc");
     public static final RegistryObject<net.minecraft.world.inventory.MenuType<RouteMenu>> MENU=MENUS.register("mana_route",()->net.minecraftforge.common.extensions.IForgeMenuType.create(RouteMenu::new));
-    public static void register(IEventBus bus){RouteInputNetwork.register();com.tnc.tnc.life.routes.mech.MechNetwork.register();BLOCKS.register(bus);ITEMS.register(bus);ENTITIES.register(bus);FLUID_TYPES.register(bus);FLUIDS.register(bus);MENUS.register(bus);RECIPES.register(bus);bus.addListener(RouteContent::creative);}
+    public static void register(IEventBus bus){SporeCarrier.register(bus);new tnc.lens.Lens(bus);RouteInputNetwork.register();com.tnc.tnc.life.routes.mech.MechNetwork.register();BLOCKS.register(bus);ITEMS.register(bus);ENTITIES.register(bus);FLUID_TYPES.register(bus);FLUIDS.register(bus);MENUS.register(bus);RECIPES.register(bus);bus.addListener(RouteContent::creative);}
     private static void creative(net.minecraftforge.event.BuildCreativeModeTabContentsEvent e){if(e.getTabKey().equals(TNMod.TNC_TAB.getKey())){ITEMS.getEntries().stream().map(RegistryObject::get).filter(i->!RetiredLifeContent.hidden(i)).forEach(e::accept);}}
     public static Item item(String id){var own=GOODS.get(id);return own!=null?own.get():ForgeRegistries.ITEMS.getValue(net.minecraft.resources.ResourceLocation.tryParse(id.contains(":")?id:"tnc:"+id));}
     private RouteContent(){}

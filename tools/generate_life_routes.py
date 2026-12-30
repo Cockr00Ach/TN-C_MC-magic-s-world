@@ -40,7 +40,7 @@ shaped('star_cage',['CGC','IBI','LGL'],{'I':'tnc:spirit_iron','G':'tnc:radiant_g
 shaped('mana_meter',[' C ',' I ',' L '],{'C':'minecraft:glass','I':'tnc:spirit_iron','L':'minecraft:stick'})
 reagents={
 'mana_infuser':'minecraft:copper_ingot','dew_collector':'tnc:verdant_vein_seed','breath_collector':'tnc:empty_breath_jar','color_target':'minecraft:red_dye',
-'mana_thread':'minecraft:string','radiant_thread':'tnc:dewgrass_thread','star_thread':'tnc:storm_crown_tip','mana_basin':'minecraft:clay_ball','radiant_basin':'tnc:foldleaf_film','star_basin':'tnc:cycle_sandgrain',
+'mana_thread':'tnc:loom_filament','radiant_thread':'tnc:dewgrass_thread','star_thread':'tnc:storm_crown_tip','mana_basin':'minecraft:clay_ball','radiant_basin':'tnc:foldleaf_film','star_basin':'tnc:cycle_sandgrain',
 'mana_mirror':'tnc:mirror_scale','star_mirror':'tnc:prism_crown_petal','mana_valve':'tnc:shadow_hour_petal','mana_lantern':'minecraft:torch','bright_mana_lantern':'minecraft:glowstone_dust',
 'mana_pulp_press':'tnc:page_fern_fiber','mana_feed_plate':'tnc:dream_humus','gentle_irrigator':'minecraft:bucket','climate_lantern':'tnc:dewgrass_thread','mana_sawmill':'minecraft:iron_axe',
 'mist_loom':'tnc:mist_cotton_fiber','meal_dryer':'minecraft:smoker','mana_incubator':'tnc:soft_down','harvest_arm':'minecraft:iron_hoe','seed_sorter':'minecraft:wheat_seeds',
@@ -49,7 +49,7 @@ for id,name in nodes:
     material='tnc:star_marrow' if id.startswith('star_') else 'tnc:radiant_gold' if id.startswith('radiant_') or id in ['accessory_charger','mist_loom'] else 'tnc:spirit_iron'
     if id=='mana_infuser':
         shaped(id,[' G ','C C','SSS'],{'G':'minecraft:glass','C':'minecraft:copper_ingot','S':'minecraft:stone'});continue
-    shaped(id,[' M ','MLM',' B '],{'M':material,'L':reagents[id],'B':'minecraft:stone_bricks'},4 if 'thread' in id else 1)
+    shaped(id,[' M ','MLM',' B '],{'M':material,'L':reagents[id],'B':'tnc:resonance_gel' if id=='breath_collector' else 'tnc:sealed_tile' if id in ('mana_thread','star_thread','radiant_thread','mana_sawmill') else 'minecraft:stone_bricks'},4 if 'thread' in id else 1)
 accessory_core={'homeward_ribbon':'tnc:homeward_flower_petal','descent_feather':'tnc:air_plume','ore_whisper_earring':'tnc:ore_dream_flake','dew_ward_charm':'tnc:lantern_antler','mana_building_ruler':'minecraft:iron_pickaxe','rune_crossbow':'minecraft:crossbow','mana_mech':'minecraft:iron_chestplate','mech_spellgun':'tnc:storm_crystal'}
 for id,name,capacity in re.findall(r'\w+\("([a-z_]+)","([^"]+)",(\d+)\)',(J/'RouteAccessory.java').read_text(encoding='utf-8')):
     shaped(id,[' C ','MTM',' I '],{'C':accessory_core[id],'M':'tnc:star_marrow' if id in ['mana_mech','mech_spellgun'] else 'tnc:radiant_gold','T':'tnc:mist_cloth','I':'tnc:spirit_iron'})

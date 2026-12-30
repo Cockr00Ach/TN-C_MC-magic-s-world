@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:oak_sapling"
+    },
+    {
+      "item": "tnc:verdant_branch"
+    },
+    {
+      "item": "tnc:verdant_branch"
+    },
+    {
+      "item": "tnc:amber_varnish"
+    },
+    {
+      "item": "tnc:resonance_gel"
+    }
+  ],
+  "result": {
+    "item": "tnc:life_tree",
+    "count": 1
+  }
+}

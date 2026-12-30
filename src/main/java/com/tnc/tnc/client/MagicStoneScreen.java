@@ -153,6 +153,9 @@ public class MagicStoneScreen extends Screen {
         // Information, navigation and spell lists have separate vertical bands.
         int y = top() + 76;
         int tabW = Math.min(72, (listX() - 28) / 2);
+        addRenderableWidget(Button.builder(Component.literal("魔法笔记"),
+                b -> minecraft.setScreen(new VoiceNotesScreen(this, null)))
+                .bounds(left() + panelWidth() - 74, top() + 39, 62, 18).build());
         addRenderableWidget(Button.builder(Component.literal(bindTab ? "学习法术" : "§l学习法术"),
                         b -> { bindTab = false; rebuildWidgets(); })
                 .bounds(left() + 12, y, tabW, 20).build());
@@ -404,6 +407,7 @@ public class MagicStoneScreen extends Screen {
                     MagicStoneLearning.Result state = MagicStoneLearning.check(data, entry);
                     // 消耗要按玩家自己的上限算（随上限等比放大），不然提示和实际扣费对不上
                     String tooltip=entry.fullName()
+                                    + "\n§6"+com.tnc.tnc.journey.CommissionRanks.title(data.studyRank())+" · "+(entry.element()==MagicStoneLearning.primary(data)?"主修":"旁系")+"研习上限 "+MagicStoneLearning.cap(data,entry.element())+" 阶"
                                     + "\n§b效果 §r" + effectSummary(entry)
                                     + "\n§7解锁消耗 " + MagicStoneLearning.learningCost(data,entry) + " 点"
                                     + "\n§7施放消耗 " + entry.manaCostFor(data.getMaxMana()) + " 魔力"
@@ -523,6 +527,7 @@ public class MagicStoneScreen extends Screen {
         return switch (state) {
             case OK -> "";
             case ALREADY_LEARNED -> "已学";
+            case RANK_TOO_LOW -> "职称不足";
             case AFFINITY_TOO_LOW -> "亲和力不够";
             case OUT_OF_ORDER -> "需前置";
             case NOT_ENOUGH_POINTS -> "点数不足";
@@ -538,6 +543,7 @@ public class MagicStoneScreen extends Screen {
         return switch (state) {
             case OK -> "可解锁";
             case ALREADY_LEARNED -> "已学";
+            case RANK_TOO_LOW -> "职称不足";
             case AFFINITY_TOO_LOW -> "亲和力不足";
             case OUT_OF_ORDER -> "需先学上一级";
             case NOT_ENOUGH_POINTS -> "点数不足";

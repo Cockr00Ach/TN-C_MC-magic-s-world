@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/dawn/trial_chime"
+  },
+  "base": {
+    "parent": "tnc:item/dawn_held/trial_chime"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/dawn/trial_chime"
+      }
+    }
+  }
+}

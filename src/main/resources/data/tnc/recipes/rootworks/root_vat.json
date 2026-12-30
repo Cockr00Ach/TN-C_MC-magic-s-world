@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:spirit_iron"
+    },
+    {
+      "item": "tnc:spirit_iron"
+    },
+    {
+      "item": "tnc:spirit_iron"
+    },
+    {
+      "item": "tnc:pattern_scroll"
+    },
+    {
+      "item": "tnc:sealed_tile"
+    }
+  ],
+  "result": {
+    "item": "tnc:root_vat",
+    "count": 1
+  }
+}

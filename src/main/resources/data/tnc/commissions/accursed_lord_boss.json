@@ -1,0 +1,12 @@
+{
+  "title": "灰烬王座",
+  "story": "下界 · 腐朽王国｜先取得邪恶之眼。下界残城里仍有王在等人朝见。备好抗火补给，先从外墙确认回程，再向王座推进。等王倒下，留意王的灵魂与暗裔之刃，别急着穿门离开。",
+  "goal": "击败腐朽的王",
+  "kind": "boss",
+  "target": "soulsweapons:accursed_lord_boss",
+  "level": 34,
+  "count": 1,
+  "coins": 816,
+  "xp": 1387,
+  "cooldown_seconds": 86400
+}

@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/dawn/star_mirror"
+  },
+  "base": {
+    "parent": "tnc:item/dawn_held/star_mirror"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/dawn/star_mirror"
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:dream_humus"
+    },
+    {
+      "item": "minecraft:wheat_seeds"
+    },
+    {
+      "item": "tnc:rainproof_pod"
+    }
+  ],
+  "result": {
+    "item": "tnc:pod_seed",
+    "count": 8
+  }
+}

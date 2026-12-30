@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:living_alloy"
+    },
+    {
+      "item": "tnc:living_alloy"
+    },
+    {
+      "item": "tnc:singing_foil"
+    },
+    {
+      "item": "tnc:singing_foil"
+    },
+    {
+      "item": "tnc:mutant_thorn"
+    }
+  ],
+  "result": {
+    "item": "tnc:crystal_bore",
+    "count": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/aurum/giant_mana_fruit"
+  },
+  "base": {
+    "parent": "tnc:item/aurum_held/giant_mana_fruit"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/aurum/giant_mana_fruit"
+      }
+    }
+  }
+}

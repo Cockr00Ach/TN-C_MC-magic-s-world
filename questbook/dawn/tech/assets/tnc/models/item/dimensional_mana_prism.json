@@ -1,0 +1,17 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "tnc:item/aurum/dimensional_mana_prism"
+  },
+  "base": {
+    "parent": "tnc:item/aurum_held/dimensional_mana_prism"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "tnc:item/aurum/dimensional_mana_prism"
+      }
+    }
+  }
+}

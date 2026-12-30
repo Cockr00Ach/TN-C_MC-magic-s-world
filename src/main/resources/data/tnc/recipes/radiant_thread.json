@@ -13,7 +13,7 @@
       "item": "tnc:dewgrass_thread"
     },
     "B": {
-      "item": "minecraft:stone_bricks"
+      "item": "tnc:sealed_tile"
     }
   },
   "result": {

@@ -1,0 +1,12 @@
+{
+  "title": "沙下的哨声",
+  "story": "主世界 · 残破金字塔｜向沙漠深处走，辨认半埋在沙里的残塔。入内前在出口插一支火把，交锋时把哨兵引离窄道。风沙止息后留意沙暴水晶，别让它混进砂砾里。",
+  "goal": "击败沙丘哨兵",
+  "kind": "boss",
+  "target": "legendary_monsters:dune_sentinel",
+  "level": 18,
+  "count": 1,
+  "coins": 288,
+  "xp": 489,
+  "cooldown_seconds": 86400
+}

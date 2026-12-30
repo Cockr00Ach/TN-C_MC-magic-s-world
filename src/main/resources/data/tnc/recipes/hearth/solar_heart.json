@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "tnc:pure_gold_crystal"
+    },
+    {
+      "item": "tnc:fiend_core"
+    },
+    {
+      "item": "tnc:ember_glaze"
+    },
+    {
+      "item": "tnc:eclipse_lens"
+    },
+    {
+      "item": "minecraft:nether_star"
+    }
+  ],
+  "result": {
+    "item": "tnc:solar_heart"
+  }
+}

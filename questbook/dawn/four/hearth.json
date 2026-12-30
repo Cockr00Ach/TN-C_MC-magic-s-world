@@ -1,0 +1,666 @@
+[
+  {
+    "k": "iron_ingot",
+    "id": "0A481A7BA499F3D4",
+    "icon": "minecraft:iron_ingot",
+    "task": "type: \"item\", item: \"minecraft:iron_ingot\", consume_items: false",
+    "desc": [
+      "首轮备铁 8 锭，含 Self 的 2 锭",
+      "备八枚铁锭，三枚锻灵纹铁，三枚做铁斧，两枚留给莉娅。Self 的赠礼已含两枚。"
+    ],
+    "title": "铁锭",
+    "deps": [],
+    "x": -9.6,
+    "y": 1.125,
+    "main": true
+  },
+  {
+    "k": "forge_firebrick",
+    "id": "02E287948300EA76",
+    "icon": "tnc:forge_firebrick",
+    "task": "type: \"item\", item: \"tnc:forge_firebrick\", consume_items: false",
+    "desc": [
+      "红砖 ×1 + 圆石 ×1 ｜工作台 → 4",
+      "红砖用黏土球烧。炉身用 24，炉口用 8，排烟顶用 7。做十批共 40 块，余一块。"
+    ],
+    "title": "耐火炉砖",
+    "deps": [
+      "brick",
+      "cobblestone"
+    ],
+    "x": -7.199999999999999,
+    "y": 1.125,
+    "main": true
+  },
+  {
+    "k": "magic_forge",
+    "id": "0DD1CE2449B99DBC",
+    "icon": "tnc:magic_forge",
+    "task": "type: \"item\", item: \"tnc:magic_forge\", consume_items: false",
+    "desc": [
+      "耐火炉砖 ×8 + 熔炉 ×1 ｜工作台 → 1",
+      "搭三层，每层 3×3。底层铺满耐火炉砖，中层中央放炉核，正前放朝外的炉口，其他位置填炉砖。顶层正中安排烟顶，其余填砖。炉体共需 24 块炉砖，另备制作炉口和排烟顶的 15 块。"
+    ],
+    "title": "载魔锻造炉",
+    "deps": [
+      "forge_firebrick",
+      "furnace"
+    ],
+    "x": -4.8,
+    "y": 1.125,
+    "main": true
+  },
+  {
+    "k": "spirit_iron",
+    "id": "082FC414D004F993",
+    "icon": "tnc:spirit_iron",
+    "task": "type: \"item\", item: \"tnc:spirit_iron\", consume_items: false",
+    "desc": [
+      "载魔炉 · 铁锭 1 → 灵纹铁 1 ｜ 60 M",
+      "备三枚给锯台。炉口每次最多注入 25 M。首章加工合计 282 M，分次恢复，无需一次攒满。"
+    ],
+    "title": "灵纹铁",
+    "deps": [
+      "magic_forge",
+      "iron_ingot"
+    ],
+    "x": -2.4,
+    "y": 1.125,
+    "main": true
+  },
+  {
+    "k": "thread",
+    "id": "06FD0B9E048A6C65",
+    "icon": "tnc:loom_filament",
+    "task": "type: \"item\", item: \"tnc:loom_filament\", consume_items: false",
+    "desc": [
+      "载魔炉 · 铜锭 1 + 紫水晶碎片 1 → 8 束 ｜ 40 M",
+      "一炉八束。木坯用一束，首杖留两束，余五束可做蜡印、风铃或下一阶晶纤。"
+    ],
+    "title": "魔法丝线",
+    "deps": [
+      "magic_forge",
+      "copper_ingot",
+      "amethyst_shard"
+    ],
+    "x": 0.0,
+    "y": 1.125,
+    "main": true
+  },
+  {
+    "k": "blank",
+    "id": "01D570E3FC2A4E89",
+    "icon": "tnc:arcwood_blank",
+    "task": "type: \"item\", item: \"tnc:arcwood_blank\", consume_items: false",
+    "desc": [
+      "载魔炉 · 原木 1 + 魔法丝线 1 → 2 坯 ｜ 20 M",
+      "一坯锯杖，另一坯可选灯台或假人。两个都做就再炼一炉木坯。"
+    ],
+    "title": "浸魔木坯",
+    "deps": [
+      "thread"
+    ],
+    "x": 2.4,
+    "y": 1.125,
+    "main": true
+  },
+  {
+    "k": "mana_sawmill",
+    "id": "06480E863970BE65",
+    "icon": "tnc:mana_sawmill",
+    "task": "type: \"item\", item: \"tnc:mana_sawmill\", consume_items: false",
+    "desc": [
+      "灵纹铁 3 + 铁斧 1 + 封魔瓷板 1",
+      "空手潜行右击注魔，普通右击放入浸魔木坯。普通原木只能锯成木板。"
+    ],
+    "title": "魔导锯台",
+    "deps": [
+      "spirit_iron",
+      "iron_axe",
+      "tile"
+    ],
+    "x": 4.8,
+    "y": 1.125,
+    "main": true
+  },
+  {
+    "k": "arcwood_rod",
+    "id": "0E80D40A551B4AE8",
+    "icon": "tnc:arcwood_rod",
+    "task": "type: \"item\", item: \"tnc:arcwood_rod\", consume_items: false",
+    "desc": [
+      "锯台 · 浸魔木坯 1 → 4 根 ｜ 12 M",
+      "锯出四根魔法木棍，留两根给莉娅。将剩下的杖材留在工坊。"
+    ],
+    "title": "魔法木棍",
+    "deps": [
+      "mana_sawmill",
+      "blank"
+    ],
+    "x": 7.199999999999999,
+    "y": 1.125,
+    "main": true
+  },
+  {
+    "k": "wand",
+    "id": "0BA30F061B8BD964",
+    "icon": "tnc:water_wand_1",
+    "task": "type: \"advancement\", criterion: \"\", advancement: \"tnc:ftb_origin/wand_1\"",
+    "desc": [
+      "向艾琳登记后，到潮生制杖屋找莉娅。带两根魔法木棍、两束魔法丝线、两枚铁锭和一枚初级魔力水晶，选择任一元素。首单免工费，取回法杖后完成。"
+    ],
+    "title": "初级法杖",
+    "deps": [
+      "rank",
+      "arcwood_rod",
+      "crystal"
+    ],
+    "x": 9.6,
+    "y": 1.125,
+    "main": true
+  },
+  {
+    "k": "dew",
+    "id": "048209D6A7BBF591",
+    "icon": "minecraft:glass_bottle",
+    "task": "type: \"item\", item: \"minecraft:glass_bottle\", consume_items: false",
+    "desc": [
+      "先备一只玻璃瓶。晨露只在日出后三分钟或雨停后两分钟出现。"
+    ],
+    "title": "露珠收集瓶",
+    "deps": [
+      "iron_ingot"
+    ],
+    "x": -9.6,
+    "y": -1.125,
+    "main": false
+  },
+  {
+    "k": "morning",
+    "id": "036D3C43A4896D81",
+    "icon": "tnc:dew_flask",
+    "task": "type: \"item\", item: \"tnc:dew_flask\", consume_items: false",
+    "desc": [
+      "花草每处 6 M · 发光蘑菇的微光露每处 12 M",
+      "对露天花草或蕨右键，每处 6 M。菌光体或发光地衣每处 12 M。每瓶最多 60 M，可对炉口或锯台倾倒。"
+    ],
+    "title": "晨露",
+    "deps": [
+      "dew"
+    ],
+    "x": -9.6,
+    "y": -3.375,
+    "main": false
+  },
+  {
+    "k": "brush",
+    "id": "03AD47CD77C2C858",
+    "icon": "tnc:dew_broom",
+    "task": "type: \"item\", item: \"tnc:dew_broom\", consume_items: false",
+    "desc": [
+      "木棍 2 + 小麦 3 + 线 1",
+      "副手持瓶，主手持帚右键花草，一次扫过同层 3×3。"
+    ],
+    "title": "拂露帚",
+    "deps": [
+      "morning"
+    ],
+    "x": -9.6,
+    "y": -5.625,
+    "main": false
+  },
+  {
+    "k": "mill",
+    "id": "0C5C3052A86F6983",
+    "icon": "tnc:hand_mill",
+    "task": "type: \"item\", item: \"tnc:hand_mill\", consume_items: false",
+    "desc": [
+      "圆石 4 + 木板 2 + 木棍 1 · 工作台",
+      "放入废料，按住右键两秒转一圈，磨盘跟手转动。每圈完成才扣一件，松手保留材料。石磨耐用，消耗的是废料。"
+    ],
+    "title": "手摇榨魔磨",
+    "deps": [
+      "forge_firebrick"
+    ],
+    "x": -7.199999999999999,
+    "y": -1.125,
+    "main": false
+  },
+  {
+    "k": "dirty",
+    "id": "0489E86D72922A43",
+    "icon": "tnc:cloudy_flask",
+    "task": "type: \"item\", item: \"tnc:cloudy_flask\", consume_items: false",
+    "desc": [
+      "多余种子 2 M、腐肉 4 M、枯枝 4 M、废晶 8 M／件",
+      "种子 2 M、腐肉或枯灌木 4 M、紫水晶碎片 8 M。玻璃瓶右键接取，供炉口与锯台使用。"
+    ],
+    "title": "浑浊魔力",
+    "deps": [
+      "mill"
+    ],
+    "x": -7.199999999999999,
+    "y": -3.375,
+    "main": false
+  },
+  {
+    "k": "forge_core",
+    "id": "08810A6D241B27C6",
+    "icon": "tnc:forge_core",
+    "task": "type: \"item\", item: \"tnc:forge_core\", consume_items: false",
+    "desc": [
+      "紫水晶碎片 ×4 + 铜锭 ×1 ｜工作台 → 1",
+      "在配方查看器中查看 魔力炉核 的来源。"
+    ],
+    "title": "魔力炉核",
+    "deps": [
+      "amethyst_shard",
+      "copper_ingot"
+    ],
+    "x": -4.8,
+    "y": -1.125,
+    "main": false
+  },
+  {
+    "k": "amethyst_shard",
+    "id": "064FA0F527D5B855",
+    "icon": "minecraft:amethyst_shard",
+    "task": "type: \"item\", item: \"minecraft:amethyst_shard\", consume_items: false",
+    "desc": [
+      "在配方查看器中查看 紫水晶碎片 的来源。"
+    ],
+    "title": "紫水晶碎片",
+    "deps": [],
+    "x": -4.8,
+    "y": -3.375,
+    "main": false
+  },
+  {
+    "k": "blood",
+    "id": "0056704D52BFEF81",
+    "icon": "tnc:blood_font",
+    "task": "type: \"item\", item: \"tnc:blood_font\", consume_items: false",
+    "desc": [
+      "潜行右击切换关闭、本人、普通牲畜与僵尸骷髅。站入池中，每两秒扣一次血，玻璃瓶接出。"
+    ],
+    "title": "血契池",
+    "deps": [
+      "spirit_iron"
+    ],
+    "x": -2.4,
+    "y": -1.125,
+    "main": false
+  },
+  {
+    "k": "limit",
+    "id": "0F1494236A404C1B",
+    "icon": "minecraft:glistering_melon_slice",
+    "task": "type: \"checkmark\"",
+    "desc": [
+      "池内置 · 保留至少一半生命，单体每天最多扣 6 点",
+      "每两秒尝试扣一点生命，按实际损血产魔。保留半血，每个生物每日最多六点，每池每日最多 120 M。离开池面即可停止。"
+    ],
+    "title": "止血刻印",
+    "deps": [
+      "blood"
+    ],
+    "x": -2.4,
+    "y": -3.375,
+    "main": false
+  },
+  {
+    "k": "copper_ingot",
+    "id": "09CA9870D5F9B085",
+    "icon": "minecraft:copper_ingot",
+    "task": "type: \"item\", item: \"minecraft:copper_ingot\", consume_items: false",
+    "desc": [
+      "在配方查看器中查看 铜锭 的来源。"
+    ],
+    "title": "铜锭",
+    "deps": [],
+    "x": 0.0,
+    "y": -1.125,
+    "main": false
+  },
+  {
+    "k": "oak_log",
+    "id": "0E4787E044DA7F10",
+    "icon": "minecraft:oak_log",
+    "task": "type: \"item\", item: \"minecraft:oak_log\", consume_items: false",
+    "desc": [
+      "在配方查看器中查看 橡木原木 的来源。"
+    ],
+    "title": "橡木原木",
+    "deps": [],
+    "x": 2.4,
+    "y": -1.125,
+    "main": false
+  },
+  {
+    "k": "lamp",
+    "id": "018DD05300758756",
+    "icon": "tnc:night_ward",
+    "task": "type: \"item\", item: \"tnc:night_ward\", consume_items: false",
+    "desc": [
+      "浸魔木坯 1 + 玻璃 2 + 火把 1",
+      "放在家门口，入夜自动点亮。耗 24 M 维持一夜，半径 8 格内阻止普通自然敌对生成。刷怪笼、袭击和工坊异变照常发生。"
+    ],
+    "title": "逐夜灯台",
+    "deps": [
+      "blank"
+    ],
+    "x": 2.4,
+    "y": -3.375,
+    "main": false
+  },
+  {
+    "k": "iron_axe",
+    "id": "0DEF061259C6272E",
+    "icon": "minecraft:iron_axe",
+    "task": "type: \"item\", item: \"minecraft:iron_axe\", consume_items: false",
+    "desc": [
+      "在配方查看器中查看 铁斧 的来源。"
+    ],
+    "title": "铁斧",
+    "deps": [
+      "iron_ingot"
+    ],
+    "x": 4.8,
+    "y": -1.125,
+    "main": false
+  },
+  {
+    "k": "test",
+    "id": "0A8D45A6680DD1D2",
+    "icon": "dummmmmmy:target_dummy",
+    "task": "type: \"item\", item: \"dummmmmmy:target_dummy\", consume_items: false",
+    "desc": [
+      "把试法风铃放到假人两格内，对照不同咒词的十秒伤害与净耗魔。"
+    ],
+    "title": "练习假人",
+    "deps": [
+      "arcwood_rod"
+    ],
+    "x": 7.199999999999999,
+    "y": -1.125,
+    "main": false
+  },
+  {
+    "k": "chime",
+    "id": "07D41C92FBFEB351",
+    "icon": "tnc:trial_chime",
+    "task": "type: \"item\", item: \"tnc:trial_chime\", consume_items: false",
+    "desc": [
+      "铜锭 2 + 魔法丝线 1 + 木棍 1",
+      "普通右击静音，潜行右击记录基准。回魔会影响净耗读数。"
+    ],
+    "title": "试法风铃",
+    "deps": [
+      "test"
+    ],
+    "x": 7.199999999999999,
+    "y": -3.375,
+    "main": false
+  },
+  {
+    "k": "rank",
+    "id": "07C8773ABF8798DB",
+    "icon": "tnc:water_wand_1",
+    "task": "type: \"advancement\", criterion: \"\", advancement: \"tnc:ftb_origin/guild_rank_0\"",
+    "desc": [
+      "去云溪酒馆向艾琳登记。初级资格与制杖材料在第一把法杖汇合。"
+    ],
+    "title": "初级魔法师",
+    "deps": [],
+    "x": 9.6,
+    "y": -1.125,
+    "main": false
+  },
+  {
+    "k": "furnace",
+    "id": "065113C4D2FBEAF8",
+    "icon": "minecraft:furnace",
+    "task": "type: \"item\", item: \"minecraft:furnace\", consume_items: false",
+    "desc": [
+      "在配方查看器中查看 熔炉 的来源。"
+    ],
+    "title": "熔炉",
+    "deps": [
+      "cobblestone"
+    ],
+    "x": -9.6,
+    "y": 3.375,
+    "main": false
+  },
+  {
+    "k": "hand",
+    "id": "0E0F0AEDB7A20348",
+    "icon": "minecraft:amethyst_cluster",
+    "task": "type: \"checkmark\"",
+    "desc": [
+      "空手潜行右键炉口或魔导锯台，一次最多注入 25 M。普通右键查看机器。"
+    ],
+    "title": "掌心注魔",
+    "deps": [
+      "furnace"
+    ],
+    "x": -9.6,
+    "y": 5.625,
+    "main": false
+  },
+  {
+    "k": "cobblestone",
+    "id": "002E6CB30ED787CC",
+    "icon": "minecraft:cobblestone",
+    "task": "type: \"item\", item: \"minecraft:cobblestone\", consume_items: false",
+    "desc": [
+      "在配方查看器中查看 圆石 的来源。"
+    ],
+    "title": "圆石",
+    "deps": [],
+    "x": -7.199999999999999,
+    "y": 3.375,
+    "main": false
+  },
+  {
+    "k": "brick",
+    "id": "0EB1EEABDC91B4B2",
+    "icon": "minecraft:brick",
+    "task": "type: \"item\", item: \"minecraft:brick\", consume_items: false",
+    "desc": [
+      "在配方查看器中查看 红砖 的来源。"
+    ],
+    "title": "红砖",
+    "deps": [
+      "clay_ball"
+    ],
+    "x": -7.199999999999999,
+    "y": 5.625,
+    "main": false
+  },
+  {
+    "k": "forge_exhaust",
+    "id": "08965926239D929E",
+    "icon": "tnc:forge_exhaust",
+    "task": "type: \"item\", item: \"tnc:forge_exhaust\", consume_items: false",
+    "desc": [
+      "耐火炉砖 ×7 ｜工作台 → 1",
+      "在配方查看器中查看 排烟顶 的来源。"
+    ],
+    "title": "排烟顶",
+    "deps": [
+      "forge_firebrick"
+    ],
+    "x": -4.8,
+    "y": 3.375,
+    "main": false
+  },
+  {
+    "k": "kiln",
+    "id": "00F5886BCAA72C06",
+    "icon": "tnc:heat_rack",
+    "task": "type: \"item\", item: \"tnc:heat_rack\", consume_items: false",
+    "desc": [
+      "铁栅栏 1 + 木台阶 2 · 贴排烟顶侧面",
+      "每累计 60 M 有效炉炼，余热可烤熟一份生食或烧一颗黏土球。手放手取，最多留一份热量。空烧不计，不能再产魔。"
+    ],
+    "title": "余热烘架",
+    "deps": [
+      "forge_exhaust",
+      "magic_forge",
+      "forge_core"
+    ],
+    "x": -4.8,
+    "y": 5.625,
+    "main": false
+  },
+  {
+    "k": "tile",
+    "id": "001DFA746C2CBA11",
+    "icon": "tnc:sealed_tile",
+    "task": "type: \"item\", item: \"tnc:sealed_tile\", consume_items: false",
+    "desc": [
+      "载魔炉 · 耐火炉砖 1 + 黏土球 2 → 6 块 ｜ 30 M",
+      "炉体和炉口共用三十九块炉砖。第四十块配两颗黏土球，制成锯台需要的瓷板。"
+    ],
+    "title": "封魔瓷板",
+    "deps": [
+      "magic_forge",
+      "clay_ball"
+    ],
+    "x": -2.4,
+    "y": 3.375,
+    "main": false
+  },
+  {
+    "k": "clay_ball",
+    "id": "0B2AA75555D0623C",
+    "icon": "minecraft:clay_ball",
+    "task": "type: \"item\", item: \"minecraft:clay_ball\", consume_items: false",
+    "desc": [
+      "在配方查看器中查看 黏土球 的来源。"
+    ],
+    "title": "黏土球",
+    "deps": [],
+    "x": -2.4,
+    "y": 5.625,
+    "main": false
+  },
+  {
+    "k": "presswax",
+    "id": "037C5063A943BEAD",
+    "icon": "tnc:wax_press",
+    "task": "type: \"item\", item: \"tnc:wax_press\", consume_items: false",
+    "desc": [
+      "封魔瓷板 1 + 铜锭 2 + 平滑石 2",
+      "将蜂蜜脾和一束魔法丝线压成两枚空蜡印。玩家可把家里的晨露压进蜡印，带去野外给自己应急回魔。"
+    ],
+    "title": "封蜡压印台",
+    "deps": [
+      "tile"
+    ],
+    "x": 0.0,
+    "y": 3.375,
+    "main": false
+  },
+  {
+    "k": "sealwax",
+    "id": "09811E389E4F0274",
+    "icon": "tnc:dew_seal",
+    "task": "type: \"item\", item: \"tnc:dew_seal\", consume_items: false",
+    "desc": [
+      "每枚封入 30 M 晨露 · 捏碎回复 24 M",
+      "先放蜂蜜脾，再交魔法丝线，得到两枚空印。把晨露倒进压印台，手持空印右击。野外站定长按两秒回复 24 M。"
+    ],
+    "title": "含露蜡印",
+    "deps": [
+      "presswax"
+    ],
+    "x": 0.0,
+    "y": 5.625,
+    "main": false
+  },
+  {
+    "k": "jar",
+    "id": "0D6DC0A61EF7F54F",
+    "icon": "tnc:mana_crock",
+    "task": "type: \"item\", item: \"tnc:mana_crock\", consume_items: false",
+    "desc": [
+      "红砖 3 + 铜锭 1 · 储量 120 M",
+      "副手持露瓶，主手拿陶罐点工坊设备收露。对石磨或血契池单独接取浑浊魔力。两腔各 60 M。"
+    ],
+    "title": "余魔陶罐",
+    "deps": [
+      "presswax"
+    ],
+    "x": 2.4,
+    "y": 3.375,
+    "main": false
+  },
+  {
+    "k": "idol",
+    "id": "0861D7333644B1DA",
+    "icon": "tnc:spring_idol",
+    "task": "type: \"item\", item: \"tnc:spring_idol\", consume_items: false",
+    "desc": [
+      "封魔瓷板 1 + 雕刻石砖 2 + 铜锭 1",
+      "在家里布置休息区，潜行右击切换疗愈与冥想。对雕像倒入晨露，或由集露盏直供。每四秒轮流照顾一名附近玩家。"
+    ],
+    "title": "归泉雕像",
+    "deps": [
+      "jar"
+    ],
+    "x": 4.8,
+    "y": 3.375,
+    "main": false
+  },
+  {
+    "k": "heal",
+    "id": "087E8997B9BC6BC9",
+    "icon": "minecraft:golden_apple",
+    "task": "type: \"checkmark\"",
+    "desc": [
+      "每 4 秒消耗 12 M · 恢复 1 点生命",
+      "每次消耗 12 M，恢复一点生命。满血时不消耗。血契取血后休息一分钟再靠近雕像。"
+    ],
+    "title": "疗愈光环",
+    "deps": [
+      "idol"
+    ],
+    "x": 4.8,
+    "y": 5.625,
+    "main": false
+  },
+  {
+    "k": "focus",
+    "id": "0A8C7A5A66780AB9",
+    "icon": "tnc:dew_flask",
+    "task": "type: \"checkmark\"",
+    "desc": [
+      "每 4 秒消耗 10 M · 回复 8 M",
+      "每次消耗 10 M，恢复 8 M。供魔请使用晨露或直接连接集露盏。"
+    ],
+    "title": "冥想光环",
+    "deps": [
+      "idol"
+    ],
+    "x": 7.199999999999999,
+    "y": 3.375,
+    "main": false
+  },
+  {
+    "k": "crystal",
+    "id": "0EF40932562B0769",
+    "icon": "tnc:mana_crystal_1",
+    "task": "type: \"item\", item: \"tnc:mana_crystal_1\", consume_items: false",
+    "desc": [
+      "Self 首份制杖赠礼",
+      "在云溪酒馆找 Self 领取首份制杖材料。若遗失水晶，可用四枚紫水晶碎片、两束魔法丝线和一块封魔瓷板重新凝结。"
+    ],
+    "title": "初级魔力水晶",
+    "deps": [],
+    "x": 9.6,
+    "y": 3.375,
+    "main": false
+  }
+]

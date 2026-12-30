@@ -34,7 +34,10 @@ public class MagicStoneActionPacket {
         /** 把 spellId 放到第 value 个配装槽（0..17）。 */
         SET_SLOT,
         /** 清空第 value 个配装槽。 */
-        CLEAR_SLOT
+        CLEAR_SLOT,
+        SET_VOICE_NOTE,
+        COLLECT_VOICE_NOTE,
+        REMOVE_VOICE_NOTE
     }
 
     private Action action;
@@ -81,6 +84,21 @@ public class MagicStoneActionPacket {
                 case SET_PAGE -> handleSetPage(player);
                 case SET_SLOT -> handleSetSlot(player);
                 case CLEAR_SLOT -> handleClearSlot(player);
+                case COLLECT_VOICE_NOTE, REMOVE_VOICE_NOTE -> {
+                    var data = MagicStone.getOrNull(player);
+                    if (data != null && spellId.length() <= 128) {
+                        if (action == Action.COLLECT_VOICE_NOTE) data.collectVoiceNote(spellId);
+                        else data.removeVoiceNote(spellId);
+                        MagicStoneNetwork.syncTo(player);
+                    }
+                }
+                case SET_VOICE_NOTE -> {
+                    var data = MagicStone.getOrNull(player);
+                    if (data != null && value >= 0 && value < MagicStoneData.VOICE_SLOTS && spellId.length() <= 128) {
+                        data.setVoiceNote(value, spellId);
+                        MagicStoneNetwork.syncTo(player);
+                    }
+                }
             }
         });
         context.setPacketHandled(true);
@@ -185,6 +203,7 @@ public class MagicStoneActionPacket {
         if (data == null) {
             return;
         }
+        data.setStudyRank(com.tnc.tnc.adventure.AdventureService.profile(player).rank());
         MagicStoneLearning.Result result = MagicStoneLearning.unlock(data, entry);
         if(result==MagicStoneLearning.Result.OK) {
             com.tnc.tnc.magic.LearningVisuals.start(player,entry.element());
