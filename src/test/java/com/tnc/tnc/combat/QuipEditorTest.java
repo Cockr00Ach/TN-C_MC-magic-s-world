@@ -39,13 +39,13 @@ class QuipEditorTest {
     }
 
     @Test void everyDefaultCanBeRestoredAndLoaded() {
-        for (DeathQuip cause : values()) {
+        for (DeathQuip cause : DeathQuip.values()) {
             assertFalse(cause.label.isBlank());
             assertEquals("", book.edit(cause, 0, RESET, -1, ""));
             for (String line : cause.defaults()) assertEquals("", QuipBook.validate(cause, line));
         }
         var copy = QuipBook.load(book.save(new CompoundTag()));
-        for (DeathQuip cause : values()) assertEquals(book.page(cause), copy.page(cause));
+        for (DeathQuip cause : DeathQuip.values()) assertEquals(book.page(cause), copy.page(cause));
     }
 
     @Test void editingAppliesImmediatelyAndPersistsAcrossWorldSaves() {
