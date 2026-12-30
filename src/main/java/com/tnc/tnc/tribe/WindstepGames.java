@@ -15,6 +15,7 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.inventory.HorseInventoryMenu;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.*;
 import net.minecraft.world.phys.*;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.*;
@@ -38,7 +39,21 @@ public final class WindstepGames {
     private static void tell(ServerPlayer p,String s) {p.sendSystemMessage(Component.literal("§6逐风  §f"+s));}
     private static void hint(ServerPlayer p,String s) {p.displayClientMessage(Component.literal("§e"+s),true);}
 
-    static void enter(ServerPlayer p, Resident n) {
+    private record Offer(int id,UUID marshal,long expires) {}
+    private static final Map<ServerPlayer,Offer> OFFERS=new WeakHashMap<>();
+    static void choose(ServerPlayer p,int id,boolean hard){
+        Offer offer=OFFERS.remove(p);
+        ServerLevel l=p.serverLevel();
+        if(offer==null||id!=offer.id||l.getGameTime()>offer.expires||!p.isAlive()||p.isSpectator()
+                ||!(l.getEntity(offer.marshal) instanceof Resident npc)||npc.role!=Role.MARSHAL
+                ||!npc.isAlive()||npc.distanceToSqr(p)>36||!p.hasLineOfSight(npc)
+                ||TribeQuests.busy(p)||active(p)){
+            tell(p,"本次选择已失效，请重新与裁判交谈。");return;
+        }
+        enter(p,npc,hard?Difficulty.HARD:Difficulty.EASY);
+    }
+    static void enter(ServerPlayer p,Resident n){enter(p,n,null);}
+    private static void enter(ServerPlayer p, Resident n,Difficulty mode) {
         boolean ride=n.role==Role.MARSHAL;
         if(ride&&!Titles.earned(p,Title.FEATHER)){n.say(p,"先找巡哨或箭架赢下五靶赛。");return;}
         if(!(p.getMainHandItem().getItem() instanceof BowItem)||p.isPassenger()||p.isSleeping()
@@ -48,7 +63,17 @@ public final class WindstepGames {
         if(ACTIVE.values().stream().anyMatch(m->m.level==p.level()&&m.home.equals(n.home()))){
             n.say(p,"场内正在比试，请稍候。");return;
         }
-        Match game=ride?new Duel(p,n.home()):new Targets(p,n.home());
+        if(ride&&mode==null){
+            int id=p.getRandom().nextInt(Integer.MAX_VALUE-1)+1;
+            OFFERS.put(p,new Offer(id,n.getUUID(),p.level().getGameTime()+1200));
+            TribePanel.show(p,id);
+            return;
+        }
+        if(!ride){
+            String problem=Targets.checkRange(p.serverLevel(),n.home());
+            if(problem!=null){n.say(p,problem);tell(p,problem);return;}
+        }
+        Match game=ride?new Duel(p,n.home(),mode):new Targets(p,n.home());
         if(game.start(p)) ACTIVE.put(p,game);
         else {game.clear();n.say(p,ride?"营地外暂时没有可用的骑射场。请确认附近有一块已加载、空旷平缓的 53 × 53 格场地。":"射击线被占用或尚未加载，请清空通道后再试。");}
     }
@@ -82,6 +107,9 @@ public final class WindstepGames {
                 if(level.hasChunkAt(BlockPos.containing(exit))&&level.noCollision(p,p.getBoundingBox().move(exit.subtract(p.position())))
                         &&level.getBlockState(BlockPos.containing(exit).below()).isSolid())movePlayer(p,exit,180);
             }
+            if(won==Title.RIDER&&this instanceof Duel duel&&duel.mode==Difficulty.HARD){
+                if(TribeGifts.hardWin(p))message+=" 去找赤旌大汗领取人马的崇敬。";
+            }
             if(won!=null) Titles.tribal(p,won,won==Title.RIDER?GOAL:1);
             announce(p,won==null?"§c本局落败":"§6胜出！",message,36);
             tell(p,message);
@@ -98,46 +126,82 @@ public final class WindstepGames {
 
     private static final class Targets extends Match {
         final Round round=new Round();
-        final Vec3 line,post;
+        Vec3 line,post;
         private final ServerBossEvent board=new ServerBossEvent(Component.literal("白羽五靶赛"),
                 BossEvent.BossBarColor.YELLOW,BossEvent.BossBarOverlay.NOTCHED_10);
         private Resident archer;
         private Vec3 mark;
         private int fired, playerRings, otherRings, phaseTick;
         private ArcheryRules.Turn turn=ArcheryRules.Turn.PLAYER;
-        Targets(ServerPlayer p,BlockPos home){
-            super(p,home);
-            line=Vec3.atBottomCenterOf(home.offset(3,1,0));
-            post=line.add(0,0,-3.2);
+        Targets(ServerPlayer p,BlockPos home){super(p,home);}
+        static Block block(Part part){
+            return switch(part){
+                case HEART -> Blocks.TARGET;
+                case WHITE -> Blocks.WHITE_WOOL;
+                case RED -> Blocks.RED_WOOL;
+                case GOLD -> Blocks.YELLOW_TERRACOTTA;
+                case POST -> Blocks.SPRUCE_LOG;
+                case HAY -> Blocks.HAY_BLOCK;
+            };
+        }
+        static String checkRange(ServerLevel l,BlockPos home){
+            if(!l.hasChunksAt(home.offset(0,0,-14),home.offset(20,7,14)))return "五靶场还未加载完整，请稍后再试。";
+            int damaged=0;
+            String first=null;
+            for(int i=0;i<SHOTS;i++){
+                boolean bad=false;
+                for(int y=2;y>=-3;y--)for(int z=-2;z<=2;z++){
+                    Part part=part(z,y);
+                    if(part==null)continue;
+                    BlockPos pos=home.offset(20,4+y,targetZ(i)+z);
+                    Block expected=block(part);
+                    if(!l.getBlockState(pos).is(expected)){
+                        if(first==null)first="第 "+(i+1)+" 靶的 "+TribeWorld.xyz(pos)+" 需要"+part.label+"。";
+                        bad=true;
+                    }
+                }
+                if(bad)damaged++;
+            }
+            return damaged==0?null:"有 "+damaged+" 个靶子损坏，不能比赛。"+first+"修好后重试，或去其他人马部落。";
+        }
+        private boolean stations(int i){
+            line=Vec3.atBottomCenterOf(home.offset(20-ArcheryRules.distance(i),1,targetZ(i)));
+            post=line.add(0,0,-2);
+            for(Vec3 at:List.of(line,post)){
+                BlockPos ground=BlockPos.containing(at).below();
+                if(!level.getBlockState(ground).isFaceSturdy(level,ground,net.minecraft.core.Direction.UP))return false;
+            }
+            return level.noCollision(new AABB(line.x-.35,line.y,line.z-.35,line.x+.35,line.y+2,line.z+.35))
+                    &&level.noCollision(Role.OUTRIDER.type.getAABB(post.x,post.y,post.z));
         }
         boolean start(ServerPlayer p) {
-            if(!level.hasChunksAt(home.offset(2,0,-14),home.offset(21,7,14))
-                    ||!level.noCollision(p,p.getBoundingBox().move(line.subtract(p.position())))
-                    ||!level.getBlockState(home.offset(3,0,0)).isSolid()
-                    ||!level.noCollision(Role.OUTRIDER.type.getAABB(post.x,post.y,post.z)))return false;
+            for(int i=SHOTS-1;i>=0;i--)if(!stations(i))return false;
             archer=Resident.rival(level,home,post);
             if(archer==null)return false;
-            archer.holdShootingLine();
             archer.setCustomName(Component.literal("白羽巡哨"));
-            archer.setYRot(-90);archer.setYBodyRot(-90);archer.setYHeadRot(-90);
-            movePlayer(p,line,-90);
             board.addPlayer(p);
-            tell(p,"五靶轮射。你先射一箭，再看巡哨回射同一靶。每靶满分 10 环，五轮总分高者胜。不要离开射击线三格。");
+            tell(p,"五靶轮射。你先射一箭，再看巡哨回射同一靶。每靶满分 10 环，五轮总分高者胜。每轮自动换位，请留在脚下的射击点。");
             ready(p);
             return true;
         }
         private void ready(ServerPlayer p){
+            if(round.shots>0){
+                var problem=checkRange(level,home);
+                if(problem!=null||!stations(round.shots)){finish(p,problem!=null?problem:"下一射位被挡住了。",null);return;}
+            }
+            archer.holdShootingLine(post);
+            movePlayer(p,line,-90);
             turn=ArcheryRules.Turn.PLAYER;
             phaseTick=0;
             archer.setGlowingTag(false);
-            announce(p,"§6轮到你了","第 "+(round.shots+1)+" 靶    瞄准金色标记",14);
+            announce(p,"§6轮到你了","第 "+(round.shots+1)+" 靶  ·  "+ArcheryRules.distance(round.shots)+" 格  ·  瞄准金色标记",14);
             p.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP,SoundSource.PLAYERS,.8f,1.25f);
         }
         @Override void clear(){
             super.clear();board.removeAllPlayers();
             if(archer!=null)archer.discard();
         }
-        boolean atLine(ServerPlayer p){return p.position().distanceToSqr(line)<=9&&!p.isPassenger();}
+        boolean atLine(ServerPlayer p){return p.position().distanceToSqr(line)<=1&&!p.isPassenger();}
         boolean canFire(ServerPlayer p){return turn==ArcheryRules.Turn.PLAYER&&atLine(p);}
         void tick(ServerPlayer p){
             if(!atLine(p)||age>=LIMIT||!archer.isAlive()){finish(p,"离开射击线或超时，本局结束。",null);return;}
@@ -185,6 +249,8 @@ public final class WindstepGames {
         }
         void impact(ServerPlayer p,HitResult hit) {
             if(turn!=ArcheryRules.Turn.PLAYER)return;
+            var problem=checkRange(level,home);
+            if(problem!=null){finish(p,problem,null);return;}
             playerRings=0;
             if(hit instanceof BlockHitResult b && b.getBlockPos().getX()==home.getX()+20
                     && b.getDirection()==net.minecraft.core.Direction.WEST) {
@@ -206,13 +272,14 @@ public final class WindstepGames {
 
     private static final class Duel extends Match {
         final RidingCourt court;
+        final Difficulty mode;
         Horse horse;
         Resident rival;
         Vec3 aim, bolt, velocity, previous;
         int hits, enemy, nextShot=READY+32, reverseAt, direction=1, dodgeAt, dodgeUntil, evadeReady;
         double preferredRange=13;
         TribalMotion.Step dodge;
-        Duel(ServerPlayer p,BlockPos home){super(p,home);court=RidingCourt.prepare(level,home,level.isEmptyBlock(home.below()));}
+        Duel(ServerPlayer p,BlockPos home,Difficulty mode){super(p,home);this.mode=mode;court=RidingCourt.prepare(level,home,level.isEmptyBlock(home.below()));}
         boolean start(ServerPlayer p) {
             if(court==null)return false;
             Vec3 center=court.center();
@@ -236,7 +303,7 @@ public final class WindstepGames {
             movePlayer(p,a,-120);
             if(!p.startRiding(horse,true))return false;
             previous=p.position();
-            tell(p,"骑射对决  §e先中五箭获胜§f，限时 90 秒。§c越过红线、下马或换马立即判负。§f留意射手的金光，及时变向。比赛只计分。");
+            tell(p,"骑射对决 · "+mode.label+"  §e先中五箭获胜§f，限时 90 秒。§c越过红线、下马或换马立即判负。§f留意射手的金光，及时变向。比赛只计分。");
             return true;
         }
         @Override void clear(){
@@ -254,31 +321,31 @@ public final class WindstepGames {
             court.glow(level,age);
             if(age<READY){hint(p,"红线内骑射    "+((READY-age+19)/20)+" 秒后开始");previous=p.position();return;}
             steer(p);
-            if(age==nextShot-10) {
+            if(age==nextShot-mode.warning) {
                 rival.setGlowingTag(true);
                 Vec3 lead=p.position().subtract(previous);
-                double time=10+rival.distanceTo(p)/1.35;
-                aim=p.position().add(0,.94,0).add(lead.x*time*.91,0,lead.z*time*.91);
+                double time=mode.warning+rival.distanceTo(p)/mode.bolt;
+                aim=p.position().add(0,.94,0).add(lead.x*time*mode.lead,0,lead.z*time*mode.lead);
                 level.playSound(null,rival.blockPosition(),SoundEvents.CROSSBOW_LOADING_END,SoundSource.NEUTRAL,1,1);
             }
             if(aim!=null){
                 level.sendParticles(ParticleTypes.END_ROD,rival.getX(),rival.getEyeY(),rival.getZ(),3,.18,.15,.18,.01);
                 if(age>=nextShot) {
                     bolt=rival.position().add(0,1.9,0);
-                    velocity=aim.subtract(bolt).normalize().scale(1.35);
+                    velocity=aim.subtract(bolt).normalize().scale(mode.bolt);
                     rival.setGlowingTag(false);
                     aim=null;
-                    nextShot=age+35+level.random.nextInt(12);
+                    nextShot=age+mode.reload+level.random.nextInt(12);
                     level.playSound(null,rival.blockPosition(),SoundEvents.ARROW_SHOOT,SoundSource.NEUTRAL,1,.85f);
                 }
             }
             previous=p.position();
             if(bolt!=null&&advanceBolt(p))return;
-            if(age%4==0)hint(p,"骑射    你 "+hits+"  ·  射手 "+enemy+"    "+((READY+LIMIT-age+19)/20)+" 秒"+(aim!=null?"    §c快变向！":""));
+            if(age%4==0)hint(p,mode.label+"骑射    你 "+hits+"  ·  射手 "+enemy+"    "+((READY+LIMIT-age+19)/20)+" 秒"+(aim!=null?"    §c快变向！":""));
         }
 
         void incoming(AbstractArrow shot){
-            if(age<evadeReady)return;
+            if(!mode.dodges||age<evadeReady)return;
             Vec3 to=rival.position().subtract(shot.position());
             Vec3 v=shot.getDeltaMovement();
             var side=TribalMotion.evade(to.x,to.z,v.x,v.z,direction);
@@ -293,7 +360,7 @@ public final class WindstepGames {
         void steer(ServerPlayer p){
             if(age>=reverseAt){
                 direction=-direction;
-                reverseAt=age+14+level.random.nextInt(22);
+                reverseAt=age+(mode==Difficulty.EASY?40:14)+level.random.nextInt(22);
                 preferredRange=9+level.random.nextInt(9);
             }
             Vec3 from=rival.position();
@@ -302,7 +369,7 @@ public final class WindstepGames {
             Vec3 lead=p.position().subtract(previous);
             var step=TribalMotion.choose(d.x,d.z,toward.x,toward.z,lead.x,lead.z,
                     court.width(),direction,preferredRange,aim!=null,age>=dodgeAt&&age<dodgeUntil?dodge:null);
-            Vec3 drift=new Vec3(step.x(),0,step.z());
+            Vec3 drift=new Vec3(step.x(),0,step.z()).scale(mode.speed);
             // Tangent escapes around posts, walls or the horse, without leaving the court.
             for(Vec3 move:List.of(drift,new Vec3(-drift.z,0,drift.x),new Vec3(drift.z,0,-drift.x),drift.scale(-1))){
                 Vec3 next=from.add(move);
@@ -399,9 +466,9 @@ public final class WindstepGames {
         if(e.getEntity() instanceof ServerPlayer p &&e.getContainer() instanceof HorseInventoryMenu
                 &&p.getVehicle() instanceof Horse h&&h.getPersistentData().getBoolean(LOAN))p.closeContainer();
     }
-    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p)quit(p);}
-    @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent e){if(e.getEntity() instanceof ServerPlayer p)quit(p);}
+    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p){OFFERS.remove(p);quit(p);}}
+    @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent e){if(e.getEntity() instanceof ServerPlayer p){OFFERS.remove(p);quit(p);}}
     @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.LOWEST) public static void death(net.minecraftforge.event.entity.living.LivingDeathEvent e){
-        if(e.getEntity() instanceof ServerPlayer p)quit(p);
+        if(e.getEntity() instanceof ServerPlayer p){OFFERS.remove(p);quit(p);}
     }
 }

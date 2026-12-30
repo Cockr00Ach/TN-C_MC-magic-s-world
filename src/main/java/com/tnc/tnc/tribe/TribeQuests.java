@@ -25,12 +25,19 @@ public final class TribeQuests {
         final Kind kind;
         final BlockPos home;
         final long start;
-        int score;
+        int score,first,direction;
+        boolean visited;
+        int post(){return TribeRules.patrolPost(first,direction,score,SitePlan.POSTS.length);}
         Session(Kind kind,ServerPlayer p,BlockPos home) {
             this.kind=kind;this.home=home;start=p.level().getGameTime();
         }
     }
     private static final Map<ServerPlayer,Session> games=new WeakHashMap<>();
+    static boolean busy(ServerPlayer p){return games.containsKey(p);}
+    private static final int[][] LIGHTS={{0,2,2},{-7,1,-5},{-2,2,7}};
+    private static BlockPos light(Session s){
+        int[] v=LIGHTS[s.score];return s.home.offset(v[0],v[1],v[2]);
+    }
     private static void hint(ServerPlayer p,String s){p.displayClientMessage(Component.literal("§e"+s),true);}
     private static void tell(ServerPlayer p,String s){p.sendSystemMessage(Component.literal("§b"+s));}
     private static boolean matches(Session s,Kind k,BlockPos pos){return s!=null&&s.kind==k&&s.home.equals(pos);}
@@ -52,6 +59,9 @@ public final class TribeQuests {
         if(n.role.tribe==HEARTWOOD&&ForestCare.blocked(p,c,n))return true;
         if(p.isShiftKeyDown()&&s!=null){games.remove(p);hint(p,"已结束当前挑战。");return true;}
         switch(n.role){
+            case KHAN -> {
+                if(!TribeGifts.claim(p,n))return false;
+            }
             case OUTRIDER,QUIVER,MARSHAL -> {
                 if(s!=null)n.say(p,"先结束手头的委托。");
                 else WindstepGames.enter(p,n);
@@ -62,36 +72,50 @@ public final class TribeQuests {
                 p.setAirSupply(p.getMaxAirSupply());
             }
             case CLAM -> {p.setAirSupply(p.getMaxAirSupply());l.sendParticles(ParticleTypes.BUBBLE,n.getX(),n.getY()+1,n.getZ(),15,.3,.3,.3,.05);return false;}
-            case KEEPER -> n.say(p,"三尾星尾幼鱼喜欢在珊瑚台地和贝屋外游荡。\n沿不同深度寻找，右键带上一尾，慢慢领回这里。离得太远它会游回去。");
+            case KEEPER -> n.say(p,"三尾星尾幼鱼喜欢在珊瑚台地和贝屋外游荡。\n每尾幼鱼要先经过它熟悉的贝灯或海螺，再送回这里。每次有 90 秒，别游得太快。");
             case FRY -> {
+                if(s!=null){n.say(p,"请先完成手头的护送，或潜行右键放弃。");break;}
+                if(n.slot()<0||n.slot()>=LIGHTS.length)return false;
                 int bit=1<<n.slot();
                 if((progress(p,c).getInt("rescued")&bit)!=0){n.say(p,"你已经护送过这尾幼鱼了。");break;}
                 boolean busy=l.players().stream().anyMatch(other->other!=p&&matches(games.get(other),Kind.FISH,c)&&games.get(other).score==n.slot());
                 if(busy){n.say(p,"这尾幼鱼正在跟随另一名旅人。");break;}
                 Session next=new Session(Kind.FISH,p,c);next.score=n.slot();games.put(p,next);
-                n.say(p,"幼鱼正在跟随你。请带它去育幼师身边 "+TribeWorld.xyz(c.offset(-15,2,-5))+"。");
+                n.say(p,"请在 90 秒内带我游过 "+TribeWorld.xyz(light(next))+" 的蓝色气泡，再去育幼湾。和我保持七格以内。");
             }
             case RANGER -> {
                 if(matches(s,Kind.PATROL,c)){n.say(p,"请按顺序触摸发光的界桩。");break;}
-                games.put(p,new Session(Kind.PATROL,p,c));
-                n.say(p,"跟着我依次右键四根叶脉界桩，走完这一圈。");
+                if(s!=null){n.say(p,"请先结束手头的委托。");break;}
+                Session patrol=new Session(Kind.PATROL,p,c);
+                patrol.first=l.random.nextInt(SitePlan.POSTS.length);
+                patrol.direction=l.random.nextBoolean()?1:-1;
+                games.put(p,patrol);
+                n.say(p,"这次从亮起绿光的界桩开始。60 秒内按顺序触摸四根，走错会退回一步。");
             }
             case STONE -> {
                 if(!matches(s,Kind.PATROL,c))return false;
-                if(s.score!=n.slot()){n.say(p,"下一根是第 "+(s.score+1)+" 桩，找绿色光点。");break;}
-                if(++s.score==SitePlan.POSTS.length){games.remove(p);Titles.tribal(p,Title.WOOD,1);n.say(p,"巡界完成。现在可以到育苗圃帮忙了。");}
+                if(s.post()!=n.slot()){s.score=Math.max(0,s.score-1);hint(p,"走错了，退回一步  "+s.score+" / 4  ·  寻找绿光");break;}
+                if(++s.score==SitePlan.POSTS.length){games.remove(p);Titles.tribal(p,Title.WOOD,1);n.say(p,"巡界完成。带一桶水和三份骨粉去育苗圃，先给苗床浇水。");}
                 else hint(p,"巡界 "+s.score+" / 4");
             }
             case NURSER -> n.say(p,"巡界完成后，用骨粉右键圃中三株不同的护林幼苗。每株是一份委托，补种赔偿单独计算。");
             case CUTTING -> {
                 if(!Titles.earned(p,Title.WOOD)){n.say(p,"请先跟巡林者巡界。");break;}
-                if(!p.getMainHandItem().is(Items.BONE_MEAL)){n.say(p,"用骨粉照料这株幼苗。");break;}
                 var data=progress(p,c);int bit=1<<n.slot(),old=data.getInt("tended");
+                if(!data.getBoolean("watered")&&!TribeRules.complete(old)){
+                    if(!p.getMainHandItem().is(Items.WATER_BUCKET)){n.say(p,"苗床还很干。先用一桶水浇灌，再给三株幼苗施骨粉。");break;}
+                    if(!p.isCreative())p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(Items.BUCKET));
+                    data.putBoolean("watered",true);
+                    l.sendParticles(ParticleTypes.SPLASH,n.getX(),n.getY()+.5,n.getZ(),24,.45,.15,.45,.03);
+                    n.say(p,"土壤已经湿润。接着用骨粉照料剩下的幼苗吧。");break;
+                }
+                if(!p.getMainHandItem().is(Items.BONE_MEAL)){n.say(p,"用骨粉照料这株幼苗。");break;}
                 if((old&bit)!=0){n.say(p,"这株已经照料过了。");break;}
                 if(!p.isCreative())p.getMainHandItem().shrink(1);
                 data.putInt("tended",old|bit);Titles.tribal(p,Title.GROVE,1);
                 l.sendParticles(ParticleTypes.HAPPY_VILLAGER,n.getX(),n.getY()+1,n.getZ(),18,.4,.4,.4,0);
-                n.say(p,"新芽舒展开了，育苗委托完成。");
+                if(TribeRules.complete(old|bit))TribeGifts.award(p,TribeRules.Gift.FOREST);
+                n.say(p,"新芽舒展开了。已照料 "+Integer.bitCount(old|bit)+" / 3 株幼苗。");
             }
             default -> {return false;}
         }
@@ -108,7 +132,7 @@ public final class TribeQuests {
                 return dst.distanceToSqr(n.position())>1.8?dst:n.position();
             }
             if(n.role==RANGER&&s.kind==Kind.PATROL&&s.score<SitePlan.POSTS.length){
-                int[] at=SitePlan.POSTS[s.score];
+                int[] at=SitePlan.POSTS[s.post()];
                 return Vec3.atBottomCenterOf(s.home.offset(at[0],1,-9));
             }
         }
@@ -116,23 +140,33 @@ public final class TribeQuests {
     }
     private static void step(ServerPlayer p,ServerLevel l,Session s){
         long age=l.getGameTime()-s.start;
-        if(age>2400||!p.isAlive()||p.isSpectator()||!p.blockPosition().closerThan(s.home,56)){
+        if(age>=(s.kind==Kind.FISH?1800:1200)||!p.isAlive()||p.isSpectator()||!p.blockPosition().closerThan(s.home,56)){
             games.remove(p);hint(p,"本次挑战已结束，可重新接取。");return;
         }
         BlockPos c=s.home;
         switch(s.kind){
             case PATROL -> {
-                int[] post=SitePlan.POSTS[s.score];
+                if(age%10==0)hint(p,"巡界  "+s.score+" / 4  ·  追随绿光  ·  "+((1219-age)/20)+" 秒");
+                int[] post=SitePlan.POSTS[s.post()];
                 if(age%8==0)l.sendParticles(ParticleTypes.HAPPY_VILLAGER,c.getX()+post[0]+.5,c.getY()+2.65,c.getZ()+post[1]+.5,6,.25,.3,.25,0);
             }
             case FISH -> {
                 if(age%10!=0)return;
-                List<Resident> fish=l.getEntitiesOfClass(Resident.class,p.getBoundingBox().inflate(9),
+                List<Resident> fish=l.getEntitiesOfClass(Resident.class,p.getBoundingBox().inflate(7),
                         n->n.role==FRY&&n.home().equals(c)&&n.slot()==s.score);
-                if(fish.isEmpty()){games.remove(p);tell(p,"幼鱼没跟上，已返回原来的珊瑚区。");return;}
-                Vec3 bay=Vec3.atCenterOf(c.offset(-15,2,-5));
-                if(p.distanceToSqr(bay)<16&&fish.get(0).distanceToSqr(bay)<16){
+                if(fish.isEmpty()||p.distanceToSqr(fish.get(0))>49){games.remove(p);tell(p,"幼鱼没跟上，请重新寻找它。");return;}
+                BlockPos stop=s.visited?c.offset(-15,2,-5):light(s);
+                Vec3 bay=Vec3.atCenterOf(stop);
+                hint(p,(s.visited?"育幼湾  ":"引路气泡  ")+TribeWorld.xyz(stop)+"  ·  "+((1819-age)/20)+" 秒");
+                l.sendParticles(p,ParticleTypes.BUBBLE,true,bay.x,bay.y+.7,bay.z,12,.4,.3,.4,.03);
+                if(p.distanceToSqr(bay)<12.25&&fish.get(0).distanceToSqr(bay)<16){
+                    if(!s.visited){
+                        s.visited=true;
+                        p.setAirSupply(p.getMaxAirSupply());
+                        tell(p,"幼鱼认出了灯光！现在送它去育幼湾。");return;
+                    }
                     games.remove(p);var tag=progress(p,c);tag.putInt("rescued",tag.getInt("rescued")|(1<<s.score));
+                    if(TribeRules.complete(tag.getInt("rescued")))TribeGifts.award(p,TribeRules.Gift.SEA);
                     Titles.tribal(p,Title.GUIDE,1);tell(p,"护送成功！已送回 "+Integer.bitCount(tag.getInt("rescued"))+" / 3 尾。");
                 }
             }

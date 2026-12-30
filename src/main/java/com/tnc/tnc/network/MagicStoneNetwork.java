@@ -30,8 +30,8 @@ public class MagicStoneNetwork {
     // v30 accepts tracked phantom peaks through 10x.
     // v31 adds authoritative sword-ultimate path effects.
     // v33 expands the combo cooldown catalogue with the rank-five slot.
-    // v35 adds the developer-only quip editor request and snapshot packets.
-    private static final String PROTOCOL_VERSION = "35";
+    // v36 adds the tribal trial selection and permanent gift ledger.
+    private static final String PROTOCOL_VERSION = "36";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(TNMod.MODID, "main"),
@@ -41,6 +41,7 @@ public class MagicStoneNetwork {
 
     public static void register() {
         com.tnc.tnc.combat.QuipEditor.register(CHANNEL);
+        com.tnc.tnc.tribe.TribePanel.register(CHANNEL);
         CHANNEL.messageBuilder(com.tnc.tnc.warrior.WarriorExecutionFx.class,217,NetworkDirection.PLAY_TO_CLIENT).encoder(com.tnc.tnc.warrior.WarriorExecutionFx::encode).decoder(com.tnc.tnc.warrior.WarriorExecutionFx::decode).consumerMainThread(com.tnc.tnc.warrior.WarriorExecutionFx::handle).add();
         CHANNEL.messageBuilder(com.tnc.tnc.warrior.WarriorSwordFx.class,216,NetworkDirection.PLAY_TO_CLIENT).encoder(com.tnc.tnc.warrior.WarriorSwordFx::encode).decoder(com.tnc.tnc.warrior.WarriorSwordFx::decode).consumerMainThread(com.tnc.tnc.warrior.WarriorSwordFx::handle).add();
         CHANNEL.messageBuilder(com.tnc.tnc.warrior.WarriorImpactPacket.class,215,NetworkDirection.PLAY_TO_CLIENT)
