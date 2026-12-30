@@ -5,10 +5,10 @@ import net.minecraft.world.entity.EntityType;
 import static com.tnc.tnc.tribe.Tribe.*;
 
 public enum Role {
-    KHAN(WINDSTEP,"赤旌大汗",1.12,3.12,"walk","rally","赤旗之下，弓比刀更受尊敬。拿弓去找白羽巡哨，你一箭，他一箭，五靶见分晓。赢了就去射击线西北找裁判，赛马由我们提供。"),
+    KHAN(WINDSTEP,"赤旌大汗",1.12,3.12,"walk","rally","赤旗之下，弓比刀更受尊敬。拿弓去找白羽巡哨，你一箭，他一箭，五靶见分晓。赢了去射击线西北找裁判选难度。战胜困难射手后，回来领取人马的崇敬。"),
     OUTRIDER(WINDSTEP,"白羽巡哨",.95,2.72,"walk","signal","你听见靶场的风声了吗？主手拿弓，再来找我。咱们轮流射五靶，靶心十分，总分高者胜。"),
     BOWYER(WINDSTEP,"弓匠乌岚",1,2.46,"walk","hammer","箭要落在目标前面。备好弓和箭，再去找白羽巡哨。"),
-    MARSHAL(WINDSTEP,"弓约裁判",.96,2.65,"walk","judge","先赢得白羽之交。带上弓箭，我给你备马。"),
+    MARSHAL(WINDSTEP,"弓约裁判",.96,2.65,"walk","judge","先赢得白羽之交。带上弓箭，选简单或困难，我给你备马。"),
     FOAL(WINDSTEP,"铃铛幼驹",.64,1.43,"trot","graze","幼驹晃了晃颈间的铜铃。"),
     QUIVER(WINDSTEP,"白羽箭架",.89,1.25,"","","主手持弓再来应约。你和巡哨轮流射箭，五靶比总环数。"),
     BELL(WINDSTEP,"巡哨铜铃",.82,1.14,"","ring","铜铃响过，红旗下是逐风王帐。"),

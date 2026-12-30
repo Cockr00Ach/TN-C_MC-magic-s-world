@@ -73,7 +73,12 @@ public final class Resident extends PathfinderMob implements GeoEntity {
         n.setCustomNameVisible(true);
         return l.addFreshEntity(n) ? n : null;
     }
-    void holdShootingLine(){fixedArcher=true;}
+    void holdShootingLine(Vec3 post){
+        station=post;fixedArcher=true;
+        moveTo(post.x,post.y,post.z,-90,0);
+        lastStep=post;
+        face(new Vec3(1,0,0));
+    }
     @Override public boolean shouldBeSaved() { return !challenger && super.shouldBeSaved(); }
     BlockPos home(){return home==null?blockPosition():home;}
     int slot(){return slot;}
@@ -227,7 +232,9 @@ public final class Resident extends PathfinderMob implements GeoEntity {
         Vec3 step=delta.normalize().scale(role==Role.FOAL?.115:role==Role.FRY?.104:swimmer?.069:.082);
         var box=getBoundingBox().move(step);
         BlockPos foot=BlockPos.containing(position().add(step));
-        if (!l.hasChunkAt(foot) || !l.noCollision(this,box)
+        boolean lane=role.tribe==Tribe.WINDSTEP && foot.getX()>=home.getX()
+                && Math.abs(foot.getZ()-home.getZ())<=15 && step.x>=0;
+        if (lane || !l.hasChunkAt(foot) || !l.noCollision(this,box)
                 || !swimmer && !l.getBlockState(foot.below()).isFaceSturdy(l,foot.below(),net.minecraft.core.Direction.UP)
                 || swimmer && isInWater() && l.getFluidState(foot).isEmpty()
                 || (tickCount%5==0 && !l.getEntitiesOfClass(Resident.class,box.inflate(.18),r->r!=this).isEmpty())) {

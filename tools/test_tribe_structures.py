@@ -26,14 +26,22 @@ class SettlementLayoutTest(unittest.TestCase):
             for z in (-4, -3):
                 for y in range(1, 4):
                     self.assertNotIn((x, y, z), v)
-        for z in range(-12, 13, 6):
-            self.assertEqual(v[20, 4, z], 'target')
-            for sx, sy, sz in [(3.5, 2.62, .5), (3.5, 2.96, -2.7)]:
+        for shot, z in enumerate(range(-12, 13, 6)):
+            for y in range(1, 7):
+                for offset in range(-2, 3):
+                    d = abs(offset)+abs(y-4)
+                    if y == 1:
+                        expected = 'hay' if offset else 'log'
+                    else:
+                        expected = ['target', 'cloth', 'ochre', 'red', None][d]
+                    self.assertEqual(v.get((20, y, z+offset)), expected)
+            sx = 20.5-(8+3*shot)
+            for sy, sz in [(2.62, z+.5), (2.96, z-1.5)]:
                 for i in range(160):
                     a = i / 160
                     cell = (math.floor(sx+(20-sx)*a), math.floor(sy+(4.5-sy)*a),
                             math.floor(sz+(.5+z-sz)*a))
-                    self.assertNotIn(cell, v)
+                    self.assertIsNone(v.get(cell), cell)
 
     def test_canopy_access_and_patrol(self):
         v = compound(2).v

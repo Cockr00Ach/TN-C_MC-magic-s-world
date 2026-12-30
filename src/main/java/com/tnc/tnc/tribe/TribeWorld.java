@@ -80,6 +80,9 @@ public final class TribeWorld {
     static String xyz(BlockPos b){return b.getX()+" "+b.getY()+" "+b.getZ();}
     @SubscribeEvent public static void commands(RegisterCommandsEvent event){
         var root=Commands.literal("tnc_tribe");
+        root.then(Commands.literal("rewards").executes(c->{
+            TribePanel.show(c.getSource().getPlayerOrException(),0);return 1;
+        }));
         for(Tribe t:Tribe.values()) {
             var group=Commands.literal(t.id);
             group.then(Commands.literal("locate").executes(c->{
