@@ -14,7 +14,7 @@ class WarriorRaimentTest {
     @Test void catalogIsUniqueAndBossOnlySetsHaveOneSourcePerPart() {
         Set<String> ids=new HashSet<>();
         for (var pattern:WarriorRaiment.PATTERNS) for (boolean boots:new boolean[]{false,true}) {
-            assertTrue(ids.add(pattern.id(boots)));
+            assertTrue(ids.add(boots ? pattern.hatId() : pattern.id(false)));
             if (pattern.school().dropTier()>0) {
                 assertEquals(pattern.school().dropTier(),pattern.tier());
                 assertFalse(WarriorRaimentDrops.source(pattern.school(),boots).isBlank());

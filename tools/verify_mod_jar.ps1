@@ -223,7 +223,11 @@ try {
         'com/tnc/tnc/warrior/TestDummyEntity.class',
         'com/tnc/tnc/warrior/TestDummyService.class',
         'com/tnc/tnc/warrior/client/TestDummyRenderer.class',
-        'com/tnc/tnc/warrior/client/WarriorPhantomRenderer.class'
+        'com/tnc/tnc/warrior/client/WarriorPhantomRenderer.class',
+        # title animation support and the fixed second-cycle finale encounter
+        'com/tnc/tnc/titles/TitleLoadout.class',
+        'com/tnc/tnc/titles/TitleCombat.class',
+        'com/tnc/tnc/story/SecondCycleEncounter.class'
     )
     function Get-ClassText([string]$entryName) {
         $entry = $zip.Entries | Where-Object { $_.FullName -eq $entryName }

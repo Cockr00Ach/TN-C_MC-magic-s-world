@@ -28,6 +28,8 @@ class JourneyProfileRulesTest {
     @Test
     void defaultsAreLegal() {
         int[] d = JourneyProfileRules.defaults();
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new int[7],d);
+        assertEquals(0,JourneyProfileRules.defaultTalent());
         assertTrue(JourneyProfileRules.sum(d) <= JourneyProfileRules.TOTAL,
                 "默认分配不能超过上限 12");
         assertNull(JourneyProfileRules.validate(d, JourneyProfileRules.defaultTalent()),

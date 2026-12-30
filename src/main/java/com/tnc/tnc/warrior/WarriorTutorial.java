@@ -216,8 +216,10 @@ public final class WarriorTutorial {
         var server=event.getServer();
         if(server.getTickCount()%100==0)ensureMentor(server);
         for(var player:server.getPlayerList().getPlayers()) {
-            if(server.getTickCount()%100==0&&JourneyData.get(server).player(player.getUUID()).getBoolean("Named")) {
-                WarriorTutorialQuests.sync(player,Math.max(0,data(player).getInt("Stage")));
+            var journey=JourneyData.get(server).player(player.getUUID());
+            if(server.getTickCount()%100==0&&journey.getBoolean("Named")
+                    &&journey.contains("WarriorTutorial",10)) {
+                WarriorTutorialQuests.sync(player,Math.max(0,journey.getCompound("WarriorTutorial").getInt("Stage")));
                 var site=PracticeArena.site(server);
                 if(site!=null) {
                     var point=new CompoundTag();point.putBoolean("Waypoint",true);

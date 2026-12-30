@@ -8,17 +8,22 @@ import java.util.Locale;
  * Older clients already mask each colour component. No change to packet length or trajectory. */
 public enum WarriorWaveStyle {
     SWORD(1, "ashwood_jian", "yue_bronze_jian", "han_iron_jian", "star_rapier",
-            "cloudridge_jian", "dragon_sword", "mythic_zhulong", "wind_relic_sword", "bronze_dagger"),
-    SABRE(2, "ring_pommel_dao", "willow_leaf_dao", "frost_katana", "bronze_dao"),
-    GREAT(3, "bronze_greatsword", "greatsword", "monk_spade", "crimson_warblade", "mythic_sumeru"),
+            "cloudridge_jian", "dragon_sword", "mythic_zhulong", "wind_relic_sword", "bronze_dagger",
+            "frostgrave_wither_jian"),
+    SABRE(2, "ring_pommel_dao", "willow_leaf_dao", "frost_katana", "bronze_dao", "maledictus_blood_dao"),
+    GREAT(3, "bronze_greatsword", "greatsword", "monk_spade", "crimson_warblade", "mythic_sumeru",
+            "skyfall_executioner"),
     GUANDAO(4, "crescent_guandao"),
     HAMMER(5, "ironwood_mallet", "hammer", "iron_jian_mace", "earthshaker_hammer",
-            "ring_flange_hammer", "thunder_bronze_hammer", "stone_anvil_maul", "mythic_thunder"),
+            "ring_flange_hammer", "thunder_bronze_hammer", "stone_anvil_maul", "mythic_thunder",
+            "ignis_solar_maul", "netherite_core_hammer"),
     SPEAR(6, "militia_spear", "qimei_staff", "bronze_spear", "red_tassel_spear",
-            "spear", "silver_hook_spear", "coiled_dragon_spear", "mythic_yinglong", "wind_relic_spear"),
+            "spear", "silver_hook_spear", "coiled_dragon_spear", "mythic_yinglong", "wind_relic_spear",
+            "leviathan_tide_spear"),
     HALBERD(7, "bronze_ge_halberd", "single_crescent_halberd", "fangtian_ji",
-            "black_iron_halberd", "sky_halberd", "bronze_halberd"),
-    SCYTHE(8, "field_scythe", "iron_crescent_scythe", "doom_scythe", "white_bone_scythe", "eclipse_scythe"),
+            "black_iron_halberd", "sky_halberd", "bronze_halberd", "ender_guardian_void_halberd"),
+    SCYTHE(8, "field_scythe", "iron_crescent_scythe", "doom_scythe", "white_bone_scythe", "eclipse_scythe",
+            "ancient_remnant_bone_scythe"),
     BOW(9, "bow", "storm_bow", "moon_bow", "laminated_horn_bow", "ember_bow", "mythic_solar_bow");
 
     public record Pattern(WarriorWaveStyle style, int variant) {

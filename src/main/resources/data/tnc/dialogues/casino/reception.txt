@@ -1,0 +1,5 @@
+@id tnc:casino/reception
+@activate tnc:main/casino_first
+@quest tnc:main/casino_first
+
+赌场前台|欢迎来到天空赌场！在我这里可以用背包里的材料换赌场币。

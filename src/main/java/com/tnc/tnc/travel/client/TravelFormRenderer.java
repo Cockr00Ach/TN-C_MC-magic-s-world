@@ -205,7 +205,7 @@ public final class TravelFormRenderer {
     // ------------------------------------------------------------------
 
     private static void renderLightning(VertexConsumer vc, Player player, Vec3 camera, float partial) {
-        double time = player.tickCount + partial;
+        double time = (player.tickCount + partial) * 2.0D;
         Vec3 feet = player.getPosition(partial);
         Vec3 motion = player.getDeltaMovement();
         double speed = motion.length() * 20.0D;
@@ -286,7 +286,7 @@ public final class TravelFormRenderer {
     // ------------------------------------------------------------------
 
     private static void renderFire(VertexConsumer vc, Player player, Vec3 camera, float partial) {
-        double time = player.tickCount + partial;
+        double time = (player.tickCount + partial) * 2.0D;
         Vec3 feet = player.getPosition(partial);
         Vec3 center = feet.add(0.0D, 0.95D, 0.0D);
         float pulse = 0.82F + 0.18F * Mth.sin((float) (time * 2.3D));
@@ -326,7 +326,7 @@ public final class TravelFormRenderer {
     // ------------------------------------------------------------------
 
     private static void renderWater(VertexConsumer vc, Player player, Vec3 camera, float partial) {
-        double time = player.tickCount + partial;
+        double time = (player.tickCount + partial) * 2.0D;
         Vec3 feet = player.getPosition(partial);
         Vec3 motion = player.getDeltaMovement();
         double speed = motion.length() * 20.0D;
@@ -385,7 +385,7 @@ public final class TravelFormRenderer {
     // ------------------------------------------------------------------
 
     private static void renderWind(VertexConsumer vc, Player player, Vec3 camera, float partial) {
-        double time = player.tickCount + partial;
+        double time = (player.tickCount + partial) * 2.0D;
         Vec3 feet = player.getPosition(partial);
         Vec3 center = feet.add(0.0D, 1.0D, 0.0D);
         long seed = player.getId() * 0x2545F4914F6CDD1DL + (long) (time * 2.0D);
@@ -436,7 +436,7 @@ public final class TravelFormRenderer {
     // ------------------------------------------------------------------
 
     private static void renderEarth(VertexConsumer vc, Player player, Vec3 camera, float partial) {
-        double time = player.tickCount + partial;
+        double time = (player.tickCount + partial) * 2.0D;
         Vec3 feet = player.getPosition(partial);
         Vec3 center = feet.add(0.0D, 0.95D, 0.0D);
         long seed = player.getId() * 0x9E3779B97F4A7C15L + (long) (time * 1.2D);
@@ -491,7 +491,7 @@ public final class TravelFormRenderer {
     // ------------------------------------------------------------------
 
     private static void renderLight(VertexConsumer vc, Player player, Vec3 camera, float partial) {
-        double time = player.tickCount + partial;
+        double time = (player.tickCount + partial) * 2.0D;
         Vec3 feet = player.getPosition(partial);
         Vec3 motion = player.getDeltaMovement();
         double speed = motion.length() * 20.0D;
@@ -550,7 +550,7 @@ public final class TravelFormRenderer {
     // ------------------------------------------------------------------
 
     private static void renderDark(VertexConsumer vc, Player player, Vec3 camera, float partial) {
-        double time = player.tickCount + partial;
+        double time = (player.tickCount + partial) * 2.0D;
         Vec3 feet = player.getPosition(partial);
         Vec3 motion = player.getDeltaMovement();
         double speed = motion.length() * 20.0D;
@@ -569,7 +569,7 @@ public final class TravelFormRenderer {
         Vec3 wrist = feet.add(0.0D, 0.03D + bob, 0.0D).subtract(palm.scale(0.08D));
         float clench = 0.10F + 0.06F * Mth.sin((float) (time * 0.17D));
         long seed = player.getId() * 0x2545F4914F6CDD1DL + (long) (time * 0.5D);
-        DarkCastFx.renderHand(vc, wrist, palm, scale, 1.0F, clench, 0.95F, seed, camera);
+        renderDarkPalm(vc, wrist, palm, scale, clench, 0.95F, seed, camera, time);
 
         // 黑雾：手周围一团缓慢翻滚的雾线，往身后拖。
         Vec3 back = palm.scale(-1.0D);
@@ -601,6 +601,51 @@ public final class TravelFormRenderer {
         }
     }
 
+    /** 厚掌黑核、五指分叉的暗系附身手，不再复用单薄的线勾手。 */
+    private static void renderDarkPalm(VertexConsumer vc, Vec3 wrist, Vec3 palmDir,
+                                       float scale, float clench, float alpha, long seed, Vec3 camera,
+                                       double time) {
+        Vec3 z = horizontal(palmDir);
+        if (z == null) z = new Vec3(0, 0, 1);
+        Vec3 x = new Vec3(-z.z, 0, z.x);
+        Vec3 center = wrist.add(0, 0.56 * scale, 0).add(z.scale(0.10 * scale));
+        Vec3 back = center.subtract(z.scale(0.22 * scale));
+        // Palm silhouette: broad broken oval and a dark inner core.
+        int rings = 9;
+        for (int i = 0; i < rings; i++) {
+            double a0 = i * Math.PI * 2 / rings + time * 0.018;
+            double a1 = (i + 1) * Math.PI * 2 / rings + time * 0.018;
+            Vec3 p0 = center.add(x.scale(Math.cos(a0) * .43 * scale)).add(new Vec3(0, Math.sin(a0) * .52 * scale, 0));
+            Vec3 p1 = center.add(x.scale(Math.cos(a1) * .43 * scale)).add(new Vec3(0, Math.sin(a1) * .52 * scale, 0));
+            darkSegment(vc, camera, p0, p1, seed + i, .075F, alpha * .82F);
+        }
+        darkSegment(vc, camera, wrist, back, seed + 40, .13F, alpha * .9F);
+        bead(vc, camera, center.add(z.scale(.03 * scale)), .20F * scale, alpha * .42F);
+        // Five hooked fingers, with a little curl controlled by clench.
+        for (int i = 0; i < 5; i++) {
+            double u = (i - 2) * .19 * scale;
+            Vec3 root = center.add(x.scale(u)).add(new Vec3(0, .34 * scale, 0)).add(z.scale(.03 * scale));
+            double len = (i == 2 ? .62 : .50) * scale;
+            Vec3 mid = root.add(new Vec3(0, len * .56, 0)).add(z.scale(.10 * scale));
+            Vec3 tip = mid.add(new Vec3(0, len * .36, 0)).subtract(z.scale((.16 + clench * .22) * scale));
+            darkSegment(vc, camera, root, mid, seed + 70 + i * 3, .055F, alpha * .92F);
+            darkSegment(vc, camera, mid, tip, seed + 71 + i * 3, .043F, alpha * .78F);
+        }
+    }
+
+    private static void darkSegment(VertexConsumer vc, Vec3 cam, Vec3 from, Vec3 to,
+                                    long seed, float width, float alpha) {
+        LightningBoltGeometry.darkBolt(vc, IDENTITY,
+                from.x - cam.x, from.y - cam.y, from.z - cam.z,
+                to.x - cam.x, to.y - cam.y, to.z - cam.z,
+                seed, width, alpha, 1.0D, 0, 0, 0);
+    }
+
+    private static void bead(VertexConsumer vc, Vec3 cam, Vec3 at, float radius, float alpha) {
+        LightningBoltGeometry.darkBead(vc, IDENTITY,
+                at.x - cam.x, at.y - cam.y, at.z - cam.z, radius, alpha, 0, 0, 0);
+    }
+
     // ------------------------------------------------------------------
     //  元素附加层（各系的环境级细节）
     // ------------------------------------------------------------------
@@ -615,7 +660,7 @@ public final class TravelFormRenderer {
                                    float partial, int element) {
         Vec3 center = player.position().add(0.0D, 1.0D, 0.0D);
         Vec3 feet = player.position().add(0.0D, 0.10D, 0.0D);
-        double time = player.tickCount + partial;
+        double time = (player.tickCount + partial) * 2.0D;
         float pulse = 0.75F + 0.25F * Mth.sin((float) (time * 0.35D));
         long seed = player.getId() * 613L;
 
@@ -734,7 +779,7 @@ public final class TravelFormRenderer {
         if (fade <= 0.01F) {
             return;
         }
-        double time = player.tickCount + partial;
+        double time = (player.tickCount + partial) * 2.0D;
         boolean dark = element == Element.DARK.ordinal();
         float[] core = coreColor(element);
         float[] mid = midColor(element);

@@ -16,6 +16,13 @@ import software.bernie.geckolib.model.GeoModel;
 public class ZuowangBedrockGeoModel extends GeoModel<ZuowangBedrockNpcEntity> {
 
     @Override
+    public void setCustomAnimations(ZuowangBedrockNpcEntity actor,long id,
+            software.bernie.geckolib.core.animation.AnimationState<ZuowangBedrockNpcEntity> state){
+        super.setCustomAnimations(actor,id,state);
+        com.tnc.tnc.client.StoryMeditationPose.pose(this,actor,state.getPartialTick());
+    }
+
+    @Override
     public ResourceLocation getModelResource(ZuowangBedrockNpcEntity animatable) {
         return ZuowangBedrockNpcEntity.modelResource();
     }

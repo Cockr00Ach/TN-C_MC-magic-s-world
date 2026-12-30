@@ -74,6 +74,7 @@ public class ZhuangquerangMaidNpcEntity extends ZhuangquerangNpcEntity implement
                 new AnimationController<>(this, "action", 2, state ->
                         state.getController().isPlayingTriggeredAnimation()
                                 ? PlayState.CONTINUE : PlayState.STOP);
+        action.triggerableAnim("intercept", RawAnimation.begin().thenPlay("intercept"));
         action.triggerableAnim("confusing",
                 RawAnimation.begin().thenPlayXTimes("confusing", ACTION_REPEATS));
         action.triggerableAnim("shrug-shouder",

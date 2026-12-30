@@ -1,0 +1,35 @@
+{
+  "id": "tnc:main/s2_rank_2",
+  "enabled": true,
+  "weight": 1,
+  "category": "main",
+  "chapter": "tnc:chapters/s2",
+  "repeatable": false,
+  "sync_with_team": false,
+  "title": "解封兵器铭文",
+  "short_description": "携带坚韧战士徽章或王级认证书。更高阶的凭证同样有效。",
+  "description": "携带坚韧战士徽章或王级认证书。更高阶的凭证同样有效。",
+  "icon": "minecraft:book",
+  "refresh_pool": "triggered",
+  "min_player_level": 0,
+  "objectives": [
+    {
+      "type": "advancement",
+      "id": "s2_rank_2",
+      "amount": 1,
+      "consume": false,
+      "advancement": "tnc:s2_event_rank_2",
+      "text": "携带坚韧战士徽章或王级认证书。更高阶的凭证同样有效。"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "experience",
+      "amount": 100,
+      "count": 1
+    }
+  ],
+  "next": [
+    "tnc:main/s2_04"
+  ]
+}

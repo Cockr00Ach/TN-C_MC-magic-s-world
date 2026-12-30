@@ -2,7 +2,7 @@
 from pathlib import Path
 import json, math, os
 import warrior_elemental_raiment as elemental
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 ROOT=Path(__file__).resolve().parents[1]
 A=ROOT/'src/main/resources/assets/tnc'
@@ -33,6 +33,14 @@ def pal(k,t):
 def save(path,im):
     path.parent.mkdir(parents=True,exist_ok=True)
     im.save(path,optimize=True)
+def glow_layer(im):
+    """Keep a crisp emissive thread and add a restrained soft halo around it."""
+    core=im.copy()
+    soft=im.filter(ImageFilter.GaussianBlur(2.6))
+    alpha=im.getchannel('A').filter(ImageFilter.GaussianBlur(3.8))
+    alpha=alpha.point(lambda v:min(96,int(v*.30)))
+    soft.putalpha(alpha)
+    return Image.alpha_composite(soft,core)
 def write(path,obj):
     path.parent.mkdir(parents=True,exist_ok=True)
     path.write_text(json.dumps(obj,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf8',newline='\n')
@@ -88,13 +96,141 @@ def icon(k,t,boots):
     if k in elemental.ELEMENTS:elemental.sprite(k,boots,d,(a,b,g,s,h))
     return im
 
+HEADWEAR={
+    'jade':('青衿束发冠','knot'), 'ember':('赤缨兜鍪','plume'), 'goose':('雁翎游猎盔','wing'),
+    'tide':('玄鳞覆额','fin'), 'sun':('白帝通天冠','diadem'), 'frost':('霜牙兽首','fang'),
+    'abyss':('渊海龙冠','antler'), 'forge':('焚狱角盔','horn'), 'eclipse':('蚀月鬼面','mask'),
+    'ironheart':('玄铁虎卫盔','visor'), 'ranger':('赤羽猎帽','feather'), 'duelist':('流云斗笠','straw'),
+    'fire':('烬羽凤冠','phoenix'), 'water':('沧溟潮冠','wave'), 'lightning':('紫霆雷冕','bolt'),
+    'wind':('青鸾翎冠','fan'), 'earth':('玄岳山盔','peak'), 'light':('日轮金冕','halo'), 'dark':('夜魇月冠','moon')
+}
+CLOSED={'plume','fang','horn','mask','visor','peak'}
+def hat_icon(k,t):
+    a,b,g,s,h=pal(k,t); ink=shade(b,.36); kind=HEADWEAR[k][1]
+    im=Image.new('RGBA',(32,32));d=ImageDraw.Draw(im)
+    def poly(c,*p):d.polygon(p,fill=c,outline=ink)
+    if kind=='straw':
+        poly(a,(2,18),(13,8),(17,7),(29,17),(26,20),(14,22),(5,20))
+        for x in (6,10,16,20,24):d.line((15,9,x,19),fill=shade(a,1.36))
+        d.line([(4,18),(13,20),(27,18)],fill=g,width=2)
+        d.line([(24,20),(23,26),(21,27)],fill=h)
+        return im
+    if kind=='halo':
+        d.ellipse((5,3,26,24),outline=g,width=2);d.arc((7,5,24,22),170,320,fill=h)
+    if kind in ('plume','feather','knot'):
+        poly(s,(12,12),(14,5),(21,3),(26,7),(21,6),(18,12))
+        d.line((15,7,21,4),fill=g)
+    if kind in CLOSED or kind in ('wing','feather','knot'):
+        poly(b,(6,20),(7,13),(11,9),(17,7),(23,10),(26,18),(24,24),(19,26),(18,20),(10,20),(8,24))
+        poly(a,(7,16),(10,11),(16,8),(21,11),(23,16))
+        d.line([(9,14),(12,11),(16,10)],fill=shade(a,1.46))
+    for side in (-1,1):
+        x=lambda i:15+side*i
+        if kind in ('wing','fan','fin','wave','phoenix'):
+            for j in range({'fan':4,'wing':3,'fin':2,'wave':2,'phoenix':3}[kind]):
+                y=(5 if kind in ('phoenix','fan') else 8)+4*j
+                poly(a if j%2==0 else g,(x(6),18+j),(x(9),y+3),(x(13),y),(x(12),y+5),(x(8),19+j))
+                d.line((x(9),y+5,x(12),y+2),fill=h)
+        if kind in ('horn','antler','bolt','moon','mask','fang'):
+            u=9 if kind in ('moon','mask','fang') else 13
+            poly(g,(x(6),17),(x(11),12),(x(u),4),(x(13),9),(x(12),16),(x(8),20))
+            d.line([(x(8),16),(x(11),13),(x(u),6)],fill=h)
+            if kind=='antler':d.line([(x(11),13),(x(8),8),(x(8),5)],fill=g,width=2)
+        if kind in CLOSED:
+            poly(b,(x(6),18),(x(11),17),(x(10),25),(x(5),27),(x(7),22))
+            d.line((x(8),19,x(8),24),fill=g)
+        if kind in ('diadem','peak','phoenix','bolt','halo','moon','wave'):
+            poly(g,(x(1),18),(x(5),8 if kind!='peak' else 11),(x(7),17))
+    poly(b,(5,15),(15,17),(25,15),(24,20),(15,23),(6,20))
+    d.line([(6,16),(15,19),(24,16)],fill=g,width=2)
+    d.line([(7,16),(15,18),(22,16)],fill=h)
+    if kind in ('diadem','peak','phoenix','bolt','halo'):poly(g,(12,16),(15,4),(18,16))
+    if kind in ('mask','visor','fang'):
+        poly(b,(9,21),(15,23),(21,21),(18,26),(15,28),(11,26))
+        d.line((15,22,15,26),fill=g)
+    poly(g,(11,18),(15,13),(19,18),(15,23))
+    d.rectangle((14,16,16,19),fill=h);d.point((14,16),fill='white')
+    for n in range(1,(t+1)//2):d.point((8+2*n,19),fill=h);d.point((22-2*n,19),fill=h)
+    return im
+
+def crown(k,head,bone,box):
+    # Keep the eye line at y=-3.5 open. All ornaments rotate with the wearer’s head.
+    kind=HEADWEAR[k][1]
+    if kind=='straw':
+        for i,w in enumerate((15,12,9,6,3)):
+            box(head,(-w/2,-6.35-i,-w/2),(w,1,w),'gold' if i==0 else 'cloth',.04)
+        for sign in (-1,1):box(head,(sign*5-.5,-5.6,2),(1,6,1),'sash',-.22)
+    else:
+        if kind in CLOSED or kind in ('wing','feather'):
+            box(head,(-4,-8,-4),(8,3,8),'plate',.43)
+            box(head,(-3,-9,-3),(6,1,6),'mail',.31)
+            box(head,(-4,-5,3),(8,5,1),'mail',.32)
+        box(head,(-4,-6.8,-4),(8,2,8),'pelt' if k=='frost' else 'cloth',.38)
+        box(head,(-4,-6.5,-4),(8,1,8),'gold',.45)
+        if kind in ('fin','wave','moon','fan','antler','bolt','phoenix','halo'):
+            box(head,(-4,-7.4,-4),(8,1,8),'mail',.27)
+        if kind in ('knot','plume','feather','diadem'):
+            box(head,(-2,-9,-1),(4,2,4),'plate',.14)
+            box(head,(-3,-9,0),(6,1,1),'gold',.05)
+        if kind in ('knot','plume','feather'):
+            plume=bone('plume',head,(1 if kind=='feather' else 0,-8,1),(-.53,0,.86 if kind=='feather' else -.17))
+            box(plume,(-1,-5,-.5),(2,5,1),'sash',-.06)
+            box(plume,(-.5,-5,-.6),(1,5,1),'gold',-.23)
+            box(head,(-1,-9,3),(2,5,1),'cord',.05)
+        if kind in ('mask','visor','fang'):
+            box(head,(-3,-2,-4),(6,2,1),'plate',.49)
+            box(head,(-1,-3,-4.7),(2,3,1),'mail',.06)
+        if kind=='halo':
+            for i in range(14):
+                r=i*math.pi/7
+                section=bone('ray'+str(i),head,(6*math.sin(r),-5-6*math.cos(r),3.3),(0,0,r))
+                box(section,(-1.5,-.5,-.5),(3,1,1),'light',-.15)
+        for sign in (-1,1):
+            if kind in CLOSED:
+                box(head,(sign*4-.5,-5,-3),(1,5,5),'plate',.13)
+                box(head,(sign*4-.5,-5,-3.5),(1,5,1),'gold',-.07)
+            if kind in ('wing','fan','fin','wave','phoenix'):
+                count={'fan':4,'wing':3,'fin':2,'wave':2,'phoenix':3}[kind]
+                for i in range(count):
+                    feather=bone('wing%d_%d'%(sign,i),head,(4*sign,-5.6+i*.29,-2),(-.45-i*.26,0,sign*(.37+i*.22)))
+                    length=(6 if kind in ('fan','phoenix') else 5)-i
+                    box(feather,(-.5,-length,-1),(1,length,2),'gold' if i%2 else 'cloth',-.09)
+                    box(feather,(-.5,-length,-1.24),(1,length,1),'light',-.29)
+            if kind in ('horn','antler','bolt','moon','mask','fang'):
+                horn=bone('horn'+str(sign),head,(3.65*sign,-6,-2.4),(-.2,0,sign*(.49 if kind!='moon' else .76)))
+                box(horn,(-1,-4,-1),(2,4,2),'plate' if k=='forge' else 'gold',-.15)
+                end=bone('point'+str(sign),horn,(0,-3,0),(0,0,sign*(-1.36 if kind in ('moon','mask') else -.54)))
+                box(end,(-.5,-3,-.5),(1,3,1),'light',-.07)
+                if kind=='antler':
+                    branch=bone('tine'+str(sign),horn,(0,-2,-.6),(0,0,-sign*1.1))
+                    box(branch,(-.5,-3,-.5),(1,3,1),'gold',-.06)
+                if kind=='bolt':
+                    box(horn,(-.5,-5,-1.35),(1,5,1),'light',-.18)
+                if kind=='fang':box(head,(sign*2.2-.5,-2.4,-4.8),(1,3,1),'pelt',-.14)
+            if kind=='peak':
+                box(head,(sign*2.6-1,-9.9,-3.9),(2,4,2),'plate',.01)
+            if kind in ('diadem','peak','phoenix','bolt','halo','wave'):
+                crest=bone('spire'+str(sign),head,(2*sign,-5.6,-3.9),(0,0,sign*(.61 if kind=='wave' else .22)))
+                box(crest,(-.5,-3,-.5),(1,3,1),'gold',.03)
+            if kind=='diadem':
+                box(head,(sign*3.65-.5,-8.5,-3.8),(1,8,1),'gold',-.26)
+            if kind in ('knot','fin','feather','fan','moon','wave'):
+                box(head,(4*sign-.5,-5,1),(1,6,1),'sash',-.17)
+        if kind=='diadem':box(head,(-4,-10,-4),(8,1,9),'plate',.15)
+        if kind in ('diadem','peak','phoenix','bolt','halo'):
+            box(head,(-1,-10,-4),(2,5,1),'plate',.11)
+            box(head,(-.5,-11,-4.2),(1,5,1),'gold',-.02)
+    gem=bone('brow',head,(0,-5.9,-4.57),(0,0,.785))
+    box(gem,(-1,-1,-.4),(2,2,1),'gold',-.07)
+    box(gem,(-.5,-.5,-.82),(1,1,1),'jewel',-.01)
+
 # UVs in model units. Paint at 3 physical texels per unit so small bevels survive mipmaps.
 def build(k,t):
     parts=[]; uv={};x=y=row=0; S=3
     special=k in elemental.ELEMENTS
     atlas_height=160
     atlas=Image.new('RGBA',(128*S,atlas_height*S))
-    glow=Image.new('RGBA',atlas.size) if special else None
+    glow=Image.new('RGBA',atlas.size)
     def bone(name,parent='root',pivot=(0,0,0),rot=(0,0,0)):
         item=dict(name=name,parent=parent['name'] if isinstance(parent,dict) else parent,pivot=pivot,rotation=rot,boxes=[])
         parts.append(item)
@@ -116,7 +252,7 @@ def build(k,t):
                         m=min(i,W-1-i);n=min(j,H-1-j)
                         f=lum*(.96+.04*((i*19+j*7)%5)/4+.14*(1-j/H))
                         C=color
-                        lit=mat in ('light','jewel')
+                        lit=mat in ('light','jewel','gold')
                         if m==0:f*=.73
                         if j==0:f*=1.26
                         if j==H-1:f*=.63
@@ -151,11 +287,11 @@ def build(k,t):
                         if mat=='jewel' and m+n<2:C=g
                         texel=((x+fx)*S+i,(y+fy)*S+j)
                         atlas.putpixel(texel,shade(C,f)+(255,))
-                        if special and lit and style==k:glow.putpixel(texel,shade(l,.74)+(255,))
+                        if lit and style==k:glow.putpixel(texel,shade(l,.74)+(255,))
             x+=width+1;row=max(row,height)
         assert len(pos)==len(size)==3 and len(uv[key])==2
         parent['boxes'].append(dict(position=pos,size=size,uv=uv[key],inflate=pad))
-    bone('head');bone('hat')
+    head=bone('head');bone('hat');crown(k,head,bone,box)
     body=bone('body');heavy=k in ('forge','ember','sun','frost','fire','earth','lightning','light','ironheart')
     box(body,(-4,0,-2),(8,12,4),'front',.26)
     box(body,(-4,8,-2),(8,2,4),'sash',.49)
@@ -211,23 +347,10 @@ def build(k,t):
         if sign==-1:
             tie=bone('sword_tie','body',(-2.9,9,-3.32),(-.15,0,.19))
             box(tie,(-.5,0,-.25),(1,length+2,1),'sash')
-        plain=bone('boot_plain',leg['name'])
-        box(plain,(-2,8,-2),(4,4,4),'plain',.2)
-        for style in LOOKS:
-            boot=bone('boot_'+style,leg['name'])
-            box(boot,(-2,6,-2),(4,5,4),'boot',.25,style)
-            box(boot,(-2,6,-2),(4,1,4),'pelt' if style=='frost' else 'gold',.39,style)
-            box(boot,(-2,10,-3),(4,2,5),'sole',.14,style)
-            box(boot,(-1,7,-2.7),(2,3,1),'mail',.11,style)
-            if style in ('goose','jade','eclipse'):
-                box(boot,(1.8*sign-.5,5,0),(1,4,1),'cord',.05,style)
-            if style in ('forge','sun','ember','abyss'):box(boot,(-2,10,-3),(4,1,2),'gold',.22,style)
-            if style in elemental.ELEMENTS:
-                box(boot,(-.5,7.35,-3.07),(1,1,1),'jewel',-.02,style)
-                if style in ('wind','light','water','dark'):
-                    box(boot,(sign*2.15-.5,4,.1),(1,5,1),'cord',-.08,style)
-                else:
-                    box(boot,(-2,10,-3),(4,1,2),'gold',.22,style)
+        # Integrated leg wraps are part of the outfit, with no separately equipped footwear.
+        box(leg,(-2,7,-2),(4,5,4),'cuff',.24)
+        box(leg,(-2,7,-2),(4,1,4),'gold',.31)
+        box(leg,(-2,10,-3),(4,2,5),'sole',.15)
     return dict(parts=parts,texture_width=128,texture_height=atlas_height),atlas,glow
 
 def generate():
@@ -247,12 +370,12 @@ def generate_warriors():
     for k,info in LOOKS.items():
         for t in ([5] if k in elemental.ELEMENTS else ([info[-1]] if info[-1] else range(1,6))):
             geom,tex,glow=build(k,t)
-            if glow is not None:save(A/f'textures/models/armor/warrior_{k}_glow.png',glow)
+            save(A/f'textures/models/armor/warrior_{k}_glow.png',glow_layer(glow))
             write(A/f'models/armor/warrior_{k}.json',geom)
             save(A/f'textures/models/armor/warrior_{k}_coat_{t}.png',tex)
-            for kind in ('coat','boots'):
+            for kind in ('coat','hat','boots'):
                 name=f'warrior_{k}_{kind}_{t}'
-                save(A/f'textures/item/gear/{name}.png',icon(k,t,kind=='boots'))
+                save(A/f'textures/item/gear/{name}.png',hat_icon(k,t) if kind=='hat' else icon(k,t,kind=='boots'))
                 write(A/f'models/item/{name}.json',{'parent':'minecraft:item/generated',
                     'textures':{'layer0':'tnc:item/gear/'+name,'layer1':'tnc:item/gear/raiment_frame_'+str(6 if info[-1] and k in BASE_LOOKS else t)}})
 
@@ -264,7 +387,7 @@ def wearer(k,t,az=-.44,zoom=5.7):
         return np.array([[cs(z),-sn(z),0],[sn(z),cs(z),0],[0,0,1.]])@np.array([[cs(y),0,sn(y)],[0,1.,0],[-sn(y),0,cs(y)]])@np.array([[1.,0,0],[0,cs(x),-sn(x)],[0,sn(x),cs(x)]])
     tex=np.asarray(Image.open(A/f'textures/models/armor/warrior_{k}_coat_{t}.png'))
     model=json.loads((A/f'models/armor/warrior_{k}.json').read_text('utf8'))
-    mag=zoom*2;W,H=int(28*mag),int(37*mag)
+    mag=zoom*2;W,H=int(28*mag),int(41*mag)
     rgba=np.zeros((H,W,4),dtype=np.uint8); depth=np.full((H,W),np.inf)
     view=rotation(-.13,0,0)@rotation(0,az,0)
     def quad(o,u,v,c,light):
@@ -289,7 +412,7 @@ def wearer(k,t,az=-.44,zoom=5.7):
         R=view@tr
         inflate=box.get('inflate',0)
         w,h,d=box['size'];u,v=box.get('uv',(0,0))
-        o=mag*(view@(offset+tr@(np.array(box['position'])-inflate)-[0,7,0]))+[W/2,H/2,0]
+        o=mag*(view@(offset+tr@(np.array(box['position'])-inflate)-[0,5,0]))+[W/2,H/2,0]
         x,y,z=(mag*R*(np.array([w,h,d])+2*inflate)).T
         for p,a,b,uv,norm in [(o,x,y,(u+d,v+d,w,h),-R[:,2]),(o+z+x,-x,y,(u+2*d+w,v+d,w,h),R[:,2]),
             (o+z,-z,y,(u,v+d,d,h),-R[:,0]),(o+x,z,y,(u+d+w,v+d,d,h),R[:,0]),
@@ -298,7 +421,6 @@ def wearer(k,t,az=-.44,zoom=5.7):
     bones={'root':(np.eye(3),np.zeros(3))}
     for part in model['parts']:
         name=part['name'];parent=part['parent']
-        if name.startswith('boot_') and name!='boot_'+k:continue
         R,o=bones[parent];shift=o+R@part['pivot'];r=R@rotation(*part['rotation'])
         if name.endswith('_arm'):r=r@rotation(0,0,(.09 if name=='right_arm' else -.09))
         if name.endswith('_leg'):r=r@rotation(.09 if name=='left_leg' else -.09,0,0)
@@ -307,93 +429,37 @@ def wearer(k,t,az=-.44,zoom=5.7):
         if name.endswith('_arm'):cuboid(r,shift,dict(position=(-3 if name=='right_arm' else -1,8,-2),size=(4,2,4),color='b68160'))
     for pos,size,color in [((-4,-8,-4),(8,8,8),'b98060'),((-4.15,-8.2,-4.15),(8.3,2.4,8.3),'22222c'),
         ((-4,-7,2.2),(8,7,2),'292535'),((-4.1,-6,-4.12),(1.4,4,8),'2e2830'),((2.6,-6,-4.12),(1.4,3,8),'282330'),
-        ((-2.8,-3.85,-4.05),(1.45,.72,.2),'35272b'),((1.35,-3.85,-4.05),(1.45,.72,.2),'35272b'),
-        ((-1.8,-9.6,-.3),(3.6,2,3.4),'302d35'),((-2,-8.9,-.5),(4,.7,3.8),'c89151'),
-        ((-3.4,-6.2,-4.2),(6.8,.68,.6),LOOKS[k][3].split()[3])]:
+        ((-2.8,-3.85,-4.05),(1.45,.72,.2),'35272b'),((1.35,-3.85,-4.05),(1.45,.72,.2),'35272b')]:
         cuboid(np.eye(3),np.zeros(3),dict(position=pos,size=size,color=color))
     return Image.fromarray(rgba).resize((W//2,H//2),Image.Resampling.LANCZOS)
 
 def preview():
     OUT.mkdir(exist_ok=True)
-    img=Image.new('RGB',(1290,1126),'#10151e');d=ImageDraw.Draw(img)
-    def label(pos,s,n,color='#f4e6c9',bold=False):
-        font=ImageFont.truetype(os.getenv('TNC_CJK_BOLD' if bold else 'TNC_CJK','C:/Windows/Fonts/msyh'+('bd' if bold else '')+'.ttc'),n)
-        d.text(pos,s,font=font,fill=color)
-    label((42,24),'石砧协会    /    战士衣甲图录',32,bold=True)
-    label((43,79),'五系锻造   T1 — T5      ·      四系首领限定      /      同系衣靴成套，持相合兵器触发联动',18,'#abb9cc')
-    for i,(k,(coat,boot,art,colors,drop)) in enumerate((n,LOOKS[n]) for n in BASE_LOOKS):
-        x=36+(i%3)*410;y=131+(i//3)*319;t=drop or 5
-        accent=shade(col(colors.split()[2]),1.13)
-        d.rounded_rectangle((x,y,x+398,y+306),10,fill='#1b2431')
-        d.line((x+16,y+55,x+380,y+55),fill='#344050')
-        label((x+17,y+10),coat,23,bold=True)
-        label((x+232,y+16),('首领限定  T'+str(t)) if drop else '铁匠锻造  T1–5',16,accent)
-        for z,az,scale in [(11,-.46,5.45),(162,2.64,4.34)]:
-            a=wearer(k,t,az,scale);cx=x+z+a.width//2
-            d.ellipse((cx-51,y+241,cx+51,y+256),fill='#121924')
-            img.paste(a,(x+z,y+260-a.height),a)
-        for j in range(2):
-            u=icon(k,t,j);u.alpha_composite(frame(6 if drop else t));u=u.resize((68,68),Image.Resampling.NEAREST)
-            img.paste(u,(x+307,y+82+80*j),u)
-        label((x+18,y+264),boot+'   /   '+art,18,accent,True)
-        label((x+303,y+268),'衣  ·  靴',15,'#b0bfd0')
-    label((40,1094),'TN-C     /     穿戴模型与物品贴图离线预览     ·     锻造系列展示五阶造型',15,'#778ba3')
-    img.save(OUT/'warrior-raiment.png',optimize=True)
-def elemental_preview():
-    OUT.mkdir(exist_ok=True)
-    sheet=Image.new('RGB',(1600,1048),'#10151f')
-    d=ImageDraw.Draw(sheet)
-    def label(x,y,txt,size,fill='#f4ebd9',bold=False):
-        font=ImageFont.truetype(os.getenv('TNC_CJK_BOLD' if bold else 'TNC_CJK','C:/Windows/Fonts/msyh'+('bd' if bold else '')+'.ttc'),size)
-        d.text((x,y),txt,font=font,fill=fill)
-    label(43,27,'七曜战衣',37,bold=True)
-    label(246,43,'石砧协会    /    T5    终局锻造',19,'#d4b885')
-    label(1021,40,'同系衣靴成套，兵器命中附加 20% 对应元素伤害',20,'#bcc8d7')
-    d.line((43,94,1558,94),fill='#4b4c53')
-    for i,(k,(coat,boots,art,colors,t)) in enumerate(elemental.ELEMENTS.items()):
-        x=40+i%4*384
-        y=118+i//4*442
-        a,b,g,s,h=pal(k,t)
-        accent=tuple(int(v*.68+w*.32) for v,w in zip(g,h))
-        def tint(w):return tuple(round(base*(1-w)+v*w) for base,v in zip((25,32,45),a))
-        d.rounded_rectangle((x,y,x+368,y+422),9,fill=tint(.065))
-        d.line((x+18,y+61,x+350,y+61),fill=tint(.29))
-        d.rounded_rectangle((x+18,y+15,x+52,y+49),5,fill=tint(.36),outline=accent)
-        label(x+24,y+17,elemental.LABELS[i],20,accent,True)
-        label(x+65,y+12,coat,25,bold=True)
-        label(x+309,y+20,'T5',17,accent,True)
-        for j in range(2):
-            cx=x+(105 if not j else 275)
-            cy=y+198+(12 if j else 0)
-            radius=77 if not j else 59
-            for r in [radius,radius-5]:
-                d.ellipse((cx-r,cy-r,cx+r,cy+r),outline=tint(.21 if r==radius else .12))
-            d.ellipse((cx-58, y+321,cx+58,y+334),fill=tint(0))
-            model=wearer(k,5,(-.33 if not j else 2.79),(7.12 if not j else 5.87))
-            sheet.paste(model,(cx-model.width//2,y+337-model.height),model)
-        d.line((x+18,y+345,x+350,y+345),fill=tint(.29))
-        label(x+18,y+358,boots,19,accent,True)
-        label(x+19,y+390,elemental.HEARTS[i]+'心核',15,'#b4c0d2')
-        for j in range(2):
-            sprite=icon(k,t,j)
-            sprite.alpha_composite(frame(5))
-            sprite=sprite.resize((58,58),Image.Resampling.NEAREST)
-            sheet.paste(sprite,(x+231+65*j,y+355),sprite)
-    x,y=1192,560
-    d.rounded_rectangle((x,y,x+368,y+422),9,fill='#1c232d')
-    label(x+25,y+24,'锻造台',26,bold=True)
-    label(x+244,y+31,'每件各一份',15,'#ccb185')
-    for j,(slot,txt,note) in enumerate([('左','魔·棱晶','任选一位七元素首领，击败掉两枚'),('中','常规 T5 衣甲或战靴','五条锻造路线通用，部位保持一致'),('右','同系心核','心核决定成品的元素')]):
-        yy=y+86+j*90
-        d.line((x+24,yy-14,x+344,yy-14),fill='#38414a')
-        label(x+24,yy,slot,19,'#ccb185',True)
-        label(x+68,yy,txt,19,'#f5ead5',True)
-        label(x+68,yy+34,note,15,'#b4c0d2')
-    label(x+24,y+365,'穿好战衣后，手持同系战靴右键装配',17,'#dac493')
-    label(42,1001,'TN-C     /     实际装备模型与贴图的离线预览     ·     发光纹饰在游戏内成套激活',16,'#91a1b8')
-    sheet.save(OUT/'warrior-seven-raiments.png',optimize=True)
+    im=Image.new('RGB',(1400,1168),'#0e1522')
+    d=ImageDraw.Draw(im)
+    def label(x,y,text,size,color='#f0e8d8'):
+        font=ImageFont.truetype(os.getenv('TNC_CJK','C:/Windows/Fonts/msyh.ttc'),size)
+        d.text((x,y),text,font=font,fill=color)
+    label(32,15,'石砧协会    /    战帽与衣甲',30)
+    label(994,27,'八系锻造     ·     四套首领     ·     七系元素',17,'#b4cbdc')
+    for i,(k,(title,_)) in enumerate(HEADWEAR.items()):
+        x=24+(i%5)*272;y=76+(i//5)*270
+        t=LOOKS[k][-1] or 5
+        d.rounded_rectangle((x,y,x+257,y+254),10,'#192435')
+        accent='#'+LOOKS[k][3].split()[4]
+        label(x+14,y+12,title,19,accent)
+        label(x+14,y+42,LOOKS[k][0],14,'#b6c5d6')
+        model=wearer(k,t,-.34,5.28)
+        im.paste(model,(x+95,y+27),model)
+        ico=hat_icon(k,t).resize((80,80),Image.Resampling.NEAREST)
+        im.paste(ico,(x+11,y+78),ico)
+        label(x+14,y+205,'首领限定' if i in range(5,9) else '魔·棱晶' if i>=12 else '锻造台',15,'#eac58d')
+        label(x+14,y+228,'T'+str(t) if LOOKS[k][-1] else 'T1 – T5',13,'#91acc2')
+    label(1126,981,'同系战帽 + 衣甲',21)
+    label(1126,1026,'套装按较低阶生效',16,'#b6c5d6')
+    label(1126,1055,'发光纹路随套装明暗起伏',16,'#b6c5d6')
+    save(OUT/'warrior-headgear.png',im)
 
 if __name__=='__main__':
-    generate()
+    generate_warriors()
     preview()
-    elemental_preview()

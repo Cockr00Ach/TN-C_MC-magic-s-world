@@ -257,6 +257,12 @@ minecraft {
         // The gametest system is also enabled by default for other run configs under the /test command.
         gameTestServer {
             property 'forge.enabledGameTestNamespaces', project.hasProperty('lifeRoutesTests') ? 'tncroute' : mod_id
+            if (project.hasProperty('secondCycleTests')) {
+                property 'forge.enabledGameTestNamespaces', 'tncsecondcycle'
+                workingDirectory project.file('work/second-cycle-server-tests')
+                property 'mixin.env.remapRefMap', 'true'
+                property 'mixin.env.refMapRemappingFile', file('build/createSrgToMcp/output.srg').absolutePath
+            }
             if (project.hasProperty('warriorTests')) {
                 property 'forge.enabledGameTestNamespaces', project.hasProperty('warriorPracticalTests') ? 'tncwarriorpractical' : 'tncwarrior,tncforge'
                 workingDirectory project.file('work/warrior-server-tests')
@@ -400,6 +406,7 @@ repositories {
     // flatDir 按 <name>-<version>.jar 找文件，所以 libs 里的名字不能带 '+'。
     flatDir {
         dir 'libs'
+        if (project.hasProperty('secondCycleTests')) dir 'work/second-cycle-deps'
     }
 }
 
@@ -415,6 +422,12 @@ dependencies {
     compileOnly(treeApi.exists() ? files(treeApi) : 'maven.modrinth:ae2:QRpVsqDI')
 }
 dependencies {
+    if (project.hasProperty('secondCycleTests')) {
+        runtimeOnly fg.deobf('geckolib:geckolib:4.8.4')
+        ['architectury:9.2.14', 'ftb-library-forge:2001.2.13', 'ftb-teams-forge:2001.3.2',
+         'p1neros-dialogue-lib:2.3.0', 'whisperingquests:3.2', 'rhino-forge:2001.2.3-build.10',
+         'kubejs-forge:2001.6.5-build.26'].each { dep -> runtimeOnly fg.deobf("tncstory:${dep}") }
+    }
     // Optional local visual audit only. The production pack already provides these mods.
     if (project.hasProperty('manaSightShaderAudit')) {
         runtimeOnly fg.deobf('tncaudit:oculus:1.8.0')

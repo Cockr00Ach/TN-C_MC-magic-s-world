@@ -1,0 +1,37 @@
+{
+  "id": "tnc:main/s2_15",
+  "enabled": true,
+  "weight": 1,
+  "category": "main",
+  "chapter": "tnc:chapters/s2",
+  "repeatable": false,
+  "sync_with_team": false,
+  "title": "雷界余音",
+  "short_description": "击败衍后不要离开晦雷界。等待魔法石的回声，准备下一场打坐。",
+  "description": "击败衍后不要离开晦雷界。衍、周坐望和你会在雷界祭坛继续静坐，等待界外声音显形。",
+  "icon": "minecraft:heart_of_the_sea",
+  "refresh_pool": "triggered",
+  "min_player_level": 0,
+  "objectives": [
+    {
+      "amount": 1,
+      "text": "击败衍后留在晦雷界，等待下一段静坐剧情。",
+      "radius": 12,
+      "type": "dialogue",
+      "id": "s2_victory",
+      "consume": false
+    }
+  ],
+  "rewards": [
+    {
+      "type": "experience",
+      "amount": 100,
+      "count": 1
+    }
+  ],
+  "next": ["tnc:main/s2_16"],
+  "npc": {
+    "entity_type": "tnc:self",
+    "display_name": "Self"
+  }
+}

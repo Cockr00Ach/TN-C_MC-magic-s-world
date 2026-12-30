@@ -1,0 +1,38 @@
+{
+  "id": "tnc:main/s2_09",
+  "enabled": true,
+  "weight": 1,
+  "category": "main",
+  "chapter": "tnc:chapters/s2",
+  "repeatable": false,
+  "sync_with_team": false,
+  "title": "晦雷界外围",
+  "short_description": "右键晦雷界传送石进入。点亮三座稳定塔，再调查核心祭坛。",
+  "description": "右键晦雷界传送石进入。依次靠近三座稳定塔（8,54）、（-10,39）、（24,19），再右键核心祭坛（0,68,-9）。离开时仍使用传送石。",
+  "icon": "minecraft:lodestone",
+  "refresh_pool": "triggered",
+  "min_player_level": 0,
+  "objectives": [
+    {
+      "type": "dialogue",
+      "text": "右键晦雷界传送石进入。点亮三座稳定塔，再右键核心祭坛（0,68,-9）。",
+      "consume": false,
+      "id": "s2_stabilize",
+      "amount": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "experience",
+      "amount": 100,
+      "count": 1
+    }
+  ],
+  "next": [
+    "tnc:main/s2_10"
+  ],
+  "npc": {
+    "entity_type": "tnc:yan_dark",
+    "display_name": "公孙衍"
+  }
+}

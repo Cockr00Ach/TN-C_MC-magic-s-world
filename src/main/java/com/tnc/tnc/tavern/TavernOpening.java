@@ -1,7 +1,6 @@
 package com.tnc.tnc.tavern;
 
 import com.tnc.tnc.dialogue.*;
-import com.tnc.tnc.dialogue.compat.WhisperingQuestBridge;
 import com.tnc.tnc.journey.JourneyData;
 import com.tnc.tnc.npc.SelfNpcEntity;
 import com.tnc.tnc.skyacademy.*;
@@ -111,15 +110,13 @@ public final class TavernOpening {
             var packet=new CompoundTag();packet.putString("Type","tavern_end");AcademyNetwork.send(p,packet);
         }
         if(ending==Ending.INTERRUPTED)return;
-        if(ending==Ending.SKIPPED)p.sendSystemMessage(Component.literal("Self 把那杯酒留在桌上。他说，那人天亮前去了协会，走前翻过典籍馆最里面那一格。去找管书的人问问。"));
+        if(ending==Ending.SKIPPED)p.sendSystemMessage(Component.literal("衍托 Self 留了句话：「看清楚了，我就回来。」再问问 Self，他在杯底发现了什么。"));
 
         var data=JourneyData.get(p.server);var record=data.player(p.getUUID());
         record.remove(PENDING);data.setDirty();
         if(record.getBoolean(DONE))return;
         record.putBoolean(DONE,true);
         DialogueProgress.markSeen(p,SCRIPT);
-        WhisperingQuestBridge.tryStartQuest(p,scene.script.activate());
-        for(var quest:scene.script.quests())WhisperingQuestBridge.onDialogueFinished(p,quest);
         AcademyLessons.finish(p,AcademyRules.ARRIVAL,"arrival");
     }
     @SubscribeEvent public static void tick(TickEvent.ServerTickEvent event){

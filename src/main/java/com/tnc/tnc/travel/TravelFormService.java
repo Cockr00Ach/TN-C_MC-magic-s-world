@@ -361,11 +361,9 @@ public final class TravelFormService {
             exit(player, true);
             return;
         }
-        if (form.ticksLeft-- <= 0) {
-            message(player, "附身时长结束");
-            exit(player, true);
-            return;
-        }
+        // 附身不再按固定时长强制结束；持续消耗魔力，直到玩家松开 Q、主动退出或魔力耗尽。
+        // ticksLeft 仍保留给状态包兼容，但不再作为结束条件。
+        form.ticksLeft = Math.max(form.ticksLeft, 20);
         if (player.tickCount % 10 == 0) {
             Component denied = TravelBlockers.enterDenied(player);
             if (denied != null) {
@@ -392,6 +390,10 @@ public final class TravelFormService {
                 return;
             }
             form.drainCarry -= whole;
+        }
+        // 魔力是服务端权威；定期同步 HUD，避免玩家看不见持续消耗。
+        if (player.tickCount % 10 == 0) {
+            MagicStoneNetwork.syncTo(player);
         }
 
         if (form.skillCooldown > 0) {

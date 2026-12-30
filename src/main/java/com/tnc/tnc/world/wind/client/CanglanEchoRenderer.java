@@ -29,7 +29,7 @@ public final class CanglanEchoRenderer extends GeoEntityRenderer<CanglanEchoEnti
  }
  private static final class Model extends GeoModel<CanglanEchoEntity>{
   private ResourceLocation id(String s){return ResourceLocation.fromNamespaceAndPath("tnc",s);}
-  public ResourceLocation getModelResource(CanglanEchoEntity e){return id("geo/entity/canglan_warlord.geo.json");}
+  public ResourceLocation getModelResource(CanglanEchoEntity e){return id("geo/entity/canglan_echo.geo.json");}
   public ResourceLocation getTextureResource(CanglanEchoEntity e){return id("textures/entity/canglan_warlord.png");}
   public ResourceLocation getAnimationResource(CanglanEchoEntity e){return id("animations/entity/canglan_warlord.animation.json");}
  }

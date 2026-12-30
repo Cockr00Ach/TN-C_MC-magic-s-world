@@ -4,23 +4,30 @@
   "package": "com.tnc.tnc.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
-    "TitleHorseMixin", "TitleAnvilMixin", "TitleToolMixin",
+    "TitleHorseMixin",
+    "TitleAnvilMixin",
+    "TitleToolMixin",
     "RockMaulLockMixin",
-    "SkySunMixin", "BronzeRepairMixin",
+    "SkySunMixin",
+    "BronzeRepairMixin",
     "ConquestBushMixin",
     "SpellHelperManaGateMixin",
     "MirrorEnemySpellMixin",
     "WhisperQuestDumpMixin",
     "WhisperSyncDumpMixin",
     "WhisperClientDumpMixin",
-    "StatusBarBarsMixin", "SkyFlightTravelMixin", "MachDriveCompatibilityMixin"
+    "StatusBarBarsMixin",
+    "SkyFlightTravelMixin",
+    "MachDriveCompatibilityMixin"
   ],
   "client": [
     "SoulTintMixin",
     "StormMeteorMixin",
     "RockMaulHandMixin",
-    "SkySeasonMixin", "BronzeHandInvoker",
-    "MountCameraInvoker", "MountChargeAccessor",
+    "SkySeasonMixin",
+    "BronzeHandInvoker",
+    "MountCameraInvoker",
+    "MountChargeAccessor",
     "VoiceSpellHotbarMixin",
     "BronzeHeldItemMixin",
     "MusicManagerMixin",
@@ -28,7 +35,10 @@
     "SkyhavenVoxyImportMixin",
     "OpeningPlayerPoseMixin",
     "YanGripMixin",
-    "EchoPlayerPoseMixin", "SkyFlightPoseMixin", "MachBoostKeyMixin"
+    "EchoPlayerPoseMixin",
+    "SkyFlightPoseMixin",
+    "MachBoostKeyMixin",
+    "QuestJournalHudMixin"
   ],
   "injectors": {
     "defaultRequire": 0

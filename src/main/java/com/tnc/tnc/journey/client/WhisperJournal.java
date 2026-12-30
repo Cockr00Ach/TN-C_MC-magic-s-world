@@ -35,11 +35,12 @@ final class WhisperJournal {
                 var id = (ResourceLocation) API.id.invoke(definition);
                 boolean active = (boolean) API.active.invoke(null, id);
                 boolean done = (boolean) API.completed.invoke(null, id);
-                boolean main = id.getNamespace().equals("tnc")
+                boolean main = id.getNamespace().equals("tnc") && !id.getPath().equals("main/casino_first")
                         && ("main".equalsIgnoreCase(String.valueOf(API.category.invoke(definition)))
                                 || id.getPath().startsWith("main/"));
                 // Expose finished entries and currently available lead-ins; keep still-hidden story out of the book.
-                if (!active && !done && (!main || !(boolean) API.unlocked.invoke(null,id))) continue;
+                if (!active && !done && (id.getPath().startsWith("main/s2_")
+                        || !main || !(boolean) API.unlocked.invoke(null,id))) continue;
                 String brief = clean(API.shortDescription.invoke(definition));
                 String story = clean(API.description.invoke(definition));
                 tasks.add(new Task(id, clean(API.title.invoke(definition)), story.isBlank() ? brief : story,
@@ -48,15 +49,6 @@ final class WhisperJournal {
             }
         } catch (ReflectiveOperationException | RuntimeException issue) {
             return List.of();
-        }
-        // The old join trigger and the chapter trigger grant the same conversation.
-        var oldOpening = tasks.stream().filter(task -> task.id.toString().equals("tnc:main/self_talk")).findFirst();
-        var chapterOpening = tasks.stream().filter(task -> task.id.toString().equals("tnc:main/s1_self")).findFirst();
-        if (oldOpening.isPresent() && chapterOpening.isPresent()) {
-            var legacy = oldOpening.get();
-            var current = chapterOpening.get();
-            boolean keepLegacy = legacy.tracking || (legacy.active || legacy.done) && !current.active && !current.done;
-            tasks.remove(keepLegacy ? current : legacy);
         }
         tasks.sort(Comparator.comparing((Task task) -> !task.tracking)
                 .thenComparing(task -> !task.active).thenComparing(task -> task.done)

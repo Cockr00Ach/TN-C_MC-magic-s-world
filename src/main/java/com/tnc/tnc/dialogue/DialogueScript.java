@@ -41,6 +41,10 @@ public record DialogueScript(ResourceLocation id,
 
     /** 这段剧本现在能不能对这名玩家播？（只看门槛，不看 id） */
     public boolean gatesAllow(net.minecraft.server.level.ServerPlayer player) {
+        if (id.toString().equals("tnc:self_09") && !com.tnc.tnc.dialogue.compat.WhisperingQuestBridge.isQuestActive(
+                player, ResourceLocation.parse("tnc:main/s2_cup"))) return false;
+        if (id.toString().equals("tnc:self_19") && !com.tnc.tnc.story.SecondCycleEncounter.atAltar(player)) return false;
+        if (id.toString().equals("tnc:self_20") && player.level().dimension().equals(com.tnc.tnc.world.yan.YanSanctuary.KEY)) return false;
         for (ResourceLocation needed : requires) {
             if (!com.tnc.tnc.dialogue.compat.WhisperingQuestBridge.isQuestCompleted(player, needed)) {
                 return false;

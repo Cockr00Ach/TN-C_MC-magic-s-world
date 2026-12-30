@@ -1,0 +1,35 @@
+{
+  "id": "tnc:main/s2_16",
+  "enabled": true,
+  "weight": 1,
+  "category": "main",
+  "chapter": "tnc:chapters/s2",
+  "repeatable": false,
+  "sync_with_team": false,
+  "title": "第五声钟响",
+  "short_description": "留在晦雷界与周坐望、衍一同静坐，循着界外声音等画窗展开。",
+  "description": "留在晦雷界祭坛，与周坐望、衍一同静坐。魔法石会在雷界回应，画窗将在祭坛前展开。",
+  "icon": "minecraft:amethyst_shard",
+  "refresh_pool": "triggered",
+  "min_player_level": 0,
+  "objectives": [
+    {
+      "type": "advancement",
+      "id": "s2_meditate",
+      "amount": 1,
+      "consume": false,
+      "advancement": "tnc:s2_event_meditate",
+      "text": "在晦雷界祭坛与周坐望、衍一同静坐，等待画窗展开。"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "experience",
+      "amount": 100,
+      "count": 1
+    }
+  ],
+  "next": [
+    "tnc:main/s2_17"
+  ]
+}

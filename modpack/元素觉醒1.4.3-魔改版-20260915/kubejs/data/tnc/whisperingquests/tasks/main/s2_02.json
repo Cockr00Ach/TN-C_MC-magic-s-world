@@ -1,0 +1,39 @@
+{
+  "id": "tnc:main/s2_02",
+  "enabled": true,
+  "weight": 1,
+  "category": "main",
+  "chapter": "tnc:chapters/s2",
+  "repeatable": false,
+  "sync_with_team": false,
+  "title": "同行之约",
+  "short_description": "在酒馆与 Self 对话，和衍一起展开地图。",
+  "description": "在酒馆与 Self 对话，和衍一起展开地图。",
+  "icon": "minecraft:written_book",
+  "refresh_pool": "triggered",
+  "min_player_level": 0,
+  "objectives": [
+    {
+      "amount": 1,
+      "text": "在酒馆与 Self 对话，和衍一起展开地图。",
+      "radius": 10,
+      "type": "dialogue",
+      "id": "s2_yan_intro_story",
+      "consume": false
+    }
+  ],
+  "rewards": [
+    {
+      "type": "experience",
+      "amount": 100,
+      "count": 1
+    }
+  ],
+  "next": [
+    "tnc:main/s2_03"
+  ],
+  "npc": {
+    "entity_type": "tnc:self",
+    "display_name": "Self"
+  }
+}

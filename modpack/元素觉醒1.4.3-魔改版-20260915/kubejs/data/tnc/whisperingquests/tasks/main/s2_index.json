@@ -1,0 +1,39 @@
+{
+  "id": "tnc:main/s2_index",
+  "enabled": true,
+  "weight": 1,
+  "category": "main",
+  "chapter": "tnc:chapters/s2_opening",
+  "repeatable": false,
+  "sync_with_team": false,
+  "title": "借书人的名字",
+  "short_description": "到典籍馆找庄鹊让，查一查铜扣上反刻的馆藏号。",
+  "description": "到典籍馆找庄鹊让，查一查铜扣上反刻的馆藏号。",
+  "icon": "minecraft:book",
+  "refresh_pool": "triggered",
+  "min_player_level": 0,
+  "objectives": [
+    {
+      "amount": 1,
+      "text": "到典籍馆找庄鹊让，查一查铜扣上反刻的馆藏号。",
+      "radius": 10,
+      "type": "dialogue",
+      "id": "s2_index_story",
+      "consume": false
+    }
+  ],
+  "rewards": [
+    {
+      "type": "experience",
+      "amount": 35,
+      "count": 1
+    }
+  ],
+  "next": [
+    "tnc:main/s2_permit"
+  ],
+  "npc": {
+    "entity_type": "tnc:zhuangquerang",
+    "display_name": "庄鹊让"
+  }
+}

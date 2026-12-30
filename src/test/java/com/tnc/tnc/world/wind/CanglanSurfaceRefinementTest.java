@@ -32,7 +32,25 @@ class CanglanSurfaceRefinementTest {
                 x.remove("uv");y.remove("uv");assertEquals(x,y,"Original sculpt was moved");
             }
         }
-        assertTrue(after-before>=70);assertTrue(after<=560,"Echo geometry budget exceeded");
+        assertTrue(after-before>=70);
+        // The translucent copies share the rig and atlas, but omit the last pass of armour relief.
+        var echo=geometry(ROOT.resolve("geo/entity/canglan_echo.geo.json")).getAsJsonArray("bones");
+        assertTrue(Files.readString(Path.of("src/main/java/com/tnc/tnc/world/wind/client/CanglanEchoRenderer.java"))
+                .contains("return id(\"geo/entity/canglan_echo.geo.json\");"));
+        assertEquals(now.size(),echo.size());
+        int echoCubes=0;
+        for(int i=0;i<echo.size();i++){
+            var copy=echo.get(i).getAsJsonObject().deepCopy();
+            var full=now.get(i).getAsJsonObject().deepCopy();
+            var parts=copy.remove("cubes").getAsJsonArray();
+            var originals=full.remove("cubes").getAsJsonArray();
+            assertEquals(full,copy,"Echo rig diverged");
+            assertTrue(parts.size()>=old.get(i).getAsJsonObject().getAsJsonArray("cubes").size());
+            for(int n=0;n<parts.size();n++)assertEquals(originals.get(n),parts.get(n));
+            echoCubes+=parts.size();
+        }
+        assertTrue(echoCubes-before>=70);
+        assertTrue(echoCubes<=560,"Echo geometry budget exceeded");
     }
     @Test void atlasHasDistinctPartAssignmentsAndNonflatMaterials()throws Exception {
         var image=ImageIO.read(ROOT.resolve("textures/entity/canglan_warlord.png").toFile());

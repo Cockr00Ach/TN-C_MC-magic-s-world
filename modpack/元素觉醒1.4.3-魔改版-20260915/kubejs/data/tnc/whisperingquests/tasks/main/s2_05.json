@@ -1,0 +1,39 @@
+{
+  "id": "tnc:main/s2_05",
+  "enabled": true,
+  "weight": 1,
+  "category": "main",
+  "chapter": "tnc:chapters/s2",
+  "repeatable": false,
+  "sync_with_team": false,
+  "title": "光与暗的研究笔记",
+  "short_description": "找周坐望，查阅光与暗的研究笔记。",
+  "description": "找周坐望，查阅光与暗的研究笔记。",
+  "icon": "minecraft:glowstone",
+  "refresh_pool": "triggered",
+  "min_player_level": 0,
+  "objectives": [
+    {
+      "amount": 1,
+      "text": "找周坐望，查阅光与暗的研究笔记。",
+      "radius": 10,
+      "type": "dialogue",
+      "id": "s2_wang_notes_story",
+      "consume": false
+    }
+  ],
+  "rewards": [
+    {
+      "type": "experience",
+      "amount": 100,
+      "count": 1
+    }
+  ],
+  "next": [
+    "tnc:main/s2_rank_3"
+  ],
+  "npc": {
+    "entity_type": "tnc:zuowang",
+    "display_name": "周坐望"
+  }
+}

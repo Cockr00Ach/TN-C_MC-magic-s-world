@@ -11,6 +11,37 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class WarriorWeaponQiTest {
+    @Test void flyingBladesHaveBoundedGeometryAndRetainBothColoursOnTheWire(){
+        var dim=ResourceLocation.fromNamespaceAndPath("minecraft","overworld");
+        var buf=new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            for(var flight:WarriorQiFlight.values()){
+                if(flight==WarriorQiFlight.WAVE)continue;
+                var style=WarriorWaveStyle.select("dragon_sword","LONGSWORD");
+                var packet=new WarriorWavePacket(dim,Vec3.ZERO,new Vec3(0,0,1),false,true,
+                        1.11,16,.44,flight.pack(0xeeffee),style.pack(0xacdfed),40,WarriorAnimation.SWORD_SWALLOW);
+                buf.clear();
+                packet.encode(buf);
+                var received=WarriorWavePacket.decode(buf);
+                assertEquals(packet,received);
+                assertEquals(flight,WarriorQiFlight.unpack(received.core()));
+                assertEquals(0xeeffee,received.core()&0xffffff);
+                assertFalse(buf.isReadable());
+                for(boolean near:new boolean[]{true,false})for(double age:new double[]{0,.25,5,12,20}){
+                    int[] counts={0,0};
+                    var mesh=new WarriorQiMesh((glow,p,c,a)->{
+                        assertTrue(Double.isFinite(p.x()+p.y()+p.z()+a));
+                        assertTrue(a>=0&&a<=1);
+                        assertTrue(Math.abs(p.x())<3 && Math.abs(p.y())<3 && Math.abs(p.z())<4);
+                        counts[glow?1:0]++;
+                    },null,near,age,1,0xeeffee,0xacdfed);
+                    new WarriorFlyingQi(mesh,near,age,0xeeffee,0xacdfed,style,flight.hand).draw(flight);
+                    for(int count:counts)assertTrue(count>0&&count%4==0);
+                    assertTrue(counts[0]+counts[1]<(near?1050:560),flight.name());
+                }
+            }
+        } finally {buf.release();}
+    }
     @Test void eachWeaponKeepsItsIdentityAndRgbWithoutChangingTheWireLength() {
         var identities=new HashSet<Integer>();
         var dimension=ResourceLocation.fromNamespaceAndPath("minecraft","overworld");

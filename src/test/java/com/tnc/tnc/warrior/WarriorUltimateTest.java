@@ -76,9 +76,11 @@ class WarriorUltimateTest {
 
     @Test void bothUltimatesForkAfterNineTapsAcrossTheHighRankCatalogue(){
         int count=0;
+        Set<String> relics=new HashSet<>();
         for(var e:WarriorWeaponRanks.catalogue()){
             if(e.rank()<4)continue;
-            count++;
+            if(BossRelicWeapons.isBossOnly(e.id()))assertTrue(relics.add(e.id()));
+            else count++;
             String id="tnc:"+e.id();
             var a=WarriorUltimates.forId(id);
             var b=WarriorUltimates.technique(id,e.branch()).art(a);
@@ -97,6 +99,7 @@ class WarriorUltimateTest {
             assertTrue(WarriorUltimates.contains(finale,new Vec3(0,0,finale.radius()-.1),new Vec3(0,0,1)));
         }
         assertEquals(22,count);
+        assertEquals(BossRelicWeapons.profiles().keySet(),relics);
         assertEquals("一剑开天门",WarriorUltimates.technique("tnc:cloudridge_jian",WarriorWeaponRanks.Branch.LONGSWORD).title);
         assertEquals("力劈华山",WarriorUltimates.technique("tnc:frost_katana",WarriorWeaponRanks.Branch.LONGSWORD).title);
         assertEquals("力劈华山",WarriorUltimates.technique("tnc:crescent_guandao",WarriorWeaponRanks.Branch.GREATSWORD).title);

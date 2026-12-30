@@ -9,6 +9,11 @@
     0.5,
     1.75
   ],
+  "tnc_blade_tip": [
+    2.1415,
+    -1.0042,
+    16.45
+  ],
   "textures": {
     "0": "tnc:item/weapon_surfaces/boss_relic_metals",
     "particle": "tnc:item/weapon_surfaces/boss_relic_metals"

@@ -1,6 +1,7 @@
 package com.tnc.tnc.boss;
 
 import com.tnc.tnc.magic.TNEffects;
+import com.tnc.tnc.story.SecondCycleEncounter;
 import com.tnc.tnc.magic.TNOrbEntities;
 import com.tnc.tnc.magic.TNLightningStrikeEntity;
 import com.tnc.tnc.magic.TnSpellMechanics;
@@ -130,6 +131,9 @@ public class YanDarkBossEntity extends Monster implements GeoEntity {
     private static final int CAST_INTERVAL_P2 = 60;
 
     /** 1 = 一阶段，2 = 二阶段 ✓。 */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> COMPANION =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(YanDarkBossEntity.class,
+                    net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
     private int phase = 1;
 
     /** 掉到这个血量比例（≤60%）才触发雷锲谜题。 */
@@ -188,6 +192,7 @@ public class YanDarkBossEntity extends Monster implements GeoEntity {
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         AnimationController<YanDarkBossEntity> action = new AnimationController<>(this, "action", 2,
                 state -> PlayState.STOP);
+        action.triggerableAnim("summoned", RawAnimation.begin().thenPlay("playmagic"));
         action.triggerableAnim("playmagic_1", RawAnimation.begin().thenPlay("playmagic_1"));
         action.triggerableAnim("playmagic_2", RawAnimation.begin().thenPlay("playmagic_2"));
         controllers.add(action);
@@ -209,6 +214,7 @@ public class YanDarkBossEntity extends Monster implements GeoEntity {
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
+        this.entityData.define(COMPANION, false);
         this.entityData.define(DATA_EXEC_TICK, -1);
         this.entityData.define(DATA_EXEC_TARGET, -1);
     }
@@ -232,12 +238,14 @@ public class YanDarkBossEntity extends Monster implements GeoEntity {
     public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("YanExecutionUsed", this.execUsed);
+        if (SecondCycleEncounter.isStoryYan(this)) tag.putBoolean("S2Companion", isCompanion());
     }
 
     @Override
     public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.execUsed = tag.getBoolean("YanExecutionUsed");
+        if (tag.contains("S2Companion")) setStoryForm(tag.getBoolean("S2Companion"), false);
     }
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
@@ -296,7 +304,9 @@ public class YanDarkBossEntity extends Monster implements GeoEntity {
     /** 条件满足就开始处决 ✓（条件本身在 {@link YanExecutionRules#shouldTrigger}）。 */
     protected final boolean maybeStartExecution() {
         if (!(this.getTarget() instanceof ServerPlayer player) || !player.isAlive() || player.level() != this.level()
-                || !YanExecutionRules.shouldTrigger(this.phase, this.getHealth(), this.getMaxHealth(), this.execUsed, true)) {
+                || !(SecondCycleEncounter.isStoryYan(this)
+                ? SecondCycleEncounter.readyToStrike(this, player)
+                : YanExecutionRules.shouldTrigger(this.phase, this.getHealth(), this.getMaxHealth(), this.execUsed, true))) {
             return false;
         }
         this.startExecution(player);
@@ -357,10 +367,12 @@ public class YanDarkBossEntity extends Monster implements GeoEntity {
         }
 
         // ③ 雷劈中：秒杀 ＋ 身上爆出无数雷电（作者："玩家身上爆出无数雷电，秒杀技能"）✓
+        if (SecondCycleEncounter.isStoryYan(this)) SecondCycleEncounter.intercept(this, victim, tick);
         if (tick == YanExecutionRules.AT_IMPACT) {
             victim.invulnerableTime = 0;
-            victim.hurt(this.damageSources().indirectMagic(this, this),
-                    YanExecutionRules.EXECUTION_DAMAGE);
+            var strike = this.damageSources().indirectMagic(this, this);
+            if (!SecondCycleEncounter.redirect(this, victim, strike))
+                victim.hurt(strike, YanExecutionRules.EXECUTION_DAMAGE);
             var at = victim.position().add(0.0D, victim.getBbHeight() * 0.5D, 0.0D);
             if (isYanArena(level)) {
                 // The execution camera already draws the radial lightning at impact.
@@ -508,6 +520,27 @@ public class YanDarkBossEntity extends Monster implements GeoEntity {
     @Override
     public boolean isPersistenceRequired() {
         return true;
+    }
+
+    public boolean isCompanion() { return this.entityData.get(COMPANION); }
+
+    /** Change the same tracked actor, so the lightning, model swap and health bar stay aligned. */
+    public void setStoryForm(boolean companion, boolean burst) {
+        this.entityData.set(COMPANION, companion);
+        this.phase = companion ? 1 : 2;
+        this.setNoAi(companion);
+        this.setInvulnerable(companion);
+        this.setCustomName(Component.literal(companion ? "公孙衍" : "完全体黑暗公孙衍"));
+        this.bossEvent.setVisible(!companion);
+        this.refreshBossBar();
+        if (!companion && burst && level() instanceof ServerLevel level) {
+            this.setHealth(getMaxHealth());
+            this.castCooldown = CAST_INTERVAL_P2;
+            this.ensurePhaseTwoAura();
+            this.phaseTwoGatherBurst(level);
+            this.playSpawnRoar();
+            this.triggerAnim("action", "playmagic_2");
+        }
     }
 
     public int getPhase() {
@@ -665,6 +698,7 @@ public class YanDarkBossEntity extends Monster implements GeoEntity {
     @Override
     public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
         // 2026-11-15 雷锲阶段：雷锲还在 = 衍无敌（只弹火花，不掉血）
+        if (SecondCycleEncounter.isStoryYan(this) && (isCompanion() || execTick >= 0)) return false;
         if (YanNailPuzzle.isActive(this)) {
             if (this.level() instanceof ServerLevel level) {
                 level.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
@@ -705,6 +739,7 @@ public class YanDarkBossEntity extends Monster implements GeoEntity {
     @Override
     public void aiStep() {
         super.aiStep();
+        if (isCompanion()) return;
         if (this instanceof com.tnc.tnc.world.yan.YanPrologue.Actor) {
             bossEvent.setProgress(getHealth()/getMaxHealth());
             return;
@@ -712,13 +747,14 @@ public class YanDarkBossEntity extends Monster implements GeoEntity {
         if (this.level().isClientSide()) {
             return;
         }
+        if (SecondCycleEncounter.isStoryYan(this) && !SecondCycleEncounter.updateTarget(this)) return;
         // ★ 生成咆哮（凋零那套）：第一次 tick 播一次 ✓（见 playSpawnRoar 的说明）
         if (this.tickCount == 1) {
             this.playSpawnRoar();
         }
         // ★ 2026-11-15 雷锲交互：整场只出现一次，触发条件是"血量被打掉超过 40%"
         YanNailPuzzle.tick(this);
-        if (!this.nailUsed && this.isAlive() && this.getTarget() != null
+        if (!SecondCycleEncounter.isStoryYan(this) && !this.nailUsed && this.isAlive() && this.getTarget() != null
                 && this.getHealth() <= this.getMaxHealth() * NAIL_TRIGGER_HEALTH
                 && this.level() instanceof ServerLevel nailLevel) {
             this.nailUsed = true;

@@ -88,6 +88,14 @@ public final class WarriorGuildService {
             player.sendSystemMessage(Component.literal("§6晋级铁砧长：§r你还没有战士天赋，先去完成角色的战士登记。"));
             return;
         }
+        ResourceLocation entry = new ResourceLocation("ysjxmodel", "main/warrior_entry_title");
+        if (WhisperingQuestBridge.isQuestActive(player, entry)) {
+            if (WhisperingQuestBridge.onDialogueFinished(player, entry)) {
+                player.sendSystemMessage(Component.literal("§6晋级铁砧长：§r入门职称登记完成。达到磨砺门槛后，任务书会开放对应晋升任务。"));
+            } else {
+                player.sendSystemMessage(Component.literal("§6晋级铁砧长：§r我会记录你的战士天赋，先在任务书中接取入门登记。"));
+            }
+        }
         int points=data.points(player.getUUID()), asc=data.ascension(player.getUUID());
         player.sendSystemMessage(Component.literal("§6石砧战士协会§r · 当前评级 §e"+TemperingRules.rankName(points)+"§r · 磨砺 §e"+points+"§r"));
         if (asc>=4) {

@@ -1,0 +1,35 @@
+{
+  "id": "tnc:main/s2_10",
+  "enabled": true,
+  "weight": 1,
+  "category": "main",
+  "chapter": "tnc:chapters/s2",
+  "repeatable": false,
+  "sync_with_team": false,
+  "title": "雷电召唤",
+  "short_description": "在祭坛旁陪衍查明雷声的来处。",
+  "description": "在祭坛旁陪衍查明雷声的来处。",
+  "icon": "minecraft:nether_star",
+  "refresh_pool": "triggered",
+  "min_player_level": 0,
+  "objectives": [
+    {
+      "type": "advancement",
+      "id": "s2_summon",
+      "amount": 1,
+      "consume": false,
+      "advancement": "tnc:s2_event_summon",
+      "text": "在祭坛旁陪衍查明雷声的来处。"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "experience",
+      "amount": 100,
+      "count": 1
+    }
+  ],
+  "next": [
+    "tnc:main/s2_11"
+  ]
+}

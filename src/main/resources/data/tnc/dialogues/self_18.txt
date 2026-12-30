@@ -1,0 +1,10 @@
+@id tnc:self_18
+@requires tnc:main/s2_rank_4
+@excludes tnc:main/s2_08
+@quest tnc:main/s2_08
+
+Self|回程的路我记在柜台上。你们四个，回来再结账。
+让|我会在第一座塔边等你们。顺着雷纹走，最后到祭坛会合。
+衍|如果那声音让我动手，就叫我的名字。
+玩家|好。我们一起去。
+旁白|用 /tnc yan enter 进入晦雷界。

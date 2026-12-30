@@ -162,8 +162,9 @@ public final class WarriorPhantomRenderer {
     /** Per-face opacity stays low even when the authored silhouette contains several overlapping boxes. */
     static float opacity(double scale, boolean combo) {
         double grown = Math.max(0,Math.min(1,(scale-3)/7));
-        double tier = scale >= 9 ? 1.35 : scale >= 7 ? 1.18 : scale >= 5 ? 1.08 : 1.0;
-        return (float)((combo ? .10+.04*grown : .07+.03*grown) * tier);
+        // Scale already expands the silhouette considerably. Keep the face alpha
+        // bounded so large weapons do not become an opaque second blade.
+        return (float)(combo ? .10+.04*grown : .07+.03*grown);
     }
 
     /** Attack opacity only; the envelope gate above removes all idle ghost submissions. */

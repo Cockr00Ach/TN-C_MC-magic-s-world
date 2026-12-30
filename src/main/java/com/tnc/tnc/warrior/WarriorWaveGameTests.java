@@ -10,6 +10,40 @@ import net.minecraftforge.gametest.*;
 
 @GameTestHolder("tncwarriorwaves") @PrefixGameTestTemplate(false)
 public final class WarriorWaveGameTests {
+    @GameTest(template="building_test_empty",timeoutTicks=48)
+    public static void bladesSplitAroundCenterAndStopAtBlocks(GameTestHelper h) {
+        var p=AdventureGameTests.player(h);
+        var at=h.absolutePos(new BlockPos(6,4,2));
+        p.setPos(at.getX()+.5,at.getY(),at.getZ()+.5);
+        p.setYRot(0);p.setXRot(0);p.setNoGravity(true);p.setInvulnerable(true);
+        var level=h.getLevel();
+        level.addNewPlayer(p);
+        TemperingData.get(p.server).enroll(p.getUUID());
+        p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
+        for(int z=0;z<=12;z++)for(int x=-4;x<=4;x++)for(int y=0;y<=3;y++)
+            level.setBlock(at.offset(x,y,z),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),3);
+        var dummies=new java.util.ArrayList<TestDummyEntity>();
+        for(int[] lane:new int[][]{{0,2},{-2,8},{2,8}}){
+            var dummy=h.spawn(WarriorEntities.TEST_DUMMY.get(),new BlockPos(6+lane[0],4,2+lane[1]));
+            dummy.getPersistentData().putUUID("DummyOwner",p.getUUID());
+            dummy.setPos(p.getX()+lane[0],p.getY(),p.getZ()+lane[1]);
+            dummies.add(dummy);
+        }
+        // The positive-X wing hits this block while the center and opposite wing stay clear.
+        for(int y=0;y<=3;y++)level.setBlock(at.offset(2,y,6),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),3);
+        WarriorWaves.onFinisher(p,WarriorCombos.bySlot(WarriorWeaponFamily.LONGSWORD,3),1);
+        h.assertTrue(WarriorWaves.activeCount(p.getUUID())==3,"three moving blades");
+        h.runAfterDelay(22,()->{
+            try{
+                h.assertTrue(dummies.get(0).hitCount()==1,"overlapping blades only hit once");
+                h.assertTrue(dummies.get(1).hitCount()==1,"independent wing hits off-axis");
+                h.assertTrue(dummies.get(2).hitCount()==0,"wall blocks other wing");
+                h.assertTrue(WarriorWaves.activeCount(p.getUUID())==0,"all three paths expire");
+                h.succeed();
+            }finally{dummies.forEach(TestDummyEntity::discard);p.discard();}
+        });
+    }
+
     @GameTest(template="building_test_empty",timeoutTicks=45)
     public static void independentLevelTickMovesDamagesOnceAndExpires(GameTestHelper h) {
         var p=AdventureGameTests.player(h);var at=h.absolutePos(new BlockPos(5,3,3));
@@ -69,7 +103,11 @@ public final class WarriorWaveGameTests {
     public static void gateConsumesEnergyAndHitsAtRange(GameTestHelper h){
         var p=AdventureGameTests.player(h);
         var at=h.absolutePos(new BlockPos(5,4,1));
-        p.setPos(at.getX(),at.getY(),at.getZ());p.setYRot(0);p.setNoGravity(true);
+        p.setPos(at.getX()+.5,at.getY(),at.getZ()+.5);p.setYRot(0);p.setXRot(0);
+        p.setNoGravity(true);p.setInvulnerable(true);
+        // The empty template can still have terrain past its boundary. Keep the test lane clear.
+        for(int z=0;z<=11;z++)for(int x=-1;x<=1;x++)for(int y=0;y<=3;y++)
+            h.getLevel().setBlock(at.offset(x,y,z),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),3);
         p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
         var data=TemperingData.get(p.server);
         data.setTalent(p.getUUID(),6);data.enroll(p.getUUID());data.set(p.getUUID(),3001);
@@ -91,7 +129,11 @@ public final class WarriorWaveGameTests {
             h.assertTrue(WarriorUltimateService.active(p),"B starts");
             h.assertTrue(WarriorUltimateService.energy(p)==0,"B spends seven bars");
         });
-        h.runAfterDelay(108,()->h.assertTrue(dummy.hitCount()==0,"Buildup does not reach ten blocks"));
+        h.runAfterDelay(108,()->{
+            h.assertTrue(dummy.hitCount()==0,"Buildup does not reach ten blocks");
+            h.assertTrue(WarriorUltimateService.active(p),"Gate stays active through the last windup");
+            h.assertTrue(WarriorComboService.targets(p,14).contains(dummy),"Target in lane: LOS="+p.hasLineOfSight(dummy)+", caster="+p.position()+", dummy="+dummy.position());
+        });
         h.runAfterDelay(130,()->{
             h.assertTrue(dummy.hitCount()==1,"The last sword hits once at ten blocks, hits="+dummy.hitCount());
             h.assertTrue(!WarriorUltimateService.active(p),"Cast and immunity end");

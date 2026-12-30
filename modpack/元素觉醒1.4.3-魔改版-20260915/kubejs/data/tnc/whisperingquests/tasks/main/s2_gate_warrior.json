@@ -1,0 +1,33 @@
+{
+  "id": "tnc:main/s2_gate_warrior",
+  "enabled": true,
+  "weight": 1,
+  "category": "main",
+  "chapter": "tnc:chapters/s2",
+  "repeatable": false,
+  "sync_with_team": false,
+  "title": "战士协会认证",
+  "short_description": "携带任一阶战士协会徽章，自动核验，保留物品。",
+  "description": "携带任一阶战士协会徽章，自动核验，保留物品。",
+  "icon": "kubejs:warrior_badge_legend",
+  "refresh_pool": "triggered",
+  "min_player_level": 0,
+  "objectives": [
+    {
+      "type": "advancement",
+      "id": "s2_certificate",
+      "amount": 1,
+      "consume": false,
+      "advancement": "tnc:s2_event_gate_warrior",
+      "text": "携带任一阶战士协会徽章，自动核验，保留物品。"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "experience",
+      "amount": 100,
+      "count": 1
+    }
+  ],
+  "next": []
+}

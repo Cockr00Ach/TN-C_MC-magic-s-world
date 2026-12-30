@@ -125,8 +125,29 @@ public final class AdventureService {
                 ||p.reputation<com.tnc.tnc.journey.CommissionRanks.requiredReputation(next)){
             return com.tnc.tnc.journey.CommissionRanks.next(p.rank);
         }
-        p.rank=next;refreshGrowth(player);milestone(player,"promoted");syncRankAdvancements(player);AdventureSavedData.get(player.server).setDirty();
+        p.rank=next;refreshGrowth(player);milestone(player,"promoted");
+        awardCertificate(player);
+        syncRankAdvancements(player);AdventureSavedData.get(player.server).setDirty();
         return "晋升为"+com.tnc.tnc.journey.CommissionRanks.title(next)+"冒险者。冒险委托栏已更新。";
+    }
+    // Also called at login for characters who earned their rank before certificates existed.
+    public static void awardCertificate(ServerPlayer player) {
+        int rank = profile(player).rank();
+        int tier = rank >= 6 ? 4 : rank >= 5 ? 3 : rank >= 3 ? 2 : rank >= 1 ? 1 : 0;
+        var data = player.getPersistentData();
+        if (tier <= data.getInt("TncCertificateIssued")) return;
+        String item = switch (tier) {
+            case 1 -> "magic_association_elite";
+            case 2 -> "magic_association_royal";
+            case 3 -> "magic_association_divine";
+            default -> "magic_association_certificate";
+        };
+        var certificate = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("kubejs",item));
+        if (certificate == null || certificate == net.minecraft.world.item.Items.AIR) return;
+        if (!player.getInventory().contains(certificate.getDefaultInstance()))
+            net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(player,certificate.getDefaultInstance());
+        data.putInt("TncCertificateIssued",tier);
     }
     public static void action(ServerPlayer player,AdventurePackets.Action action,String id) {
         if(action==AdventurePackets.Action.REQUEST){sync(player,false,"");return;}

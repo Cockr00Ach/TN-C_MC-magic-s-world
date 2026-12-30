@@ -73,7 +73,24 @@ public final class WarriorWeaponTooltip {
                     .withStyle(ChatFormatting.DARK_GRAY));
             for(var skill:WarriorCombos.forRank(family, rank)) {
                 var move=WarriorPerformance.forId(skill,id.toString());
-                event.getToolTip().add(Component.literal(move.holdLabel()+" · "+move.name()).withStyle(ChatFormatting.GOLD));
+                String label=move.holdLabel()+" · "+move.name();
+                var style=WarriorWaveStyle.select(id.getPath(),family.name()).style();
+                if(move.slot()>=3 && WarriorWaves.specFor(move)!=null) {
+                    String flight=switch(style){
+                        case SWORD -> switch(move.slot()){
+                            case 6 -> "剑羽合击";
+                            case 5 -> "弯月分锋";
+                            default -> "三剑齐飞";
+                        };
+                        case SABRE,SCYTHE -> "回旋双刃";
+                        case GUANDAO,HALBERD -> "交叉飞刃";
+                        case SPEAR -> "三线贯穿";
+                        case GREAT -> move.slot()==6?"双剑开山":"";
+                        default -> "";
+                    };
+                    if(!flight.isEmpty())label+="  §b"+flight;
+                }
+                event.getToolTip().add(Component.literal(label).withStyle(ChatFormatting.GOLD));
             }
             event.getToolTip().add(Component.translatable("tooltip.tnc.weapon.ultimate_requirement")
                     .withStyle(ChatFormatting.DARK_GRAY));

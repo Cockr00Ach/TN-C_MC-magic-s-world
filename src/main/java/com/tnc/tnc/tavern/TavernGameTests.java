@@ -28,7 +28,7 @@ public final class TavernGameTests {
             com.tnc.tnc.skyacademy.AcademyLessons.data(player).putInt("Completed",com.tnc.tnc.skyacademy.AcademyRules.ARRIVAL);
             var progress=com.tnc.tnc.journey.JourneyData.get(player.server).player(player.getUUID());
             int ticks=script.lines().stream().mapToInt(l->TavernOpening.duration(l.text())).sum();
-            h.assertTrue(ticks<=550&&script.quests().contains(ResourceLocation.parse("tnc:main/s1_self")),"Opening stays under 28 seconds and keeps its quest hook");
+            h.assertTrue(ticks<=550&&script.quests().isEmpty() && script.activate()==null,"The opening stays under 28 seconds without starting a quest");
             TavernOpening.queue(player);
             h.assertTrue(TavernOpening.stage(player,seatAt,host,script,123L),"Placed the player in the real opening seat");
             var seat=player.getVehicle();

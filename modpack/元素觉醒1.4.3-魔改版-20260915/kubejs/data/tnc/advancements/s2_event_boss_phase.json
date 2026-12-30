@@ -1,0 +1,7 @@
+{
+  "criteria": {
+    "story": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

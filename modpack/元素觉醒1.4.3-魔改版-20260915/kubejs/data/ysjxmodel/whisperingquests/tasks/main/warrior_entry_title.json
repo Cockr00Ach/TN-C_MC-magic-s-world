@@ -1,0 +1,26 @@
+{
+  "id": "ysjxmodel:main/warrior_entry_title",
+  "enabled": true,
+  "weight": 1,
+  "category": "main",
+  "repeatable": false,
+  "sync_with_team": false,
+  "title": "§6【战士职称·入门登记】§r",
+  "short_description": "拥有战士天赋后，前往石砧协会完成入门登记。",
+  "description": "你的战士天赋已经苏醒。先到石砧协会与晋级铁砧长见面，完成入门职称登记，之后任务书才会在磨砺点数达到门槛时出现对应的晋升任务。",
+  "icon": "kubejs:warrior_badge_root",
+  "refresh_pool": "triggered",
+  "min_player_level": 0,
+  "objectives": [
+    {
+      "type": "dialogue",
+      "id": "warrior_entry_registration",
+      "text": "与石砧协会·晋级铁砧长完成入门登记",
+      "amount": 1,
+      "consume": false,
+      "radius": 10,
+      "waypoint_requires_tracking": false
+    }
+  ],
+  "rewards": []
+}

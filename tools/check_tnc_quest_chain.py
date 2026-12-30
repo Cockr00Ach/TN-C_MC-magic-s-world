@@ -54,7 +54,8 @@ def load_quests(tasks_root):
 def load_dialogues(dlg_root):
     """id -> dict(requires, excludes, quests, activate)."""
     out = {}
-    for name in sorted(os.listdir(dlg_root)):
+    for name in sorted(os.path.relpath(os.path.join(folder, f), dlg_root)
+                       for folder, _, files in os.walk(dlg_root) for f in files):
         if not name.endswith(".txt"):
             continue
         text = io.open(os.path.join(dlg_root, name), encoding="utf-8").read()
@@ -126,6 +127,10 @@ def main():
             m = re.search(r"TNC_STARTUP_QUESTS\s*=\s*\[([^\]]*)\]", txt)
             if m:
                 entries = re.findall(r"'([^']+)'", m.group(1))
+        # The personal promotion gates are opened by SecondCycleQuestRuntime.
+        entries.extend(["tnc:main/s2_gate_magic", "tnc:main/s2_gate_warrior"])
+        # OR handoff is driven by SecondCycleQuestRuntime, not two mandatory parents.
+        entries.extend(["tnc:main/s2_cup","tnc:main/s2_02"])
         for e in entries:
             if e not in quests:
                 problems.append("tnc_quest_start.js starts unknown quest %s" % e)

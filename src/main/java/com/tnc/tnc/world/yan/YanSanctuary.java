@@ -145,15 +145,28 @@ public final class YanSanctuary {
         if (!TRAVELLING.add(player.getUUID())) return 0;
 
         CompoundTag saved = player.getPersistentData().getCompound(RETURN);
-        ServerLevel destination = leaving ? returnLevel(player, saved) : player.server.getLevel(KEY);
+        ServerLevel originalDestination = leaving ? returnLevel(player, saved) : player.server.getLevel(KEY);
+        BlockPos tavern = null;
+        if (leaving && player.getPersistentData().getBoolean("TncS2Victory")
+                && !com.tnc.tnc.dialogue.compat.WhisperingQuestBridge.isQuestCompleted(
+                        player, ResourceLocation.parse("tnc:main/s2_15"))) {
+            var island = com.tnc.tnc.world.SkyIslandWorlds.island(player.server);
+            if (island != null && com.tnc.tnc.tavern.TavernUpgrade.complete(player.server)) {
+                var anchor = com.tnc.tnc.skyacademy.SkyAcademyWorld.origin(player.server);
+                if (anchor != null) tavern = anchor.offset(com.tnc.tnc.tavern.TavernOpening.SEAT).west();
+            }
+        }
+        final ServerLevel destination = tavern == null ? originalDestination
+                : com.tnc.tnc.world.SkyIslandWorlds.island(player.server);
         if (destination == null) {
             TRAVELLING.remove(player.getUUID());
             source.sendFailure(Component.translatable("message.tnc.yan.unavailable"));
             return 0;
         }
-        boolean exactReturn = leaving && saved.contains("x")
+        boolean exactReturn = tavern != null || leaving && saved.contains("x")
                 && destination.dimension().location().toString().equals(saved.getString("dimension"));
         Vec3 point = !leaving ? Vec3.atBottomCenterOf(YanSanctuaryLayout.ARRIVAL)
+                : tavern != null ? Vec3.atBottomCenterOf(tavern)
                 : exactReturn ? new Vec3(saved.getDouble("x"), saved.getDouble("y"), saved.getDouble("z"))
                 : Vec3.atBottomCenterOf(destination.getSharedSpawnPos());
         BlockPos chunk = BlockPos.containing(point);

@@ -57,7 +57,21 @@ public final class JourneyScreen extends Screen {
         }
         mc.setScreen(next);
     }
-    @Override protected void init(){canvasHeight=400;scale=Math.min(1.3,Math.min((width-16)/600.,(height-16)/(double)canvasHeight));left=(width-600*scale)/2;top=(height-canvasHeight*scale)/2;if(state.getString("Page").equals("profile")){var src=state.getCompound("Affinity");var els=com.tnc.tnc.magic.Element.values();boolean fresh=true;for(int k=0;k<els.length&&k<affinities.length;k++){int v=src.getInt(els[k].id());if(v>0){affinities[k]=v;fresh=false;}}if(fresh)System.arraycopy(com.tnc.tnc.journey.JourneyProfileRules.defaults(),0,affinities,0,affinities.length);talent=state.getInt("Talent");if(talent==0)talent=com.tnc.tnc.journey.JourneyProfileRules.defaultTalent();nameBox=new net.minecraft.client.gui.components.EditBox(font,260,348,184,14,Component.literal("角色姓名"));nameBox.setMaxLength(20);nameBox.setValue(name);nameBox.setBordered(false);nameBox.setResponder(s->name=s);addWidget(nameBox);setInitialFocus(nameBox);}}
+    @Override protected void init(){
+        canvasHeight=400;
+        scale=Math.min(1.3,Math.min((width-16)/600.,(height-16)/(double)canvasHeight));
+        left=(width-600*scale)/2;top=(height-canvasHeight*scale)/2;
+        if(!state.getString("Page").equals("profile"))return;
+        // An unnamed character starts empty, even with legacy server defaults. Keep the draft on resize.
+        if(nameBox==null && state.getBoolean("Named")){
+            var src=state.getCompound("Affinity");
+            for(var element:com.tnc.tnc.magic.Element.values()) affinities[element.ordinal()]=src.getInt(element.id());
+            talent=state.getInt("Talent");
+        }
+        nameBox=new net.minecraft.client.gui.components.EditBox(font,260,356,184,14,Component.literal("角色姓名"));
+        nameBox.setMaxLength(20);nameBox.setValue(name);nameBox.setBordered(false);
+        nameBox.setResponder(s->name=s);addWidget(nameBox);setInitialFocus(nameBox);
+    }
     private void small(GuiGraphics g,int x,int y,String label,String action,double mx,double my){var o=new Choice(x,y,14,14,label,action,"");choices.add(o);boolean hover=o.hit(mx,my);g.fill(x,y,x+14,y+14,hover?0xff39506a:0xff1d2a3a);g.renderOutline(x,y,14,14,hover?0xffe0c9a2:0xff6b7b90);text(g,label,x+7-font.width(label)/2,y+3,0xffdbe2ee);}
     private void text(GuiGraphics g,String s,int x,int y,int c){g.drawString(font,s,x,y,c,false);}
     private void lines(GuiGraphics g,String s,int x,int y,int w,int c,int max){var a=font.split(Component.literal(s),w);for(int i=0;i<Math.min(max,a.size());i++)g.drawString(font,a.get(i),x,y+12*i,c,false);}
@@ -66,10 +80,10 @@ public final class JourneyScreen extends Screen {
         renderBackground(g);g.pose().pushPose();g.pose().translate(left,top,0);g.pose().scale((float)scale,(float)scale,1);
         choices.clear();double mx=(mouseX-left)/scale,my=(mouseY-top)/scale;String kind=state.getString("Page");
         if(kind.equals("profile")){
-            g.fillGradient(0,0,600,360,0xff101c2d,0xff090e19);
-            g.renderOutline(0,0,600,360,0xff7f735e);g.renderOutline(3,3,594,354,0xff293644);
+            g.fillGradient(0,0,600,canvasHeight,0xff101c2d,0xff090e19);
+            g.renderOutline(0,0,600,canvasHeight,0xff7f735e);g.renderOutline(3,3,594,canvasHeight-6,0xff293644);
             var art=net.minecraft.resources.ResourceLocation.parse("tnc:textures/gui/profile_sanctum.png");
-            g.pose().pushPose();g.pose().translate(9,9,0);g.pose().scale(228/1024f,342/1536f,1);g.blit(art,0,0,0,0,1024,1536,1024,1536);g.pose().popPose();
+            g.pose().pushPose();g.pose().translate(9,29,0);g.pose().scale(228/1024f,342/1536f,1);g.blit(art,0,0,0,0,1024,1536,1024,1536);g.pose().popPose();
             text(g,"初来此世",253,26,0xffe1c597);
             g.pose().pushPose();g.pose().translate(252,43,0);g.pose().scale(1.5f,1.5f,1);text(g,"刻下你的名字",0,0,0xfff1e9d8);g.pose().popPose();
             text(g,"从此，星海将记住你的旅途。",253,65,0xffa5b2c6);g.fill(253,83,573,84,0xff465060);
@@ -370,7 +384,7 @@ public final class JourneyScreen extends Screen {
     }
 
     private void profile(GuiGraphics g,double mx,double my,float partial){
-        if(minecraft.player!=null){g.pose().pushPose();g.pose().translate(0,0,150);net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(g,123,275,100,(float)Math.max(-16,Math.min(16,123-mx)),(float)Math.max(-10,Math.min(10,170-my)),minecraft.player);g.pose().popPose();}
+        if(minecraft.player!=null){g.pose().pushPose();g.pose().translate(0,0,150);net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(g,123,295,100,(float)Math.max(-16,Math.min(16,123-mx)),(float)Math.max(-10,Math.min(10,170-my)),minecraft.player);g.pose().popPose();}
         String[] labels={"基础攻击","最大生命","护甲","移动速度"};
         String[] values={format(state.getDouble("Attack")),format(state.getDouble("Health")),format(state.getDouble("Armor")),format(state.getDouble("Speed"))};
         for(int i=0;i<4;i++){int x=253+(i%2)*166,y=98+(i/2)*34;text(g,labels[i],x,y,0xff9baec2);text(g,values[i],x+91,y,0xfff2e6cd);g.fill(x,y+21,x+148,y+22,0x402f435a);}
@@ -387,17 +401,17 @@ public final class JourneyScreen extends Screen {
             small(g,x+44,y-3,"-","aff_"+i+"_-1",mx,my);
             small(g,x+60,y-3,"+","aff_"+i+"_1",mx,my);
         }
-        text(g,"战士天赋",413,226,0xffcfb58c);text(g,""+talent,479,226,0xffdce1ec);
-        small(g,497,223,"-","tal_-1",mx,my);small(g,513,223,"+","tal_1",mx,my);
+        text(g,"战士天赋",253,306,0xffcfb58c);text(g,""+talent,319,306,0xffdce1ec);
+        small(g,337,303,"-","tal_-1",mx,my);small(g,353,303,"+","tal_1",mx,my);
         var summary=com.tnc.tnc.journey.JourneyProfileRules.summary(affinities,talent);
         var error=com.tnc.tnc.journey.JourneyProfileRules.validate(affinities,talent);
-        text(g,error==null?summary:"§c"+error,253,306,error==null?0xff9fb3ca:0xffe08a7a);
-        text(g,"你的名字",253,326,0xffb9c6d7);text(g,"最多20字",510,326,0xff7f90a9);
-        g.fill(252,344,454,369,0xff111e31);g.fill(252,368,454,369,0xff92b6cd);
+        text(g,error==null?summary:"§c"+error,253,326,error==null?0xff9fb3ca:0xffe08a7a);
+        text(g,"你的名字",253,338,0xffb9c6d7);text(g,"最多20字",510,338,0xff7f90a9);
+        g.fill(252,351,454,376,0xff111e31);g.fill(252,375,454,376,0xff92b6cd);
         if(nameBox!=null)nameBox.render(g,(int)mx,(int)my,partial);
-        var confirm=new Choice(467,344,106,25,nameSentAt==0?"确认并启程":"保存中…","name","");choices.add(confirm);
-        boolean hover=confirm.hit(mx,my);g.fillGradient(467,344,573,369,hover?0xff47617d:0xff30445c,hover?0xff293e56:0xff1b2b40);g.renderOutline(467,344,106,25,hover?0xffead2a8:0xff9e8c70);text(g,confirm.label,520-font.width(confirm.label)/2,353,0xfff0e2c9);
-        text(g,nameStatus.isEmpty()?"配点与姓名确认后，开始你的旅途。":nameStatus,253,380,0xff9fb3ca);
+        var confirm=new Choice(467,351,106,25,nameSentAt==0?"确认并启程":"保存中…","name","");choices.add(confirm);
+        boolean hover=confirm.hit(mx,my);g.fillGradient(467,351,573,376,hover?0xff47617d:0xff30445c,hover?0xff293e56:0xff1b2b40);g.renderOutline(467,351,106,25,hover?0xffead2a8:0xff9e8c70);text(g,confirm.label,520-font.width(confirm.label)/2,360,0xfff0e2c9);
+        text(g,nameStatus.isEmpty()?"配点与姓名确认后，开始你的旅途。":nameStatus,253,382,0xff9fb3ca);
     }
     private String format(double n){return String.format(Locale.ROOT,n<1?"%.2f":"%.1f",n);}
     private void family(GuiGraphics g,double mx,double my){ArcaneGui.sigil(g,127,181,72,minecraft.level==null?0:minecraft.level.getGameTime(),.5f,true);text(g,state.getString("Spouse"),245,91,ArcaneGui.TEXT);lines(g,state.getString("Line"),245,115,300,ArcaneGui.DIM,3);text(g,"孩子："+state.getInt("Children")+"（在家 "+state.getInt("PresentChildren")+"）  ·  "+(state.getBoolean("Home")?"在家中":"与家人同行"),245,171,ArcaneGui.CYAN);button(g,245,204,304,31,"一起吃饭 · 需要两份同种食物","dinner","",mx,my);button(g,245,251,304,31,"把这里当作家","home","",mx,my);lines(g,"普通右键继续聊天、送礼与育儿；潜行右键伴侣打开此页。",245,301,300,ArcaneGui.DIM,2);}

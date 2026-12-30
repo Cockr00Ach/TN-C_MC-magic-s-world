@@ -323,9 +323,12 @@ def export(mesh,name):
         display[slot]={'rotation':[-90,0,0],'scale':[round(size,5)]*3,'translation':[round(t,4) for t in center]+[0]}
     display['ground']={'rotation':[-90,0,0],'scale':[round(size*.65,5)]*3,'translation':[round(center[0]*.65,4),round(4.5+center[1]*.65,4),0]}
     mat='tnc:item/weapon_surfaces/boss_relic_metals'
+    # Use the farthest actual mesh point for the blade trail, including curved blades.
+    tip=max(verts,key=lambda v: sum((16*p-g)**2 for p,g in zip(v,grip)))
     data={'loader':'forge:obj','model':f'tnc:models/item/weapon_surfaces/{name}.obj',
           'automatic_culling':False,'emissive_ambient':False,'flip_v':False,
-          'tnc_grip':grip,'textures':{'0':mat,'particle':mat},'display':display}
+          'tnc_grip':grip,'tnc_blade_tip':[round(float(p)*16,4) for p in tip],
+          'textures':{'0':mat,'particle':mat},'display':display}
     (MODEL/f'{name}.json').write_text(json.dumps(data,indent=2)+'\n',encoding='ascii')
 
 def render(mesh,box,angle,tilt,icon=False):

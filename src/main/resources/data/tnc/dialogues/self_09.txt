@@ -1,0 +1,14 @@
+@id tnc:self_09
+@excludes tnc:main/s2_cup
+@excludes tnc:main/s2_gate_magic
+@excludes tnc:main/s2_gate_warrior
+@quest tnc:main/s2_cup
+
+@act pointcup
+Self|别急着走。昨晚你俩喝到一半，衍问我借了把锉刀。
+归|他又拿你的桌子垫着锉东西？
+Self|你还笑。你俩小时候刻的名字，我到现在都没磨平。
+|（Self 倒扣酒杯。半枚铜扣落在桌上，正好嵌进两行歪歪扭扭的小字之间。）
+归|这上面的字……全是反的。
+@act wipehand
+Self|那我就帮不上忙了。去铁匠铺问问槐，他看锉痕比看字还准。

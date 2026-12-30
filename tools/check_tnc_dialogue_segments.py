@@ -120,6 +120,7 @@ def main():
         # (picking whatever segment the loader would pick), which completes that
         # segment's quests and may hand out @activate'd ones.  The chain `next`
         # links fire too.  Iterate to a fixpoint.
+        entries.append("tnc:main/s2_cup")
         states = [frozenset()]  # Before the first entry quest completes.
         completed = set()
         pending = [e for e in entries if e in quests]
@@ -159,7 +160,20 @@ def main():
             if not progressed:
                 break
 
-        chosen = set()
+        # The two promotion entrances are mutually exclusive. Exercise each independently.
+        for entry in ("tnc:main/s2_gate_magic", "tnc:main/s2_gate_warrior"):
+            reached = {"tnc:main/s2_" + n for n in ("cup","clasp","index","permit")}
+            pending = [entry,"tnc:main/s2_02"]
+            while pending:
+                cur = pending.pop(0)
+                if cur in reached or cur not in quests:
+                    continue
+                reached.add(cur)
+                states.append(frozenset(reached))
+                pending.extend(quests[cur].get("next", []))
+
+        # The opening is played directly by TavernOpening, not by the NPC picker.
+        chosen = {"tnc:self"} & set(dialogues)
         for state in states:
             for npc in {npc_of(d["id"]) for d in dialogues.values()}:
                 d = chosen_at(dialogues, npc, state)

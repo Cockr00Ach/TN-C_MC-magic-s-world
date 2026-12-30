@@ -36,7 +36,8 @@ public class MagicStoneData {
     public static final int CHAIN_COUNT = SpellCatalog.Chain.values().length;
 
     /** 亲和力下限 / 上限（设计文档第二节：1–6）。 */
-    public static final int MIN_AFFINITY = 1;
+    /** 亲和力允许留空；0 表示尚未分配该元素。 */
+    public static final int MIN_AFFINITY = 0;
     public static final int MAX_AFFINITY = 6;
 
     // ---------------- 持久化字段 ----------------

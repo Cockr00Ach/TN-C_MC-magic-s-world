@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class GuidebookTest {
     @Test void revisionChaptersHaveUniqueIdsValidDependenciesAndRealAssets() throws IOException {
-        var chapters=new ArrayList<JsonObject>();var ids=new HashSet<String>();var quests=new HashSet<String>();int real=0,atlas=0;
+        var chapters=new ArrayList<JsonObject>();var ids=new HashSet<String>();var quests=new HashSet<String>();int real=0,atlas=0,smithy=0;
         try(var paths=Files.list(Path.of("questbook/ftbquests/chapters"))){
             for(var file:paths.filter(p->p.getFileName().toString().startsWith("tnc_")&&!p.getFileName().toString().equals("tnc_dungeons.snbt")).toList()){
                 var chapter=JsonParser.parseString(Files.readString(file)).getAsJsonObject();chapters.add(chapter);assertTrue(ids.add(chapter.get("id").getAsString()));
@@ -23,13 +23,19 @@ class GuidebookTest {
                         if(file.getFileName().toString().startsWith("tnc_play_")){real++;var type=t.get("type").getAsString();assertTrue(Set.of("advancement","item").contains(type));
                             if(type.equals("advancement"))assertNotNull(getClass().getResource("/data/tnc/advancements/"+t.get("advancement").getAsString().split(":")[1]+".json"));
                             else assertFalse(t.get("consume_items").getAsBoolean());
+                        }else if(file.getFileName().toString().equals("tnc_smithy.snbt")){
+                            smithy++;
+                            assertEquals("advancement", t.get("type").getAsString());
+                            String goal=t.get("advancement").getAsString();
+                            assertTrue(goal.startsWith("tnc:smithy/"),goal);
+                            assertNotNull(getClass().getResource("/data/tnc/advancements/"+goal.substring(4)+".json"),goal);
                         }else if(file.getFileName().toString().contains("10_atlas"))atlas++;
                     }
                 }
                 for(var value:chapter.getAsJsonArray("images")){var tex=value.getAsJsonObject().get("image").getAsString();assertNotNull(getClass().getResource("/assets/"+tex.replace(":","/")),tex);}
             }
         }
-        assertEquals(28,chapters.size());assertEquals(195,real);assertEquals(41,atlas);
+        assertEquals(29,chapters.size());assertEquals(13,smithy);assertEquals(195,real);assertEquals(41,atlas);
         for(var chapter:chapters)for(var value:chapter.getAsJsonArray("quests"))for(var d:value.getAsJsonObject().getAsJsonArray("dependencies"))assertTrue(quests.contains(d.getAsString()),d.toString());
         for(String e:List.of("water","fire","lightning","wind","earth","light","dark"))for(int tier=1;tier<=5;tier++){
             String name=e+"_wand_"+tier;assertNotNull(getClass().getResource("/assets/tnc/models/item/"+name+".json"));

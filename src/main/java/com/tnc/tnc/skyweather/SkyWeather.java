@@ -34,6 +34,7 @@ public final class SkyWeather {
     private static final String[] LABEL = {"自然天气", "弱雷暴", "中雷暴", "强雷暴", "暴雪"};
 
     private static boolean sky(ServerLevel l) { return l.dimension().location().toString().equals("tnc:skyhaven"); }
+    /** Read-only season values used by title passives. */
     public static int titleSeason(ServerLevel l){return sky(l)?SkyYear.of(l).phase(l).ordinal()/3:-1;}
     public static int titlePhase(ServerLevel l){return sky(l)?SkyYear.of(l).phase(l).ordinal():-1;}
     public static int titleWeather(ServerLevel l){Storm s=states.get(l);return s==null?0:s.mode;}

@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "tnc:item/gear/wanderer_hat_1"
+    "layer0": "tnc:item/gear/wanderer_hat_1",
+    "layer1": "tnc:item/gear/raiment_frame_1"
   }
 }

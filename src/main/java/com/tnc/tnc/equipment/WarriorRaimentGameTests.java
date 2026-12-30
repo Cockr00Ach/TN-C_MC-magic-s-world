@@ -25,8 +25,7 @@ public final class WarriorRaimentGameTests {
         for (School school:new School[]{School.GOOSE,School.SUN,School.ABYSS,School.ECLIPSE}) {
             var set=new Pattern(school,5);
             p.setItemSlot(CHEST,WarriorRaiment.stack(set,false));
-            var boots=WarriorRaiment.stack(set,true);
-            p.setItemInHand(MAIN_HAND,boots);boots.use(p.level(),p,MAIN_HAND);
+            p.setItemSlot(EquipmentSlot.HEAD,WarriorRaiment.hatStack(set));
             p.setItemInHand(MAIN_HAND,new ItemStack(Items.IRON_SWORD));
             p.setHealth(school==School.ECLIPSE?5:20);victim.setHealth(school==School.SUN?4:20);
             var hit=new net.minecraftforge.event.entity.living.LivingHurtEvent(victim,p.damageSources().playerAttack(p),10);
@@ -43,6 +42,7 @@ public final class WarriorRaimentGameTests {
         var p=AdventureGameTests.player(h);
         var victim=AdventureGameTests.player(h);
         for (var set:WarriorRaiment.PATTERNS) {
+            p.setItemSlot(EquipmentSlot.HEAD,ItemStack.EMPTY);
             var element=set.school().element;
             if (element==null) continue;
             h.assertTrue(ElementalAccessoryRegistration.item("relic_"+element.id()+"_heart")!=null,"heart registered");
@@ -51,11 +51,11 @@ public final class WarriorRaimentGameTests {
             var hit=new LivingHurtEvent(victim,p.damageSources().playerAttack(p),10);
             WarriorRaimentCombat.hurt(hit);
             h.assertTrue(hit.getAmount()==10,"coat alone cannot infuse");
-            var pair=WarriorRaiment.stack(set,true);
-            p.setItemInHand(MAIN_HAND,pair); pair.use(p.level(),p,MAIN_HAND);
+            var pair=WarriorRaiment.hatStack(set);
+            p.setItemSlot(EquipmentSlot.HEAD,pair);
             p.setItemInHand(MAIN_HAND,new ItemStack(Items.IRON_SWORD));
             WarriorRaimentCombat.hurt(hit);
-            h.assertTrue(Math.abs(hit.getAmount()-12)<.001,"one 20% bonus "+element);
+            h.assertTrue(Math.abs(hit.getAmount()-10*(1+set.tier()*0.04))<.001,"tiered elemental bonus "+element+" T"+set.tier());
             var spell=new LivingHurtEvent(victim,new ElementalAccessoryRules.Typed(hit.getSource(),element),10);
             WarriorRaimentCombat.hurt(spell);
             h.assertTrue(spell.getAmount()==10,"no reinfusion of spells");
@@ -66,69 +66,98 @@ public final class WarriorRaimentGameTests {
             h.assertTrue(ranged.getAmount()==10,"no bonus for arrow fired before equipping");
             WarriorRaimentCombat.draw(new EntityJoinLevelEvent(arrow,h.getLevel()));
             WarriorRaimentCombat.hurt(ranged);
-            h.assertTrue(Math.abs(ranged.getAmount()-12)<.001,"ranged bonus "+element);
-            var mixed=WarriorRaiment.stack(new Pattern(set.school()==School.FIRE?School.WATER:School.FIRE,5),true);
-            p.setItemInHand(MAIN_HAND,mixed);mixed.use(p.level(),p,MAIN_HAND);
+            h.assertTrue(Math.abs(ranged.getAmount()-10*(1+set.tier()*0.04))<.001,"tiered ranged bonus "+element+" T"+set.tier());
+            var mixed=WarriorRaiment.hatStack(new Pattern(set.school()==School.FIRE?School.WATER:School.FIRE,5));
+            p.setItemSlot(EquipmentSlot.HEAD,mixed);
             p.setItemInHand(MAIN_HAND,new ItemStack(Items.BOW));
             ranged.setAmount(10); WarriorRaimentCombat.hurt(ranged);
-            h.assertTrue(ranged.getAmount()==10,"mixed boots disable arrow bonus");
+            h.assertTrue(ranged.getAmount()==10,"mixed hats disable arrow bonus");
             arrow.discard();
         }
         h.succeed();
     }
 
     @GameTest(template="building_test_empty",timeoutTicks=30)
-    public static void exchangeAndDetach(GameTestHelper h) {
+    public static void headAndChestSetUsesRealSlots(GameTestHelper h) {
         var p=AdventureGameTests.player(h);
         var coat=new Pattern(School.JADE,5);
-        var pair=new Pattern(School.JADE,3);
-        var original=WarriorRaiment.stack(pair,true).setHoverName(Component.literal("kept"));
-        p.setItemInHand(MAIN_HAND,original);
-        original.use(p.level(),p,MAIN_HAND);
-        h.assertTrue(p.getItemInHand(MAIN_HAND)==original,"no coat, no charge");
-        p.setItemSlot(CHEST,WarriorRaiment.stack(coat,false));
-        original.use(p.level(),p,MAIN_HAND);
-        var worn=p.getItemBySlot(CHEST);
-        h.assertTrue(p.getMainHandItem().isEmpty() && p.getItemBySlot(EquipmentSlot.FEET).isEmpty(),"only chest stores boots");
-        h.assertTrue(worn.getAttributeModifiers(CHEST).containsKey(Attributes.ATTACK_SPEED),"paired passive");
-        h.assertTrue(!worn.getAttributeModifiers(EquipmentSlot.FEET).containsKey(Attributes.ATTACK_SPEED),"no lower slot bonus");
-        p.setItemInHand(MAIN_HAND,new ItemStack(Items.DIAMOND_SWORD));
-        h.assertTrue(pair.equals(WarriorRaimentCombat.linked(p)),"sword takes lower set tier");
-        p.setItemInHand(MAIN_HAND,new ItemStack(Items.STICK));
-        h.assertTrue(WarriorRaimentCombat.linked(p)==null,"unarmed cannot trigger");
-        var other=WarriorRaiment.stack(new Pattern(School.EMBER,5),true);
-        p.setItemInHand(MAIN_HAND,other);
-        other.use(p.level(),p,MAIN_HAND);
-        h.assertTrue(ItemStack.matches(original,p.getMainHandItem()),"swap returns named pair with original NBT");
-        var swapped=p.getItemBySlot(CHEST);
-        h.assertTrue(!swapped.getAttributeModifiers(CHEST).containsKey(Attributes.ATTACK_SPEED),"mixed set loses passive");
-        h.assertTrue(swapped.getAttributeModifiers(CHEST).containsKey(Attributes.KNOCKBACK_RESISTANCE),"boot still works");
-        p.setItemSlot(CHEST,ItemStack.EMPTY);
-        p.setItemInHand(MAIN_HAND,swapped);
-        p.setShiftKeyDown(true);
-        swapped.use(p.level(),p,MAIN_HAND);
-        h.assertTrue(WarriorRaiment.fitted(swapped)==null && p.getInventory().countItem(other.getItem())==1,"detach returns exactly one");
+        var hat=new Pattern(School.JADE,3);
+        p.setItemSlot(CHEST,WarriorRaiment.coatStack(coat));
+        p.setItemSlot(EquipmentSlot.HEAD,WarriorRaiment.hatStack(hat));
+        h.assertTrue(p.getItemBySlot(CHEST).getItem() instanceof WarriorRaiment.Coat,"coat uses chest slot");
+        h.assertTrue(p.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof WarriorRaiment.Hat,"hat uses head slot");
+        h.assertTrue(p.getItemBySlot(EquipmentSlot.FEET).isEmpty(),"feet remain available for accessories");
+        p.setItemInHand(MAIN_HAND,new ItemStack(Items.IRON_SWORD));
+        double speed=p.getAttributeValue(Attributes.ATTACK_SPEED);
+        WarriorRaimentCombat.refreshSet(p);
+        double linkedSpeed=p.getAttributeValue(Attributes.ATTACK_SPEED);
+        WarriorRaimentCombat.refreshSet(p);
+        h.assertTrue(linkedSpeed>speed && linkedSpeed==p.getAttributeValue(Attributes.ATTACK_SPEED),"set passive applied once");
+        h.assertTrue(WarriorRaimentCombat.linked(p).equals(hat),"weapon link uses lower matching hat tier");
+        p.setItemSlot(EquipmentSlot.HEAD,WarriorRaiment.hatStack(new Pattern(School.EMBER,5)));
+        WarriorRaimentCombat.refreshSet(p);
+        h.assertTrue(speed==p.getAttributeValue(Attributes.ATTACK_SPEED),"passive removed on mismatch");
+        h.assertTrue(WarriorRaimentCombat.linked(p)==null,"mixed hat disables set link");
         h.succeed();
     }
     @GameTest(template="building_test_empty",timeoutTicks=30)
     public static void bossPityAndNativeArmor(GameTestHelper h) {
         var data=new CompoundTag();
-        for (int i=0;i<4;i++) h.assertTrue(!WarriorRaimentDrops.roll(data,"coat",1),"four misses");
-        h.assertTrue(!WarriorRaimentDrops.roll(data,"boots",1),"independent boot roll");
-        h.assertTrue(WarriorRaimentDrops.roll(data,"coat",2) && !data.contains("coat"),"fifth guarantees and resets");
-        h.assertTrue(WarriorRaimentDrops.roll(data,"boots",0) && !data.contains("boots"),"early win resets");
+        for (int i=0;i<4;i++) h.assertTrue(!WarriorRaimentDrops.roll(data,"hat",1),"four misses");
+        h.assertTrue(WarriorRaimentDrops.roll(data,"hat",1),"fifth hat guarantee");
+        h.assertTrue(!data.contains("hat"),"hat pity resets");
         var p=AdventureGameTests.player(h);
         for (var d:WarriorRaiment.PATTERNS) {
-            var coat=WarriorRaiment.stack(d,false);
-            var pair=WarriorRaiment.stack(d,true);
-            h.assertTrue(coat.canEquip(CHEST,p) && !pair.canEquip(EquipmentSlot.FEET,p),"keeps the original slots");
+            var coat=WarriorRaiment.coatStack(d);
+            var hat=WarriorRaiment.hatStack(d);
+            h.assertTrue(coat.canEquip(CHEST,p) && hat.canEquip(EquipmentSlot.HEAD,p),"real armor slots");
+            h.assertTrue(!hat.canEquip(EquipmentSlot.FEET,p),"hat cannot occupy feet");
             h.assertTrue(coat.getAttributeModifiers(CHEST).get(Attributes.ARMOR).stream()
-                    .mapToDouble(m->m.getAmount()).sum()==d.armor(),"native armor");
-            p.setItemSlot(CHEST,coat);p.setItemInHand(MAIN_HAND,pair);
-            pair.use(p.level(),p,MAIN_HAND);
-            var copy=ItemStack.of(p.getItemBySlot(CHEST).save(new CompoundTag()));
-            h.assertTrue(WarriorRaiment.fitted(copy).equals(d),"equipped boots survive serialization");
+                    .mapToDouble(m->m.getAmount()).sum()==d.armor(),"native chest armor");
         }
+        h.succeed();
+    }
+
+    @GameTest(template="building_test_empty",timeoutTicks=30)
+    public static void oldBootsOnlyConvertOnce(GameTestHelper h) {
+        var p=AdventureGameTests.player(h);
+        var d=new Pattern(School.SUN,3);
+        var old=WarriorRaiment.stack(d,true);
+        old.setHoverName(Component.literal("legacy"));
+        var coat=WarriorRaiment.coatStack(d);
+        coat.getOrCreateTag().put("TncFittedBoots",old.save(new CompoundTag()));
+        p.setItemSlot(CHEST,coat);
+        p.setItemInHand(MAIN_HAND,new ItemStack(Items.IRON_SWORD));
+        h.assertTrue(WarriorRaimentCombat.linked(p)==null,"old socket no longer activates a set");
+        p.setItemSlot(CHEST,ItemStack.EMPTY);
+        p.setItemInHand(MAIN_HAND,coat);
+        p.setShiftKeyDown(true);
+        coat.use(p.level(),p,MAIN_HAND);
+        h.assertTrue(WarriorRaiment.fitted(coat)==null,"old boots were detached");
+        p.setShiftKeyDown(false);
+        for(int i=0;i<36;i++) if(p.getInventory().getItem(i).getItem() instanceof Boots) {
+            var saved=p.getInventory().removeItemNoUpdate(i);
+            p.setItemInHand(MAIN_HAND,saved);
+            saved.use(p.level(),p,MAIN_HAND);
+            var hat=p.getMainHandItem();
+            h.assertTrue(d.equals(WarriorRaiment.wornHat(hat)) && hat.getHoverName().getString().equals("legacy"),"conversion retains pattern and name");
+            h.succeed();return;
+        }
+        h.fail("lost legacy boots");
+    }
+    @GameTest(template="building_test_empty",timeoutTicks=30)
+    public static void rightClickEquipsBothPieces(GameTestHelper h) {
+        var p=AdventureGameTests.player(h);
+        var d=new Pattern(School.DUELIST,2);
+        for(var piece:java.util.List.of(WarriorRaiment.coatStack(d),WarriorRaiment.hatStack(d))) {
+            p.setItemInHand(MAIN_HAND,piece);
+            var result=piece.use(p.level(),p,MAIN_HAND);
+            h.assertTrue(result.getResult().consumesAction(),"equip by right-click");
+            p.setItemInHand(MAIN_HAND,result.getObject());
+        }
+        h.assertTrue(p.getItemBySlot(CHEST).getItem() instanceof Coat &&
+            d.equals(WarriorRaiment.wornHat(p.getItemBySlot(EquipmentSlot.HEAD))),"both pieces equipped");
+        h.assertTrue(p.getItemBySlot(EquipmentSlot.LEGS).isEmpty() && p.getItemBySlot(EquipmentSlot.FEET).isEmpty(),"lower slots untouched");
         h.succeed();
     }
 }

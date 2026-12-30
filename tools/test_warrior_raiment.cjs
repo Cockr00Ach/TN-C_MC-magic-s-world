@@ -7,7 +7,7 @@ const k = process.argv[2] || path.join(root,'modpack',fs.readdirSync(path.join(r
 const assets = path.join(root,'src/main/resources/assets/tnc')
 const tags = new Map(), recipes = new Map(), globalData = {}
 const ctx = vm.createContext({
-  global:globalData, StartupEvents:{registry(){}},Item:{exists:()=>true},
+  global:globalData, StartupEvents:{registry(){}},Item:{exists:id=>fs.existsSync(path.join(assets,'models/item',id.slice(4)+'.json'))},
   ServerEvents:{
     tags(kind,cb) {
       assert.equal(kind,'item')
@@ -29,8 +29,8 @@ const ctx = vm.createContext({
 })
 for (let file of ['startup_scripts/warrior_boss_materials.js','server_scripts/warrior_raiment.js'])
   vm.runInContext(fs.readFileSync(path.join(k,file),'utf8'),ctx)
-assert.equal(recipes.size,150)
-assert.equal(tags.size,26)
+assert.equal(recipes.size,94)
+assert.equal(tags.size,28)
 assert.equal(Object.keys(globalData.tncPrismBosses).length,7)
 assert.equal(globalData.tncPrismCount,2)
 const ordinary=['jade','ember','goose','tide','sun','ironheart','ranger','duelist']
@@ -57,27 +57,18 @@ const seen=new Set()
 for(const [id,r] of recipes) {
   const [_,school,piece,rank]=id.split('_'),t=Number(rank)
   if (elements.includes(school)) {
-    assert.ok(t>=1&&t<=5)
-    assert.ok(['coat','boots'].includes(piece))
-    const root='tnc:warrior_'+school+'_'+piece+'_'
-    const expected=t===1
-      ? {template:'tnc:relic_'+school+'_grain',base:'#kubejs:raiment/base_'+(piece==='coat'?'chestplate':'boots'),addition:'minecraft:leather'}
-      : t===2
-      ? {template:'kubejs:war_stock_elite',base:root+'1',addition:'minecraft:iron_ingot'}
-      : t===3
-      ? {template:'kubejs:war_stock_epic',base:root+'2',addition:'tnc:relic_'+school+'_grain'}
-      : t===4
-      ? {template:'kubejs:war_stock_epic',base:root+'3',addition:'tnc:relic_'+school+'_heart'}
-      : {template:'kubejs:war_magic_prism',base:root+'4',addition:'tnc:relic_'+school+'_heart'}
-    assert.deepEqual(r,expected)
-    if(t===1)assert.ok(tags.has(r.base))
+    assert.equal(t,5)
+    assert.ok(['coat','hat'].includes(piece))
+    assert.deepEqual(r,{template:'kubejs:war_magic_prism',base:'#kubejs:raiment/forged_'+piece,addition:'tnc:relic_'+school+'_heart'})
+    assert.ok(tags.has(r.base))
     assert.ok(!seen.has(JSON.stringify(r)))
     seen.add(JSON.stringify(r))
     continue
   }
+  assert.ok(['coat','hat'].includes(piece))
   assert.ok(ordinary.includes(school))
   assert.ok(!JSON.stringify(r).includes('prism'))
-  if(t===1) assert.match(r.base,/#kubejs:raiment\/base_/)
+  if(t===1) assert.equal(r.base,'#kubejs:raiment/base_'+(piece==='coat'?'chestplate':'helmet'))
   else {
     assert.equal(r.base,id.slice(0,-1)+(t-1))
     assert.equal(r.template,globalData.tncWarStocks[Math.max(1,t-2)])
@@ -87,10 +78,10 @@ for(const [id,r] of recipes) {
   assert.ok(!seen.has(JSON.stringify(r)))
   seen.add(JSON.stringify(r))
 }
-for (const element of elements) for (const piece of ['coat','boots']) {
+for (const element of elements) for (const piece of ['coat','hat']) {
   assert.ok(recipes.has('tnc:warrior_'+element+'_'+piece+'_5'))
 }
-const models=fs.readdirSync(path.join(assets,'models/item')).filter(x=>/^warrior_(\w+)_(coat|boots)_[1-5]\.json$/.test(x))
+const models=fs.readdirSync(path.join(assets,'models/item')).filter(x=>/^warrior_(\w+)_(coat|hat)_[1-5]\.json$/.test(x))
 assert.equal(models.length,102)
 for(const name of models) {
   const model=JSON.parse(fs.readFileSync(path.join(assets,'models/item',name),'utf8'))
@@ -100,4 +91,21 @@ for(const name of models) {
   for(const layer of Object.values(model.textures))
     assert.ok(fs.existsSync(path.join(assets,'textures',layer.slice(4)+'.png')))
 }
-console.log('Validated 150 smithing recipes, 30 salvage choices, 3 forging stocks, 8 uncraftable boss pieces, 102 item models, and seven T5 elemental pairs.')
+const pools=[]
+ctx.LootEntry={of:id=>id}
+ctx.LootJS={modifiers(cb){cb({addLootTableModifier(tables){return {
+  randomChance(chance){assert.ok(chance>0 && chance<1);return this},
+  addWeightedLoot(entries){pools.push(entries)}
+}}})}}
+vm.runInContext(fs.readFileSync(path.join(k,'server_scripts/warrior_raiment_chests.js'),'utf8'),ctx)
+assert.equal(pools.length,2)
+pools.forEach((pool,i)=>{
+  assert.equal(new Set(pool).size,16)
+  for(const item of pool)assert.ok(recipes.has(item)&&item.endsWith('_'+(i+1)))
+})
+for (const name of [...ordinary,...elements,'frost','abyss','forge','eclipse']){
+  const model=JSON.parse(fs.readFileSync(path.join(assets,'models/armor/warrior_'+name+'.json'),'utf8'))
+  assert.ok(model.parts.find(p=>p.name==='head').boxes.length>=3)
+  assert.ok(fs.existsSync(path.join(assets,'textures/models/armor/warrior_'+name+'_glow.png')))
+}
+console.log('Validated 94 smithing recipes, 30 salvage choices, 3 forging stocks, 8 uncraftable boss pieces, 102 item models, and seven T5 elemental pairs.')

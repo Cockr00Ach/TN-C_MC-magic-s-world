@@ -45,8 +45,8 @@ public class Config {
     // ---------------- 亲和力（设计文档第二节） ----------------
 
     private static final ForgeConfigSpec.IntValue DEFAULT_AFFINITY = BUILDER
-            .comment("新玩家七个元素统一给多少亲和力。主角（S/M）七元素全为 3，所以默认 3。")
-            .defineInRange("defaultAffinity", 3, 1, 6);
+            .comment("新玩家七个元素统一给多少亲和力。默认 0，由玩家在开局自行分配。")
+            .defineInRange("defaultAffinity", 0, 0, 6);
 
     // ---------------- 魔法点数（设计文档 A3 / A4） ----------------
 

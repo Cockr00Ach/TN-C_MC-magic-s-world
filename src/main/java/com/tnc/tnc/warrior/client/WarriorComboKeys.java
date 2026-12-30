@@ -66,7 +66,19 @@ public final class WarriorComboKeys {
     private static WarriorMove chargeMove=WarriorMove.HORIZONTAL;
     private static final WarriorRightChargeInput CHARGE=new WarriorRightChargeInput();
     private static final WarriorParryInput PARRY=new WarriorParryInput();
+    private static final WarriorComboGuard INPUT = new WarriorComboGuard();
     private static long tick;
+
+    // Camera ownership can change between a GLFW event and Minecraft.handleKeybinds.
+    private static boolean reserveBindings(Minecraft mc) {
+        if(mc.player==null || mc.level==null || mc.screen!=null || mc.getOverlay()!=null
+                || !mc.isWindowActive() || !mc.player.isAlive() || mc.player.isSpectator()) return false;
+        var active=WarriorAnimationClient.active(mc.player.getId());
+        return WarriorUltimateCamera.filming(mc)
+                || active!=null && active.animation()==com.tnc.tnc.warrior.WarriorAnimation.ULTIMATE
+                || TemperingClient.enrolled() && (com.tnc.tnc.bronze.BronzeTwinWeapon.blocked(mc.player)
+                || WarriorWeapons.family(mc.player.getMainHandItem())!=null);
+    }
     private static boolean stepWasDown;
     private WarriorComboKeys(){}
 
@@ -137,14 +149,9 @@ public final class WarriorComboKeys {
             }
         }
         while(INSPECT.consumeClick())if(ready)WarriorHandling.inspect(minecraft.player);
-        if (ready || minecraft.screen==null && minecraft.getOverlay()==null && TemperingClient.enrolled()
-                && com.tnc.tnc.bronze.BronzeTwinWeapon.blocked(minecraft.player)) {
-            // 先于原版 handleKeybinds 吃掉同一按键上的原版动作，否则 Q 会丢剑、E 会弹背包。
-            // 步法键（左 Ctrl）**不吃**：它和原版疾跑撞在一个键上，但意图一致（都是往前冲），
-            // 吃掉疾跑反而亏；玩家改到别的键也不受影响。
-            swallowConflicts(minecraft.options, LEFT);
-            swallowConflicts(minecraft.options, RIGHT);
-        }
+        int protectedKeys=INPUT.beforeVanilla(reserveBindings(minecraft));
+        if ((protectedKeys & 1)!=0) swallowConflicts(minecraft.options, LEFT);
+        if ((protectedKeys & 2)!=0) swallowConflicts(minecraft.options, RIGHT);
 
         updateCharge(minecraft,chargeDown(minecraft));
         var parry=PARRY.update(minecraft.options.keyUse.isDown(),ready&&!minecraft.player.isShiftKeyDown()
@@ -254,6 +261,12 @@ public final class WarriorComboKeys {
     private static void input(Minecraft mc,int action,boolean q,boolean e,boolean attack){
         WarriorMove move=q?WarriorMove.LEFT:e?WarriorMove.RIGHT:attack?WarriorMove.HORIZONTAL:null;
         if(move==null)return;
+        if(q || e) {
+            int keys=INPUT.event(q,e,action==GLFW.GLFW_PRESS,action==GLFW.GLFW_RELEASE,reserveBindings(mc));
+            // Keyboard clicks have already been queued. Mouse clicks are drained at tick start.
+            if((keys & 1)!=0) swallowConflicts(mc.options,LEFT);
+            if((keys & 2)!=0) swallowConflicts(mc.options,RIGHT);
+        }
         if(action==GLFW.GLFW_RELEASE){
             if(attack && rushOwner!=null && rushOwner.matches(mc) && combatReady(mc) && bow(mc)
                     && tick-rushPressed<ComboTracker.HOLD_TICKS)WarriorComboInputPacket.send(WarriorMove.HORIZONTAL);
@@ -273,6 +286,7 @@ public final class WarriorComboKeys {
     }
 
     private static void resetInput() {
+        INPUT.clear();
         stopRush(Minecraft.getInstance());
         CHARGE.cancel(false);
         PARRY.cancel(false);

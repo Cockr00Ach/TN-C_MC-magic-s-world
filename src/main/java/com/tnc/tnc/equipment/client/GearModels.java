@@ -26,9 +26,13 @@ public final class GearModels {
     public static final class Extension implements IClientItemExtensions {
         @Override public Model getGenericArmorModel(LivingEntity entity, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
             var design = stack.getItem() instanceof MageGear.GearItem gear ? gear.design : null;
-            String key = design != null ? design.id() :
-                    "warrior_"+((WarriorRaiment.Coat)stack.getItem()).pattern.school().key();
-            var model = CACHE.computeIfAbsent(key, id -> new TailoredModel(mesh(id).bakeRoot(),design));
+            boolean warriorHat=stack.getItem() instanceof WarriorRaiment.Hat;
+            if(design==null && !warriorHat && !(stack.getItem() instanceof WarriorRaiment.Coat)) return original;
+            String key = design != null ? design.id() : warriorHat
+                    ? "warrior_"+((WarriorRaiment.Hat)stack.getItem()).pattern.school().key()
+                    : "warrior_"+((WarriorRaiment.Coat)stack.getItem()).pattern.school().key();
+            String cacheKey=key+(warriorHat?"_hat":"");
+            var model = CACHE.computeIfAbsent(cacheKey, id -> new TailoredModel(mesh(key).bakeRoot(),design));
             model.time = entity.tickCount + Minecraft.getInstance().getFrameTime();
             net.minecraftforge.client.ForgeHooksClient.copyModelProperties(original, model);
             model.head.copyFrom(original.head); model.body.copyFrom(original.body);
@@ -36,23 +40,23 @@ public final class GearModels {
             model.rightLeg.copyFrom(original.rightLeg); model.leftLeg.copyFrom(original.leftLeg);
             model.drape(original, entity);
             model.setAllVisible(false);
-            if (design != null && design.hat()) model.head.visible = true;
+            if ((design != null && design.hat()) || warriorHat) model.head.visible = true;
             else {
                 model.body.visible = true; model.rightArm.visible = true; model.leftArm.visible = true;
                 model.rightLeg.visible = true; model.leftLeg.visible = true;
             }
             if (design == null) {
-                var boots = WarriorRaiment.fitted(stack);
-                var pattern=((WarriorRaiment.Coat)stack.getItem()).pattern;
-                model.attuned=pattern.school().element!=null && WarriorRaiment.paired(pattern,boots)>0;
-                if(model.attuned && model.inlay==null)
-                    model.inlay=ResourceLocation.parse("tnc:textures/models/armor/"+key+"_glow.png");
-                String show = boots == null ? "plain" : boots.school().key();
-                for (var leg : List.of(model.leftLeg,model.rightLeg)) {
-                    leg.getChild("boot_plain").visible = boots == null;
-                    for (var school : WarriorRaiment.School.values())
-                        leg.getChild("boot_"+school.key()).visible = show.equals(school.key());
-                }
+                model.attuned=false; model.raimentTier=0; model.inlay=null;
+                var current=warriorHat ? ((WarriorRaiment.Hat)stack.getItem()).pattern
+                        : ((WarriorRaiment.Coat)stack.getItem()).pattern;
+                var chest=entity.getItemBySlot(EquipmentSlot.CHEST);
+                var body=chest.getItem() instanceof WarriorRaiment.Coat c ? c.pattern : null;
+                var head=WarriorRaiment.wornHat(entity.getItemBySlot(EquipmentSlot.HEAD));
+                var companion=warriorHat ? body : head;
+                int paired=WarriorRaiment.paired(current,companion);
+                model.attuned=paired>0;
+                model.raimentTier=model.attuned ? paired : current.tier();
+                model.inlay=ResourceLocation.parse("tnc:textures/models/armor/"+key+"_glow.png");
             }
             return model;
         }
@@ -62,17 +66,30 @@ public final class GearModels {
         private final MageGear.Design design;
         private float time;
         private boolean attuned;
+        private int raimentTier;
         private ResourceLocation inlay;
         TailoredModel(ModelPart root,MageGear.Design design) { super(root);this.design=design; }
 
         @Override public void renderToBuffer(com.mojang.blaze3d.vertex.PoseStack pose,
                 com.mojang.blaze3d.vertex.VertexConsumer vertices,int light,int overlay,float red,float green,float blue,float alpha){
             super.renderToBuffer(pose,vertices,light,overlay,red,green,blue,alpha);
-            if(attuned) {
+            if(inlay!=null) {
                 var buffer=Minecraft.getInstance().renderBuffers().bufferSource()
                         .getBuffer(net.minecraft.client.renderer.RenderType.eyes(inlay));
-                float pulse=.62f+.22f*Mth.sin(time*.085f);
+                float base=.11f + .055f*raimentTier;
+                float pulse=base + (attuned ? .18f+.025f*raimentTier + (.05f+.012f*raimentTier)*Mth.sin(time*.085f) : 0);
                 super.renderToBuffer(pose,buffer,15728880,overlay,pulse,pulse,pulse,1);
+                if(attuned) {
+                    // Expand the emissive trim slightly around shoulder height for a soft rim.
+                    // The same pose and depth test keep the glow attached and occluded by walls.
+                    pose.pushPose();
+                    pose.translate(0,.25,0);
+                    pose.scale(1.045f,1.025f,1.045f);
+                    pose.translate(0,-.25,0);
+                    float rim=pulse*.19f;
+                    super.renderToBuffer(pose,buffer,15728880,overlay,rim,rim,rim,1);
+                    pose.popPose();
+                }
             }
             if(design==null || design.tier()<2)return;
             int frame=Math.floorMod((int)(time/4),8);

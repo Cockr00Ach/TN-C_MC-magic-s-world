@@ -1,0 +1,33 @@
+{
+  "id": "tnc:main/s2_17",
+  "enabled": true,
+  "weight": 1,
+  "category": "main",
+  "chapter": "tnc:chapters/s2",
+  "repeatable": false,
+  "sync_with_team": false,
+  "title": "守时之鹤",
+  "short_description": "右键画窗，确认准备后入画。听完墨鹤的答复，击破鹤、虎、龙三相。战败可从窗前重试。",
+  "description": "右键画窗，确认准备后入画。听完墨鹤的答复，击破鹤、虎、龙三相。战败可从窗前重试。",
+  "icon": "tnc:ink_portal",
+  "refresh_pool": "triggered",
+  "min_player_level": 0,
+  "objectives": [
+    {
+      "type": "advancement",
+      "id": "s2_ink_victory",
+      "amount": 1,
+      "consume": false,
+      "advancement": "tnc:s2_event_ink_victory",
+      "text": "右键画窗，确认准备后入画。听完墨鹤的答复，击破鹤、虎、龙三相。战败可从窗前重试。"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "experience",
+      "amount": 100,
+      "count": 1
+    }
+  ],
+  "next": []
+}

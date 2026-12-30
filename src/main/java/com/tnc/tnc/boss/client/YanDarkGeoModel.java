@@ -16,6 +16,7 @@ public class YanDarkGeoModel extends GeoModel<YanDarkBossEntity> {
     public void setCustomAnimations(YanDarkBossEntity actor,long id,
             software.bernie.geckolib.core.animation.AnimationState<YanDarkBossEntity> state){
         super.setCustomAnimations(actor,id,state);
+        if(actor.isCompanion() && com.tnc.tnc.client.StoryMeditationPose.pose(this,actor,state.getPartialTick()))return;
         if(!actor.level().dimension().equals(com.tnc.tnc.world.yan.YanPrologue.WORLD))return;
         Stride stride=steps.computeIfAbsent(actor,key->new Stride());
         double now=actor.tickCount+state.getPartialTick();
@@ -55,11 +56,11 @@ public class YanDarkGeoModel extends GeoModel<YanDarkBossEntity> {
         }
     }
     @Override
-    public ResourceLocation getModelResource(YanDarkBossEntity a) { return a.level().dimension().equals(com.tnc.tnc.world.yan.YanPrologue.WORLD) ? ResourceLocation.fromNamespaceAndPath("tnc","geo/entity/regent.geo.json") : YanDarkBossEntity.modelResource(); }
+    public ResourceLocation getModelResource(YanDarkBossEntity a) { return a.isCompanion() ? ResourceLocation.fromNamespaceAndPath("tnc","geo/entity/yan.geo.json") : YanDarkBossEntity.modelResource(); }
     @Override
-    public ResourceLocation getTextureResource(YanDarkBossEntity a) { return a.level().dimension().equals(com.tnc.tnc.world.yan.YanPrologue.WORLD) ? ResourceLocation.fromNamespaceAndPath("tnc","textures/entity/regent.png") : YanDarkBossEntity.textureResource(); }
+    public ResourceLocation getTextureResource(YanDarkBossEntity a) { return a.isCompanion() ? ResourceLocation.fromNamespaceAndPath("tnc","textures/entity/yan_bedrock.png") : YanDarkBossEntity.textureResource(); }
     @Override
-    public ResourceLocation getAnimationResource(YanDarkBossEntity a) { return a.level().dimension().equals(com.tnc.tnc.world.yan.YanPrologue.WORLD) ? ResourceLocation.fromNamespaceAndPath("tnc","animations/entity/regent.animation.json") : YanDarkBossEntity.animationResource(); }
+    public ResourceLocation getAnimationResource(YanDarkBossEntity a) { return a.isCompanion() ? ResourceLocation.fromNamespaceAndPath("tnc","animations/entity/yan.animation.json") : a.level().dimension().equals(com.tnc.tnc.world.yan.YanPrologue.WORLD) ? ResourceLocation.fromNamespaceAndPath("tnc","animations/entity/regent.animation.json") : YanDarkBossEntity.animationResource(); }
     @Override
     public boolean crashIfBoneMissing() { return false; }
 }

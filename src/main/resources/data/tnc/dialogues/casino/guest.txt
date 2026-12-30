@@ -1,0 +1,5 @@
+@id tnc:casino/guest
+@activate tnc:main/casino_first
+@quest tnc:main/casino_first
+
+客人|我来逛逛赌场，先看看别人玩。

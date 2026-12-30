@@ -19,19 +19,24 @@ ServerEvents.tags('item',function(e) {
       })
     }
   })
-  ;['chestplate','boots'].forEach(function(slot) {
+  ;['coat','hat'].forEach(function(piece) {
+    tncRaimentSchools.forEach(function(row) {
+      e.add('kubejs:raiment/forged_'+piece,'tnc:warrior_'+row[0]+'_'+piece+'_5')
+    })
+  })
+  ;['chestplate','helmet'].forEach(function(slot) {
     ;['leather','chainmail','golden','iron'].forEach(function(m) {
       e.add('kubejs:raiment/base_'+slot,'minecraft:'+m+'_'+slot)
     })
   })
 })
 ServerEvents.recipes(function(e) {
-  if (!Item.exists('tnc:warrior_fire_coat_1')) return
+  if (!Item.exists('tnc:warrior_jade_hat_1')) return
   var stocks=global.tncWarStocks
   tncRaimentSchools.forEach(function(row) {
-    ;['coat','boots'].forEach(function(piece) {
+    ;['coat','hat'].forEach(function(piece) {
       var root='tnc:warrior_'+row[0]+'_'+piece+'_'
-      var base='#kubejs:raiment/base_'+(piece==='coat'?'chestplate':'boots')
+      var base='#kubejs:raiment/base_'+(piece==='coat'?'chestplate':'helmet')
       e.smithing(root+1, 'minecraft:'+row[1], base, 'minecraft:leather').id(root+1)
       e.smithing(root+2, stocks[1], root+1, 'minecraft:iron_ingot').id(root+2)
       for (var tier=3;tier<=5;tier++)
@@ -39,14 +44,9 @@ ServerEvents.recipes(function(e) {
     })
   })
   tncRaimentElements.forEach(function(element) {
-    ;['coat','boots'].forEach(function(piece) {
+    ;['coat','hat'].forEach(function(piece) {
       var root='tnc:warrior_'+element+'_'+piece+'_'
-      var base='#kubejs:raiment/base_'+(piece==='coat'?'chestplate':'boots')
-      e.smithing(root+1,'tnc:relic_'+element+'_grain',base,'minecraft:leather').id(root+1)
-      e.smithing(root+2,stocks[1],root+1,'minecraft:iron_ingot').id(root+2)
-      e.smithing(root+3,stocks[2],root+2,'tnc:relic_'+element+'_grain').id(root+3)
-      e.smithing(root+4,stocks[2],root+3,'tnc:relic_'+element+'_heart').id(root+4)
-      e.smithing(root+5,'kubejs:war_magic_prism',root+4,'tnc:relic_'+element+'_heart').id(root+5)
+      e.smithing(root+5,'kubejs:war_magic_prism','#kubejs:raiment/forged_'+piece,'tnc:relic_'+element+'_heart').id(root+5)
     })
   })
 })

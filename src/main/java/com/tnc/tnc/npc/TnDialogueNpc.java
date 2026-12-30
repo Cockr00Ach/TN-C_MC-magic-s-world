@@ -126,6 +126,10 @@ public abstract class TnDialogueNpc extends PathfinderMob {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return InteractionResult.PASS;
         }
+        // Keep the speaker visually engaged during the whole dialogue. The old scripts
+        // opened correctly but NPCs kept their idle heading, which made introductions
+        // feel detached from the player.
+        this.lookAt(serverPlayer, 30.0F, 30.0F);
         // 服务端决定播哪条剧本，再把整条推给客户端（原因见 DialoguePackets 的注释）。
         // ★ 2026-09-29：不再固定播 dialogueId() —— 交给 DialoguePicker 按**任务进度**挑：
         //   同一个 NPC 写了 self / self_02 / self_03 …，序号大的门槛不满足就往下回落。

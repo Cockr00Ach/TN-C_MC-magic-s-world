@@ -29,7 +29,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 @Mod.EventBusSubscriber(modid=TNMod.MODID, value=Dist.CLIENT)
 public final class WarriorQiVisualRenderer {
     private record Burst(Vec3 origin, Vec3 direction, Form form, WarriorWaveStyle.Pattern style, long born, int core, int edge,
-                         double scale, int sign, double speed, double duration, Ground floor) {}
+                         double scale, int sign, double speed, double duration, Ground floor, FlightTrace trace) {}
     private static final List<Burst> BURSTS=new ArrayList<>();
     private static final Map<Player,WarriorAnimationClient.Active> RELEASED=new WeakHashMap<>();
     private static final MultiBufferSource.BufferSource BUFFERS=MultiBufferSource.immediateWithBuffers(
@@ -65,6 +65,13 @@ public final class WarriorQiVisualRenderer {
     static boolean launch(ClientLevel level, WarriorWavePacket packet) {
         changeWorld(level);
         var style=WarriorWaveStyle.unpack(packet.edge());
+        var flight=WarriorQiFlight.unpack(packet.core());
+        if(style!=null && flight!=WarriorQiFlight.WAVE){
+            var trace=new FlightTrace(packet,flight);
+            if(trace.duration>0)emit(new Burst(packet.origin(),packet.direction(),null,style,level.getGameTime(),
+                    packet.core() & 0xffffff,packet.edge() & 0xffffff,1,flight.hand,packet.speed(),trace.duration,null,trace));
+            return true;
+        }
         Form shape=packet.crescent()?Form.CRESCENT:form(packet.animation());
         if(shape==null && style==null)return false;
         if(shape==null)shape=Form.SWEEP;
@@ -91,7 +98,7 @@ public final class WarriorQiVisualRenderer {
             default -> scale;
         };
         emit(new Burst(start.add(0,-.31,0),dir,shape,style,level.getGameTime(),packet.core(),shell,
-                scale,1,packet.speed(),range/packet.speed(),null));
+                scale,1,packet.speed(),range/packet.speed(),null,null));
         return true;
     }
 
@@ -142,7 +149,7 @@ public final class WarriorQiVisualRenderer {
             boolean basic=active.animation().priority()==0;
             double scale=basic?.78:1;
             emit(new Burst(origin.add(0,1-scale,0),dir,shape,waveStyle,now,appearance.core(),appearance.shell(),scale,
-                    sign,0,basic?6:shape.ticks,null));
+                    sign,0,basic?6:shape.ticks,null,null));
         }
     }
 
@@ -159,7 +166,7 @@ public final class WarriorQiVisualRenderer {
         if(hit.getType()==HitResult.Type.MISS)return;
         var base=hit.getLocation();
         emit(new Burst(base,dir,Form.QUAKE,null,world.getGameTime(),core,edge,scale,1,0,
-                Form.QUAKE.ticks,new Ground(base,dir,scale)));
+                Form.QUAKE.ticks,new Ground(base,dir,scale),null));
     }
 
     /** Sample collision surfaces once per half block, including negative results over ledges. */
@@ -186,6 +193,90 @@ public final class WarriorQiVisualRenderer {
         }
     }
 
+    /** Sample exactly the server's tick segments. A wall clips only this branch of the volley.
+     * The moving head and its wake interpolate this one bounded list without more world queries. */
+    private static final class FlightTrace {
+        final WarriorQiFlight flight;
+        final Vec3[] points;
+        final double duration;
+
+        FlightTrace(WarriorWavePacket packet,WarriorQiFlight flight) {
+            this.flight=flight;
+            double time=Math.min(64,packet.range()/packet.speed());
+            points=new Vec3[(int)Math.ceil(time)+1];
+            points[0]=packet.origin();
+            for(int i=1;i<points.length;i++){
+                var next=WarriorWaves.position(packet.origin(),packet.direction(),flight,
+                        i*packet.speed(),packet.range());
+                var hit=clip(points[i-1],next);
+                if(hit.getType()!=HitResult.Type.MISS){
+                    double portion=points[i-1].distanceTo(hit.getLocation())/Math.max(.0001,next.distanceTo(points[i-1]));
+                    time=i-1+Math.min(1,time-(i-1))*Math.min(1,portion);
+                    points[i]=hit.getLocation();
+                    break;
+                }
+                points[i]=next;
+            }
+            duration=time;
+        }
+
+        Vec3 at(double tick) {
+            if(tick<=0)return points[0];
+            tick=Math.min(tick,duration);
+            int index=(int)Math.ceil(tick)-1;
+            return points[index].lerp(points[index+1],(tick-index)/Math.min(1,duration-index));
+        }
+        Vec3 tangent(double age) {
+            return at(age+.25).subtract(at(age-.25)).normalize();
+        }
+    }
+
+    private static void renderFlying(Burst b,Vec3 camera,double age,boolean near,double fade,
+                                     VertexConsumer body,VertexConsumer light) {
+        var trace=b.trace;
+        Vec3 center=trace.at(age).subtract(camera);
+        Vec3 dir=trace.tangent(age);
+        if(dir.lengthSqr()<.5)dir=b.direction;
+        Vec3 side=new Vec3(-dir.z,0,dir.x).normalize(),up=side.cross(dir);
+        Vec3 forward=dir;
+        boolean leader=trace.flight==WarriorQiFlight.JIAN;
+        double scale=(leader?1.18:trace.flight.returning()?1:.81)*(.25+.75*WarriorQiMesh.ease(age/1.75));
+        WarriorQiMesh.Output sink=(glow,p,color,alpha)->{
+            var out=glow?light:body;
+            out.vertex(center.x+scale*(p.x()*side.x+p.y()*up.x+p.z()*forward.x),
+                       center.y+scale*(p.y()*up.y+p.z()*forward.y),
+                       center.z+scale*(p.x()*side.z+p.y()*up.z+p.z()*forward.z))
+               .color((color>>16&255)/255f,(color>>8&255)/255f,(color&255)/255f,(float)alpha).endVertex();
+        };
+        var mesh=new WarriorQiMesh(sink,null,near,age,fade,b.core,b.edge);
+        new WarriorFlyingQi(mesh,near,age,b.core,b.edge,b.style,b.sign).draw(trace.flight);
+        // Draw a tapering ribbon down the actual path, including the turn on the return leg.
+        var trail=new WarriorQiMesh((glow,p,color,alpha)->{
+            var out=glow?light:body;
+            out.vertex(p.x(),p.y(),p.z()).color((color>>16&255)/255f,(color>>8&255)/255f,
+                    (color&255)/255f,(float)alpha).endVertex();
+        },null,near,age,fade,b.core,b.edge);
+        double length=Math.min(age,trace.flight.returning()?6:4.5);
+        int count=near?20:8;
+        WarriorQiMesh.P last=null,width=null;
+        for(int j=0;j<=count;j++){
+            double u=(double)j/count,tick=age-length*u;
+            Vec3 v=trace.at(tick).subtract(camera),d=trace.tangent(tick);
+            double angle=(b.sign<0?-1:1)*(.64*tick+u*.58);
+            double k=(1-u)*(leader?.16:.11);
+            var p=new WarriorQiMesh.P(v.x,v.y,v.z);
+            var w=new WarriorQiMesh.P(-d.z*Math.cos(angle),.83+.33*Math.sin(angle),d.x*Math.cos(angle)).mul(k);
+            if(j>0){
+                trail.band(false,last.add(width),p.add(w),p.add(w.mul(-1)),last.add(width.mul(-1)),
+                           b.core,b.edge,.57,.1,1-u+1./count,1-u);
+                trail.stroke(last,p,width.mul(.17),w.mul(.17),b.core,.75*(1-u));
+                if(near)trail.stroke(last.add(width.mul(1.8)),p.add(w.mul(1.8)),
+                        width.mul(.065),w.mul(.065),b.edge,.79*(1-u));
+            }
+            last=p;width=w;
+        }
+    }
+
     @SubscribeEvent public static void render(RenderLevelStageEvent event){
         if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_WEATHER || BURSTS.isEmpty()
                 || world==null || world!=Minecraft.getInstance().level)return;
@@ -199,13 +290,17 @@ public final class WarriorQiVisualRenderer {
             if(age>=b.duration)continue;
             double flight=b.speed>0 ? age*b.speed : .38*WarriorQiMesh.ease(age/4);
             Vec3 dir=b.direction;
-            Vec3 center=b.origin.subtract(cam).add(dir.scale(b.floor==null?flight:0));
+            Vec3 center=b.trace!=null?b.trace.at(age).subtract(cam):b.origin.subtract(cam).add(dir.scale(b.floor==null?flight:0));
             if(center.lengthSqr()>96*96)continue;
             boolean near=center.lengthSqr()<30*30 && detailed++<10;
             double fade=WarriorQiMesh.clamp((b.duration-age)/(b.speed>0?1.35:b.duration*.72));
             if(b.speed==0 && b.floor==null)fade*=.82;
             // A blade just outside the first-person near plane should not white out the reticle.
             if(b.floor==null && center.lengthSqr()<4)fade*=.28+.72*center.lengthSqr()/4;
+            if(b.trace!=null){
+                renderFlying(b,cam,age,near,fade,body,light);
+                continue;
+            }
             WarriorQiMesh.Output sink=(glow,p,color,alpha)->{
                 VertexConsumer out=glow?light:body;
                 out.vertex(center.x+(p.z()*dir.x-p.x()*dir.z)*b.scale,center.y+p.y()*b.scale,

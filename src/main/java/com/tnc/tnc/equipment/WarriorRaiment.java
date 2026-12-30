@@ -28,11 +28,11 @@ import net.minecraftforge.registries.RegisterEvent;
 import java.util.*;
 import java.util.function.Consumer;
 
-/** A coat carries one actual pair of boots. Neither of the two disabled lower slots is used. */
+/** Warrior raiment uses the real head and chest slots. Old fitted boots remain readable for save compatibility. */
 @Mod.EventBusSubscriber(modid = TNMod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class WarriorRaiment {
     private static final String SOCKET = "TncFittedBoots";
-    private static final UUID FOOTING = UUID.fromString("04cb275d-d03d-455e-a28c-cefd3c2dbc19");
+    private static final UUID HEAD_BONUS = UUID.fromString("04cb275d-d03d-455e-a28c-cefd3c2dbc19");
     private static final Map<String, Item> ITEMS = new LinkedHashMap<>();
     public enum School {
         JADE("青衿短打","踏草履","踏风","剑、刀、枪、镰、弓","疾跑或腾空时增伤", SWORD,SABRE,SPEAR,SCYTHE,BOW),
@@ -70,6 +70,27 @@ public final class WarriorRaiment {
         }
         public boolean accepts(WarriorWaveStyle style) { return style!=null && styles.contains(style); }
         public String key() { return name().toLowerCase(Locale.ROOT); }
+        public String hatName() { return switch(this) {
+            case JADE -> "青衿束发冠";
+            case EMBER -> "赤缨兜鍪";
+            case GOOSE -> "雁翎游猎盔";
+            case TIDE -> "玄鳞覆额";
+            case SUN -> "白帝通天冠";
+            case FROST -> "霜牙兽首";
+            case ABYSS -> "渊海龙冠";
+            case FORGE -> "焚狱角盔";
+            case ECLIPSE -> "蚀月鬼面";
+            case IRONHEART -> "玄铁虎卫盔";
+            case RANGER -> "赤羽猎帽";
+            case DUELIST -> "流云斗笠";
+            case FIRE -> "烬羽凤冠";
+            case WATER -> "沧溟潮冠";
+            case LIGHTNING -> "紫霆雷冕";
+            case WIND -> "青鸾翎冠";
+            case EARTH -> "玄岳山盔";
+            case LIGHT -> "日轮金冕";
+            case DARK -> "夜魇月冠";
+        }; }
         public int dropTier() { return switch(this) {
             case FROST -> 4; case ABYSS,FORGE,ECLIPSE -> 5; default -> 0;
         }; }
@@ -93,6 +114,7 @@ public final class WarriorRaiment {
     }
     public record Pattern(School school,int tier) {
         public String id(boolean boot) { return "warrior_"+school.key()+(boot?"_boots_":"_coat_")+tier; }
+        public String hatId() { return "warrior_"+school.key()+"_hat_"+tier; }
         public int armor() { return 4+2*tier+((school==School.EMBER || school==School.SUN || school==School.FORGE)?2:0); }
         public int toughness() { return tier-1; }
         String benefit() { return switch(school) {
@@ -105,44 +127,52 @@ public final class WarriorRaiment {
             case 1 -> Rarity.COMMON; case 2 -> Rarity.UNCOMMON; case 3 -> Rarity.RARE;
             default -> Rarity.EPIC;
         }; }
-        void describe(List<Component> text,int effective,boolean boots) {
-            if(school.dropTier()>0) text.add(Component.literal("首领限定 · "+WarriorRaimentDrops.source(school,boots)+" · 25% / 第五次保底").withStyle(ChatFormatting.LIGHT_PURPLE));
+        void describe(List<Component> text,int effective,boolean hat) {
+            if(school.dropTier()>0) text.add(Component.literal("首领限定 · "+WarriorRaimentDrops.source(school,hat)+" · 25% / 第五次保底").withStyle(ChatFormatting.LIGHT_PURPLE));
             int t=effective==0?tier:effective;
             text.add(Component.literal((effective==0?"同系列两件 · ":"两件已激活 T"+t+" · ")+school.art+" · "+school.passive(t))
                 .withStyle(effective==0?ChatFormatting.GRAY:ChatFormatting.GREEN));
             if (school.element!=null) {
                 text.add(hint("战士兵器通用 · 近战、剑气与弓箭命中生效"));
                 text.add(hint("附伤单独计算同系增伤、穿透与抗性"));
-                if(effective==0) text.add(hint("需同时穿戴"+school.coat+"与"+school.boots));
+                if(effective==0) text.add(hint("需同时穿戴"+school.coat+"与同系列战帽"));
                 return;
             }
             text.add(Component.literal("相合兵器 · "+school.weapons).withStyle(ChatFormatting.GOLD));
-            text.add(Component.literal(school.link(t)).withStyle(ChatFormatting.AQUA));
-            if(effective==0)text.add(hint("衣靴同系列即可成套，效果按较低阶计算"));
+            if(!school.passive(t).equals(school.link(t))) text.add(Component.literal(school.link(t)).withStyle(ChatFormatting.AQUA));
+            if(effective==0)text.add(hint("衣甲与战帽同系列即可成套，效果按较低阶计算"));
         }
     }
     public static final List<Pattern> PATTERNS = Arrays.stream(School.values())
             .flatMap(s -> java.util.stream.IntStream.rangeClosed(1,5)
                     .filter(t -> s.element!=null ? t==5 : s.dropTier()==0 || t==s.dropTier()).mapToObj(t -> new Pattern(s,t))).toList();
-    public static int paired(Pattern body,Pattern boots) {
-        return boots!=null && body.school==boots.school ? Math.min(body.tier,boots.tier) : 0;
+    public static int paired(Pattern body,Pattern companion) {
+        return body!=null && companion!=null && body.school==companion.school ? Math.min(body.tier,companion.tier) : 0;
     }
 
     @SubscribeEvent public static void register(RegisterEvent event) {
         event.register(Registries.ITEM, helper -> {
             for (var d : PATTERNS) {
-                for (boolean boot : new boolean[]{false,true}) {
-                    Item item = boot ? new Boots(d) : new Coat(d);
-                    ITEMS.put(d.id(boot),item);
-                    helper.register(ResourceLocation.fromNamespaceAndPath(TNMod.MODID,d.id(boot)),item);
-                }
+                Item coat = new Coat(d), hat = new Hat(d), legacyBoot = new Boots(d);
+                ITEMS.put(d.id(false),coat); ITEMS.put(d.hatId(),hat); ITEMS.put(d.id(true),legacyBoot);
+                helper.register(ResourceLocation.fromNamespaceAndPath(TNMod.MODID,d.id(false)),coat);
+                helper.register(ResourceLocation.fromNamespaceAndPath(TNMod.MODID,d.hatId()),hat);
+                // Kept registered so existing worlds and fitted coat NBT remain loadable.
+                helper.register(ResourceLocation.fromNamespaceAndPath(TNMod.MODID,d.id(true)),legacyBoot);
             }
         });
     }
     @SubscribeEvent public static void tab(BuildCreativeModeTabContentsEvent e) {
-        if (e.getTabKey().equals(TNMod.TNC_TAB.getKey())) ITEMS.values().forEach(e::accept);
+        if (e.getTabKey().equals(TNMod.TNC_TAB.getKey()))
+            PATTERNS.forEach(d -> { e.accept(ITEMS.get(d.id(false))); e.accept(ITEMS.get(d.hatId())); });
     }
     static ItemStack stack(Pattern d, boolean boots) { return new ItemStack(ITEMS.get(d.id(boots))); }
+    public static ItemStack coatStack(Pattern d) { return new ItemStack(ITEMS.get(d.id(false))); }
+    public static ItemStack hatStack(Pattern d) { return new ItemStack(ITEMS.get(d.hatId())); }
+
+    public static Pattern wornHat(ItemStack head) {
+        return head.getItem() instanceof Hat h ? h.pattern : null;
+    }
 
     // Only resolve registered boots. Never deserialize arbitrary contents in a render or attribute query.
     public static Pattern fitted(ItemStack coat) {
@@ -162,42 +192,59 @@ public final class WarriorRaiment {
     private static void message(Player p,String text) {
         if (!p.level().isClientSide) p.displayClientMessage(Component.literal(text), true);
     }
-    private static boolean lowerFree(Player p) {
-        return p.getItemBySlot(EquipmentSlot.FEET).isEmpty() && p.getItemBySlot(EquipmentSlot.LEGS).isEmpty();
-    }
+    /** Legacy IDs can be redeemed one for one. No newly socketed gear or duplicate set benefits. */
     public static final class Boots extends Item {
         final Pattern pattern;
         Boots(Pattern d) { super(new Properties().stacksTo(1).rarity(d.rarity())); pattern=d; }
-        @Override public Component getName(ItemStack stack) { return Component.literal(pattern.school.boots); }
+        @Override public Component getName(ItemStack stack) { return Component.literal(pattern.school.boots+" · 旧制"); }
         @Override public void appendHoverText(ItemStack s, Level l, List<Component> text, TooltipFlag flag) {
-            text.add(Component.literal("T"+pattern.tier+" 战靴 · "+pattern.benefit()).withStyle(ChatFormatting.AQUA));
-            pattern.describe(text,0,true);
-            text.add(hint("穿上任一战士衣甲后右键换靴，原靴退回手中"));
+            text.add(hint("手持右键，改制为 T"+pattern.tier+" "+pattern.school.hatName()));
         }
         @Override public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
             var held=p.getItemInHand(hand);
-            var worn=p.getItemBySlot(EquipmentSlot.CHEST);
-            if (p.isSpectator() || !lowerFree(p) || !(worn.getItem() instanceof Coat) || held.getCount()!=1) {
-                message(p,"先穿上战士衣甲，再拿战靴右键。");
-                return InteractionResultHolder.fail(held);
-            }
-            if (worn.getTagElement(SOCKET)!=null && fitted(worn)==null) {
-                message(p,"衣甲上有无法识别的战靴，已保留原物。");
-                return InteractionResultHolder.fail(held);
-            }
+            if (p.isSpectator() || held.getCount()!=1) return InteractionResultHolder.fail(held);
             if (!level.isClientSide) {
-                // Replace the stack to let vanilla resync attributes, armor rendering and tracking clients.
-                var coat=worn.copy();
-                var old=remove(coat);
-                coat.getOrCreateTag().put(SOCKET,held.save(new CompoundTag()));
-                p.setItemSlot(EquipmentSlot.CHEST,coat);
-                p.setItemInHand(hand,old);
-                p.playSound(SoundEvents.ARMOR_EQUIP_LEATHER, .8f, 1.1f);
-                var body=((Coat)coat.getItem()).pattern;
-                int t=paired(body,pattern);
-                message(p,pattern.school.boots+" · "+(t==0?"混搭 · "+pattern.benefit():pattern.school.art+" T"+t+" · "+pattern.school.passive(t)));
+                var hat=hatStack(pattern);
+                if(held.hasTag()) hat.setTag(held.getTag().copy());
+                p.setItemInHand(hand,hat);
+                message(p,"已改制为"+pattern.school.hatName());
             }
             return InteractionResultHolder.sidedSuccess(p.getItemInHand(hand),level.isClientSide);
+        }
+    }
+
+    /** New head-slot piece. It replaces the old fitted boot as the second set item. */
+    public static final class Hat extends ArmorItem {
+        public final Pattern pattern;
+        Hat(Pattern d) { super(new Material(d),Type.HELMET,new Properties().rarity(d.rarity())); pattern=d; }
+        @Override public Component getName(ItemStack stack) { return Component.literal(pattern.school.hatName()); }
+        @Override public String getArmorTexture(ItemStack s,Entity entity,EquipmentSlot slot,String layer) {
+            return "tnc:textures/models/armor/"+pattern.id(false)+".png";
+        }
+        @Override public void initializeClient(Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
+            consumer.accept(new com.tnc.tnc.equipment.client.GearModels.Extension());
+        }
+        @Override public void appendHoverText(ItemStack s,Level l,List<Component> text,TooltipFlag f) {
+            text.add(Component.literal("T"+pattern.tier+" 战士战帽 · 头部栏").withStyle(ChatFormatting.GOLD));
+            text.add(hint(pattern.benefit()+" · 配套衣甲 "+pattern.school.coat));
+            pattern.describe(text,0,true);
+        }
+
+        @Override public Multimap<Attribute,AttributeModifier> getAttributeModifiers(EquipmentSlot slot,ItemStack stack) {
+            var base=super.getAttributeModifiers(slot,stack);
+            if(slot!=EquipmentSlot.HEAD)return base;
+            var result=ImmutableMultimap.<Attribute,AttributeModifier>builder().putAll(base);
+            switch(pattern.school) {
+                case JADE,TIDE,ECLIPSE,RANGER,WATER,WIND -> result.put(Attributes.MOVEMENT_SPEED,bonus((pattern.tier+2)*.01,true));
+                case EMBER,FROST,EARTH -> result.put(Attributes.KNOCKBACK_RESISTANCE,bonus((5+2*pattern.tier)*.01,false));
+                case GOOSE,ABYSS,DUELIST,FIRE,LIGHTNING,DARK -> result.put(Attributes.ATTACK_SPEED,bonus(pattern.tier*.01,true));
+                case SUN,FORGE,IRONHEART,LIGHT -> result.put(Attributes.ARMOR_TOUGHNESS,bonus(pattern.tier*.5,false));
+            }
+            return result.build();
+        }
+        private static AttributeModifier bonus(double value,boolean scale) {
+            return new AttributeModifier(HEAD_BONUS,"Warrior headgear",value,scale
+                    ? AttributeModifier.Operation.MULTIPLY_BASE : AttributeModifier.Operation.ADDITION);
         }
     }
 
@@ -214,10 +261,9 @@ public final class WarriorRaiment {
         @Override public void appendHoverText(ItemStack s,Level l,List<Component> text,TooltipFlag f) {
             var boot=fitted(s);
             text.add(Component.literal("T"+pattern.tier+" 战士衣甲 · 全身栏").withStyle(ChatFormatting.GOLD));
-            text.add(boot==null ? hint("战靴未装配 · 穿着时手持战靴右键")
-                    : Component.literal(boot.school.boots+" · "+boot.benefit()).withStyle(ChatFormatting.AQUA));
-            pattern.describe(text,paired(pattern,boot),false);
-            if (boot!=null) text.add(hint("手持衣甲潜行右键可拆靴，合并修理前请先拆下"));
+            text.add(hint("配套战帽 · "+pattern.school.hatName()));
+            pattern.describe(text,0,false);
+            if (boot!=null) text.add(hint("手持衣甲潜行右键拆下旧靴，再手持旧靴右键改制为战帽"));
         }
         @Override public InteractionResultHolder<ItemStack> use(Level level,Player p,InteractionHand hand) {
             var held=p.getItemInHand(hand);
@@ -233,10 +279,7 @@ public final class WarriorRaiment {
                 }
                 return InteractionResultHolder.sidedSuccess(held,level.isClientSide);
             }
-            if (!lowerFree(p)) {
-                message(p,"请先卸下原有的护腿和靴子。");
-                return InteractionResultHolder.fail(held);
-            }
+            // New warrior raiment occupies only the real chest slot. Existing leggings and boots are allowed.
             return super.use(level,p,hand);
         }
         // The grid repair recipe looks at only one input and drops all NBT. Use the anvil.
@@ -253,37 +296,15 @@ public final class WarriorRaiment {
             }
             return amount;
         }
-        @Override public Multimap<Attribute,AttributeModifier> getAttributeModifiers(EquipmentSlot slot,ItemStack stack) {
-            var base=super.getAttributeModifiers(slot,stack);
-            var boot=slot==EquipmentSlot.CHEST ? fitted(stack) : null;
-            if (boot==null) return base;
-            var result=ImmutableMultimap.<Attribute,AttributeModifier>builder().putAll(base);
-            switch (boot.school) {
-                case JADE,TIDE,ECLIPSE,WATER,WIND -> result.put(Attributes.MOVEMENT_SPEED,bonus((boot.tier+2)*.01,true));
-                case EMBER,FROST,IRONHEART,EARTH -> result.put(Attributes.KNOCKBACK_RESISTANCE,bonus((5+2*boot.tier)*.01,false));
-                case GOOSE,ABYSS,RANGER,DUELIST,FIRE,LIGHTNING,DARK -> result.put(Attributes.ATTACK_SPEED,bonus(boot.tier*.01,true));
-                case SUN,FORGE,LIGHT -> result.put(Attributes.ARMOR_TOUGHNESS,bonus(boot.tier*.5,false));
-            }
-            int t=paired(pattern,boot);
-            if (t>0) switch (pattern.school) {
-                case JADE,ECLIPSE -> result.put(Attributes.ATTACK_SPEED,bonus((1+t)*.01,true));
-                case EMBER,FORGE -> result.put(Attributes.ARMOR,bonus(1+t/3,false));
-                case GOOSE,ABYSS -> result.put(Attributes.MOVEMENT_SPEED,bonus((1+t)*.01,true));
-                case TIDE,FROST -> result.put(Attributes.MAX_HEALTH,bonus(1+t,false));
-                case SUN -> result.put(Attributes.ATTACK_DAMAGE,bonus((1+t)*.01,true));
-            }
-            return result.build();
-        }
-        private static AttributeModifier bonus(double value,boolean scale) {
-            return new AttributeModifier(FOOTING,"Warrior boots",value,scale
-                    ? AttributeModifier.Operation.MULTIPLY_BASE : AttributeModifier.Operation.ADDITION);
-        }
     }
+
     private record Material(Pattern pattern) implements ArmorMaterial {
         public int getDurabilityForType(ArmorItem.Type type) { return switch(pattern.tier) {
             case 1 -> 480; case 2 -> 900; case 3 -> 1500; case 4 -> 2300; default -> 3600;
         }; }
-        public int getDefenseForType(ArmorItem.Type type) { return pattern.armor(); }
+        public int getDefenseForType(ArmorItem.Type type) {
+            return type==ArmorItem.Type.HELMET ? Math.max(1,pattern.armor()/3) : pattern.armor();
+        }
         public int getEnchantmentValue() { return 10+2*pattern.tier; }
         public SoundEvent getEquipSound() { return pattern.tier==1?SoundEvents.ARMOR_EQUIP_LEATHER:SoundEvents.ARMOR_EQUIP_IRON; }
         public Ingredient getRepairIngredient() { return Ingredient.of(pattern.tier==1?Items.LEATHER:Items.IRON_INGOT); }

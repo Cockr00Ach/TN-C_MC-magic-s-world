@@ -1,0 +1,35 @@
+{
+  "id": "tnc:main/s2_11",
+  "enabled": true,
+  "weight": 1,
+  "category": "main",
+  "chapter": "tnc:chapters/s2",
+  "repeatable": false,
+  "sync_with_team": false,
+  "title": "完全体黑暗公孙衍",
+  "short_description": "雷光吞没了衍。打断召唤，把他带回来。",
+  "description": "雷光吞没了衍。打断召唤，把他带回来。",
+  "icon": "tnc:magic_stone",
+  "refresh_pool": "triggered",
+  "min_player_level": 0,
+  "objectives": [
+    {
+      "type": "advancement",
+      "id": "s2_boss_phase",
+      "amount": 1,
+      "consume": false,
+      "advancement": "tnc:s2_event_boss_phase",
+      "text": "雷光吞没了衍。打断召唤，把他带回来。"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "experience",
+      "amount": 100,
+      "count": 1
+    }
+  ],
+  "next": [
+    "tnc:main/s2_12"
+  ]
+}

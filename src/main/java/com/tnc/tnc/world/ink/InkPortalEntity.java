@@ -21,6 +21,7 @@ public final class InkPortalEntity extends Entity {
     @Override public InteractionResult interact(Player player,InteractionHand hand){
         if(level().isClientSide)return InteractionResult.SUCCESS;
         if(!(player instanceof ServerPlayer p)||hand!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;
+        if (com.tnc.tnc.story.InkFinale.ask(p,this)) return InteractionResult.CONSUME;
         if(player.isShiftKeyDown()){
             if(level().dimension().equals(InkRealmTravel.INK_REALM)){
                 boolean started=InkEncounter.start(p);

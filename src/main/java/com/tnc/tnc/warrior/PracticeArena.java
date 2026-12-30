@@ -63,7 +63,7 @@ public final class PracticeArena {
             if (islandArena(server) == null) return false;
         }
         var origin = SkyIslandSavedData.get(server.overworld()).anchorPos("ORIGIN");
-        if (origin != null) retirePreviousArenas(server, level, origin);
+        if (origin != null) retirePreviousArenas(server, level, origin, site);
 
         return true;
     }
@@ -75,9 +75,12 @@ public final class PracticeArena {
     }
 
     /** Retire only the two former island sites, once the new arena can receive players. */
-    private static void retirePreviousArenas(MinecraftServer server, ServerLevel island, BlockPos origin) {
+    private static void retirePreviousArenas(MinecraftServer server, ServerLevel island, BlockPos origin, BlockPos current) {
         var data = TrainingGroundData.get(server);
         for (var arena : data.arenas()) {
+            // Before the smithy is ready the fallback deck is also listed as a legacy site.
+            if (arena.dimension().equals(island.dimension().location().toString())
+                    && arena.x()==current.getX() && arena.z()==current.getZ()) continue;
             if (!previousCenter(origin, arena.x(), arena.z())) continue;
             ServerLevel oldLevel;
             if (arena.dimension().equals(island.dimension().location().toString())) oldLevel = island;
@@ -89,12 +92,19 @@ public final class PracticeArena {
             }
             var bounds = new AABB(arena.center()).inflate(31, 8, 31);
             oldLevel.getEntitiesOfClass(InstructorEntity.class, bounds,
-                    tutor -> tutor.getPersistentData().getBoolean(WarriorTutorial.MENTOR)
-                            || tutor.getPersistentData().hasUUID(InstructorEntity.OWNER)).forEach(InstructorEntity::discard);
+                    tutor -> (tutor.getPersistentData().getBoolean(WarriorTutorial.MENTOR)
+                            || tutor.getPersistentData().hasUUID(InstructorEntity.OWNER))
+                            && (oldLevel!=island || !insideCurrentDeck(current,tutor.blockPosition()))).forEach(InstructorEntity::discard);
             oldLevel.getEntitiesOfClass(TestDummyEntity.class, bounds,
-                    dummy -> dummy.getPersistentData().hasUUID("DummyOwner")).forEach(TestDummyEntity::discard);
+                    dummy -> dummy.getPersistentData().hasUUID("DummyOwner")
+                            && (oldLevel!=island || !insideCurrentDeck(current,dummy.blockPosition()))).forEach(TestDummyEntity::discard);
             data.retireArena(arena.dimension(), arena.x(), arena.z());
         }
+    }
+
+    static boolean insideCurrentDeck(BlockPos center, BlockPos pos) {
+        return Math.abs(pos.getX()-center.getX())<=31 && Math.abs(pos.getZ()-center.getZ())<=31
+                && Math.abs(pos.getY()-center.getY())<=8;
     }
 
     /** The former permanent mentor may be read from disk after the arena has moved. */
@@ -107,7 +117,9 @@ public final class PracticeArena {
         var origin = SkyIslandSavedData.get(level).anchorPos("ORIGIN");
         if (origin == null || !previousCenter(origin, tutor.getBlockX(), tutor.getBlockZ() - 26)) return;
         if (level != server.overworld() && level != SkyIslandWorlds.island(server)) return;
-        if (islandArena(server) != null) event.setCanceled(true);
+        var current=islandArena(server);
+        if (current!=null && !(level==SkyIslandWorlds.island(server)
+                && current.center().south(26).above().closerThan(tutor.blockPosition(),4))) event.setCanceled(true);
     }
 
     static TrainingGroundData.Arena islandArena(MinecraftServer server) {
@@ -218,8 +230,6 @@ public final class PracticeArena {
             }
         }
         TrainingGroundData.get(level.getServer()).markArena(level.dimension().location().toString(), cx, deck, cz);
-        level.getServer().getPlayerList().broadcastSystemMessage(
-            Component.literal("天空岛演武场已落成，中央终端可以召出教官。"), false);
     }
 
     private static boolean hasBlockEntitiesInBuildArea(ServerLevel level, int x, int deck, int z, int half, int[] stairHeights) {

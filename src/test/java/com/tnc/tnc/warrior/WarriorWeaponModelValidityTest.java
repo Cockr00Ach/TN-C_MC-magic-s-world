@@ -37,7 +37,8 @@ class WarriorWeaponModelValidityTest {
                     assertTrue(Files.isRegularFile(mesh),obj);
                 }
                 var model=BlockModel.fromStream(new StringReader(raw.toString()));
-                if (MYTHIC.contains(name)) {
+                String weapon = name.substring(0, name.length() - ".json".length());
+                if (MYTHIC.contains(name) || BossRelicWeapons.isBossOnly(weapon)) {
                     assertNotNull(mesh,path.toString());
                     checkObj(mesh);
                     var grip = raw.getAsJsonArray("tnc_grip");
@@ -76,6 +77,8 @@ class WarriorWeaponModelValidityTest {
         assertTrue(checked.containsAll(Set.of("dragon_sword.json","crimson_warblade.json",
                 "doom_scythe.json","sky_halberd.json")),"All four previously missing weapons must be validated");
         assertTrue(checked.size()>=7,"Validate the complete authored warrior batch");
+        for (String id : BossRelicWeapons.profiles().keySet())
+            assertTrue(checked.contains(id + ".json"), "Missing boss relic OBJ or grip: " + id);
         assertTrue(checked.containsAll(MYTHIC),"All five mythic weapons must be validated");
     }
 

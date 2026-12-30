@@ -36,8 +36,7 @@ import java.util.Optional;
  *       那些目标没有"要找的人"，硬指任务发布者只会把人带错地方。</li>
  * </ol>
  *
- * <p>⚠️ 客户端只找**已加载**的实体：目标远在天边时找不到，这是对的 ——
- * 那时应该显示"方向 + 距离"而不是假装知道它在哪 ✗。
+ * <p>远处使用服务端下发的当前存档坐标，近处切回 NPC 实际位置。
  */
 @net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid = "tnc", value = net.minecraftforge.api.distmarker.Dist.CLIENT)
 public final class QuestMarkerTarget {
@@ -74,6 +73,7 @@ public final class QuestMarkerTarget {
 
     @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void logout(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
+        posts = null;
         clearTutorialWaypoint();
         commissionWaypoint(null,null,"");
     }
@@ -91,6 +91,28 @@ public final class QuestMarkerTarget {
      * @param mc 客户端实例
      * @return 目标位置 + 显示名；没有追踪任务、或找不到目标时为空
      */
+    private static net.minecraft.nbt.CompoundTag posts;
+    public static void storyUpdate(net.minecraft.nbt.CompoundTag data) {
+        if (data.contains("Line")) { StorySubtitles.receive(data); return; }
+        if (!data.contains("Token")) { posts = data; return; }
+        Minecraft mc = Minecraft.getInstance();
+        long token = data.getLong("Token");
+        mc.setScreen(new net.minecraft.client.gui.screens.ConfirmScreen(ready -> {
+            mc.setScreen(null);
+            com.tnc.tnc.story.StoryNetwork.answer(token,ready);
+        }, net.minecraft.network.chat.Component.literal("画窗彼端 · 你准备好了吗？"),
+           net.minecraft.network.chat.Component.literal("穿过画窗将直面时间守护者，接连迎战鹤、虎、龙。战败会回到这扇窗前。"),
+           net.minecraft.network.chat.Component.literal("准备好了，入画"),
+           net.minecraft.network.chat.Component.literal("回去准备")));
+    }
+    private static Optional<Marker> post(Minecraft mc,String key,String name) {
+        if(posts==null || !mc.level.dimension().location().toString().equals(posts.getString("Dimension")))return Optional.empty();
+        var points=posts.getCompound("Points");
+        if(!points.contains(key))return Optional.empty();
+        Vec3 at=Vec3.atCenterOf(net.minecraft.core.BlockPos.of(points.getLong(key))).add(0,1,0);
+        return Optional.of(new Marker(at,name,mc.player.getEyePosition().distanceTo(at),true));
+    }
+
     public static Optional<Marker> resolve(Minecraft mc) {
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null) {
@@ -103,14 +125,30 @@ public final class QuestMarkerTarget {
         }
         Entry entry = tracked.get();
 
+        if (entry.id().equals("tnc:main/s2_16")) {
+            var self=post(mc,"tnc:self","酒馆 · 静坐感应");
+            if(self.isPresent())return self;
+            return post(mc,"return","返回天空岛");
+        }
+        if (entry.id().equals("tnc:main/s2_09")) {
+            for (int i=1;i<=4;i++) {
+                var route=post(mc,"tower"+i,i==4?"核心祭坛":"稳定塔 "+i+" / 3");
+                if(route.isPresent())return route;
+            }
+        }
+        if(entry.id().equals("tnc:main/s2_17")) {
+            var gate=post(mc,"inkWindow","入画 · 右键准备");
+            if(gate.isPresent())return gate;
+            return post(mc,"return","返回天空岛");
+        }
         // 1) 找人：只有**对话**目标才存在"要找的人"。kill / collect 这类目标没有 NPC 可找，
         //    如果还去指任务发布者，等于把人往反方向带 ✗（这一步就是"目标点不对"的来源之一）。
         //    读不到目标类型时（老版本 mod 没有 type()）按旧行为处理，宁可多画也别整条消失。
         ResourceLocation npcType = entry.npcEntityTypeId();
         boolean warriorTutorial = "tnc:side/warrior_initiation".equals(entry.id());
-        boolean personObjective = warriorTutorial || entry.firstObjectiveType() == null || entry.firstObjectiveIsDialogue();
+        boolean personObjective = warriorTutorial || "tnc:island_errand".equals(entry.firstObjectiveType()) || entry.firstObjectiveType() == null || entry.firstObjectiveIsDialogue();
         if (npcType != null && personObjective) {
-            Entity nearest = nearestOfType(mc, npcType, player, warriorTutorial ? "莉娅 · 战士入门" : null);
+            Entity nearest = nearestOfType(mc, npcType, player, warriorTutorial ? "莉娅 · 战士入门" : "tnc:main/casino_first".equals(entry.id()) ? "赌场前台 · 小金" : null);
             if (nearest != null) {
                 String label = entry.npcDisplayName() != null && !entry.npcDisplayName().isBlank()
                         ? entry.npcDisplayName()
@@ -119,6 +157,14 @@ public final class QuestMarkerTarget {
                 return Optional.of(new Marker(aim, label,
                         player.getEyePosition().distanceTo(aim), true));
             }
+        }
+
+        if (npcType != null && personObjective && !warriorTutorial) {
+            var remote=post(mc,npcType.toString(),entry.npcDisplayName()==null || entry.npcDisplayName().isBlank()
+                    ? entry.title() : entry.npcDisplayName());
+            if (remote.isPresent()) return remote;
+            var route=post(mc,"return","返回天空岛");
+            if (route.isPresent()) return route;
         }
 
         if (warriorTutorial && tutorialWaypoint != null) {

@@ -1,0 +1,35 @@
+{
+  "id": "tnc:main/s2_13",
+  "enabled": true,
+  "weight": 1,
+  "category": "main",
+  "chapter": "tnc:chapters/s2",
+  "repeatable": false,
+  "sync_with_team": false,
+  "title": "让的挡刀",
+  "short_description": "继续迎战衍，保护正在反写封印的让。",
+  "description": "继续迎战衍，保护正在反写封印的让。",
+  "icon": "minecraft:enchanted_book",
+  "refresh_pool": "triggered",
+  "min_player_level": 0,
+  "objectives": [
+    {
+      "type": "advancement",
+      "id": "s2_zhuang_sacrifice",
+      "amount": 1,
+      "consume": false,
+      "advancement": "tnc:s2_event_zhuang_sacrifice",
+      "text": "继续迎战衍，保护正在反写封印的让。"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "experience",
+      "amount": 100,
+      "count": 1
+    }
+  ],
+  "next": [
+    "tnc:main/s2_14"
+  ]
+}

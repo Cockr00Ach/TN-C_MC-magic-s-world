@@ -1,0 +1,39 @@
+{
+  "id": "tnc:main/s2_07",
+  "enabled": true,
+  "weight": 1,
+  "category": "main",
+  "chapter": "tnc:chapters/s2",
+  "repeatable": false,
+  "sync_with_team": false,
+  "title": "雷声中的名字",
+  "short_description": "与槐和衍核对雷元素遗迹的调查记录。",
+  "description": "与槐和衍核对雷元素遗迹的调查记录。",
+  "icon": "minecraft:lightning_rod",
+  "refresh_pool": "triggered",
+  "min_player_level": 0,
+  "objectives": [
+    {
+      "amount": 1,
+      "text": "与槐和衍核对雷元素遗迹的调查记录。",
+      "radius": 12,
+      "type": "dialogue",
+      "id": "s2_thunder_name_story",
+      "consume": false
+    }
+  ],
+  "rewards": [
+    {
+      "type": "experience",
+      "amount": 100,
+      "count": 1
+    }
+  ],
+  "next": [
+    "tnc:main/s2_rank_4"
+  ],
+  "npc": {
+    "entity_type": "tnc:huai",
+    "display_name": "槐"
+  }
+}

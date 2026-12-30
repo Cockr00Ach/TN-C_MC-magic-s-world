@@ -15,6 +15,37 @@ public final class WarriorWeaponOrnaments {
         var out=new ArrayList<Box>();
         double t=ticks*.035, spread=active?1.35:1;
         switch(id) {
+            case "skyfall_executioner", "frostgrave_wither_jian", "maledictus_blood_dao" -> {
+                // Follow the inlaid stones and the curved cutting edge in the relic OBJ.
+                boolean blood=id.equals("maledictus_blood_dao"), ice=id.equals("frostgrave_wither_jian");
+                int colour=blood?0xFF4357:ice?0x9DEAFF:0x77FFD9;
+                for(int face:new int[]{-1,1})for(int i=0;i<9;i++) {
+                    double u=(i/9.+ticks*.012)%1;
+                    double x=blood?6.7+4.6*Math.pow(u,4):7;
+                    double w=(.08+.21*Math.sin(Math.PI*u))*spread;
+                    box(out,x,.5+face*(ice?.58:.7),7+14*u,w,.13,w*2,colour);
+                }
+            }
+            case "ignis_solar_maul","netherite_core_hammer" -> {
+                boolean solar=id.equals("ignis_solar_maul");
+                for(int face:new int[]{-1,1})for(int i=0;i<(solar?12:8);i++) {
+                    double a=face*t+i*Math.PI/(solar?6:4);
+                    double r=(solar?2.7:1.55)+.16*spread*Math.sin(3*t);
+                    box(out,7+r*Math.cos(a),.5+face*(solar?2.04:2.45),
+                            (solar?13.75:13.9)+r*Math.sin(a),.25,.18,.25,solar?0xFFE593:0xFF642D);
+                }
+            }
+            case "leviathan_tide_spear","ender_guardian_void_halberd","ancient_remnant_bone_scythe" -> {
+                boolean tide=id.equals("leviathan_tide_spear"), bone=id.equals("ancient_remnant_bone_scythe");
+                for(int side:new int[]{-1,1})for(int i=0;i<14;i++) {
+                    double u=i/13., a=t*3-5*u;
+                    double x=bone?7-10.6*u:7+side*(tide?2.1:3.45)*Math.sin(u*Math.PI);
+                    double y=.5+(bone?side*.84:spread*.9*Math.cos(a));
+                    double z=bone?16.1-10*u*u:12+10*u;
+                    double w=.18+.09*Math.sin(a);
+                    box(out,x,y,z,w,w,w*1.7,bone?0xFFE6B7:tide?0x61F6EF:0xC384FF);
+                }
+            }
             case "ashwood_jian","yue_bronze_jian","han_iron_jian","ring_pommel_dao" -> {
                 boolean wood=id.equals("ashwood_jian"), jade=id.equals("yue_bronze_jian");
                 boolean ring=id.equals("ring_pommel_dao");

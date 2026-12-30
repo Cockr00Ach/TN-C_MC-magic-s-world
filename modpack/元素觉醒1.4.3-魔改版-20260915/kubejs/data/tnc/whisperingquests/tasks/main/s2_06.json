@@ -1,0 +1,35 @@
+{
+  "id": "tnc:main/s2_06",
+  "enabled": true,
+  "weight": 1,
+  "category": "main",
+  "chapter": "tnc:chapters/s2",
+  "repeatable": false,
+  "sync_with_team": false,
+  "title": "晦雷界资料",
+  "short_description": "备好三张纸，誊录稳定塔的坐标。纸张会保留。",
+  "description": "备好三张纸，誊录稳定塔的坐标。纸张会保留。",
+  "icon": "minecraft:paper",
+  "refresh_pool": "triggered",
+  "min_player_level": 0,
+  "objectives": [
+    {
+      "type": "item",
+      "amount": 3,
+      "consume": false,
+      "item": "minecraft:paper",
+      "id": "s2_paper",
+      "text": "备好三张纸，誊录稳定塔的坐标。纸张会保留。"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "experience",
+      "amount": 100,
+      "count": 1
+    }
+  ],
+  "next": [
+    "tnc:main/s2_07"
+  ]
+}

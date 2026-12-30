@@ -1,0 +1,47 @@
+{
+  "id": "tnc:main/s2_08",
+  "enabled": true,
+  "weight": 1,
+  "category": "main",
+  "chapter": "tnc:chapters/s2",
+  "repeatable": false,
+  "sync_with_team": false,
+  "title": "向晦雷界出发",
+  "short_description": "回酒馆找 Self 集合，然后合成一枚晦雷界传送石。",
+  "description": "回酒馆找 Self 集合。衍留下的雷纹只能由传送石稳定，合成晦雷界传送石后右键进入。",
+  "icon": "minecraft:end_crystal",
+  "refresh_pool": "triggered",
+  "min_player_level": 0,
+  "objectives": [
+    {
+      "amount": 1,
+      "text": "回酒馆找 Self 集合，然后合成晦雷界传送石。",
+      "radius": 12,
+      "type": "dialogue",
+      "id": "s2_depart_story",
+      "consume": false
+    },
+    {
+      "type": "item",
+      "amount": 1,
+      "consume": false,
+      "item": "kubejs:yan_waystone",
+      "id": "s2_waystone",
+      "text": "合成晦雷界传送石。右键它进入晦雷界，回来也使用同一枚石头。"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "experience",
+      "amount": 100,
+      "count": 1
+    }
+  ],
+  "next": [
+    "tnc:main/s2_09"
+  ],
+  "npc": {
+    "entity_type": "tnc:self",
+    "display_name": "Self"
+  }
+}

@@ -3,4 +3,8 @@ StartupEvents.registry('item', event => {
   event.create('warrior_badge_forged').displayName('坚韧战士·矮人等级徽章').texture('kubejs:item/dilaohuizhang').rarity('rare').fireResistant()
   event.create('warrior_badge_battle').displayName('百炼战士·矮人等级徽章').texture('kubejs:item/dilaohuizhang').rarity('epic').fireResistant()
   event.create('warrior_badge_legend').displayName('久战战士·矮人等级徽章').texture('kubejs:item/dilaohuizhang').rarity('epic').fireResistant()
+  event.create('magic_association_elite').displayName('魔法协会·精锐认证书').texture('minecraft:item/paper').rarity('uncommon').fireResistant()
+  event.create('magic_association_royal').displayName('魔法协会·王级认证书').texture('minecraft:item/paper').rarity('rare').fireResistant()
+  event.create('magic_association_divine').displayName('魔法协会·神级认证书').texture('minecraft:item/paper').rarity('epic').fireResistant()
+  event.create('magic_association_certificate').displayName('魔法协会·高阶认证书').texture('minecraft:item/paper').rarity('epic').fireResistant()
 })

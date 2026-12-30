@@ -29,13 +29,13 @@ public final class JourneyProfileRules {
     private JourneyProfileRules() {
     }
 
-    /** 默认分配：五项 2 点、两项 1 点 = 12；天赋 2（2+2=4 ≤ 6）。 */
+    /** 开局不预置点数，亲和力和战士天赋都由玩家自行分配。 */
     public static int[] defaults() {
-        return new int[]{2, 2, 2, 2, 2, 1, 1};
+        return new int[]{0, 0, 0, 0, 0, 0, 0};
     }
 
     public static int defaultTalent() {
-        return 2;
+        return 0;
     }
 
     /** 亲和总和。 */

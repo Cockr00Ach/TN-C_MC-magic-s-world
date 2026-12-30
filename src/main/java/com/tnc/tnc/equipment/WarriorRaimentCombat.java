@@ -14,6 +14,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
@@ -38,22 +39,16 @@ public final class WarriorRaimentCombat {
         var player=event.getEntity();
         if (player==null) return;
         var item=event.getItemStack();
-        if (item.getItem() instanceof Coat || item.getItem() instanceof Boots) {
-            var pattern=item.getItem() instanceof Coat coat ? coat.pattern : ((Boots)item.getItem()).pattern;
+        if (item.getItem() instanceof Boots) return;
+        if (item.getItem() instanceof Coat || item.getItem() instanceof Hat) {
+            var pattern=item.getItem() instanceof Coat coat ? coat.pattern : ((Hat)item.getItem()).pattern;
             var element=pattern.school().element;
             if (element!=null) {
-                String slot=item.getItem() instanceof Coat?"衣甲":"战靴";
-                String recipe=switch(pattern.tier()) {
-                    case 1 -> "对应元素晶砂 + 基础"+slot+" + 皮革";
-                    case 2 -> "精英锋钉 + 同系 T1 "+slot+" + 铁锭";
-                    case 3 -> "史诗魂钢 + 同系 T2 "+slot+" + 对应元素晶砂";
-                    case 4 -> "史诗魂钢 + 同系 T3 "+slot+" + 对应元素心核";
-                    default -> "魔·棱晶 + 同系 T4 "+slot+" + 对应元素心核";
-                };
-                event.getToolTip().add(Component.literal("锻造台 · "+recipe).withStyle(ChatFormatting.DARK_AQUA));
+                String slot=item.getItem() instanceof Coat?"衣甲":"战帽";
+                event.getToolTip().add(Component.literal("锻造台 · 魔·棱晶 + 任意普通 T5 "+slot+" + "+element.cn()+"元素心核").withStyle(ChatFormatting.DARK_AQUA));
             } else if (pattern.school().dropTier()==0) {
                 String dye=switch(pattern.school()) {
-                    case JADE -> "黄绿"; case EMBER -> "红"; case GOOSE -> "黄"; case TIDE -> "青"; default -> "白";
+                    case JADE -> "黄绿"; case EMBER -> "红"; case GOOSE -> "黄"; case TIDE -> "青"; case IRONHEART -> "灰"; case RANGER -> "橙"; case DUELIST -> "紫"; default -> "白";
                 };
                 String tip=switch(pattern.tier()) {
                     case 1 -> "锻造台 · "+dye+"色染料 + 皮革、锁链、金或铁制同部位护甲 + 皮革";
@@ -68,7 +63,8 @@ public final class WarriorRaimentCombat {
         }
         var worn=player.getItemBySlot(EquipmentSlot.CHEST);
         if (!(worn.getItem() instanceof Coat coat)) return;
-        int tier=WarriorRaiment.paired(coat.pattern,WarriorRaiment.fitted(worn));
+        var companion=WarriorRaiment.wornHat(player.getItemBySlot(EquipmentSlot.HEAD));
+        int tier=WarriorRaiment.paired(coat.pattern,companion);
         if (tier==0) return;
         var school=coat.pattern.school();
         if (school.accepts(style(item))) event.getToolTip().add(Component.literal(
@@ -84,15 +80,44 @@ public final class WarriorRaimentCombat {
     @SubscribeEvent public static void grindstone(net.minecraftforge.event.GrindstoneEvent.OnPlaceItem e) {
         if (merging(e.getTopItem(),e.getBottomItem())) e.setCanceled(true);
     }
+    private static final java.util.UUID SET_ID=java.util.UUID.fromString("a7c1679e-8b02-46da-a335-b0be47763ec1");
+    @SubscribeEvent public static void changed(net.minecraftforge.event.entity.living.LivingEquipmentChangeEvent event) {
+        if(event.getEntity() instanceof ServerPlayer player && (event.getSlot()==EquipmentSlot.HEAD || event.getSlot()==EquipmentSlot.CHEST))
+            refreshSet(player);
+    }
+    // Two-piece passives depend on both slots, even when the player carries no weapon.
+    static void refreshSet(ServerPlayer player) {
+        for (var attr : new Attribute[]{Attributes.ATTACK_SPEED,Attributes.ARMOR,Attributes.MOVEMENT_SPEED,
+                Attributes.MAX_HEALTH,Attributes.ATTACK_DAMAGE}) {
+            var instance=player.getAttribute(attr);
+            if(instance!=null) instance.removeModifier(SET_ID);
+        }
+        if(player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof Coat coat) {
+            int tier=WarriorRaiment.paired(coat.pattern,WarriorRaiment.wornHat(player.getItemBySlot(EquipmentSlot.HEAD)));
+            if(tier>0) switch(coat.pattern.school()) {
+                case JADE,ECLIPSE -> setBonus(player,Attributes.ATTACK_SPEED,(1+tier)*.01,true);
+                case EMBER,FORGE -> setBonus(player,Attributes.ARMOR,1+tier/3,false);
+                case GOOSE,ABYSS -> setBonus(player,Attributes.MOVEMENT_SPEED,(1+tier)*.01,true);
+                case TIDE,FROST -> setBonus(player,Attributes.MAX_HEALTH,1+tier,false);
+                case SUN -> setBonus(player,Attributes.ATTACK_DAMAGE,(1+tier)*.01,true);
+            }
+        }
+        if(player.getHealth()>player.getMaxHealth()) player.setHealth(player.getMaxHealth());
+    }
+    private static void setBonus(ServerPlayer p, Attribute attr,double amount,boolean scale) {
+        var attribute=p.getAttribute(attr);
+        if(attribute!=null) attribute.addTransientModifier(new AttributeModifier(SET_ID,"Warrior two-piece set",amount,
+                scale?AttributeModifier.Operation.MULTIPLY_BASE:AttributeModifier.Operation.ADDITION));
+    }
     static Pattern linked(ServerPlayer player) {
         if (player.isSpectator() || !player.isAlive()) return null;
         var stack=player.getItemBySlot(EquipmentSlot.CHEST);
         if (!(stack.getItem() instanceof Coat coat)) return null;
-        var boots=WarriorRaiment.fitted(stack);
-        int tier=WarriorRaiment.paired(coat.pattern,boots);
+        var companion=WarriorRaiment.wornHat(player.getItemBySlot(EquipmentSlot.HEAD));
+        int tier=WarriorRaiment.paired(coat.pattern,companion);
         if (tier==0) return null;
         if (!coat.pattern.school().accepts(style(player.getMainHandItem()))) return null;
-        return tier==boots.tier()?boots:coat.pattern;
+        return tier==companion.tier()?companion:coat.pattern;
     }
 
     @SubscribeEvent public static void draw(EntityJoinLevelEvent event) {
