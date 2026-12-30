@@ -73,7 +73,9 @@ final class DeathNotices {
             ServerPlayer recipient = player.server.getPlayerList().getPlayer(player.getUUID());
             if (recipient == null) continue;
             var combat = DownedCombat.data(recipient);
-            String text = item.hit.cause().draw(combat, recipient.getGameProfile().getName(), item.hit.opponent());
+            String text = QuipBook.get(recipient.server).draw(item.hit.cause(), combat,
+                    recipient.getGameProfile().getName(), item.hit.opponent());
+            if (text.isEmpty()) continue;
             MagicStoneNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> recipient),
                     new CombatStatePacket(CombatStatePacket.DEATH_QUIP, 0, text, recipient.getId()));
         }

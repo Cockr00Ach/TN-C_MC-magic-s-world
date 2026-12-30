@@ -2,7 +2,7 @@
 import math
 import unittest
 
-from build_tribe_structures import compound
+from build_tribe_structures import compound, block_variant, palette, props
 
 
 class SettlementLayoutTest(unittest.TestCase):
@@ -28,7 +28,7 @@ class SettlementLayoutTest(unittest.TestCase):
                     self.assertNotIn((x, y, z), v)
         for z in range(-12, 13, 6):
             self.assertEqual(v[20, 4, z], 'target')
-            for sx, sy, sz in [(3.5, 2.62, .5), (8.15, 2.96, -2.7)]:
+            for sx, sy, sz in [(3.5, 2.62, .5), (3.5, 2.96, -2.7)]:
                 for i in range(160):
                     a = i / 160
                     cell = (math.floor(sx+(20-sx)*a), math.floor(sy+(4.5-sy)*a),
@@ -50,6 +50,42 @@ class SettlementLayoutTest(unittest.TestCase):
             self.assertIn((x, 12, z), v)
             for y in range(13, 16):
                 self.assertNotIn((x, y, z), v)
+
+    def test_fences_use_vanilla_connected_states_with_real_footings(self):
+        v = compound(2).v
+        rails = [p for p, c in v.items() if c == 'rail']
+        self.assertGreater(len(rails), 100)
+        for x, y, z in rails:
+            k = block_variant(v, (x, y, z))
+            self.assertEqual(palette[k], 'spruce_fence')
+            self.assertIn((x, y-1, z), v)
+            self.assertIn('true', props[k].values())
+            for name, dx, dz, back in [('east', 1, 0, 'west'), ('south', 0, 1, 'north')]:
+                other = x+dx, y, z+dz
+                if v.get(other) == 'rail':
+                    self.assertEqual(props[k][name], 'true')
+                    self.assertEqual(props[block_variant(v, other)][back], 'true')
+
+    def test_elevated_storage_has_deck_beams_and_access(self):
+        v = compound(2).v
+        for (x, y, z), c in v.items():
+            if y > 1 and c in ('books', 'cartography', 'barrel', 'lantern', 'lectern', 'low_table'):
+                self.assertIn((x, y-1, z), v, (x, y, z, c))
+        for y in range(1, 9):
+            self.assertEqual(v[0, y, 8], 'ladder')
+            self.assertEqual(v[0, y, 7], 'log')
+        self.assertEqual(v[0, 9, 17], 'rail')
+        for z in range(9, 17):
+            self.assertIn((0, 8, z), v)
+            for y in (9, 10):
+                self.assertNotIn((0, y, z), v)
+        for side in (-1, 1):
+            for x in (17, 25, 19, 27):
+                for z in ((10, 17) if x in (17, 25) else (-17, -11)):
+                    self.assertTrue(all((x*side, y, z) in v for y in range(13)))
+            for x in range(23, 26):
+                self.assertIn((side*x, 12, 8), v)
+                self.assertNotIn((side*x, 13, 8), v)
 
     def test_nursery_search_points(self):
         v = compound(1).v

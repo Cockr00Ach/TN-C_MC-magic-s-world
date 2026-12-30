@@ -30,7 +30,7 @@ public final class Resident extends PathfinderMob implements GeoEntity {
     private float facing;
     private Vec3 walkTo;
     private int pause, stride;
-    private boolean challenger;
+    private boolean challenger, fixedArcher;
     private boolean grounded;
     private Vec3 lastStep;
     private int routeDirection=1;
@@ -73,6 +73,7 @@ public final class Resident extends PathfinderMob implements GeoEntity {
         n.setCustomNameVisible(true);
         return l.addFreshEntity(n) ? n : null;
     }
+    void holdShootingLine(){fixedArcher=true;}
     @Override public boolean shouldBeSaved() { return !challenger && super.shouldBeSaved(); }
     BlockPos home(){return home==null?blockPosition():home;}
     int slot(){return slot;}
@@ -132,13 +133,30 @@ public final class Resident extends PathfinderMob implements GeoEntity {
     }
 
     @Override public void tick() {
+        Vec3 before=position();
+        float previousBody=yBodyRot;
         setDeltaMovement(Vec3.ZERO);
         super.tick();
+        if(level().isClientSide){
+            // NoAI disables normal path yaw. Use the actual interpolated travel vector
+            // after vanilla's body controller, including turns through +/-180 degrees.
+            Vec3 moved=position().subtract(before);
+            float yaw=entityData.get(GAIT)!=0 && moved.horizontalDistanceSqr()<4
+                    ?TribalMotion.yaw(moved.x,moved.z,getYRot()):getYRot();
+            yBodyRotO=yHeadRotO=yaw-net.minecraft.util.Mth.wrapDegrees(yaw-previousBody);
+            setYBodyRot(yaw);
+            setYHeadRot(yaw);
+            return;
+        }
         if(!(level() instanceof ServerLevel level)||station==null)return;
         if(!grounded&&!challenger)alignStation(level);
-        updateGait();
         if(shore()&&level.getDayTime()>=leaveAt){discard();return;}
-        if (challenger) return; // The match owns this mobile archer.
+        if(challenger){
+            if(fixedArcher&&position().distanceToSqr(station)>1e-6)setPos(station);
+            updateGait();
+            setYBodyRot(getYRot());setYHeadRot(getYRot());
+            return;
+        }
         Vec3 target = TribeQuests.destination(this,level);
         if (target != null || role==Role.RANGER && position().distanceToSqr(station)>25) {
             // Scripted escorts may cross the bridge and swim above the nursery walls.
@@ -147,7 +165,6 @@ public final class Resident extends PathfinderMob implements GeoEntity {
             if (delta.lengthSqr()>.0001) {
                 Vec3 next = position().add(delta.scale(Math.min(1,.16/delta.length())));
                 if(level.hasChunkAt(BlockPos.containing(next))) setPos(next);
-                face(delta);
             }
         } else if (mobile()) {
             wander(level);
@@ -155,6 +172,8 @@ public final class Resident extends PathfinderMob implements GeoEntity {
             if (position().distanceToSqr(station)>.001) setPos(station);
             setYRot(facing);
         }
+        if(mobile())face(position().subtract(before));
+        updateGait();
         setYBodyRot(getYRot());setYHeadRot(getYRot());
     }
 
@@ -164,9 +183,11 @@ public final class Resident extends PathfinderMob implements GeoEntity {
             default -> false;
         };
     }
-    private void face(Vec3 delta) {
-        if (delta.horizontalDistanceSqr()>.0001)
-            setYRot((float)Math.toDegrees(Math.atan2(-delta.x,delta.z)));
+    void face(Vec3 delta) {
+        float yaw=TribalMotion.yaw(delta.x,delta.z,getYRot());
+        setYRot(yaw);
+        setYHeadRot(yaw);
+        setYBodyRot(yaw);
     }
     // Short, staggered local walks. No path searches or chunk loads for background residents.
     private void wander(ServerLevel l) {
@@ -213,7 +234,6 @@ public final class Resident extends PathfinderMob implements GeoEntity {
             walkTo=null;pause=6+random.nextInt(12);return;
         }
         move(MoverType.SELF,step);
-        face(delta);
     }
     @Override public void addAdditionalSaveData(CompoundTag n) {
         super.addAdditionalSaveData(n);

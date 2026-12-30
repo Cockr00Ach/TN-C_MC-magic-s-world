@@ -108,7 +108,7 @@ public final class WindstepGames {
         Targets(ServerPlayer p,BlockPos home){
             super(p,home);
             line=Vec3.atBottomCenterOf(home.offset(3,1,0));
-            post=line.add(-.55,0,-3.2);
+            post=line.add(0,0,-3.2);
         }
         boolean start(ServerPlayer p) {
             if(!level.hasChunksAt(home.offset(2,0,-14),home.offset(21,7,14))
@@ -117,26 +117,13 @@ public final class WindstepGames {
                     ||!level.noCollision(Role.OUTRIDER.type.getAABB(post.x,post.y,post.z)))return false;
             archer=Resident.rival(level,home,post);
             if(archer==null)return false;
+            archer.holdShootingLine();
             archer.setCustomName(Component.literal("白羽巡哨"));
             archer.setYRot(-90);archer.setYBodyRot(-90);archer.setYHeadRot(-90);
             movePlayer(p,line,-90);
             board.addPlayer(p);
             tell(p,"五靶轮射。你先射一箭，再看巡哨回射同一靶。每靶满分 10 环，五轮总分高者胜。不要离开射击线三格。");
             ready(p);
-            return true;
-        }
-        // Step into view only after the player's arrow has resolved, then clear
-        // the shooting lanes before another arrow can be released.
-        private boolean stepArcher(ServerPlayer p,boolean forward){
-            double dx=forward?Math.min(.26,post.x+5.2-archer.getX()):Math.max(-.26,post.x-archer.getX());
-            Vec3 next=archer.position().add(dx,0,0);
-            if(forward&&p.position().distanceToSqr(next)<1.6)return false;
-            if(!level.noCollision(archer,archer.getBoundingBox().move(dx,0,0))
-                    ||!level.getBlockState(BlockPos.containing(next).below()).isSolid())return false;
-            archer.setPos(next);
-            Vec3 aim=mark.subtract(next);
-            float yaw=(float)Math.toDegrees(Math.atan2(-aim.x,aim.z));
-            archer.setYRot(yaw);archer.setYHeadRot(yaw);archer.setYBodyRot(yaw);
             return true;
         }
         private void ready(ServerPlayer p){
@@ -173,18 +160,13 @@ public final class WindstepGames {
                 return;
             }
             phaseTick++;
-            if(turn==ArcheryRules.Turn.AIM){
-                if(phaseTick<=20)stepArcher(p,true);
-                if(phaseTick==18)archer.triggerAnim("body","signal");
-            }else if(turn==ArcheryRules.Turn.SCORE&&archer.getX()>post.x+.001&&!stepArcher(p,false)){
-                finish(p,"巡哨的退路被挡住了，请先清理射道。",null);return;
-            }
+            if(turn==ArcheryRules.Turn.AIM&&phaseTick==6)archer.triggerAnim("body","signal");
             if(turn==ArcheryRules.Turn.AIM && phaseTick>=22){
                 turn=ArcheryRules.Turn.FLIGHT;phaseTick=0;
                 p.playNotifySound(SoundEvents.ARROW_SHOOT,SoundSource.PLAYERS,1,.8f);
             }
             if(turn==ArcheryRules.Turn.FLIGHT){
-                Vec3 origin=archer.position().add(0,1.96,0);
+                Vec3 origin=post.add(0,1.96,0);
                 for(int i=0;i<4;i++){
                     Vec3 point=origin.lerp(mark,(phaseTick+i*.25)/16.0);
                     level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,point.x,point.y,point.z,1,0,0,0,0);
@@ -214,9 +196,7 @@ public final class WindstepGames {
             mark=Vec3.atLowerCornerOf(home).add(19.9,4.5+Math.cos(angle)*radius,
                     targetZ(round.shots)+.5+Math.sin(angle)*radius);
             otherRings=rings(round.shots,mark.y-home.getY(),mark.z-home.getZ());
-            Vec3 aim=mark.subtract(archer.position());
-            float yaw=(float)Math.toDegrees(Math.atan2(-aim.x,aim.z));
-            archer.setYRot(yaw);archer.setYHeadRot(yaw);archer.setYBodyRot(yaw);
+            archer.face(mark.subtract(post));
             archer.setGlowingTag(true);
             turn=ArcheryRules.Turn.AIM;phaseTick=0;
             announce(p,playerRings==0?"§c脱靶":"§6你  "+playerRings+" 环","§b巡哨正在瞄准同一靶",16);
@@ -229,7 +209,9 @@ public final class WindstepGames {
         Horse horse;
         Resident rival;
         Vec3 aim, bolt, velocity, previous;
-        int hits, enemy, nextShot=READY+32, reverseAt, direction=1, dodgeUntil;
+        int hits, enemy, nextShot=READY+32, reverseAt, direction=1, dodgeAt, dodgeUntil, evadeReady;
+        double preferredRange=13;
+        TribalMotion.Step dodge;
         Duel(ServerPlayer p,BlockPos home){super(p,home);court=RidingCourt.prepare(level,home,level.isEmptyBlock(home.below()));}
         boolean start(ServerPlayer p) {
             if(court==null)return false;
@@ -295,30 +277,44 @@ public final class WindstepGames {
             if(age%4==0)hint(p,"骑射    你 "+hits+"  ·  射手 "+enemy+"    "+((READY+LIMIT-age+19)/20)+" 秒"+(aim!=null?"    §c快变向！":""));
         }
 
-        // Blend tangential strafing with range control. Dodge when the rider releases a shot.
-        void steer(ServerPlayer p){
-            if(age>=reverseAt){direction=-direction;reverseAt=age+24+level.random.nextInt(35);}
-            Vec3 toward=p.position().subtract(rival.position()).multiply(1,0,1);
-            double range=toward.length();
-            Vec3 forward=range<.01?new Vec3(0,0,1):toward.normalize();
-            Vec3 lateral=new Vec3(-forward.z,0,forward.x);
-            Vec3 d=rival.position().subtract(court.center());
-            Vec3 desired=lateral.scale(direction).add(forward.scale(Math.max(-1,Math.min(1,(range-13)*.24))))
-                    .add(-edge(d.x,court.width()),0,-edge(d.z,court.width()));
-            double speed=age<dodgeUntil?.47:aim!=null?.19:.325;
-            for(Vec3 option:List.of(desired,d.scale(-1),lateral.scale(-direction),forward)){
-                Vec3 step=option.normalize().scale(speed);
-                Vec3 next=rival.position().add(step);
-                if(court.contains(next)&&(next.distanceToSqr(horse.position())>3||next.distanceToSqr(horse.position())>rival.distanceToSqr(horse))
-                        &&level.noCollision(rival,rival.getBoundingBox().move(step))
-                        &&level.getBlockState(BlockPos.containing(next).below()).isSolid()){
-                    rival.move(MoverType.SELF,step);break;
-                }
-            }
-            float yaw=(float)Math.toDegrees(Math.atan2(-toward.x,toward.z));
-            rival.setYRot(yaw);rival.setYHeadRot(yaw);rival.setYBodyRot(yaw);
+        void incoming(AbstractArrow shot){
+            if(age<evadeReady)return;
+            Vec3 to=rival.position().subtract(shot.position());
+            Vec3 v=shot.getDeltaMovement();
+            var side=TribalMotion.evade(to.x,to.z,v.x,v.z,direction);
+            if(side==null)return;
+            dodge=side;
+            dodgeAt=age+2+level.random.nextInt(3);
+            dodgeUntil=dodgeAt+6;
+            evadeReady=dodgeUntil+12;
+            reverseAt=dodgeUntil+5;
         }
-        double edge(double d,int bound) {return Math.copySign(Math.max(0,Math.abs(d)-bound+3)*.85,d);}
+
+        void steer(ServerPlayer p){
+            if(age>=reverseAt){
+                direction=-direction;
+                reverseAt=age+14+level.random.nextInt(22);
+                preferredRange=9+level.random.nextInt(9);
+            }
+            Vec3 from=rival.position();
+            Vec3 d=from.subtract(court.center());
+            Vec3 toward=p.position().subtract(from);
+            Vec3 lead=p.position().subtract(previous);
+            var step=TribalMotion.choose(d.x,d.z,toward.x,toward.z,lead.x,lead.z,
+                    court.width(),direction,preferredRange,aim!=null,age>=dodgeAt&&age<dodgeUntil?dodge:null);
+            Vec3 drift=new Vec3(step.x(),0,step.z());
+            // Tangent escapes around posts, walls or the horse, without leaving the court.
+            for(Vec3 move:List.of(drift,new Vec3(-drift.z,0,drift.x),new Vec3(drift.z,0,-drift.x),drift.scale(-1))){
+                Vec3 next=from.add(move);
+                if(!court.contains(next)||next.distanceToSqr(horse.position())<=Math.min(4,from.distanceToSqr(horse.position()))
+                        ||!level.noCollision(rival,rival.getBoundingBox().move(move))
+                        ||!level.getBlockState(BlockPos.containing(next).below()).isSolid())continue;
+                rival.move(MoverType.SELF,move);
+                rival.face(rival.position().subtract(from));
+                return;
+            }
+            rival.face(toward);
+        }
 
         // A visible, swept projectile without a vanilla damage source, arrow item or friendly fire.
         boolean advanceBolt(ServerPlayer p){
@@ -375,10 +371,7 @@ public final class WindstepGames {
         a.pickup=AbstractArrow.Pickup.DISALLOWED;
         m.arrow=a;
         if(m instanceof Targets game)game.fired=game.age;
-        if(m instanceof Duel game){
-            game.direction=-game.direction;game.dodgeUntil=game.age+7;
-            game.reverseAt=game.age+20+game.level.random.nextInt(18);
-        }
+        if(m instanceof Duel game)game.incoming(a);
     }
     @SubscribeEvent public static void hit(ProjectileImpactEvent e) {
         if(!(e.getProjectile() instanceof AbstractArrow a)||!a.getPersistentData().getBoolean(SHOT))return;

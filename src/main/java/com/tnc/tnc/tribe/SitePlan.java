@@ -83,6 +83,55 @@ final class SitePlan {
         if(!level.noCollision(box)||!level.getEntitiesOfClass(Resident.class,box.inflate(.1)).isEmpty())return;
         add(role,x,y,z,level.random.nextInt(360));
     }
+    // One-time, additive repair for the previous raised layout only. Do not replay
+    // a structure over a save, replace containers or clear player-placed blocks.
+    boolean mendCanopy(){
+        if(template==null)return false;
+        if(!is(0,12,6,Blocks.OAK_PLANKS)||!is(0,8,7,Blocks.SPRUCE_LOG)
+                ||!is(-4,8,9,Blocks.SPRUCE_LOG)||!is(4,8,17,Blocks.SPRUCE_LOG))return true;
+        BlockPos origin=center.offset(tribe.x0,0,tribe.z0);
+        var settings=new StructurePlaceSettings();
+        boolean done=true;
+        boolean archive=(is(-3,9,10,Blocks.BOOKSHELF)||is(3,9,10,Blocks.BOOKSHELF))
+                &&is(0,12,13,Blocks.OAK_PLANKS);
+        for(Block block:new Block[]{Blocks.SPRUCE_LOG,Blocks.STRIPPED_SPRUCE_LOG,
+                Blocks.SPRUCE_PLANKS,Blocks.OAK_PLANKS,Blocks.LADDER,Blocks.SPRUCE_FENCE}){
+            for(var info:template.filterBlocks(origin,settings,block)){
+                BlockPos at=info.pos();
+                int x=Math.abs(at.getX()-center.getX()),y=at.getY()-center.getY(),z=at.getZ()-center.getZ();
+                if(!level.isEmptyBlock(at))continue;
+                boolean loft=archive&&((x<=4&&z>=9&&z<=17&&y>=7&&y<=9)
+                        ||x==0&&z==8&&block==Blocks.LADDER);
+                boolean edging=y==12&&x>=3&&level.getBlockState(at.above()).is(Blocks.SPRUCE_FENCE);
+                int support=(x==17||x==25)&&(z==10||z==17)?7:
+                        (x==19||x==27)&&(z==-17||z==-11)?11:0;
+                boolean pier=y<support&&is(at.getX()-center.getX(),support,z,Blocks.STRIPPED_SPRUCE_LOG);
+                if(!loft&&!edging&&!pier)continue;
+                if(!info.state().canSurvive(level,at))continue;
+                if(!level.isUnobstructed(info.state(),at,net.minecraft.world.phys.shapes.CollisionContext.empty())){
+                    done=false;continue;
+                }
+                level.setBlock(at,info.state(),FLAGS);
+            }
+        }
+        // Let the game compute joins against actual neighbours, including any
+        // gates or different timber the player has put alongside the bridge.
+        for(int y:new int[]{9,13})for(int z=-9;z<=17;z++)for(int x=-26;x<=26;x++){
+            if(y==9&&(Math.abs(x)>4||z<9))continue;
+            if(y==13&&!(Math.abs(x)>=3&&(z==4||z==8)||z<=8&&(Math.abs(x)==22||Math.abs(x)==26)))continue;
+            var at=center.offset(x,y,z);
+            var state=level.getBlockState(at);
+            if(state.is(Blocks.SPRUCE_FENCE)){
+                var joined=Block.updateFromNeighbourShapes(state,level,at);
+                if(joined!=state)level.setBlock(at,joined,FLAGS);
+            }
+        }
+        return done;
+    }
+    private boolean is(int x,int y,int z,Block block){
+        return level.getBlockState(center.offset(x,y,z)).is(block);
+    }
+
     boolean ready(boolean demo){
         if(template==null||template.getSize().getX()!=tribe.width||template.getSize().getZ()!=tribe.depth||
                 template.getSize().getY()!=tribe.height||center.getY()+tribe.height>=level.getMaxBuildHeight()||
