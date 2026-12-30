@@ -2,7 +2,6 @@ package com.tnc.tnc.story;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -15,8 +14,6 @@ import java.util.Set;
 @Mod.EventBusSubscriber(modid = "tnc")
 public final class SecondCycleQuestRuntime {
     private static final String MANAGER = "com.lirxowo.whisperingquests.quest.QuestManager";
-    private static final String[] BADGES = {"warrior_badge_root", "warrior_badge_forged", "warrior_badge_battle", "warrior_badge_legend"};
-    private static final String[] CERTIFICATES = {"magic_association_elite", "magic_association_royal", "magic_association_divine", "magic_association_certificate"};
     private SecondCycleQuestRuntime() {}
 
     @SubscribeEvent
@@ -55,10 +52,11 @@ public final class SecondCycleQuestRuntime {
                 return;
             }
             var data = player.getPersistentData();
-            int warrior = Math.max(tier(player, BADGES), warriorQuestRank(done));
-            int magic = tier(player, CERTIFICATES);
-            int rank = Math.max(Math.max(warrior, magic), data.getInt("TncS2Rank"));
-            if (rank > data.getInt("TncS2Rank")) data.putInt("TncS2Rank", rank);
+            int warrior = Math.max(warriorQuestRank(done),
+                    com.tnc.tnc.warrior.TemperingData.get(player.server).ascension(player.getUUID()));
+            int promoted = com.tnc.tnc.adventure.AdventureService.profile(player).rank();
+            int magic = promoted >= 6 ? 4 : promoted >= 5 ? 3 : promoted >= 3 ? 2 : promoted >= 1 ? 1 : 0;
+            int rank = Math.max(warrior, magic);
             if (!done.contains(id("gate_warrior")) && !done.contains(id("gate_magic"))) {
                 var journal = com.tnc.tnc.journey.JourneyData.get(player.server).player(player.getUUID());
                 if (!journal.getBoolean("TavernOpeningDone") &&
@@ -86,6 +84,12 @@ public final class SecondCycleQuestRuntime {
                 if (!active(state, quest)) return;
                 if (step.startsWith("rank_")) {
                     if (rank >= Integer.parseInt(step.substring(5))) finish(player, state, quest, "s2_" + step);
+                } else if (step.equals("08")) {
+                    var stone = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(ResourceLocation.parse("kubejs:yan_waystone"));
+                    if (stone != null && stone != net.minecraft.world.item.Items.AIR && player.getInventory().countItem(stone)>0) {
+                        invoke("submitItems", new Class[]{ServerPlayer.class, ResourceLocation.class}, player, quest);
+                        claim(player, quest);
+                    }
                 } else if (step.equals("06")) {
                     if (player.getInventory().countItem(net.minecraft.world.item.Items.PAPER) >= 3) {
                         invoke("submitItems", new Class[]{ServerPlayer.class, ResourceLocation.class}, player, quest);
@@ -152,18 +156,7 @@ public final class SecondCycleQuestRuntime {
         return state != null && set(state, "activeQuests").contains(quest);
     }
 
-    private static int tier(ServerPlayer player, String[] names) {
-        int best = 0;
-        for (ItemStack stack : player.getInventory().items) {
-            if (stack.isEmpty()) continue;
-            ResourceLocation key = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
-            if (key == null || !key.getNamespace().equals("kubejs")) continue;
-            for (int i = 0; i < names.length; i++) if (names[i].equals(key.getPath())) best = Math.max(best, i + 1);
-        }
-        return best;
-    }
-
-    /** The promotion quest is the authority. Badges remain a migration fallback for old saves. */
+    // Read completed personal trials, including the tick before the guild records the promotion.
     private static int warriorQuestRank(Set<?> completed) {
         String[] quests = {"root", "forged", "battle", "legend"};
         int best = 0;

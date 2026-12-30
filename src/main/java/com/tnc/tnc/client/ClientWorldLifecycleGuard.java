@@ -13,12 +13,35 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.lang.ref.Reference;
 
-/** Releases client-only world references and keeps custom dimensions shader-safe. */
+/** Releases client-only world references; InkShaderClient exclusively owns shader transitions. */
 @Mod.EventBusSubscriber(modid = "tnc", value = Dist.CLIENT)
 public final class ClientWorldLifecycleGuard {
     private static ClientLevel lastLevel;
-    private static boolean shaderOverride;
-    private static boolean changed;
+    private static final java.util.List<java.lang.management.GarbageCollectorMXBean> COLLECTORS =
+            java.lang.management.ManagementFactory.getGarbageCollectorMXBeans();
+    private static long sampledAt, gcMillis, nextLog;
+
+    private static void sample(Minecraft mc) {
+        long now=System.nanoTime();
+        if (mc.level==null || mc.isPaused() || mc.getOverlay()!=null || !mc.isWindowActive()) {
+            sampledAt=0;
+            return;
+        }
+        long gap=now-sampledAt;
+        if (sampledAt!=0 && gap<200_000_000L) return;
+        long total=0;
+        for(var gc:COLLECTORS) total+=Math.max(0,gc.getCollectionTime());
+        if (sampledAt!=0 && gap>=600_000_000L && now>=nextLog) {
+            Runtime runtime=Runtime.getRuntime();
+            com.mojang.logging.LogUtils.getLogger().warn(
+                "[TN-C stall] dimension={} sampleGap={}ms gcDelta={}ms heap={}MiB max={}MiB",
+                mc.level.dimension().location(),gap/1_000_000L,total-gcMillis,
+                (runtime.totalMemory()-runtime.freeMemory())>>20,runtime.maxMemory()>>20);
+            nextLog=now+5_000_000_000L;
+        }
+        sampledAt=now;
+        gcMillis=total;
+    }
 
     private static final String[] CACHE_CLASSES = {
             "com.tnc.tnc.client.FirePillarFx", "com.tnc.tnc.client.QuakeBandFx",
@@ -37,17 +60,10 @@ public final class ClientWorldLifecycleGuard {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
+        sample(mc);
         if (level != lastLevel) {
             if (lastLevel != null) clearReferences(lastLevel);
             lastLevel = level;
-        }
-        // 只有 Ink 是强制无光影的水墨场景；天空岛、衍和其他 tnc 维度保留玩家的光影。
-        boolean custom = level != null && level.dimension().equals(
-                com.tnc.tnc.world.ink.InkRealmTravel.INK_REALM);
-        if (custom != shaderOverride) {
-            setShaders(!custom);
-            shaderOverride = custom;
-            changed = true;
         }
     }
 
@@ -63,9 +79,6 @@ public final class ClientWorldLifecycleGuard {
     public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
         if (lastLevel != null) clearReferences(lastLevel);
         lastLevel = null;
-        if (shaderOverride) setShaders(true);
-        shaderOverride = false;
-        changed = false;
     }
 
     private static void clearReferences(ClientLevel old) {
@@ -82,19 +95,6 @@ public final class ClientWorldLifecycleGuard {
             } catch (ReflectiveOperationException | LinkageError ignored) {
                 // Optional client effect classes may not be loaded in every distribution.
             }
-        }
-    }
-
-    private static void setShaders(boolean enabled) {
-        try {
-            Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
-            Object instance = api.getMethod("getInstance").invoke(null);
-            Object config = api.getMethod("getConfig").invoke(instance);
-            boolean current = (boolean) config.getClass().getMethod("areShadersEnabled").invoke(config);
-            if (current != enabled) config.getClass().getMethod("setShadersEnabledAndApply", boolean.class)
-                    .invoke(config, enabled);
-        } catch (ReflectiveOperationException | LinkageError ignored) {
-            // Oculus/Iris is optional.
         }
     }
 }

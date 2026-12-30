@@ -7,8 +7,8 @@
   "repeatable": false,
   "sync_with_team": false,
   "title": "战士协会认证",
-  "short_description": "携带任一阶战士协会徽章，自动核验，保留物品。",
-  "description": "携带任一阶战士协会徽章，自动核验，保留物品。",
+  "short_description": "在石砧协会完成首阶战士试炼，系统会自动核验晋升记录。",
+  "description": "在石砧协会完成首阶战士试炼，系统会自动核验晋升记录。",
   "icon": "kubejs:warrior_badge_legend",
   "refresh_pool": "triggered",
   "min_player_level": 0,
@@ -19,7 +19,7 @@
       "amount": 1,
       "consume": false,
       "advancement": "tnc:s2_event_gate_warrior",
-      "text": "携带任一阶战士协会徽章，自动核验，保留物品。"
+      "text": "在石砧协会完成首阶战士试炼，系统会自动核验晋升记录。"
     }
   ],
   "rewards": [

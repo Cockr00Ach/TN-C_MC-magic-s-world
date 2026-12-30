@@ -55,13 +55,18 @@ public final class InkDragonDistantView {
         VIEWS.keySet().retainAll(keep);MOTION.keySet().retainAll(keep);received=System.nanoTime();
     }
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event){VIEWS.clear();MOTION.clear();world=null;}
+    @SubscribeEvent public static void unload(net.minecraftforge.event.level.LevelEvent.Unload event){
+        if(event.getLevel()==world){VIEWS.clear();MOTION.clear();world=null;}
+    }
     @SubscribeEvent public static void render(RenderLevelStageEvent event){
         var mc=Minecraft.getInstance();
         if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_ENTITIES||mc.level==null)return;
         drawn=0;liveDrawn=0;
         if(world!=mc.level||System.nanoTime()-received>5_000_000_000L){VIEWS.clear();MOTION.clear();world=null;}
+        if(VIEWS.isEmpty()&&!mc.level.dimension().equals(InkRealmTravel.INK_REALM))return;
         var actual=new HashMap<UUID,InkCelestialDragonEntity>();
         for(var e:mc.level.entitiesForRendering())if(e instanceof InkCelestialDragonEntity dragon)actual.put(e.getUUID(),dragon);
+        if(actual.isEmpty()&&VIEWS.isEmpty())return;
         var camera=event.getCamera().getPosition();var buffers=BUFFERS;
         // The normal entity pass owns tracked dragons. Never replace global projection under Oculus.
         liveDrawn=actual.size();

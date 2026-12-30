@@ -16,7 +16,7 @@ if (Test-Path -LiteralPath $tasks) {
     $previous = Join-Path $root ('work/second-cycle-fixture-' + [guid]::NewGuid().ToString('N'))
     Move-Item -LiteralPath $tasks -Destination $previous
 }
-foreach ($file in @('startup_scripts/item/warrior_badges.js','server_scripts/world/tnc_second_cycle_story.js',
+foreach ($file in @('startup_scripts/item/warrior_badges.js','startup_scripts/item/tnc_yan_waystone.js','data/tnc/recipes/yan_waystone.json','server_scripts/world/tnc_second_cycle_story.js',
     'server_scripts/world/tnc_quest_start.js','server_scripts/world/tnc_story_guide.js','server_scripts/warrior_ascension_quests.js',
     'data/tnc/sky_island/manifest.json','data/tnc/whisperingquests/chapters/*.json',
     'data/tnc/whisperingquests/tasks/main/*.json')) {

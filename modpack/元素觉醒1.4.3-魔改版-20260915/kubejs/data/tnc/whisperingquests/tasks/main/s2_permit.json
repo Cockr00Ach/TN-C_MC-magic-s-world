@@ -7,8 +7,8 @@
   "repeatable": false,
   "sync_with_team": false,
   "title": "封存的那一页",
-  "short_description": "旧档案需要协会担保。完成任一协会的晋升任务即可。",
-  "description": "旧档案需要协会担保。完成魔法协会认证任务，或完成石砧协会任一职称晋升任务即可。徽章和认证书只作为旧档案兼容凭证。",
+  "short_description": "旧档案需要协会担保。完成任一协会的首次职称晋升，协会会把记录送到图书馆。",
+  "description": "旧档案需要协会担保。完成任一协会的首次职称晋升，协会会把记录送到图书馆。",
   "icon": "minecraft:paper",
   "refresh_pool": "triggered",
   "min_player_level": 0,
@@ -19,7 +19,7 @@
       "amount": 1,
       "consume": false,
       "advancement": "tnc:s2_event_permit",
-      "text": "完成任一协会的职称晋升任务，再回来查看封存档案。"
+      "text": "旧档案需要协会担保。完成任一协会的首次职称晋升，协会会把记录送到图书馆。"
     }
   ],
   "rewards": [],

@@ -26,6 +26,10 @@ public final class AdventureJournal {
         var completed = AcademyLessons.completed(player);
         result.putBoolean("Registered", profile.registered());
         result.putInt("Rank", profile.rank());
+        var warrior=com.tnc.tnc.warrior.TemperingData.get(player.server);
+        result.putBoolean("WarriorEnrolled",warrior.enrolled(player.getUUID()));
+        result.putInt("Tempering",warrior.points(player.getUUID()));
+        result.putInt("WarriorRank",warrior.ascension(player.getUUID()));
         result.putInt("Level", profile.level());
         result.putInt("Reputation", profile.reputation());
         var commissions = new ListTag();

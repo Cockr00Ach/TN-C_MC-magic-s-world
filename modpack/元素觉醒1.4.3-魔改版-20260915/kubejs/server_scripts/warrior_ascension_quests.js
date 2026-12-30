@@ -13,6 +13,7 @@ function warriorAscensionTick(player) {
   if (!state.activeQuests().contains(entry) && !state.completedQuests().contains(entry)) {
     if ($QMgr.startQuest(player,entry)) player.tell('§6石砧协会：§f检测到战士天赋。任务书已出现入门职称登记，请先与晋级铁砧长见面。')
   }
+  if (a===0 && !state.completedQuests().contains(entry)) return
   var visit=$RL.parse('ysjxmodel:main/warrior_guild_visit_'+stage[0])
   var trial=$RL.parse('ysjxmodel:main/warrior_ascension_'+stage[0])
   if (pts>=stage[1] && !state.activeQuests().contains(visit) && !state.completedQuests().contains(visit) && !state.activeQuests().contains(trial) && !state.completedQuests().contains(trial)) {

@@ -67,9 +67,8 @@ public final class InkFinale {
         if(l.dimension().equals(InkRealmTravel.INK_REALM))return;
         // The post-Yan scene now stays at the sanctuary altar. The old route
         // required a trip back to the tavern and made the finale feel detached.
-        if(!l.dimension().equals(com.tnc.tnc.world.yan.YanSanctuary.KEY)
-                && l.getEntitiesOfClass(com.tnc.tnc.npc.SelfNpcEntity.class,p.getBoundingBox().inflate(16)).isEmpty()){
-            p.displayClientMessage(Component.literal("回到酒馆，在 Self 附近听第五声钟。"),true);return;
+        if(!l.dimension().equals(com.tnc.tnc.world.yan.YanSanctuary.KEY)){
+            p.displayClientMessage(Component.literal("右键晦雷界传送石，回到祭坛听第五声钟。"),true);return;
         }
         Vec3 at=p.position();
         var yan=TNNpcs.YAN_DARK.get().create(l);
@@ -104,7 +103,7 @@ public final class InkFinale {
             scenes.put(p.getUUID(),scene);
             return;
         }
-        p.displayClientMessage(Component.literal("到酒馆门外找一处开阔地，让画窗展开。"),true);
+        p.displayClientMessage(Component.literal("到祭坛旁找一处开阔地，让画窗展开。"),true);
     }
     private static boolean place(ServerPlayer p,BlockPos at,float yaw){
         var l=p.serverLevel();

@@ -125,11 +125,14 @@ public final class QuestMarkerTarget {
         }
         Entry entry = tracked.get();
 
-        if (entry.id().equals("tnc:main/s2_16")) {
-            var self=post(mc,"tnc:self","酒馆 · 静坐感应");
-            if(self.isPresent())return self;
+        if (entry.id().equals("ysjxmodel:main/warrior_entry_title") ||
+                entry.id().startsWith("ysjxmodel:main/warrior_guild_visit_")) {
+            var guild=post(mc,"warriorGuild","石砧协会 · 晋级铁砧长");
+            if(guild.isPresent())return guild;
             return post(mc,"return","返回天空岛");
         }
+        if (entry.id().equals("tnc:main/s2_16") || entry.id().equals("tnc:main/s2_15"))
+            return post(mc,"tower4","晦雷界 · 祭坛静坐");
         if (entry.id().equals("tnc:main/s2_09")) {
             for (int i=1;i<=4;i++) {
                 var route=post(mc,"tower"+i,i==4?"核心祭坛":"稳定塔 "+i+" / 3");
@@ -137,9 +140,7 @@ public final class QuestMarkerTarget {
             }
         }
         if(entry.id().equals("tnc:main/s2_17")) {
-            var gate=post(mc,"inkWindow","入画 · 右键准备");
-            if(gate.isPresent())return gate;
-            return post(mc,"return","返回天空岛");
+            return post(mc,"inkWindow","入画 · 右键准备");
         }
         // 1) 找人：只有**对话**目标才存在"要找的人"。kill / collect 这类目标没有 NPC 可找，
         //    如果还去指任务发布者，等于把人往反方向带 ✗（这一步就是"目标点不对"的来源之一）。

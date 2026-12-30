@@ -252,6 +252,21 @@ function Sync-OriginProfile([string]$dir) {
             } else { [IO.File]::Move($stage, $target) }
         } finally { if ([IO.File]::Exists($stage)) { [IO.File]::Delete($stage) } }
     }
+    # Archive only the superseded personal story definitions. Leave saves, FTB and side quests alone.
+    $legacy = 's1_self s1_guild s1_zhuang s1_shield s1_leave s2_bell s2_wall s2_mountain s2_see s2_door s3_gate s3_him s3_account s3_stone s4_hand s4_lynn s4_ge s4_stones'.Split(' ')
+    $obsolete = @($legacy | ForEach-Object { "data/tnc/whisperingquests/tasks/main/$_.json" })
+    $obsolete += @('data/tnc/whisperingquests/chapters/s3.json', 'data/tnc/whisperingquests/chapters/s4.json',
+                   'server_scripts/world/tnc_zombie_story_repair.js','server_scripts/world/tnc_bell_handoff.js')
+    foreach ($file in $obsolete) {
+        $target = Join-Path $dir "kubejs/$file"
+        if (![IO.File]::Exists($target)) { continue }
+        if ($VerifyOnly) { throw "Retired story file active: $file" }
+        $destination = Join-Path $archive "legacy-story/$file.$([guid]::NewGuid().ToString('N'))"
+        Assert-WarriorLocalPath $dir $target
+        Assert-WarriorLocalPath $dir $destination
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($destination))
+        [IO.File]::Move($target,$destination)
+    }
     # Beyond Storage requires Beyond Dimensions. Retire the add-on first, including on already migrated clients.
     $legacyStorage = @(
         Get-ChildItem -LiteralPath (Join-Path $dir 'mods') -Filter 'BS_addon_forge-*.jar' -File

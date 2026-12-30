@@ -100,7 +100,7 @@ public final class AdventureJournalScreen extends Screen {
     @Override public void tick() {
         if (minecraft.player==null || minecraft.getConnection()==null) return;
         if (ticks%40==0) JourneyNetwork.send(0,"journal_book","");
-        if (ticks++%10==0 && (page==Page.STORY || page==Page.FIELD)) {
+        if (ticks++%10==0 && (page==Page.STORY || page==Page.FIELD || page==Page.RANK)) {
             var current=WhisperJournal.tasks();
             if (!current.equals(whisperTasks)) {
                 whisperTasks=current;
@@ -134,13 +134,29 @@ public final class AdventureJournalScreen extends Screen {
                                 available?locate("标记导师",id):null,0,0));
                     }
                 }
-                whisperTasks.stream().filter(task->!task.main()).forEach(task->items.add(story(task)));
+                whisperTasks.stream().filter(task->!task.main()&&!task.warriorTitle()).forEach(task->items.add(story(task)));
             }
             case COMMISSIONS -> {
                 if (data!=null) for (var tag:data.getList("Commissions",10)) items.add(commission((CompoundTag)tag));
             }
             case RANK -> {
                 if (data==null) break;
+                if (data.getBoolean("WarriorEnrolled")) {
+                    var titles=whisperTasks.stream().filter(WhisperJournal.Task::warriorTitle).toList();
+                    titles.stream().filter(t->!t.done()).forEach(t->items.add(story(t)));
+                    int[] costs={200,1000,3000,10000};
+                    String[] stages={"root","forged","battle","legend"};
+                    for(int i=Math.max(0,data.getInt("WarriorRank"));i<costs.length;i++) {
+                        String suffix="_"+stages[i];
+                        if(titles.stream().anyMatch(t->t.id().getPath().endsWith(suffix))) continue;
+                        int points=data.getInt("Tempering");
+                        items.add(new Entry("warrior:"+stages[i],"石砧战士 · 第"+(i+1)+"阶",
+                                points<costs[i]?"磨砺中":"等待登记","完成入门登记和上一阶试炼。达到磨砺门槛后，追踪报到任务，找晋级铁砧长领取试炼。",
+                                "磨砺 "+points+" / "+costs[i],"石砧协会 · 晋级铁砧长",
+                                "kubejs:warrior_badge_"+stages[i],null,0,0));
+                    }
+                    titles.stream().filter(WhisperJournal.Task::done).forEach(t->items.add(story(t)));
+                }
                 boolean registered=data.getBoolean("Registered");
                 int current=data.getInt("Rank");
                 for (int rank=0;rank<=CommissionRanks.maxRank();rank++) {

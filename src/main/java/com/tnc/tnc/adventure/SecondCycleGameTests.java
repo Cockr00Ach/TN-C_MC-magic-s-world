@@ -99,11 +99,14 @@ public final class SecondCycleGameTests {
         h.assertFalse(WhisperingQuestBridge.isQuestActive(p,id("02")),"No badge");
         p.getInventory().add(badge.getDefaultInstance());
         p.getInventory().add(ForgeRegistries.ITEMS.getValue(ResourceLocation.parse("kubejs:magic_association_certificate")).getDefaultInstance());
-        // Give the real server tick hook time to process the inventory gate.
+        // Neither a gifted badge nor a legacy inventory cache counts as promotion.
         h.runAfterDelay(25, () -> {
             try {
                 firstChapter(h,p);
-                h.assertTrue(WhisperingQuestBridge.isQuestCompleted(p,id("gate_warrior")),"Badge gate");
+                requireActive(h,p,"permit");
+                com.tnc.tnc.warrior.TemperingData.get(p.server).completeAscension(p.getUUID(),1);
+                pulse(p);
+                h.assertTrue(WhisperingQuestBridge.isQuestCompleted(p,id("gate_warrior")),"Warrior promotion");
                 h.assertFalse(WhisperingQuestBridge.isQuestCompleted(p,id("gate_magic")),"Two credentials must not double claim");
                 h.assertTrue(p.getInventory().contains(badge.getDefaultInstance()),"Badge is retained");
                 h.assertFalse(WhisperingQuestBridge.isQuestActive(p,id("04")), "A high rank cannot skip the archive");
@@ -152,7 +155,15 @@ public final class SecondCycleGameTests {
             requireActive(h,p,"rank_4");
             AdventureService.promote(p);
             pulse(p);
-            talk(h,p,"self","08");
+            requireActive(h,p,"08");
+            h.assertTrue(DialoguePicker.pickFor(p,"self").orElseThrow().quests().contains(id("08")),"Departure dialogue");
+            WhisperingQuestBridge.onDialogueFinished(p,id("08"));
+            pulse(p);
+            requireActive(h,p,"08");
+            var stone=ForgeRegistries.ITEMS.getValue(ResourceLocation.parse("kubejs:yan_waystone"));
+            p.getInventory().add(stone.getDefaultInstance());
+            pulse(p);
+            h.assertTrue(p.getInventory().countItem(stone)==1,"Keep the return stone");
             requireActive(h,p,"09");
             pulse(p);
             h.assertFalse(p.getPersistentData().hasUUID("TncS2Yan"),"Never summon in the overworld");
@@ -200,27 +211,13 @@ public final class SecondCycleGameTests {
             yan.hurt(p.damageSources().playerAttack(p),100000);
             h.assertTrue(!yan.isAlive() && data.getBoolean("TncS2Victory"),"Owner defeats the complete form");
             pulse(p);
-            requireActive(h,p,"15");
+            h.assertTrue(WhisperingQuestBridge.isQuestCompleted(p,id("15")),"Victory at the altar");
             h.assertTrue(WhisperingQuestBridge.isQuestCompleted(p,id("14")),
                     "Victory quest must be completed before the final scene");
             h.assertTrue(p.getInventory().countItem(Items.IRON_NUGGET)==1 &&
                     p.getInventory().countItem(Items.PAPER)==4,"Both keepsakes awarded exactly once");
-            // Keep the synthetic player object alive while switching its level
-            // to the tavern side. This mirrors the post-command location gate
-            // without invalidating the player's quest state by discarding it.
-            p.setServerLevel(h.getLevel());
-            p.setPos(.5,65,.5);
-            com.tnc.tnc.story.SecondCycleQuestRuntime.tick(p);
-            h.assertTrue(WhisperingQuestBridge.isQuestActive(p,id("15")),"Conclusion quest remains active for the final Self scene");
-            // The final tavern scene is selected by the same dialogue picker
-            // after the return command. Complete it here to verify the actual
-            // quest hand-off and reward claim, without removing this synthetic
-            // GameTest player from the server's player state.
-            talk(h,p,"self","15");
-            pulse(p);
-            h.assertTrue(DialoguePicker.pickFor(p,"self").orElseThrow().quests().isEmpty(),
-                    "The ending is not repeatable");
             requireActive(h,p,"16");
+            h.assertTrue(p.serverLevel()==realm,"Meditation stays in the sanctuary");
             com.tnc.tnc.story.InkStoryChecks.window(h,p);
             h.succeed();
           } finally {
@@ -241,9 +238,15 @@ public final class SecondCycleGameTests {
                 firstChapter(h,p);
                 requireActive(h,p,"permit");
                 h.assertFalse(WhisperingQuestBridge.isQuestActive(p,id("02")),"No promotion yet");
+                var guild=com.tnc.tnc.warrior.TemperingData.get(p.server);
                 for (String item : new String[]{"warrior_badge_root","magic_association_royal",
                         "warrior_badge_battle","magic_association_certificate"}) {
-                    p.getInventory().add(ForgeRegistries.ITEMS.getValue(ResourceLocation.parse("kubejs:"+item)).getDefaultInstance());
+                    switch(item) {
+                        case "warrior_badge_root" -> guild.completeAscension(p.getUUID(),1);
+                        case "magic_association_royal" -> AdventureService.profile(p).rank=3;
+                        case "warrior_badge_battle" -> { guild.completeAscension(p.getUUID(),2); guild.completeAscension(p.getUUID(),3); }
+                        default -> AdventureService.profile(p).rank=6;
+                    }
                     pulse(p);
                     switch(item) {
                         case "warrior_badge_root" -> {

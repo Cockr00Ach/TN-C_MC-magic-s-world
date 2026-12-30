@@ -17,7 +17,13 @@ final class WhisperJournal {
     private static final Api API = resolve();
 
     record Task(ResourceLocation id, String title, String story, String npc, String objective,
-                ResourceLocation icon, boolean main, boolean active, boolean done, boolean tracking) {}
+                ResourceLocation icon, boolean main, boolean active, boolean done, boolean tracking) {
+        boolean warriorTitle() {
+            String key=id.getPath();
+            return id.getNamespace().equals("ysjxmodel") && (key.equals("main/warrior_entry_title")
+                    || key.startsWith("main/warrior_guild_visit_") || key.startsWith("main/warrior_ascension_"));
+        }
+    }
     private record Api(Method entries, Method active, Method completed, Method unlocked, Method tracked,
                        Method progress, Method id, Method title, Method description, Method shortDescription,
                        Method npc, Method icon, Method category, Method objectives, Method objectiveId,

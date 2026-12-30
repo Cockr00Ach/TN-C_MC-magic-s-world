@@ -7,8 +7,8 @@
   "repeatable": false,
   "sync_with_team": false,
   "title": "终阶许可",
-  "short_description": "携带久战战士徽章或魔法协会高阶认证书。更高阶的凭证同样有效。",
-  "description": "携带久战战士徽章或魔法协会高阶认证书。更高阶的凭证同样有效。",
+  "short_description": "通过战士四阶试炼，或晋升至冒险者第 6 级。",
+  "description": "通过战士四阶试炼，或晋升至冒险者第 6 级。",
   "icon": "minecraft:book",
   "refresh_pool": "triggered",
   "min_player_level": 0,
@@ -19,7 +19,7 @@
       "amount": 1,
       "consume": false,
       "advancement": "tnc:s2_event_rank_4",
-      "text": "携带久战战士徽章或魔法协会高阶认证书。更高阶的凭证同样有效。"
+      "text": "通过战士四阶试炼，或晋升至冒险者第 6 级。"
     }
   ],
   "rewards": [

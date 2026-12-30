@@ -158,6 +158,8 @@ public final class YanPrologue {
 
     private YanPrologue() {}
 
+    public static boolean hasScenes() { return !SCENES.isEmpty(); }
+
     public static boolean active(ServerPlayer player) {
         return SCENES.containsKey(player.getUUID());
     }

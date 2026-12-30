@@ -16,12 +16,12 @@ public final class InkStoryChecks {
     private InkStoryChecks(){}
     public static void window(GameTestHelper h,ServerPlayer p){
         var l=p.serverLevel();
-        var self=com.tnc.tnc.npc.TNNpcs.SELF.get().create(l);
+        h.assertTrue(l.dimension().equals(com.tnc.tnc.world.yan.YanSanctuary.KEY),"Meditate in Yan sanctuary");
         // Isolated platform in the disposable test world only.
         p.moveTo(.5,190,.5,0,0);
         var floor=new net.minecraft.core.BlockPos(0,189,6);
         l.setBlockAndUpdate(floor,net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
-        self.moveTo(3,190,0,0,0);l.addFreshEntity(self);
+
         try {
             SecondCycleQuestRuntime.tick(p);
             h.assertTrue(p.isPassenger(),"Meditation seats the player");
@@ -47,7 +47,7 @@ public final class InkStoryChecks {
             h.assertTrue(p.getInventory().countItem(net.minecraft.world.item.Items.IRON_NUGGET)==1 &&
                     p.getInventory().countItem(net.minecraft.world.item.Items.PAPER)==4,"No duplicate keepsakes");
             gate.discard();
-        } finally {self.discard();l.removeBlock(floor,false);}
+        } finally {l.removeBlock(floor,false);}
     }
     @GameTest(template="empty",timeoutTicks=240)
     public static void craneParleyAndRetry(GameTestHelper h){
@@ -57,7 +57,9 @@ public final class InkStoryChecks {
         l.getChunk(0,0);l.getChunk(0,1);
         l.addNewPlayer(p);
         l.setChunkForced(0,1,true);
+        l.getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.FORCED,new net.minecraft.world.level.ChunkPos(0,1),3,new net.minecraft.world.level.ChunkPos(0,1));
         h.runAfterDelay(40, () -> {
+        p.moveTo(.5,80,.5,0,0);
         var e=InkEncounter.get(l);
         var tick=new TickEvent.LevelTickEvent(net.minecraftforge.fml.LogicalSide.SERVER,TickEvent.Phase.END,l,()->true);
         try{
@@ -87,7 +89,7 @@ public final class InkStoryChecks {
             }
             h.assertTrue(e.phase()==0 && p.getPersistentData().getBoolean("TncS2InkVictory"),"Three phases grant the finale");
             h.succeed();
-        } finally {e.reset(l);l.removePlayerImmediately(p,Entity.RemovalReason.DISCARDED);l.setChunkForced(0,1,false);}
+        } finally {e.reset(l);l.removePlayerImmediately(p,Entity.RemovalReason.DISCARDED);l.setChunkForced(0,1,false);l.getChunkSource().removeRegionTicket(net.minecraft.server.level.TicketType.FORCED,new net.minecraft.world.level.ChunkPos(0,1),3,new net.minecraft.world.level.ChunkPos(0,1));}
         });
     }
 }

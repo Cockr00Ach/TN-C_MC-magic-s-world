@@ -105,14 +105,15 @@ public final class SkyLandscapeUpgrade {
                 &&(c.after.is(net.minecraft.tags.BlockTags.DIRT)||c.after.is(net.minecraft.world.level.block.Blocks.STONE));
     }
     static void validate(ServerLevel l,BlockPos origin,Tile tile) throws IOException {
-        for(var c:tile.changes) {
+        for (var change:tile.changes) validate(l,origin,change);
+    }
+    private static void validate(ServerLevel l,BlockPos origin,Change c) throws IOException {
             var p=origin.offset(c.local);
             var actual=l.getBlockState(p);
             // A previously placed campfire is a no-op on recovery; never replace its inventory.
             boolean completedCampfire=actual.is(net.minecraft.world.level.block.Blocks.CAMPFIRE)&&sameStableState(actual,c.after);
             if((l.getBlockEntity(p)!=null&&!completedCampfire) || !compatible(actual,c))
-                throw new IOException("保留现场改动，更新暂停于 "+p.toShortString()+"，当前 "+l.getBlockState(p));
-        }
+                throw new IOException("保留现场改动，更新暂停于 "+p.toShortString()+"，当前 "+actual);
     }
 
     static boolean ready(ServerLevel l,BlockPos origin,Tile tile) {
@@ -156,17 +157,21 @@ public final class SkyLandscapeUpgrade {
         s.waiting="等待施工范围内玩家或生物离开";
         if(occupied(l,s.origin,tile))return;
         s.waiting="";
-        validate(l,s.origin,tile);
-        if(s.phase==1) {
-            int budget=512;
-            while(s.cursor<tile.changes.size()&&budget-->0) {
-                var c=tile.changes.get(s.cursor);var pos=s.origin.offset(c.local);
-                if(!sameStableState(l.getBlockState(pos),c.after)&&!l.setBlock(pos,c.after,18))
+        // Preflight the full plan before writing. Recheck each position just before editing
+        // so an intervening player change is never overwritten, even after a restart.
+        long deadline=System.nanoTime()+1_500_000L;
+        int budget=s.phase==0?512:192;
+        do {
+            var change=tile.changes.get(s.cursor);
+            validate(l,s.origin,change);
+            if(s.phase==1) {
+                var pos=s.origin.offset(change.local);
+                if(!sameStableState(l.getBlockState(pos),change.after)&&!l.setBlock(pos,change.after,18))
                     throw new IOException("方块写入失败："+pos.toShortString());
-                s.cursor++;
             }
-            if(s.cursor<tile.changes.size())return;
-        }
+            s.cursor++;
+        } while(s.cursor<tile.changes.size()&&--budget>0&&System.nanoTime()<deadline);
+        if(s.cursor<tile.changes.size())return;
         s.cursor=0;s.tile++;s.setDirty();
     }
     public static void tick(MinecraftServer server) {

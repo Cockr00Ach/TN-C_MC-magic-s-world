@@ -24,6 +24,8 @@ public final class StoryDirections {
         packet.putString("Dimension",level.dimension().location().toString());
         var points = new net.minecraft.nbt.CompoundTag();
         if (level == island) {
+            var smithy=com.tnc.tnc.warrior.forge.IslandSmithy.floorCenter(island);
+            if (smithy!=null) points.putLong("warriorGuild",smithy.offset(5,1,0).asLong());
             var origin = SkyIslandSavedData.get(island).anchorPos("ORIGIN");
             if (origin != null) points.putLong("tnc:casino_guest",origin.offset(com.tnc.tnc.casino.machine.CasinoPopulation.FRONT_LOCAL).asLong());
             var registry = NpcPlacementSavedData.get(island);
