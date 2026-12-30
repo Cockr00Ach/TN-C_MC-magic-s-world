@@ -33,6 +33,21 @@ for key,mat in [('chair','dark_oak'),('seat','spruce'),('reef','prismarine_brick
 
 palette.update(rail='spruce_fence',cauldron='water_cauldron',anvil='anvil',smith='smithing_table',brazier='campfire')
 props['cauldron']=dict(level='3')
+palette['ladder']='ladder'
+props['ladder']=dict(facing='south')
+# Structure placement uses knownShape, so bake the vanilla horizontal connections.
+def rail_sides(v,p):
+ x,y,z=p
+ return {name:str(v.get((x+dx,y,z+dz)) in ('rail','log','wood','deck','bark','oak','books','barrel','pine','teal')).lower()
+         for name,dx,dz in [('north',0,-1),('south',0,1),('west',-1,0),('east',1,0)]}
+
+def block_variant(v,p):
+ if v[p]!='rail':return v[p]
+ sides=rail_sides(v,p)
+ key='fence_'+''.join(k[0] for k,value in sides.items() if value=='true')
+ palette[key]=palette['rail']
+ props[key]=sides
+ return key
 def seq(x,x2):return range(min(x,x2),max(x,x2)+1)
 class Site:
  def __init__(self,t,code,name):
@@ -623,6 +638,7 @@ def districts(s,t):
   C(23*q,12,-14,25*q,12,11,'deck')
   for x in range(3,25):
    for z in [4,8]:
+    if z==8 and x>=23:continue  # three clear blocks into each pavilion
     P(x*q,13,z,'rail')
     if x%5==0:L(q*x,z,12,14,'log');P(q*x,15,z,'lantern')
   for z in range(-9,5):
@@ -632,7 +648,7 @@ def districts(s,t):
   D(21*q,12,13,6,'wood',3)
   for x in [17,25]:
    for z in [10,17]:
-    L(q*x,z,7,17,'bark');P(q*x,16,z,'lamp')
+    L(q*x,z,0,17,'bark');P(q*x,16,z,'lamp')
   for z in [11,15]:
    C(17*q,13,z,17*q,15,z,'books' if q<0 else 'barrel')
    P(18*q,13,z,'lectern' if q<0 else 'composter')
@@ -651,7 +667,7 @@ def districts(s,t):
   for z in range(-10,5):C(23*q,13,z,25*q,15,z,None)
   D(23*q,12,-14,6,'deck',3)
   for x in [19,27]:
-   for z in [-17,-11]:L(q*x,z,11,17,'bark');P(q*x,16,z,'lamp')
+   for z in [-17,-11]:L(q*x,z,0,17,'bark');P(q*x,16,z,'lamp')
   if q<0:
    for z in range(-19,-8):
     h=21-abs(z+14)//2
@@ -668,6 +684,25 @@ def districts(s,t):
  C(-24,13,5,24,15,7,None)
  C(-1,13,5,1,15,10,None)
  for k in [k for k,v in s.v.items() if v is None]:del s.v[k]
+
+def finish_canopy(s):
+ # The elder hall has a working lower floor. The south-facing ladder
+ # on the entrance trunk meets the gap in the north balustrade.
+ for x in range(-4,5):
+  for z in range(9,18):
+   edge=abs(x)==4 or z in (9,17)
+   s.v.setdefault((x,8,z),'bark' if edge else 'wood')
+   if edge:
+    s.v.setdefault((x,7,z),'log')
+    if (x,z)!=(0,9):s.v.setdefault((x,9,z),'rail')
+ s.col(0,8,1,8,'ladder')
+ for q in (-1,1):
+  for z in (10,16):
+   s.P(q*3,7,z,'bark')
+  # Bolster each corner and keep the outer entrance clear.
+  s.C(q*23,12,8,q*25,12,8,'deck')
+ for (x,y,z),c in list(s.v.items()):
+  if c=='rail':s.v.setdefault((x,y-1,z),'wood')
 
 def compound(t):
  s=Site(t,'village',TITLES[t]+'聚落')
@@ -716,6 +751,7 @@ def compound(t):
   for q in (-1,1):s.col(q*2,7,0,11,'log')
  streets(s,t)
  districts(s,t)
+ if t==2:finish_canopy(s)
  return s
 
 # Java Edition 1.20.1 structure template (unnamed root compound, big endian).
@@ -732,10 +768,11 @@ def to_nbt(s):
   return body+b'\0'
  lo=list(map(min,zip(*s.v)));dims=[max(axis)-v+1 for axis,v in zip(zip(*s.v),lo)]
  assert max(dims)<=(72 if s.model.id.endswith("_village") else 48)
- keys=sorted(set(s.v.values()))
+ variants={p:block_variant(s.v,p) for p in s.v}
+ keys=sorted(set(variants.values()))
  def block(p,c):
   return L('pos',3,map(I,[a-b for a,b in zip(p,lo)]))+T(3,'state',I(keys.index(c)))+b'\0'
- buf=T(10,'',T(3,'DataVersion',I(3465))+L('size',3,map(I,dims))+L('palette',10,map(state,keys))+L('blocks',10,(block(p,s.v[p])for p in sorted(s.v,key=lambda p:(p[1],p[2],p[0]))))+L('entities',10,[])+b'\0')
+ buf=T(10,'',T(3,'DataVersion',I(3465))+L('size',3,map(I,dims))+L('palette',10,map(state,keys))+L('blocks',10,(block(p,variants[p])for p in sorted(s.v,key=lambda p:(p[1],p[2],p[0]))))+L('entities',10,[])+b'\0')
  f=NBT/(s.model.id+'.nbt');f.write_bytes(gzip.compress(buf,mtime=0))
  return dict(id=s.model.id,size=dims,blocks=len(s.v),palette=len(keys),file=f.relative_to(OUT).as_posix())
 
