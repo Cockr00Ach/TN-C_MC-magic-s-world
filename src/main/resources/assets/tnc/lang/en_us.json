@@ -1342,5 +1342,19 @@
   "item.tnc.lightning_rail": "Lightning Rail",
   "item.tnc.wind_brake": "Wind Brake",
   "item.tnc.ember_briar": "Ember Briar",
-  "item.tnc.blink_vine": "Blink Vine"
+  "item.tnc.blink_vine": "Blink Vine",
+  "entity.tnc.natural_fire_spirit": "Fire Spirit",
+  "item.tnc.fire_spirit_crystal": "Fire Spirit Crystal",
+  "entity.tnc.natural_wind_spirit": "Wind Spirit",
+  "item.tnc.wind_spirit_crystal": "Wind Spirit Crystal",
+  "entity.tnc.natural_water_spirit": "Water Spirit",
+  "item.tnc.water_spirit_crystal": "Water Spirit Crystal",
+  "entity.tnc.natural_earth_spirit": "Earth Spirit",
+  "item.tnc.earth_spirit_crystal": "Earth Spirit Crystal",
+  "entity.tnc.natural_lightning_spirit": "Lightning Spirit",
+  "item.tnc.lightning_spirit_crystal": "Lightning Spirit Crystal",
+  "entity.tnc.natural_light_spirit": "Light Spirit",
+  "item.tnc.light_spirit_crystal": "Light Spirit Crystal",
+  "entity.tnc.natural_dark_spirit": "Dark Spirit",
+  "item.tnc.dark_spirit_crystal": "Dark Spirit Crystal"
 }

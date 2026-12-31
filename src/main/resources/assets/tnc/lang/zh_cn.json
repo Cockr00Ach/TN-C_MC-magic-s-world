@@ -1644,5 +1644,19 @@
   "item.tnc.lightning_rail": "引雷晶轨",
   "item.tnc.wind_brake": "逆风刹车环",
   "item.tnc.ember_briar": "耐火荆棘",
-  "item.tnc.blink_vine": "短距折跃藤"
+  "item.tnc.blink_vine": "短距折跃藤",
+  "entity.tnc.natural_fire_spirit": "火之灵·烬羽",
+  "item.tnc.fire_spirit_crystal": "焚心晶石",
+  "entity.tnc.natural_wind_spirit": "风之灵·岚歌",
+  "item.tnc.wind_spirit_crystal": "流岚晶石",
+  "entity.tnc.natural_water_spirit": "水之灵·汐澜",
+  "item.tnc.water_spirit_crystal": "沧溟晶石",
+  "entity.tnc.natural_earth_spirit": "土之灵·岩笙",
+  "item.tnc.earth_spirit_crystal": "地脉晶石",
+  "entity.tnc.natural_lightning_spirit": "雷之灵·霆烁",
+  "item.tnc.lightning_spirit_crystal": "惊霆晶石",
+  "entity.tnc.natural_light_spirit": "光之灵·曦微",
+  "item.tnc.light_spirit_crystal": "晨曦晶石",
+  "entity.tnc.natural_dark_spirit": "暗之灵·夜溟",
+  "item.tnc.dark_spirit_crystal": "永夜晶石"
 }
