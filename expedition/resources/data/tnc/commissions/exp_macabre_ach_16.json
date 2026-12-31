@@ -1,0 +1,12 @@
+{
+  "title": "不死山谷的行装",
+  "story": "到血肉深坑 macabre:the_pit，指南针搜群系「不死山谷 / Deathless Valley」(macabre:deathless_valley)。取到 valamon_pack 先验背包，再留四格空位右击开包。Valamon，离开谷壁再横移。原进度验 valamon_pack，不验穿齐。",
+  "kind": "advancement",
+  "target": "macabre:ach_16",
+  "count": 1,
+  "level": 8,
+  "coins": 190,
+  "xp": 323,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · ach_16"
+}

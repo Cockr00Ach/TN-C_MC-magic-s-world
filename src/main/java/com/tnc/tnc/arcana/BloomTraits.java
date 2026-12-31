@@ -69,6 +69,10 @@ public final class BloomTraits {
             int ix=foodSlot(k)*2+a-1;
             lines.add(Component.literal("§6觉醒 · "+BloomField.PATH[ix]+" · "+BloomField.BOON[ix]));
         }
+        if(k==41)lines.add(Component.literal("§a绑定「扎根 / 终花」 · 对地部署 18 共鸣 · 再按收回"));
+        if(BloomLink.row(k)>=0&&level(xp(s))>=30)lines.add(Component.literal("§6觉醒后凑齐四件，潜行按扎根键试炼"));
+        var crown=BloomCrown.mark(s);
+        if(!crown.isEmpty())lines.add(Component.literal("§6"+crown+"印 · "+BloomCrown.GIFTS[BloomCrown.TYPES.indexOf(crown)]));
         if(k==86)lines.add(Component.literal("§6"+growth(s)+" · 吸血上限 "+(1+sets(s))));
         lines.add(Component.literal("§aLv."+level(xp(s))+" · "+xp(s)+" 养分 · "+buds(s)));
         String g=gene(s,s.hasTag()&&s.getTag().getBoolean("Side"));
@@ -84,6 +88,7 @@ public final class BloomTraits {
         e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);e.setCanceled(true);
     }
     @SubscribeEvent public static void death(LivingDeathEvent e){
+        if(BloomMortar.artillery)return;
         if(!(e.getEntity() instanceof Monster m)||!(e.getSource().getEntity() instanceof ServerPlayer p)||e.getSource().getDirectEntity()!=p
             ||m.getPersistentData().hasUUID("CageOwner")||m.isAlliedTo(p)||p.distanceToSqr(m)>576||!BloomPower.valid(at(p,MAINHAND),MAINHAND)||!main(p.getMainHandItem()))return;
         var log=book(p);int now=clock(p);

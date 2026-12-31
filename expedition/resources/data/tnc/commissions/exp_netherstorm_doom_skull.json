@@ -1,0 +1,12 @@
+{
+  "title": "高塔的骷髅",
+  "story": "到下界，指南针搜结构「下界要塞」(minecraft:fortress)。查要塞 tower3 房段，认准 doom_skull 再迎战。betterfortresses:fortress 不计。先退到有顶的掩体，避免跌落。骨粉、煤与头骨，以战利品表随机结果为准。",
+  "kind": "kill",
+  "target": "netherstorm:doom_skull",
+  "count": 1,
+  "level": 16,
+  "coins": 210,
+  "xp": 357,
+  "cooldown_seconds": 86400,
+  "goal": "亲手击杀 · doom_skull"
+}

@@ -1,0 +1,19 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+[[mods]]
+modId="tnc_fieldfix"
+version="1.0.0"
+displayName="Origin Miracle · 演武与身法"
+[[dependencies.tnc_fieldfix]]
+modId="tnc"
+mandatory=true
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.tnc_fieldfix]]
+modId="monsterexpansion"
+mandatory=true
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"

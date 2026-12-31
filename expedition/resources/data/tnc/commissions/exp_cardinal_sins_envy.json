@@ -1,0 +1,12 @@
+{
+  "title": "第5座神龛·嫉妒",
+  "story": "到主世界，指南针搜群系「森林」(minecraft:forest)。沿地面找 Envy Shrine，主手持贪婪魂球右击神龛召出 Odrhan。繁花森林（minecraft:flower_forest）也有线索。第一形态消失时别收剑，等本体战斗结束再拾取精华。战后拾取嫉妒精华。神龛按地物生成，只能搜群系。召唤会消耗魂球。下一座是暴怒神龛，至少留一份精华锻造下一颗魂球。地物不能用结构页定位。原进度验 essenceofenvy 入包。",
+  "kind": "advancement",
+  "target": "cardinal_sins:envy",
+  "count": 1,
+  "level": 24,
+  "coins": 580,
+  "xp": 986,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · envy"
+}

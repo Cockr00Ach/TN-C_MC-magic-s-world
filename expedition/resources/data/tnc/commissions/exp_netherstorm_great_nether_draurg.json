@@ -1,0 +1,12 @@
+{
+  "title": "墓厅最后一剑",
+  "story": "到下界，指南针搜结构「下界墓穴」(netherstorm:nether_catacombs)。顺着大墓室外墙走，看到高大的尸兵便退到门边，清掉随从再决斗。大下界尸兵，借柱子隔开弓手，别把背留给熔岩。古剑可留作近战武器，仆从另算。还可用于锻造或 Goety 仪式。",
+  "kind": "kill",
+  "target": "netherstorm:great_nether_draurg",
+  "count": 1,
+  "level": 16,
+  "coins": 380,
+  "xp": 646,
+  "cooldown_seconds": 86400,
+  "goal": "亲手击杀 · great_nether_draurg"
+}

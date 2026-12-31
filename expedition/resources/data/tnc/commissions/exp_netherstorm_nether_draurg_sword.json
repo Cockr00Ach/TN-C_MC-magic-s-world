@@ -1,0 +1,12 @@
+{
+  "title": "墓道的剑手",
+  "story": "到下界，指南针搜结构「下界墓穴」(netherstorm:nether_catacombs)。到石阶与回廊交界处辨认持剑的尸兵，侧移绕开正面。持剑尸兵，侧移绕开正面。远古残骸有机会掉落，熔炼取碎片。",
+  "kind": "kill",
+  "target": "netherstorm:nether_draurg_sword",
+  "count": 1,
+  "level": 16,
+  "coins": 180,
+  "xp": 306,
+  "cooldown_seconds": 86400,
+  "goal": "亲手击杀 · nether_draurg_sword"
+}

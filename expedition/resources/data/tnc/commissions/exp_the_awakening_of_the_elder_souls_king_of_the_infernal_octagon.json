@@ -1,0 +1,12 @@
+{
+  "title": "炼狱八角场的决斗",
+  "story": "到下界，指南针搜结构「炼狱八角场」(the_awakening_of_the_elder_souls:the_infernal_octagon)。寻到炼狱八角场之王的战斗启动器（Battle Initiator），手持万能钥匙右击。恶魔发笑时退至稳定地面，启动器附近会清空方块，别站在边沿。启动会清除局部方块，补给和临时建筑请留在场外。",
+  "kind": "boss",
+  "target": "the_awakening_of_the_elder_souls:king_of_the_infernal_octagon",
+  "count": 1,
+  "level": 26,
+  "coins": 625,
+  "xp": 1062,
+  "cooldown_seconds": 86400,
+  "goal": "参与击败 · king_of_the_infernal_octagon"
+}

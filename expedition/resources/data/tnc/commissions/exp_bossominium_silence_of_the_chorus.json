@@ -1,0 +1,12 @@
+{
+  "title": "末岛上的诱饵·迎战",
+  "story": "到末地，指南针搜群系「末地高地」(minecraft:end_highlands)。在末地岛心放好紫颂诱饵。手持 Chorus Consumer 右击诱饵，听见爆炸就往岛内退。听到爆炸声后先确认紫颂兽位置。只认本体击败，诱饵消失不结算。击败后请确认自己获得了对应进度。",
+  "kind": "advancement",
+  "target": "bossominium:silence_of_the_chorus",
+  "count": 1,
+  "level": 18,
+  "coins": 420,
+  "xp": 714,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · silence_of_the_chorus"
+}

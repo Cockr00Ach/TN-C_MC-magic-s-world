@@ -1,0 +1,12 @@
+{
+  "title": "一盏灯也别落下",
+  "story": "到暮色森林，指南针搜结构「黑暗高塔 / 幽冥高塔」(twilightforest:dark_tower)。登上高塔后找恶魂陷阱。把砷铅铁恶灵引到同一座陷阱旁，近处击杀至少三只。听到警报，等暮色恶魂飞到上方再给陷阱红石信号。充能分散在不同陷阱时，优先补足其中一座。可另核对「高塔里的奇怪装置」进度。炽热之泪与砷铅铁矿石留作工坊材料。",
+  "kind": "structure",
+  "target": "twilightforest:dark_tower",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "进入黑暗高塔 / 幽冥高塔范围"
+}

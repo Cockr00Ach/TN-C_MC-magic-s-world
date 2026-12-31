@@ -1,0 +1,12 @@
+{
+  "title": "塔顶的倒影",
+  "story": "到暮色森林，指南针搜结构「巫妖塔 / 巫妖怪塔」(twilightforest:lich_tower)。沿塔身寻找可回撤的楼梯。塔顶若同时出现几道身影，盯住带盾的巫妖，迎着飞来的珍珠将它打回。与分身拉开距离，别在断梯边接弹。拿到巫妖权杖后检查进度。沼泽迷宫、黑森林要塞和雪林洞穴从这里分岔，任选一路先走。",
+  "kind": "structure",
+  "target": "twilightforest:lich_tower",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "进入巫妖塔 / 巫妖怪塔范围"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "飞龙弓的订单",
+  "story": "主世界群系指南针搜「沼泽」(minecraft:swamp)，仅作材料巡查起点。制作可在家完成。弓放正中。上排中间和最下一排中间各放一片龙鳞，第三片放在弓的左边，右侧上下两角放龙爪。制作无需再杀首领。留作下一次迎击飞行龙鸭的远程武器。",
+  "kind": "item",
+  "target": "duckensinvasion:wyvern_bow",
+  "count": 1,
+  "level": 5,
+  "coins": 125,
+  "xp": 212,
+  "cooldown_seconds": 86400,
+  "goal": "背包持有，不扣除 · wyvern_bow"
+}

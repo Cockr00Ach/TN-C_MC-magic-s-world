@@ -1,0 +1,12 @@
+{
+  "title": "永日竞技场的决斗",
+  "story": "到日蚀界 the_awakening_of_the_elder_souls:the_eclipse，指南针搜结构「永日竞技场」(the_awakening_of_the_elder_souls:the_eternal_sun_arena)。寻到太阳故土将军的战斗启动器（Battle Initiator），手持太阳故土钥匙右击。号角一响就散开，别让全队挤在启动器上。等同伴进入场地再启阵，开战时给启动器留出空位。",
+  "kind": "boss",
+  "target": "the_awakening_of_the_elder_souls:general_of_the_solar_homeland",
+  "count": 1,
+  "level": 26,
+  "coins": 625,
+  "xp": 1062,
+  "cooldown_seconds": 86400,
+  "goal": "参与击败 · general_of_the_solar_homeland"
+}

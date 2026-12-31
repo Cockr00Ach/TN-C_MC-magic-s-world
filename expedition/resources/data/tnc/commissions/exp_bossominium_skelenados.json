@@ -1,0 +1,12 @@
+{
+  "title": "让白骨翻开那本书·唤醒",
+  "story": "到主世界，指南针搜群系「平原」(minecraft:plains)。此地只作寻材或集结的起点。把骷髅书放在地上，引一只普通骷髅踩上书页。入夜容易找到弓手，白天也能唤醒。布置者留在书边，同伴退后，别抢了最近的位置。原骷髅会被移除，防的是新出现的旋风。死亡事件还会处理周围骷髅。唤醒后取得对应进度即可，不必击杀。",
+  "kind": "advancement",
+  "target": "bossominium:skelenados",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · skelenados"
+}

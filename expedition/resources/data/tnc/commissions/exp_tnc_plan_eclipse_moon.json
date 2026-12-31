@@ -1,0 +1,12 @@
+{
+  "title": "让月亮归位",
+  "story": "月晶块八块、enderite_block 一块。到日蚀界 the_awakening_of_the_elder_souls:the_eclipse，指南针搜结构「日蚀之塔」(the_awakening_of_the_elder_souls:the_towers_of_the_eclipse)。把 enderite_block 置于正中，月晶块围成一圈。夜幕之光的战利品里就有月晶块。携成品登塔，找到空置的日蚀祭坛，手持模型对坛面使用。先看坛上有无其他模型，别擅自撤下同伴的布置。",
+  "kind": "advancement",
+  "target": "tnc:expedition/eclipse_moon",
+  "count": 1,
+  "level": 7,
+  "coins": 175,
+  "xp": 298,
+  "cooldown_seconds": 86400,
+  "goal": "放置星体模型"
+}

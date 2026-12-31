@@ -1,0 +1,12 @@
+{
+  "title": "风暴眼中的剑",
+  "story": "到主世界，指南针搜结构「风卫神殿」(faded_conquest_2:aero_guardian_temple)。山地搜神殿，检查中央生成机关，安装、更新与破坏流程均引用风卫。风卫·避开旋风，留意空中落点。原进度只验 eye_of_the_storm 入包。风暴眼可远射，另有雷刀与风暴充能。",
+  "kind": "advancement",
+  "target": "faded_conquest_2:agslain",
+  "count": 1,
+  "level": 15,
+  "coins": 360,
+  "xp": 612,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · agslain"
+}

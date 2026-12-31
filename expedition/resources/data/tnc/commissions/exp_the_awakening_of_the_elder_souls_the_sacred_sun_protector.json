@@ -1,0 +1,12 @@
+{
+  "title": "圣日禁地的决斗",
+  "story": "到日蚀界 the_awakening_of_the_elder_souls:the_eclipse，指南针搜结构「圣日禁地」(the_awakening_of_the_elder_souls:the_sacred_precint)。寻到圣日守卫的战斗启动器（Battle Initiator），手持简易青铜钥匙右击。看见太阳微粒便退到场边，留出一条撤离祭台的路。等同伴进入场地再启阵，开战时给启动器留出空位。",
+  "kind": "boss",
+  "target": "the_awakening_of_the_elder_souls:the_sacred_sun_protector",
+  "count": 1,
+  "level": 26,
+  "coins": 625,
+  "xp": 1062,
+  "cooldown_seconds": 86400,
+  "goal": "参与击败 · the_sacred_sun_protector"
+}

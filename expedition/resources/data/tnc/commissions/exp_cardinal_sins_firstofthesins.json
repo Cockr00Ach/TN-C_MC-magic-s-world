@@ -1,0 +1,12 @@
+{
+  "title": "第1座神龛·怠惰",
+  "story": "到主世界，指南针搜群系「遗忘森林 / Forgotten Forest」(cardinal_sins:forgottenforest)。沿地面找 Malevolichite Shrine，主手持织魂球右击神龛召出 Linneaus。靠近前先给自己留出横移的空地，近战接敌和远程追击都要防。战后拾取怠惰精华。神龛按地物生成，只能搜群系。召唤会消耗魂球。下一座是暴食神龛，至少留一份精华锻造下一颗魂球。地物不能用结构页定位。原进度验 essenceofsloth 入包。",
+  "kind": "advancement",
+  "target": "cardinal_sins:firstofthesins",
+  "count": 1,
+  "level": 12,
+  "coins": 280,
+  "xp": 476,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · firstofthesins"
+}

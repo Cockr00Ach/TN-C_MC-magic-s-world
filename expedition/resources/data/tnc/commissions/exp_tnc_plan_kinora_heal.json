@@ -1,0 +1,12 @@
+{
+  "title": "花园里还有呼吸",
+  "story": "在工作台把金苹果、蜂蜜瓶、樱花树苗各一件无序合成 Mantyd Medicine。到主世界，指南针搜结构「基诺拉花园」(mokels_boss_mantyd:kinoras_garden)。回到守卫身边，主手持药右击倒下的基诺拉。等约六秒半，让她坐起后再交谈。听完她的问题，把落在脚边的先祖符文拾起来。别把坐姿实体列成第二只首领。",
+  "kind": "advancement",
+  "target": "tnc:expedition/kinora_heal",
+  "count": 1,
+  "level": 8,
+  "coins": 185,
+  "xp": 314,
+  "cooldown_seconds": 86400,
+  "goal": "救起守卫"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "不死山谷的假像",
+  "story": "到血肉深坑 macabre:the_pit，指南针搜群系「不死山谷 / Deathless Valley」(macabre:deathless_valley)。找 False Idol Valamon，手持侵染根右击假像，击败后捡心。Valamon，离开谷壁再横移。原进度验 valamon_heart，祷告所得也可能满足。",
+  "kind": "advancement",
+  "target": "macabre:ach_12",
+  "count": 1,
+  "level": 22,
+  "coins": 520,
+  "xp": 884,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · ach_12"
+}

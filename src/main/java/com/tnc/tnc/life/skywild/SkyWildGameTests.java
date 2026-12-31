@@ -11,6 +11,24 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("tncroute") @PrefixGameTestTemplate(false)
 public final class SkyWildGameTests {
     @GameTest(template="empty",batch="skywild_ecology",timeoutTicks=40)
+    public static void sharedSkyBudget(GameTestHelper h) {
+        var level=h.getLevel();
+        var birds=new java.util.ArrayList<SkyBird>();
+        for(var kind: SkySpecies.values()) {
+            h.assertTrue(kind.minGroup<=kind.maxGroup && kind.maxGroup<=2,"Species fits shared cap");
+        }
+        for(int i=0;i<18;i++){
+            var b=SkyWildRegistry.TYPES.get(i==0?SkySpecies.EAGLE:SkySpecies.CRANE).create(level);
+            b.joinFlock(9,i,BlockPos.ZERO,0);
+            birds.add(b);
+        }
+        var pet=birds.get(17);
+        pet.setPersistenceRequired();
+        SkyHabitats.trim(birds);
+        h.assertTrue(pet.isAlive() && birds.stream().filter(SkyBird::isAlive).count()==2,"Keep pet and leader");
+        h.succeed();
+    }
+    @GameTest(template="empty",batch="skywild_ecology",timeoutTicks=40)
     public static void flocksPersistAndFlyUnderOwnPower(GameTestHelper h) {
         var level=h.getLevel();int rank=0;
         for (var kind : SkySpecies.values()) {
@@ -36,7 +54,7 @@ public final class SkyWildGameTests {
                     "Controlled forward flight at altitude: "+kind.id);
             rank++;
         }
-        h.assertTrue(SkySpecies.EAGLE.maxGroup==1 && SkySpecies.STARLING.minGroup>=5,"Flock and solitary ranks");
+        h.assertTrue(SkySpecies.EAGLE.maxGroup==1 && SkySpecies.STARLING.minGroup==2,"Flock and solitary ranks");
         h.assertTrue(SkySpecies.BAT.active(16000) && !SkySpecies.BAT.active(3000),"Dusk habitat window");
         h.assertTrue(new SkyHabitats.Habitat(false,true,false,false).supports(SkySpecies.SWALLOW),"Shore for swallows");
         h.assertTrue(!new SkyHabitats.Habitat(false,true,false,false).supports(SkySpecies.EAGLE),"Eagles need highland");

@@ -75,7 +75,7 @@ public final class BloomBreed {
         var ui=new Menu(t.getBlockPos());ui.dimension=p.level().dimension();
         for(int i=0;i<36;i++){
             var s=p.getInventory().getItem(i);
-            if(i!=p.getInventory().selected&&owned(p,s)){
+            if(i!=p.getInventory().selected&&owned(p,s)&&!BloomMortar.deployed(p,s)){
                 var id=stamp(p,s).getTag().getUUID("PlantID");
                 if(!ui.list.contains(id))ui.list.add(id);
             }
@@ -88,7 +88,7 @@ public final class BloomBreed {
         for(int i=0;i<41;i++){
             var s=p.getInventory().getItem(i);
             if(owned(p,s)&&s.hasTag()&&s.getTag().hasUUID("PlantID")&&s.getTag().getUUID("PlantID").equals(id)){
-                if(!found.isEmpty()||i>=36||i==p.getInventory().selected)return ItemStack.EMPTY;
+                if(BloomMortar.deployed(p,s)||!found.isEmpty()||i>=36||i==p.getInventory().selected)return ItemStack.EMPTY;
                 found=s;
             }
         }

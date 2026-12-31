@@ -21,8 +21,9 @@ public final class BloomTankView implements BlockEntityRenderer<BloomVat.Tank> {
     @SubscribeEvent public static void setup(EntityRenderersEvent.RegisterRenderers e){
         e.registerBlockEntityRenderer(BloomVat.type,c->new BloomTankView());
     }
+    static final net.minecraft.client.KeyMapping root=new net.minecraft.client.KeyMapping("魔植 · 扎根 / 终花",org.lwjgl.glfw.GLFW.GLFW_KEY_UNKNOWN,"Origin Miracle");
     static final net.minecraft.client.KeyMapping cast=new net.minecraft.client.KeyMapping("魔植 · 副手开花",org.lwjgl.glfw.GLFW.GLFW_KEY_UNKNOWN,"Origin Miracle");
-    @SubscribeEvent public static void keys(net.minecraftforge.client.event.RegisterKeyMappingsEvent e){e.register(cast);}
+    @SubscribeEvent public static void keys(net.minecraftforge.client.event.RegisterKeyMappingsEvent e){e.register(cast);e.register(root);}
     @SubscribeEvent public static void whips(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent e){
         e.enqueueWork(()->{
             for(var plant:GardenSeeds.ALL)

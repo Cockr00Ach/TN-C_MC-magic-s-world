@@ -1,0 +1,12 @@
+{
+  "title": "恼鬼留下的翅膀·迎战",
+  "story": "到主世界，指南针搜结构「林地府邸」(minecraft:mansion)。在府邸找唤魔者，攒齐两枚恼鬼翅膀制成 Crorintion。远离木楼，改到开阔石地，拿它右击方块。触发会放火。先清原有恼鬼，再打 Cultisager，恼鬼本身不结算。击败后请确认自己获得了对应进度。",
+  "kind": "advancement",
+  "target": "bossominium:ritual_complete",
+  "count": 1,
+  "level": 18,
+  "coins": 420,
+  "xp": 714,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · ritual_complete"
+}

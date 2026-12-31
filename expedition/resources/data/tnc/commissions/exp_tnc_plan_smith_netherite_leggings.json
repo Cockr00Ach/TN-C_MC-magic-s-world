@@ -1,0 +1,12 @@
+{
+  "title": "旧铁新铸·护腿",
+  "story": "到下界，指南针搜结构「下界墓穴」(netherstorm:nether_catacombs)。查墓穴箱，找到 ancient_armor_leggings 就带回锻造台。依次放升级模板、钻石护腿和这件古物。先清走廊，再开箱。下界合金护腿归本人，与粉碎分支二选一。",
+  "kind": "advancement",
+  "target": "tnc:expedition/netherite_leggings_from_ancient",
+  "count": 1,
+  "level": 16,
+  "coins": 155,
+  "xp": 264,
+  "cooldown_seconds": 86400,
+  "goal": "亲自按指定配方取出成品"
+}

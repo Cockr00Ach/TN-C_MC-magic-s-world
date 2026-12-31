@@ -1,0 +1,12 @@
+{
+  "title": "盾后的缺口",
+  "story": "在主世界用指南针搜平原（minecraft:plains）。按住 3 举起二百五十点正面护盾，侧后方、火与摔落仍是破绽。 在聊天栏输入 /omstudy shield ，一分钟内点击答案。无需变身。",
+  "kind": "advancement",
+  "target": "tnc:expedition/read_shield",
+  "count": 1,
+  "level": 36,
+  "coins": 35,
+  "xp": 60,
+  "cooldown_seconds": 86400,
+  "goal": "答对手册试题"
+}

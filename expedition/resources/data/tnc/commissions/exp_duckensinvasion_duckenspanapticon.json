@@ -1,0 +1,12 @@
+{
+  "title": "雕像下的休战",
+  "story": "到主世界，指南针搜结构「鸭群环形监狱」(duckensinvasion:duckenspanapticon)。顺着放射状道路走向中央鸭像，留心安静的守卫。只需确认监狱的位置，别为了交差挑起一场混战。不把 docile 实体当袭击波次。登记中央通道，原路离开。",
+  "kind": "structure",
+  "target": "duckensinvasion:duckenspanapticon",
+  "count": 1,
+  "level": 4,
+  "coins": 105,
+  "xp": 178,
+  "cooldown_seconds": 86400,
+  "goal": "进入鸭群环形监狱范围"
+}

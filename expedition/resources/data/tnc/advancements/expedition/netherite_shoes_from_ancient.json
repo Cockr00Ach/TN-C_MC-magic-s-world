@@ -1,0 +1,10 @@
+{
+  "criteria": {
+    "craft": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "netherstorm:netherite_shoes_from_ancient"
+      }
+    }
+  }
+}

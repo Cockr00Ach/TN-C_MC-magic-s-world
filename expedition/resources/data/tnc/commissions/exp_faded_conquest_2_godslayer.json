@@ -1,0 +1,12 @@
+{
+  "title": "四柄钥匙合成一扇门",
+  "story": "主世界搜「褪色王战室」(faded_conquest_2:fc_battleroom)。工作台中央放末影之眼，上放瘟疫钥匙，左放战争，右放征服，下放死亡。收起深渊装置，查看弑神者进度。制作前备返程物资。进度文件检测深渊装置入包。另一路代码检查十骑、巫妖、褪色王、瘟疫使者与风卫五份战绩。装置可从深渊返回主世界，另可用于灾厄牢笼。",
+  "kind": "advancement",
+  "target": "faded_conquest_2:godslayer",
+  "count": 1,
+  "level": 11,
+  "coins": 270,
+  "xp": 459,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · godslayer"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "疣田的眼睛",
+  "story": "到下界，指南针搜结构「下界要塞」(minecraft:fortress)。查要塞 fwarts 房段，认准 eye_of_doom 再迎战。betterfortresses:fortress 不计。先退到有顶的掩体，避免跌落。烈焰粉与下界砖，以战利品表随机结果为准。",
+  "kind": "kill",
+  "target": "netherstorm:eye_of_doom",
+  "count": 1,
+  "level": 16,
+  "coins": 210,
+  "xp": 357,
+  "cooldown_seconds": 86400,
+  "goal": "亲手击杀 · eye_of_doom"
+}

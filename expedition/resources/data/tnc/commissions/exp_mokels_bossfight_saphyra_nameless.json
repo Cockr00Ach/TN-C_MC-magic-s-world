@@ -1,0 +1,12 @@
+{
+  "title": "无名者守着谁",
+  "story": "到主世界，指南针搜结构「誓约教堂」(mokels_bossfight_saphyra:church_of_the_oath_pus)。找门前的专用锁，用 warrior_key 开启首领门，深入寻找无名守门人。门外先清感染女巫，等待守门人死亡动作结束。留住记忆，交给不同对话对象前确认分支。",
+  "kind": "boss",
+  "target": "mokels_bossfight_saphyra:nameless",
+  "count": 1,
+  "level": 22,
+  "coins": 530,
+  "xp": 901,
+  "cooldown_seconds": 86400,
+  "goal": "参与击败 · nameless"
+}

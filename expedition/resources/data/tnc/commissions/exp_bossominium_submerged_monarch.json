@@ -1,0 +1,12 @@
+{
+  "title": "雷雨里的王冠·唤醒",
+  "story": "到主世界，指南针搜结构「埋藏宝藏 / 埋藏的宝藏」(minecraft:buried_treasure)。挖出埋藏宝藏，取海洋之心制成王者之心。移步远离房屋的空地，等到雷暴再拿它右击方块。只落雨时，王冠不会回应。有闪电，远离易燃物，确认溺尸王本体。宝箱只供采料。唤醒后取得对应进度即可，不必击杀。",
+  "kind": "advancement",
+  "target": "bossominium:submerged_monarch",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · submerged_monarch"
+}

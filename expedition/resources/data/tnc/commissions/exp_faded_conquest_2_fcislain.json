@@ -1,0 +1,12 @@
+{
+  "title": "无人佩戴的冠冕",
+  "story": "到主世界，指南针搜结构「褪色王战室」(faded_conquest_2:fc_battleroom)。沿林地战室找神秘王冠，打碎后迎战，若房型无冠换下一座。褪色王·第一阶段死亡会切换faded_kingp_2。原进度只验 key_of_war 入包。战争钥匙与战剑，四钥合深渊装置。",
+  "kind": "advancement",
+  "target": "faded_conquest_2:fcislain",
+  "count": 1,
+  "level": 26,
+  "coins": 620,
+  "xp": 1054,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · fcislain"
+}

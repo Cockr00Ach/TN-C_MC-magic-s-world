@@ -1,0 +1,12 @@
+{
+  "title": "第7座神龛·傲慢",
+  "story": "到主世界，指南针搜群系「雪原」(minecraft:snowy_plains)。沿地面找 Pride Shrine，主手持暴怒魂球右击神龛召出 Leon。雪林（minecraft:snowy_taiga）和积雪沙滩（minecraft:snowy_beach）也可搜。先绕开骑士的夹击，别在第一形态倒下时离开。战后拾取傲慢精华。神龛按地物生成，只能搜群系。召唤会消耗魂球。下一座是暴行神龛，至少留一份精华锻造下一颗魂球。地物不能用结构页定位。原进度验 essenceofpride 入包。",
+  "kind": "advancement",
+  "target": "cardinal_sins:pride",
+  "count": 1,
+  "level": 30,
+  "coins": 730,
+  "xp": 1241,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · pride"
+}

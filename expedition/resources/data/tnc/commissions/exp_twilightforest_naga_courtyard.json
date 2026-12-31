@@ -1,0 +1,12 @@
+{
+  "title": "蛇行石墙",
+  "story": "到暮色森林，指南针搜结构「娜迦庭院」(twilightforest:naga_courtyard)。石墙会把脚步声送得很远。沿庭院外侧找一处宽缺口，探进院内便折回，先给后队留出退路。娜迦冲锋时横移，别困在石墙转角。如要登塔，击败娜迦后拾取鳞片或战利品，核对暮色进度。",
+  "kind": "structure",
+  "target": "twilightforest:naga_courtyard",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "进入娜迦庭院范围"
+}

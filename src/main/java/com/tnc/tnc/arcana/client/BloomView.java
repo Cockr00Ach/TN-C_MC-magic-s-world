@@ -194,6 +194,7 @@ public final class BloomView {
     @SubscribeEvent public static void tick(TickEvent.ClientTickEvent e){
         if(e.phase!=TickEvent.Phase.END)return;
         var mc=Minecraft.getInstance();
+        BloomRootView.cleanup();
         if(mc.level==null){lifts.clear();casts.clear();active.clear();delay=0;gauge="";return;}
         if(mc.isPaused())return;
         casts.entrySet().removeIf(x->x.getKey().level()!=mc.level||x.getKey().tickCount-x.getValue().start>32
@@ -203,6 +204,7 @@ public final class BloomView {
         lifts.forEach((p,r)->trail(p,r,false));
         casts.forEach((p,r)->trail(p,r,true));
         if(delay>0)delay--;
+        if(mc.screen==null&&mc.player!=null&&BloomTankView.root.consumeClick())BloomMortar.request(mc.player.isShiftKeyDown());
         if(mc.screen==null&&BloomTankView.cast.consumeClick())BloomPower.request();
         if(mc.options.keyAttack.isDown())attack(mc);
         active.entrySet().removeIf(entry->{

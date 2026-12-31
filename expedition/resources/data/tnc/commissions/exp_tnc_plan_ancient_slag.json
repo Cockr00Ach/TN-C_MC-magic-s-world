@@ -1,0 +1,12 @@
+{
+  "title": "炉底的最后一粒金属",
+  "story": "到下界，指南针搜结构「下界墓穴」(netherstorm:nether_catacombs)。查熔岩石阶旁的古代矿渣 ancient_slag，用钻石镐取一块，在安全平台用高炉熔炼。高炉安在封闭平台上。下界合金碎片可用于合锭。",
+  "kind": "advancement",
+  "target": "tnc:expedition/ancient_slag_blasting",
+  "count": 1,
+  "level": 16,
+  "coins": 125,
+  "xp": 212,
+  "cooldown_seconds": 86400,
+  "goal": "亲自按指定配方取出成品"
+}

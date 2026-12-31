@@ -1,0 +1,12 @@
+{
+  "title": "末岛上的诱饵·唤醒",
+  "story": "到末地，指南针搜群系「末地高地」(minecraft:end_highlands)。在末地岛心放好紫颂诱饵。手持 Chorus Consumer 右击诱饵，听见爆炸就往岛内退。听到爆炸声后先确认紫颂兽位置。只认本体击败，诱饵消失不结算。唤醒后取得对应进度即可，不必击杀。取得唤醒进度即可，不收战利品。继续挑战可查「末岛上的诱饵·迎战」。",
+  "kind": "advancement",
+  "target": "bossominium:monster_of_harmony",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · monster_of_harmony"
+}

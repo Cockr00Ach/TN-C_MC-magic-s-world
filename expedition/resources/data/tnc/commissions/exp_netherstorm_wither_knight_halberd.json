@@ -1,0 +1,12 @@
+{
+  "title": "灰墙守军·长戟",
+  "story": "到下界，指南针搜结构「下界要塞」(minecraft:fortress)。在有顶的走廊寻找手持长戟的凋灵骑士，确认兵器后再接战。betterfortresses:fortress 不计。把骑士引离烈焰人射线。",
+  "kind": "kill",
+  "target": "netherstorm:wither_knight_halberd",
+  "count": 1,
+  "level": 16,
+  "coins": 205,
+  "xp": 348,
+  "cooldown_seconds": 86400,
+  "goal": "亲手击杀 · wither_knight_halberd"
+}

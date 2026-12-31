@@ -1,0 +1,12 @@
+{
+  "title": "雕像替你补好缺口",
+  "story": "到主世界，指南针搜结构「誓约教堂」(mokels_bossfight_saphyra:church_of_the_oath_pus)。在教堂底层找到首领门，往旁边约四格处寻找 Lyior 雕像。先与雕像互动，见到「lost spirit marked」后，再手持破损红日印右击已激活的雕像。别丢弃旧印。",
+  "kind": "item",
+  "target": "mokels_bossfight_saphyra:sigil_of_the_red_sun_stage_2",
+  "count": 1,
+  "level": 5,
+  "coins": 125,
+  "xp": 212,
+  "cooldown_seconds": 86400,
+  "goal": "背包持有，不扣除 · sigil_of_the_red_sun_stage_2"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "两只眼的杯子",
+  "story": "到血肉深坑 macabre:the_pit，指南针搜群系「感染原 / Infected Field」(macabre:crawling_field)。将三块血玻璃摆成瓶形，上排两角各一块，下排居中一块。取制出的三只瓶子之一，加入两颗眼和一份肝无序合成，饮尽才交差。在营地操作，留意食用效果。macabre:ach_20 要求本人吃下成品，拿到手不算。",
+  "kind": "advancement",
+  "target": "macabre:ach_20",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · ach_20"
+}

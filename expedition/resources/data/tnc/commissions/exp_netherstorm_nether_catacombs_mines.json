@@ -1,0 +1,12 @@
+{
+  "title": "升降井下的矿袋",
+  "story": "到下界，指南针搜结构「下界墓穴矿井」(netherstorm:nether_catacombs_mines)。沿井壁分段下行，在每层连接廊留火把，找到矿箱后从原路回撤。留心高差和岩浆。矿箱可能出远古残骸、石英和金矿。",
+  "kind": "structure",
+  "target": "netherstorm:nether_catacombs_mines",
+  "count": 1,
+  "level": 16,
+  "coins": 170,
+  "xp": 289,
+  "cooldown_seconds": 86400,
+  "goal": "进入下界墓穴矿井范围"
+}

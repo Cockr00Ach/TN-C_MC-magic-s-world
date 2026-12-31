@@ -703,3 +703,9 @@ tasks.register('wildWondersJar', Jar) {
 reobf {
     wildWondersJar { classpath.from(sourceSets.wildWonders.compileClasspath) }
 }
+
+apply from: 'mandate/mandate.gradle'
+
+apply from: 'expedition/expedition.gradle'
+
+apply from: 'fieldfix/fieldfix.gradle'

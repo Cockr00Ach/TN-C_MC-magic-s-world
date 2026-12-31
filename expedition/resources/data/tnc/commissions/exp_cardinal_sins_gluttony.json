@@ -1,0 +1,12 @@
+{
+  "title": "第2座神龛·暴食",
+  "story": "到主世界，指南针搜群系「平原」(minecraft:plains)。沿地面找 Gluttony Shrine，主手持怠惰魂球右击神龛召出 Bacchus。也可搜向日葵平原（minecraft:sunflower_plains）。先清骷髅，别让它们围住退路。战后拾取暴食精华。神龛按地物生成，只能搜群系。召唤会消耗魂球。下一座是色欲神龛，至少留一份精华锻造下一颗魂球。地物不能用结构页定位。原进度验 essenceofgluttony 入包。",
+  "kind": "advancement",
+  "target": "cardinal_sins:gluttony",
+  "count": 1,
+  "level": 15,
+  "coins": 355,
+  "xp": 604,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · gluttony"
+}

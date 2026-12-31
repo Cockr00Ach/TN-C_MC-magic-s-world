@@ -1,0 +1,12 @@
+{
+  "title": "插在沙里的剑柄·唤醒",
+  "story": "到下界，指南针搜群系「灵魂沙峡谷」(minecraft:soul_sand_valley)。拿古代剑柄右击灵魂沙，拔出遗剑。将普通骷髅头放在地上，再以遗剑右击头颅。别把它挂上墙，也别用凋灵骷髅头。离开减速地面迎战。灵魂沙峡谷供采料，成品剑不是最初的剑柄。唤醒后取得对应进度即可，不必击杀。取得唤醒进度即可，不收战利品。继续挑战可查「插在沙里的剑柄·迎战」。",
+  "kind": "advancement",
+  "target": "bossominium:undying_fight",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · undying_fight"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "飞眼之乡",
+  "story": "备八枚 world:crystal_9 和二十块圆石。工作台中心放一枚碎片，上下左右各放一块圆石，一次得三块 world:stonealtar_2，做五次。余下三枚碎片竖排合成开门道具。用十四块祭坛石围出外宽四格、高五格的直立门框，内侧留两格宽、三格高的空洞。手持 world:madnessdimension，右击底边朝上的一面。进入疯狂维度后，用群系指南针搜「疯狂之地」(world:madness)，留在门附近观察飞眼。与飞眼留距离。",
+  "kind": "observe",
+  "target": "world:wingseye",
+  "count": 1,
+  "level": 5,
+  "coins": 110,
+  "xp": 187,
+  "cooldown_seconds": 86400,
+  "goal": "十二格内正面观察飞眼"
+}

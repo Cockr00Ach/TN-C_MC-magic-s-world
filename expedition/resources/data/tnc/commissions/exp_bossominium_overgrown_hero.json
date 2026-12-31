@@ -1,0 +1,12 @@
+{
+  "title": "旧盔冒出新芽·唤醒",
+  "story": "到主世界，指南针搜群系「平原」(minecraft:plains)。此地只作寻材或集结的起点。把遗忘头盔摆在地上，别戴在头上。手持藤种右击头盔，随即让开它扎根的位置。先让开头盔原位，等机甲出现。收好苔眼用于后续合成。唤醒后取得对应进度即可，不必击杀。取得唤醒进度即可，不收战利品。继续挑战可查「旧盔冒出新芽·迎战」。",
+  "kind": "advancement",
+  "target": "bossominium:overgrown_hero",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · overgrown_hero"
+}

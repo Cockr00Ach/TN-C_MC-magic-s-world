@@ -1,0 +1,12 @@
+{
+  "title": "十人的最后一战",
+  "story": "到主世界，指南针搜结构「骑士战场」(faded_conquest_2:knightbattleground)。搜森林遗迹的召唤方块terrible_tensummon，打碎后离开窄门。恐怖十人·首段倒下继续追第二形态。原进度只验 key_of_conquest 入包。征服钥匙，四钥合深渊装置。",
+  "kind": "advancement",
+  "target": "faded_conquest_2:ttslain",
+  "count": 1,
+  "level": 23,
+  "coins": 555,
+  "xp": 944,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · ttslain"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "下界的第二颗心·唤醒",
+  "story": "到下界，指南针搜群系「下界荒地」(minecraft:nether_wastes)。此行自愿，血粉会对村民造成一百点伤害，切勿动用村庄居民或同伴的交易员。只有在下界，主手持血粉右击村民，才会唤醒岩心。在远离居民和传送门的平地迎战岩心。勿把村民死亡当作首领击杀。唤醒后取得对应进度即可，不必击杀。取得唤醒进度即可，不收战利品。继续挑战可查「下界的第二颗心·迎战」。",
+  "kind": "advancement",
+  "target": "bossominium:heart_struck",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · heart_struck"
+}

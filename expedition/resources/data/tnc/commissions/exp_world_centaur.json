@@ -1,0 +1,12 @@
+{
+  "title": "追随林间的蹄声",
+  "story": "到主世界，指南针搜群系「巨木林 / Bigforest」(world:bigforest)。等半人马走出树影，正视它片刻，留意退路。不保证友好。林区记录。",
+  "kind": "observe",
+  "target": "world:centaur",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "十二格内正面观察 · centaur"
+}

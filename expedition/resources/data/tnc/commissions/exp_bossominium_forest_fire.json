@@ -1,0 +1,12 @@
+{
+  "title": "树苗发怒那天·迎战",
+  "story": "到主世界，指南针搜群系「平原」(minecraft:plains)。此地只作寻材或集结的起点。高炉烧骨粉，收起木炭骨粉。种下守卫树苗，主手拿木炭骨粉右击树苗，立即后退。绕开爆炸，盯住森林守卫本体。无须另行斩首。击败后请确认自己获得了对应进度。",
+  "kind": "advancement",
+  "target": "bossominium:forest_fire",
+  "count": 1,
+  "level": 18,
+  "coins": 420,
+  "xp": 714,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · forest_fire"
+}

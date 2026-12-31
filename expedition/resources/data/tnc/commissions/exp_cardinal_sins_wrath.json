@@ -1,0 +1,12 @@
+{
+  "title": "第6座神龛·暴怒",
+  "story": "到主世界，指南针搜群系「暴怒荒地 / Wrath Wasteland」(cardinal_sins:wrathwasteland)。沿地面找 Wrath Shrine，主手持嫉妒魂球右击神龛召出 Beowulf。在荒地先找一块能后撤的平地。把恢复品分两份，第二阶段再动最后一份。战后拾取暴怒精华。神龛按地物生成，只能搜群系。召唤会消耗魂球。下一座是傲慢神龛，至少留一份精华锻造下一颗魂球。地物不能用结构页定位。原进度验 essenceofwrath 入包。",
+  "kind": "advancement",
+  "target": "cardinal_sins:wrath",
+  "count": 1,
+  "level": 27,
+  "coins": 655,
+  "xp": 1114,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · wrath"
+}

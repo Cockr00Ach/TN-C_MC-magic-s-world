@@ -1,0 +1,12 @@
+{
+  "title": "花丛里守候的刀",
+  "story": "到主世界，指南针搜结构「基诺拉花园」(mokels_boss_mantyd:kinoras_garden)。沿花圃向中心走，等守卫现身。给自己留一条不用穿过花簇的退路。击败基诺拉后记下她倒下的位置，别急着回城。Kinora，绕开花簇留出的攻击区，避免被圈在角落。核对本人取得 achievement_kill_one 进度。原进度另有一百点经验并解锁药方。",
+  "kind": "advancement",
+  "target": "mokels_boss_mantyd:achievement_kill_one",
+  "count": 1,
+  "level": 25,
+  "coins": 590,
+  "xp": 1003,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · achievement_kill_one"
+}

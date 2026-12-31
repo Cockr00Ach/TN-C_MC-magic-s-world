@@ -1,0 +1,12 @@
+{
+  "title": "龙息散尽之后·唤醒",
+  "story": "到末地，指南针搜群系「末地」(minecraft:the_end)。此地只作寻材或集结的起点。讨伐末影龙后攒齐两份龙之精华。一份用来制作末地底座 End Mantle，另一份入熔炉烧成末影宝石。放好底座，用宝石右击它。哨卫生成点在上方，抬头确认，留好回岛通道。末地是采料起点，未见必须在末地点击的条件。唤醒后取得对应进度即可，不必击杀。",
+  "kind": "advancement",
+  "target": "bossominium:the_ender_protector",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · the_ender_protector"
+}

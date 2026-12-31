@@ -1,0 +1,12 @@
+{
+  "title": "五颗心只有一片天空",
+  "story": "到血肉深坑 macabre:the_pit，指南针搜结构「祷告祭坛」(macabre:prayer_altar)。祷告祭坛只作会合点。工作台左上放 Baal、右上放 Gomoria、中间放 Valamon、左下放 Gargamaw、右下放 Morphegor 的心，余下四格填异晶。带 Perturbation 到空旷处，朝无人方向对空使用。Dead God，等飞行开场结束，注意头顶。",
+  "kind": "boss",
+  "target": "macabre:dead_god",
+  "count": 1,
+  "level": 41,
+  "coins": 1050,
+  "xp": 1785,
+  "cooldown_seconds": 86400,
+  "goal": "参与击败 · dead_god"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "齿生森林的行装",
+  "story": "到血肉深坑 macabre:the_pit，指南针搜群系「齿生森林 / Teething Forest」(macabre:teething_forest)。取到 baal_pack 先验背包，再留四格空位右击开包。Baal，绕开漩涡和眼弹。原进度验 baal_pack，不验穿齐。头胸腿靴四件。",
+  "kind": "advancement",
+  "target": "macabre:ach_14",
+  "count": 1,
+  "level": 8,
+  "coins": 190,
+  "xp": 323,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · ach_14"
+}

@@ -57,7 +57,7 @@ public final class BloomField {
     static void open(ServerPlayer p){
         var d=new CompoundTag();var b=book(p);
         d.putBoolean("Field",true);d.putInt("Samples",sampleMask(p));d.putInt("Raised",b.getInt("BloomAlbum"));
-        d.putInt("Track",b.getInt("FieldTrack")-1);d.putBoolean("Registered",b.getBoolean("tnc_bloom"));
+        d.putInt("Crowns",b.getInt("CrownBook"));d.putInt("Track",b.getInt("FieldTrack")-1);d.putBoolean("Registered",b.getBoolean("tnc_bloom"));
         d.putInt("Links",b.getInt("BloomLinks"));sendView(p,d);
     }
     static void track(ServerPlayer p,int n){

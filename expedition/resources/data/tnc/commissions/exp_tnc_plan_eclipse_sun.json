@@ -1,0 +1,12 @@
+{
+  "title": "让太阳归位",
+  "story": "青铜块四块、日之碎片四枚、下界之星一颗。到日蚀界 the_awakening_of_the_elder_souls:the_eclipse，指南针搜结构「日蚀之塔」(the_awakening_of_the_elder_souls:the_towers_of_the_eclipse)。下界之星居中，青铜占四角，日之碎片填满四边。携成品登塔，找到空置的日蚀祭坛，手持模型对坛面使用。先看坛上有无其他模型，别擅自撤下同伴的布置。",
+  "kind": "advancement",
+  "target": "tnc:expedition/eclipse_sun",
+  "count": 1,
+  "level": 7,
+  "coins": 175,
+  "xp": 298,
+  "cooldown_seconds": 86400,
+  "goal": "放置星体模型"
+}

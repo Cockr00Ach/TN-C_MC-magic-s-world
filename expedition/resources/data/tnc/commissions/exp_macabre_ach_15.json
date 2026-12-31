@@ -1,0 +1,12 @@
+{
+  "title": "死亡沼泽的行装",
+  "story": "到血肉深坑 macabre:the_pit，指南针搜群系「死亡沼泽 / Mortem Swamp」(macabre:mortem_swamp)。取到 gomoria_pack 先验背包，再留四格空位右击开包。Gomoria，先选干地再开战。原进度验 gomoria_pack，不验穿齐。头胸腿靴四件。",
+  "kind": "advancement",
+  "target": "macabre:ach_15",
+  "count": 1,
+  "level": 8,
+  "coins": 190,
+  "xp": 323,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · ach_15"
+}

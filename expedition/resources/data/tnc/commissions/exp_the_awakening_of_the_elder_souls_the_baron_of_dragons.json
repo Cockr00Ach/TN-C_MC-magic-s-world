@@ -1,0 +1,12 @@
+{
+  "title": "龙爵监狱的决斗",
+  "story": "到主世界，指南针搜结构「龙爵监狱」(the_awakening_of_the_elder_souls:the_baronof_dragons_prison)。寻到龙爵的战斗启动器（Battle Initiator），手持万能钥匙右击。龙吼过后囚室周围会清空一片方块，先把补给箱和落脚点留在外围。启动会清除局部方块，补给和临时建筑请留在场外。",
+  "kind": "boss",
+  "target": "the_awakening_of_the_elder_souls:the_baron_of_dragons",
+  "count": 1,
+  "level": 26,
+  "coins": 625,
+  "xp": 1062,
+  "cooldown_seconds": 86400,
+  "goal": "参与击败 · the_baron_of_dragons"
+}

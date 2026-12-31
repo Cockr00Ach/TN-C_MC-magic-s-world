@@ -1,0 +1,12 @@
+{
+  "title": "石阶下的行囊",
+  "story": "到下界，指南针搜结构「下界墓穴」(netherstorm:nether_catacombs)。在下行石阶留记号，查侧室与主厅的箱子，找一把古镐。先借墙遮住弓手视线，再探岔路。留作采掘工具。",
+  "kind": "item",
+  "target": "netherstorm:ancient_pickaxe",
+  "count": 1,
+  "level": 16,
+  "coins": 190,
+  "xp": 323,
+  "cooldown_seconds": 86400,
+  "goal": "背包持有，不扣除 · ancient_pickaxe"
+}

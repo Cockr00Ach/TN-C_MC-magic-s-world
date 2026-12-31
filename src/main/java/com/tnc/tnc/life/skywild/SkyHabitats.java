@@ -54,18 +54,45 @@ public final class SkyHabitats {
         boolean open=!wood && !water && !ridge && max-min<=6;
         return new Habitat(wood,shore,ridge,open);
     }
+    public static final int SKY_LIMIT = 2;
+
+    // Across species, including the Wild Wonders dawn migration. Render distance is 128.
+    public static java.util.List<SkyBird> nearby(ServerLevel level, ServerPlayer player) {
+        return level.getEntitiesOfClass(SkyBird.class, player.getBoundingBox().inflate(160), SkyBird::isAlive);
+    }
+
+    static void trim(java.util.List<SkyBird> birds) {
+        if (birds.size() <= SKY_LIMIT) return;
+        // Keep protected birds, then leaders and their earliest followers. No death/loot events.
+        birds.sort(java.util.Comparator.comparing(SkyHabitats::canDespawn)
+                .thenComparingInt(SkyBird::flockSlot).thenComparingInt(SkyBird::getId));
+        for (int i=SKY_LIMIT; i<birds.size(); i++) {
+            var bird=birds.get(i);
+            if (canDespawn(bird)) bird.discard();
+        }
+    }
+
+    private static boolean canDespawn(SkyBird bird) {
+        return !bird.hasCustomName() && !bird.isPersistenceRequired() && !bird.isLeashed()
+                && !bird.isVehicle() && !bird.isPassenger() && !bird.isNoAi();
+    }
+
     @SubscribeEvent public static void tick(TickEvent.LevelTickEvent event) {
         if (event.phase!=TickEvent.Phase.END || !(event.level instanceof ServerLevel level)) return;
         if (level.dimension()!=Level.OVERWORLD && level.dimension()!=com.tnc.tnc.world.skyhaven.SkyhavenContent.KEY) return;
         long clock=level.getGameTime();
+        if (clock%40==1) {
+            for (var viewer : level.players()) {
+                if (viewer.isAlive() && !viewer.isSpectator()) trim(nearby(level,viewer));
+            }
+        }
         if (clock%100!=29 || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) || !level.getServer().isSpawningAnimals()) return;
         var players=level.players();
         if (players.isEmpty()) return;
         ServerPlayer player=players.get((int)Math.floorMod(clock/100,players.size()));
         if (!player.isAlive() || player.isSpectator()) return;
-        var around=player.getBoundingBox().inflate(112,86,112);
-        var population=level.getEntitiesOfClass(SkyBird.class,around);
-        if (population.size()>=22) return;
+        var population=nearby(level,player);
+        if (population.size()>=SKY_LIMIT) return;
         for (int attempt=0;attempt<5;attempt++) {
             var r=level.getRandom();double a=r.nextDouble()*Math.PI*2;int reach=29+r.nextInt(39);
             int x=player.getBlockX()+(int)(Math.cos(a)*reach), z=player.getBlockZ()+(int)(Math.sin(a)*reach);
@@ -78,7 +105,7 @@ public final class SkyHabitats {
                 var kind=species[(start+j)%species.length];
                 if (!habitat.supports(kind) || !kind.active(level.getDayTime()) ||
                         population.stream().anyMatch(e->e.species==kind)) continue;
-                if (place(level,kind,new BlockPos(x,floor,z),22-population.size())>0) return;
+                if (place(level,kind,new BlockPos(x,floor,z),SKY_LIMIT-population.size())>0) return;
             }
         }
     }

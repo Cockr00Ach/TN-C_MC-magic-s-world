@@ -1,0 +1,12 @@
+{
+  "title": "给会呼吸的书添一页",
+  "story": "到血肉深坑 macabre:the_pit，指南针搜群系「感染原 / Infected Field」(macabre:crawling_field)。用皮肤组织、深坑的骨、眼和原始血块各一件无序合成。把书留在身边，下一次交锋后翻看有无新条目。不必刻意受伤。留下图鉴核对深坑生物。要调眼球鸡尾酒，另留两颗眼。",
+  "kind": "item",
+  "target": "macabre:gorenomicon",
+  "count": 1,
+  "level": 4,
+  "coins": 100,
+  "xp": 170,
+  "cooldown_seconds": 86400,
+  "goal": "背包持有，不扣除 · gorenomicon"
+}

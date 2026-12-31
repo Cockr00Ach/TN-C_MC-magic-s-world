@@ -1,0 +1,12 @@
+{
+  "title": "头骨之下",
+  "story": "到主世界，指南针搜结构「巫妖塔」(faded_conquest_2:lich_tower)。林中塔里有拟态箱，先认准不祥头骨再打碎。末港巫妖·别让召唤物堵楼梯。原进度只验 key_of_death 入包。死亡钥匙，四钥合深渊装置。",
+  "kind": "advancement",
+  "target": "faded_conquest_2:dlslain",
+  "count": 1,
+  "level": 20,
+  "coins": 490,
+  "xp": 833,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · dlslain"
+}

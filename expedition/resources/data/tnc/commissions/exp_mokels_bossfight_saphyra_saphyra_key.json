@@ -1,0 +1,12 @@
+{
+  "title": "玛琳要听的往事",
+  "story": "到主世界，指南针搜结构「三座圣塔」(mokels_bossfight_saphyra:the_three_hallowed_towers)。找人形 Marlene。带记忆交谈，在她指向天文台后核对 Sword Gate Key。不要求击杀 NPC。开天文台的剑门。",
+  "kind": "item",
+  "target": "mokels_bossfight_saphyra:saphyra_key",
+  "count": 1,
+  "level": 8,
+  "coins": 200,
+  "xp": 340,
+  "cooldown_seconds": 86400,
+  "goal": "背包持有，不扣除 · saphyra_key"
+}

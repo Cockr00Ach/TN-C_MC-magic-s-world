@@ -1,0 +1,12 @@
+{
+  "title": "裂隙里的指挥官",
+  "story": "到主世界，指南针搜群系「沼泽」(minecraft:swamp)。拾取经验球会逐渐抬高全图袭击分。听到军阵逼近，先夺下能遮箭的高地，将弓手引离步兵，再从侧翼靠近指挥官。指挥官转入战斗后实体为 duckensinvasion:commaner_duckfighting。只在该形态战败时结案，原形态 commander_duck 消失不算击杀。",
+  "kind": "kill",
+  "target": "duckensinvasion:commaner_duckfighting",
+  "count": 1,
+  "level": 11,
+  "coins": 260,
+  "xp": 442,
+  "cooldown_seconds": 86400,
+  "goal": "击败战斗形态的指挥官"
+}

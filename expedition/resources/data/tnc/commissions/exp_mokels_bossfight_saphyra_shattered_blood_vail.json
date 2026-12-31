@@ -1,0 +1,12 @@
+{
+  "title": "留下记忆还是打开袋子",
+  "story": "循结构指南针返回「三座圣塔」(mokels_bossfight_saphyra:the_three_hallowed_towers)。待人形玛琳进入交换对话，把无名守门人的记忆拿在主手，交付一次，等她完成动作。拾起 Sinister Bag，退到安全的空地再右击开袋，收好落地的碎血瓶。交付前先确认记忆名称。开袋产物落在地上，避开火焰与断崖。",
+  "kind": "item",
+  "target": "mokels_bossfight_saphyra:shattered_blood_vail",
+  "count": 1,
+  "level": 6,
+  "coins": 155,
+  "xp": 264,
+  "cooldown_seconds": 86400,
+  "goal": "背包持有，不扣除 · shattered_blood_vail"
+}

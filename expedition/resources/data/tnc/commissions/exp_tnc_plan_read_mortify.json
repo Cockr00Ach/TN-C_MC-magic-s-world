@@ -1,0 +1,12 @@
+{
+  "title": "赤幕之内",
+  "story": "在主世界用指南针搜平原（minecraft:plains）。潜行加 7 施放死灭，会困住周围八十格内生物，玩家可能被送入冥界、死亡或获赦。冷却六十秒。 在聊天栏输入 /omstudy mortify ，一分钟内点击答案。无需变身。",
+  "kind": "advancement",
+  "target": "tnc:expedition/read_mortify",
+  "count": 1,
+  "level": 36,
+  "coins": 35,
+  "xp": 60,
+  "cooldown_seconds": 86400,
+  "goal": "答对手册试题"
+}

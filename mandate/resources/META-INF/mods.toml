@@ -1,0 +1,14 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+[[mods]]
+modId="tnc_mandate"
+version="1.0.0"
+displayName="Origin Miracle · 终焉权印"
+displayTest="IGNORE_ALL_VERSION"
+[[dependencies.tnc_mandate]]
+modId="ronova"
+mandatory=true
+versionRange="[1.13.1]"
+ordering="AFTER"
+side="CLIENT"

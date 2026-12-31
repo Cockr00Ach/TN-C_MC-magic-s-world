@@ -1,0 +1,12 @@
+{
+  "title": "冰墙上的脚印",
+  "story": "到暮色森林，指南针搜结构「极光宫殿」(twilightforest:aurora_palace)。沿冰川边缘绕到宫墙脚下，找出通往上层的路。见到雪之女王时别站在平台边缘，等她俯冲过后再追击。在上行通道留好落脚处，失足时可退回下一层。冰川一线结束后，检查九头蛇与暮色恶魂两项进度。三线汇合才是高地之旅的起点。",
+  "kind": "structure",
+  "target": "twilightforest:aurora_palace",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "进入极光宫殿范围"
+}

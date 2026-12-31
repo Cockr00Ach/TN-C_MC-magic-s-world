@@ -1,0 +1,12 @@
+{
+  "title": "镜中真名",
+  "story": "在主世界用指南针搜平原（minecraft:plains）。潜行加 6 仅选中死灭，松开后按右键可见替身列表，选自己的容貌可复原，灵魂逃离或离线也会复原。 在聊天栏输入 /omstudy doppel ，一分钟内点击答案。无需变身。",
+  "kind": "advancement",
+  "target": "tnc:expedition/read_doppel",
+  "count": 1,
+  "level": 36,
+  "coins": 35,
+  "xp": 60,
+  "cooldown_seconds": 86400,
+  "goal": "答对手册试题"
+}

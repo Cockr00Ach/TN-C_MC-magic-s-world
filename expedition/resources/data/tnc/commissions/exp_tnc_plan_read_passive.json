@@ -1,0 +1,12 @@
+{
+  "title": "夜航手册",
+  "story": "在主世界用指南针搜平原（minecraft:plains）。双击跳跃可飞，穹顶遇八点及以上伤害会破，八秒后恢复。攻击命中刷怪笼可封印一分钟。 在聊天栏输入 /omstudy passive ，一分钟内点击答案。无需变身。",
+  "kind": "advancement",
+  "target": "tnc:expedition/read_passive",
+  "count": 1,
+  "level": 36,
+  "coins": 35,
+  "xp": 60,
+  "cooldown_seconds": 86400,
+  "goal": "答对手册试题"
+}

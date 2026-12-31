@@ -1,0 +1,7 @@
+{
+  "criteria": {
+    "witness": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

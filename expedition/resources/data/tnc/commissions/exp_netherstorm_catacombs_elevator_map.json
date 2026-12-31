@@ -1,0 +1,12 @@
+{
+  "title": "金扣地图匣",
+  "story": "到下界，指南针搜结构「猪灵营地」(netherstorm:piglin_camp)。先看清守卫的站位，再检查营地箱。若找到矿井探险图，留在下界展开，把朝向记在图边。预留掩体，金甲不能保你开箱平安。",
+  "kind": "item",
+  "target": "netherstorm:catacombs_elevator_map",
+  "count": 1,
+  "level": 16,
+  "coins": 155,
+  "xp": 264,
+  "cooldown_seconds": 86400,
+  "goal": "背包持有，不扣除 · catacombs_elevator_map"
+}

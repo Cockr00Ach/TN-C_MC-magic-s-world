@@ -1,0 +1,12 @@
+{
+  "title": "凋骨执斧",
+  "story": "到下界，指南针搜结构「下界墓穴」(netherstorm:nether_catacombs)。在墓穴搜齐古兵器，在下界按黑暗之书「专家下界仪式」布置四颗凋灵骷髅头颅、三十二块下界砖块和八株下界疣。黑暗祭坛放在已蓄能的诅咒之笼上。带自己的凋灵骷髅仆从入阵。先将下界合金碎片×2、煤炭块×1、骨头×2分放基座，最后才把古斧放上祭坛。开阵后每20游戏刻扣5点灵魂能量，务必备足全程用量。阵上的头颅与配方耗材分开准备。",
+  "kind": "advancement",
+  "target": "tnc:expedition/convert_wither_skeleton_to_nether_draugr_axe",
+  "count": 1,
+  "level": 16,
+  "coins": 170,
+  "xp": 289,
+  "cooldown_seconds": 86400,
+  "goal": "本人完成黑暗祭坛仪式"
+}

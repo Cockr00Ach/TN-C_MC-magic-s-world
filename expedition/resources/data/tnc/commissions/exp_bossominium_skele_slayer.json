@@ -1,0 +1,12 @@
+{
+  "title": "让白骨翻开那本书·迎战",
+  "story": "到主世界，指南针搜群系「平原」(minecraft:plains)。此地只作寻材或集结的起点。把骷髅书放在地上，引一只普通骷髅踩上书页。入夜容易找到弓手，白天也能唤醒。布置者留在书边，同伴退后，别抢了最近的位置。原骷髅会被移除，防的是新出现的旋风。死亡事件还会处理周围骷髅。击败后请确认自己获得了对应进度。",
+  "kind": "advancement",
+  "target": "bossominium:skele_slayer",
+  "count": 1,
+  "level": 18,
+  "coins": 420,
+  "xp": 714,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · skele_slayer"
+}

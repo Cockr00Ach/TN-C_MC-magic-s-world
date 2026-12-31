@@ -1,0 +1,15 @@
+sourceSets {
+    expedition {
+        java.srcDir 'expedition/src'
+        resources.srcDir 'expedition/resources'
+        compileClasspath += sourceSets.main.compileClasspath + files(findProperty('goetyJar') ?: fileTree('modpack') { include '**/goety-2.5.61.1.jar' })
+    }
+}
+tasks.register('expeditionJar', Jar) {
+    archiveFileName = 'tnc-expedition-1.0.0.jar'
+    from sourceSets.expedition.output
+    finalizedBy 'reobfExpeditionJar'
+    manifest.attributes('MixinConfigs':'tnc_expedition.mixins.json')
+}
+
+reobf { expeditionJar { classpath.from(sourceSets.expedition.compileClasspath) } }

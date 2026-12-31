@@ -1,0 +1,12 @@
+{
+  "title": "跨过日食",
+  "story": "到主世界，指南针搜结构「日月圣所」(the_awakening_of_the_elder_souls:sun_and_moon_sanctuary)。寻到日蚀守卫的战斗启动器（Battle Initiator），手持日月圣所钥匙右击。日月微粒会在启动器前升起，给守卫让开落脚的位置。等同伴进入场地再启阵，开战时给启动器留出空位。",
+  "kind": "boss",
+  "target": "the_awakening_of_the_elder_souls:the_guardian_of_the_eclipse",
+  "count": 1,
+  "level": 22,
+  "coins": 520,
+  "xp": 884,
+  "cooldown_seconds": 86400,
+  "goal": "参与击败 · the_guardian_of_the_eclipse"
+}

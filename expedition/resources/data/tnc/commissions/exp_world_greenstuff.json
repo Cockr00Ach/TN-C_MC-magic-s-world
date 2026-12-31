@@ -1,0 +1,12 @@
+{
+  "title": "五枚晶体的法杖",
+  "story": "到主世界，指南针搜群系「平原」(minecraft:plains)。照 plasma_staffr 配方制作法杖，离开营地后朝空地试用。别对居民试射。Plasma Staff 右击技能。",
+  "kind": "item",
+  "target": "world:greenstuff",
+  "count": 1,
+  "level": 5,
+  "coins": 115,
+  "xp": 196,
+  "cooldown_seconds": 86400,
+  "goal": "背包持有，不扣除 · greenstuff"
+}

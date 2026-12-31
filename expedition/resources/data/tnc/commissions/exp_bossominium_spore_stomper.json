@@ -1,0 +1,12 @@
+{
+  "title": "喂饱一朵菌·迎战",
+  "story": "到主世界，指南针搜群系「平原」(minecraft:plains)。此地只作寻材或集结的起点。摆好菌类喂食器。留出一条退路，主手拿蘑菇精华右击喂食器。把精华浇在普通蘑菇上可不管用。等蛮兵出现再接战。保留腐菇作武器或炖菜原料。击败后请确认自己获得了对应进度。",
+  "kind": "advancement",
+  "target": "bossominium:spore_stomper",
+  "count": 1,
+  "level": 18,
+  "coins": 420,
+  "xp": 714,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · spore_stomper"
+}

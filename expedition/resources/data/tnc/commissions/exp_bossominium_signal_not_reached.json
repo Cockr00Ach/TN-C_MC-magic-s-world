@@ -1,0 +1,12 @@
+{
+  "title": "炮塔上线前的最后一秒·迎战",
+  "story": "到主世界，指南针搜群系「平原」(minecraft:plains)。此地只作寻材或集结的起点。先给金属红石块供电，等方块转入激活状态，主手握红石芯片右击。普通红石块点不亮这座炮塔。在墙角留射击孔。掉在地面的红石不能证明炮塔倒下，认死亡进度。击败后请确认自己获得了对应进度。",
+  "kind": "advancement",
+  "target": "bossominium:signal_not_reached",
+  "count": 1,
+  "level": 18,
+  "coins": 420,
+  "xp": 714,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · signal_not_reached"
+}

@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_17",
+  "package": "com.tnc.expedition.mixin",
+  "client": [
+    "AutoConfigRegistry"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "AltarRecord",
+    "ChartRecord"
+  ]
+}

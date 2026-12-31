@@ -1,0 +1,12 @@
+{
+  "title": "雾锁·Worship",
+  "story": "在圣塔留意 Linara 初次现身的馈赠，确认持有 Worship 钥匙。到主世界，指南针搜结构「三座圣塔」(mokels_bossfight_saphyra:the_three_hallowed_towers)。先查塔底，再沿楼梯上行，塔内多处有同名雾障。手持 Worship 钥匙右击雾障。若提示另一把钥匙的名字，记下岔路，换一道门。不要用普通雾锁钥匙代替首领门钥匙。",
+  "kind": "advancement",
+  "target": "tnc:expedition/fog_hallowed_key_1",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "解除雾锁"
+}

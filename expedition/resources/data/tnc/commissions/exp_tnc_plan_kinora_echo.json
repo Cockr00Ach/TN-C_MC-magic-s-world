@@ -1,0 +1,12 @@
+{
+  "title": "笛音唤回的影子",
+  "story": "先完成「花园里还有呼吸」，带上一枚先祖符文。流浪商人的货单随机，没见到笛子就留着符文等下一位。到主世界，指南针搜结构「基诺拉花园」(mokels_boss_mantyd:kinoras_garden)。花园是符文的来处。回到旅途中，查看流浪商人的货单，找一枚先祖符文换一支召唤笛（Summoning Flute）的交易。换到后在空旷处主手持笛对空右击，等约四秒，看基诺拉的回响现身。回响不计首领。",
+  "kind": "advancement",
+  "target": "tnc:expedition/kinora_echo",
+  "count": 1,
+  "level": 5,
+  "coins": 115,
+  "xp": 196,
+  "cooldown_seconds": 86400,
+  "goal": "吹笛唤出回响"
+}

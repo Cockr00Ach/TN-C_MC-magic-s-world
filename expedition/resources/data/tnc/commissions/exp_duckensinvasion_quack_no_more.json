@@ -1,0 +1,12 @@
+{
+  "title": "最后一声嘎鸣",
+  "story": "到主世界，指南针搜群系「沼泽」(minecraft:swamp)。等大军裂隙成形再开战。先清远处弓鸭，阵线耗尽后注意裂口前方，机械巨鸭现身时拉开距离，等地面攻击过去再反击。终局本体，别追临时攻击实体。大军自然生成要求全图分数大于 81、计时归零、无进行中标志，仍有随机检查。大军生命初值 250，弓鸭死亡扣 10，降至 1 以下转入首领阶段。验 quack_no_more。",
+  "kind": "advancement",
+  "target": "duckensinvasion:quack_no_more",
+  "count": 1,
+  "level": 28,
+  "coins": 680,
+  "xp": 1156,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · quack_no_more"
+}

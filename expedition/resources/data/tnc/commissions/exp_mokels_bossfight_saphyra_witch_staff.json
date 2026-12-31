@@ -1,0 +1,12 @@
+{
+  "title": "无底袋的两种去处",
+  "story": "主世界结构指南针搜「天文台」(mokels_bossfight_saphyra:observatory)。若已在三座圣塔（mokels_bossfight_saphyra:the_three_hallowed_towers）换得无底袋，就在安全处右击开袋，捡起巫师法杖。开袋前清出背包空位。Witch Staff 与 Saphyra 帽。",
+  "kind": "item",
+  "target": "mokels_bossfight_saphyra:witch_staff",
+  "count": 1,
+  "level": 5,
+  "coins": 125,
+  "xp": 212,
+  "cooldown_seconds": 86400,
+  "goal": "背包持有，不扣除 · witch_staff"
+}

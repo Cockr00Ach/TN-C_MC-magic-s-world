@@ -95,10 +95,12 @@ public final class WildLife {
   }
  }
  static void migration(ServerLevel w,ServerPlayer a){
-  if(!w.getEntitiesOfClass(com.tnc.tnc.life.skywild.SkyBird.class,a.getBoundingBox().inflate(100),b->b.species==com.tnc.tnc.life.skywild.SkySpecies.CRANE).isEmpty())return;
+  var birds=com.tnc.tnc.life.skywild.SkyHabitats.nearby(w,a);
+  int room=com.tnc.tnc.life.skywild.SkyHabitats.SKY_LIMIT-birds.size();
+  if(room<=0||birds.stream().anyMatch(b->b.species==com.tnc.tnc.life.skywild.SkySpecies.CRANE))return;
   var type=com.tnc.tnc.life.skywild.SkyWildRegistry.TYPES.get(com.tnc.tnc.life.skywild.SkySpecies.CRANE);
   var anchor=a.blockPosition().above(25);long flock=w.random.nextLong();
-  for(int i=0;i<18;i++){var p=anchor.offset((i%2==0?1:-1)*(i/2)*3,i%3,20+i/2*3);if(!w.hasChunkAt(p)||!w.isEmptyBlock(p))continue;
+  for(int i=0;i<room;i++){var p=anchor.offset((i%2==0?1:-1)*(i/2)*3,i%3,20+i/2*3);if(!w.hasChunkAt(p)||!w.isEmptyBlock(p))continue;
    var bird=type.create(w);if(bird==null)continue;bird.setPos(c(p));bird.joinFlock(flock,i,anchor,Math.PI);w.addFreshEntity(bird);}
  }
  @SubscribeEvent public static void noise(BlockEvent.BreakEvent e){if(e.getLevel() instanceof ServerLevel w)for(var m:w.getEntitiesOfClass(Wildling.class,new AABB(e.getPos()).inflate(13),m->m.kind==STALACTITE_BAT)){m.show(140);tone(w,m.blockPosition(),SoundEvents.BAT_TAKEOFF,.9f);}}

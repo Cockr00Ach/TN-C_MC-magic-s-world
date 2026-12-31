@@ -1,0 +1,12 @@
+{
+  "title": "要塞图上的旧印",
+  "story": "到下界，指南针搜结构「猪灵营地」(netherstorm:piglin_camp)。检查营地箱，或与成年猪灵以金锭交易。若拿到 nether_fortress_map，留在下界开图，与指南针搜索的下界要塞 minecraft:fortress对照。避开岩浆，开箱前留退路。记录地图结果。betterfortresses:fortress 不替代原版注册名。",
+  "kind": "advancement",
+  "target": "tnc:expedition/chart_nether_fortress_map",
+  "count": 1,
+  "level": 16,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "在下界使用对应地图"
+}

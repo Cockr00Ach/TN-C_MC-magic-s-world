@@ -1,0 +1,14 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+[[mods]]
+modId="tnc_expedition"
+version="1.0.0"
+displayName="Origin Miracle · 远征委托"
+displayTest="IGNORE_ALL_VERSION"
+[[dependencies.tnc_expedition]]
+modId="cloth_config"
+mandatory=true
+versionRange="[11,12)"
+ordering="NONE"
+side="CLIENT"

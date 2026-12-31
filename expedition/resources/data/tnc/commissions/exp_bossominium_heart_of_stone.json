@@ -1,0 +1,12 @@
+{
+  "title": "石心在雨中跳动·迎战",
+  "story": "到主世界，指南针搜群系「平原」(minecraft:plains)。将森林之心制成符文之心，摆在开阔地。等雨落下，主手握符文钥匙右击这颗心，立刻撤离。闪电和爆炸会接踵而至，离开水坑，待遗迹守卫倒下再找石板。击败后请确认自己获得了对应进度。",
+  "kind": "advancement",
+  "target": "bossominium:heart_of_stone",
+  "count": 1,
+  "level": 18,
+  "coins": 420,
+  "xp": 714,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · heart_of_stone"
+}

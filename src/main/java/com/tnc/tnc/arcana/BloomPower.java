@@ -48,6 +48,7 @@ public final class BloomPower {
         int ring,tether,count,lastGain,buckler,bark,regen,renderUntil,hitCount,burst;
         final BloomLink.Window link=new BloomLink.Window();
         boolean frostHit;
+        int surgeCrown;
         int linkKind,after,toxin,radius,healReady,frostReady,burstReady,shellReady;
         Vec3 center,pool;
         float shield;
@@ -94,6 +95,7 @@ public final class BloomPower {
             case "霜"->{z.ring=60;z.ice=pos;}
             case "蜜"->{p.heal(2);var f=friend(p);if(f!=p)f.heal(2);}
         }
+        BloomCrown.flower(p,z,pos);
         fx(p,pos,ParticleTypes.END_ROD,18,.7);
         message(p,"§6四件开花 · "+z.school);
     }
@@ -115,6 +117,7 @@ public final class BloomPower {
             case "雷"->around(p,m.position(),5).stream().noneMatch(x->x!=m)?3:0;
             default->0;
         };
+        if(z.surgeCrown>p.tickCount&&z.school.equals("雷"))boost+=5;
         return boost;
     }
     static void onHit(ServerPlayer p,Monster m,float actual){
@@ -135,6 +138,7 @@ public final class BloomPower {
             }
         }
         if(v.strikes%3==0&&BloomField.awake(p,MAINHAND,2))add(p,4);
+        z.surgeCrown=0;BloomCrown.hit(p,m);
         release(p,z,m,actual);
         z.mirror=0;
         if(launcher(k)){
@@ -350,6 +354,7 @@ public final class BloomPower {
     private static boolean prepare(ServerPlayer p,Cycle z,int k){
         int combo=BloomLink.index(at(p,MAINHAND),k);
         var a=p.getMainHandItem();var b=p.getOffhandItem();
+        if(BloomMortar.deployed(p,a)){message(p,"先收回花炮");return false;}
         if(combo<0||!main(a)||BloomLink.ready(xp(a),xp(b))<5){
             message(p,"§e嫁接需要主副手各一株 5 级战植 · 松开潜行可直接施放");return false;
         }
@@ -369,6 +374,7 @@ public final class BloomPower {
     }
     private static void release(ServerPlayer p,Cycle z,Monster m,float actual){
         if(!live(p,z))return;
+        BloomCrown.link(p,z.link.index);
         int combo=z.link.take(),r=combo/5,c=combo%5;
         var b=book(p);int known=b.getInt("BloomLinks")&0x1ffffff;
         boolean fresh=(known&(1<<combo))==0;
@@ -589,18 +595,24 @@ public final class BloomPower {
             attribute(p,Attributes.MOVEMENT_SPEED,"sails",c==68&&v.run>=80?.12:0,true);
             attribute(p,Attributes.KNOCKBACK_RESISTANCE,"heavy",c==35&&z.wind>0?.6:0,false);
             String label="";
-            if(z.count>=2||valid(at(p,OFFHAND),OFFHAND)){
+            if(z.count>=2||valid(at(p,OFFHAND),OFFHAND)||k==41){
                 StringBuilder genesOn=new StringBuilder();
                 for(String g:genes)if(has(p,g))genesOn.append(" ").append(g);
                 label="共鸣 "+charge(p)+"/"+max(p)+"  "+z.school+(z.count==4?(z.cooldown<=t?" ◆":" "+((z.cooldown-t+19)/20)+"s"):"")+genesOn+(z.shield>0?" 盾"+Math.ceil(z.shield):"");
             }
-            if(z.link.index<0&&valid(k,MAINHAND)&&valid(at(p,OFFHAND),OFFHAND)
+            if(!BloomMortar.deployed(p,p.getMainHandItem())&&z.link.index<0&&valid(k,MAINHAND)&&valid(at(p,OFFHAND),OFFHAND)
                 &&p.isShiftKeyDown()&&!p.getCooldowns().isOnCooldown(p.getOffhandItem().getItem())){
                 var a=p.getMainHandItem();var b=p.getOffhandItem();
                 label+="\n"+(BloomLink.ready(xp(a),xp(b))>=5?"§b"+BloomLink.NAMES[BloomLink.index(k,at(p,OFFHAND))]
                     +(paired(a,b)?" · 双芽呼应":"")+" · 嫁接 "+(18+surcharge(p)+(has(p,"共生")?2:0))+" 共鸣":"§7双手各达 5 级可嫁接");
             }
             if(z.link.index>=0)label+="\n§e"+BloomLink.NAMES[z.link.index]+" · "+((z.link.end-t+19)/20)+" 秒内命中";
+            if(z.count==4&&z.school.equals(BloomCrown.mark(p.getMainHandItem())))label+=" · 终花";
+            if(k==41&&!BloomMortar.deployed(p,p.getMainHandItem())){
+                int left=book(p).getInt("PodReady")-clock(p);
+                label+=left>0?" · 扎根 "+((left+19)/20)+"s":" · 扎根 18";
+            }
+            label+=BloomMortar.status(p)+BloomCrown.hud(p);
             if(!label.equals(z.label)||!label.isEmpty()&&t%100==0){
                 z.label=label;NET.send(PacketDistributor.PLAYER.with(()->p),new Gauge(label));
             }

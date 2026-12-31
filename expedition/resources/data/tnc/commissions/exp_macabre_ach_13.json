@@ -1,0 +1,12 @@
+{
+  "title": "山巅巨口的假像",
+  "story": "到血肉深坑 macabre:the_pit，指南针搜群系「山巅巨口 / Mountain Maw」(macabre:mountain_maw)。找 False Idol Gargamaw，手持侵染根右击假像，击败后捡心。Gargamaw，避开酸泡和断崖。原进度验 gargamaw_heart，祷告所得也可能满足。",
+  "kind": "advancement",
+  "target": "macabre:ach_13",
+  "count": 1,
+  "level": 22,
+  "coins": 520,
+  "xp": 884,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · ach_13"
+}

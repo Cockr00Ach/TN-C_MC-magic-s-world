@@ -1,0 +1,12 @@
+{
+  "title": "雾锁·Knife",
+  "story": "教堂底层有一枚 Knife 钥匙。到主世界，指南针搜结构「誓约教堂」(mokels_bossfight_saphyra:church_of_the_oath_pus)。沿阶梯往上，在教堂上层找两格高的雾障。手持 Knife 钥匙右击雾障。若提示另一把钥匙的名字，记下岔路，换一道门。不要用普通雾锁钥匙代替首领门钥匙。",
+  "kind": "advancement",
+  "target": "tnc:expedition/fog_key_2",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "解除雾锁"
+}

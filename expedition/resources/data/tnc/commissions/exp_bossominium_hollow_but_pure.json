@@ -1,0 +1,12 @@
+{
+  "title": "洗去末影的颜色·唤醒",
+  "story": "到末地，指南针搜群系「末地高地」(minecraft:end_highlands)。此地只作寻材或集结的起点。在宽阔平台上找到末影人，拿深渊净化器对它使用。净化的印记先出现，约两秒后才会换成新的身躯，别提前出手。在大平台上等 Purerman 现身，击败新本体。末地仅为找末影人的建议地点。唤醒后取得对应进度即可，不必击杀。",
+  "kind": "advancement",
+  "target": "bossominium:hollow_but_pure",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · hollow_but_pure"
+}

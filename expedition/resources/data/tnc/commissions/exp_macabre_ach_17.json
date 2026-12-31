@@ -1,0 +1,12 @@
+{
+  "title": "山巅巨口的行装",
+  "story": "到血肉深坑 macabre:the_pit，指南针搜群系「山巅巨口 / Mountain Maw」(macabre:mountain_maw)。取到 gargamaw_pack 先验背包，再留四格空位右击开包。Gargamaw，避开酸泡和断崖。原进度验 gargamaw_pack，不验穿齐。头胸腿靴四件。",
+  "kind": "advancement",
+  "target": "macabre:ach_17",
+  "count": 1,
+  "level": 8,
+  "coins": 190,
+  "xp": 323,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · ach_17"
+}

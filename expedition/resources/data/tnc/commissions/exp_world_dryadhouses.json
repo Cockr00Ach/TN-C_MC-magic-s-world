@@ -1,0 +1,12 @@
+{
+  "title": "谁在收房租",
+  "story": "到主世界，指南针搜结构「树精小屋」(world:dryadhouses)。找屋内的 dryadhousepayblock，核对交互界面后再决定是否付款。先分清居民和建筑实体。记录交易点。",
+  "kind": "structure",
+  "target": "world:dryadhouses",
+  "count": 1,
+  "level": 5,
+  "coins": 110,
+  "xp": 187,
+  "cooldown_seconds": 86400,
+  "goal": "进入树精小屋范围"
+}

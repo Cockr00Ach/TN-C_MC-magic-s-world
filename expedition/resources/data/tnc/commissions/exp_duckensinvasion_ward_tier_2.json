@@ -1,0 +1,12 @@
+{
+  "title": "龙绒结界的订单",
+  "story": "主世界群系指南针搜「沼泽」(minecraft:swamp)，仅作材料巡查起点。制作可在家完成。把旧结界与两种羽绒一同放上工作台，不拘顺序。若队友正等大军出现，先别急着立下结界。制作无需再杀首领。留作第三重结界的核心。",
+  "kind": "item",
+  "target": "duckensinvasion:ward_tier_2",
+  "count": 1,
+  "level": 5,
+  "coins": 125,
+  "xp": 212,
+  "cooldown_seconds": 86400,
+  "goal": "背包持有，不扣除 · ward_tier_2"
+}

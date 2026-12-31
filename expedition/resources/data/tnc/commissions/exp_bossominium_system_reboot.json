@@ -1,0 +1,12 @@
+{
+  "title": "给废铁送电·迎战",
+  "story": "到下界，指南针搜群系「下界荒地」(minecraft:nether_wastes)。把远古核心带到下界。先在侧面留好防爆掩体，再给核心接上红石信号。机关会寻找最近的玩家，让同伴留在掩体后面。防爆掩体放在侧边，等爆炸后确认机械本体。核心消失不能代替击败。击败后请确认自己获得了对应进度。",
+  "kind": "advancement",
+  "target": "bossominium:system_reboot",
+  "count": 1,
+  "level": 18,
+  "coins": 420,
+  "xp": 714,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · system_reboot"
+}

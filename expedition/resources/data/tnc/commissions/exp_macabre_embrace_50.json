@@ -1,0 +1,12 @@
+{
+  "title": "重回安全线·50",
+  "story": "到血肉深坑 macabre:the_pit，指南针搜群系「感染原 / Infected Field」(macabre:crawling_field)。冒险中若生命跌至一成，先脱离战斗并恢复到六成以上。不鼓励主动受伤，限图鉴。只收自然脱险累计 50 次的原进度。累计经历。",
+  "kind": "advancement",
+  "target": "macabre:embrace_50",
+  "count": 1,
+  "level": 5,
+  "coins": 115,
+  "xp": 196,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · embrace_50"
+}

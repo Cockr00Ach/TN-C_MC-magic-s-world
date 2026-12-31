@@ -1,0 +1,15 @@
+sourceSets {
+    fieldfix {
+        java.srcDir 'fieldfix/src'
+        resources.srcDir 'fieldfix/resources'
+        def mods = findProperty('fieldMods') ?: 'libs'
+        compileClasspath += sourceSets.main.compileClasspath + files("$mods/tnc-1.0.0.jar","$mods/monsterexpansion-1.20.1-v0.7.6.jar")
+    }
+}
+tasks.register('fieldfixJar', Jar) {
+    archiveFileName = 'tnc-fieldfix-1.0.0.jar'
+    from sourceSets.fieldfix.output
+    manifest.attributes('MixinConfigs':'tnc_fieldfix.mixins.json')
+    finalizedBy 'reobfFieldfixJar'
+}
+reobf { fieldfixJar { classpath.from(sourceSets.fieldfix.compileClasspath) } }

@@ -1,0 +1,12 @@
+{
+  "title": "星火四支",
+  "story": "到下界，指南针搜群系「灵魂沙峡谷」(minecraft:soul_sand_valley)。在安全处摆工作台，从上往下排煤、木棍、末影之眼，取出成品。先筑挡墙，避免被击退。4 × netherstorm:cosmic_torch，供营地布置。",
+  "kind": "advancement",
+  "target": "tnc:expedition/cosmic_torch",
+  "count": 1,
+  "level": 16,
+  "coins": 65,
+  "xp": 110,
+  "cooldown_seconds": 86400,
+  "goal": "亲自按指定配方取出成品"
+}

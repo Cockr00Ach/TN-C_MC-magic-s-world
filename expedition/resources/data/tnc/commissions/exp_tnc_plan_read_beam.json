@@ -1,0 +1,12 @@
+{
+  "title": "星芒一闪",
+  "story": "在主世界用指南针搜平原（minecraft:plains）。按住 1 未满就松手是短射，约一秒半自动完整发射，末端爆炸半径十格。目标看见星芒应离开射线。 在聊天栏输入 /omstudy beam ，一分钟内点击答案。无需变身。",
+  "kind": "advancement",
+  "target": "tnc:expedition/read_beam",
+  "count": 1,
+  "level": 36,
+  "coins": 35,
+  "xp": 60,
+  "cooldown_seconds": 86400,
+  "goal": "答对手册试题"
+}

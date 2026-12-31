@@ -1,0 +1,12 @@
+{
+  "title": "雨落之前",
+  "story": "在主世界用指南针搜平原（minecraft:plains）。按住 6 的羽雨落向视线所指的一百二十八格内，移动视线会改变落点。 在聊天栏输入 /omstudy rain ，一分钟内点击答案。无需变身。",
+  "kind": "advancement",
+  "target": "tnc:expedition/read_rain",
+  "count": 1,
+  "level": 36,
+  "coins": 35,
+  "xp": 60,
+  "cooldown_seconds": 86400,
+  "goal": "答对手册试题"
+}

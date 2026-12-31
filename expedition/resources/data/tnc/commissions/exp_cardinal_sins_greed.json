@@ -1,0 +1,12 @@
+{
+  "title": "第4座神龛·贪婪",
+  "story": "到主世界，指南针搜群系「沙漠」(minecraft:desert)。沿地面找 Greed Shrine，主手持色欲魂球右击神龛召出 Ebenezer。沙丘会挡住视线。把金色随从带到坡下，等它们和本体分开再出手。战后拾取贪婪精华。神龛按地物生成，只能搜群系。召唤会消耗魂球。下一座是嫉妒神龛，至少留一份精华锻造下一颗魂球。地物不能用结构页定位。原进度验 essenceofgreed 入包。",
+  "kind": "advancement",
+  "target": "cardinal_sins:greed",
+  "count": 1,
+  "level": 21,
+  "coins": 505,
+  "xp": 858,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · greed"
+}

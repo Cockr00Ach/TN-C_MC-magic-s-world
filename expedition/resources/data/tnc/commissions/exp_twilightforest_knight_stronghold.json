@@ -1,0 +1,12 @@
+{
+  "title": "祭台下的岔道",
+  "story": "到暮色森林，指南针搜结构「骑士要塞 / 黑松骑士要塞」(twilightforest:knight_stronghold)。摸到黑森林地下入口，找出战利品基座。准备深入时把战利品放上去，待封锁解除再沿地道寻找墓室。幻影骑士能穿墙，遇袭后别把背后石墙当掩体。继续登塔前务必核对整场幻影骑士战的进度，击倒其中一骑还不够。",
+  "kind": "structure",
+  "target": "twilightforest:knight_stronghold",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "进入骑士要塞 / 黑松骑士要塞范围"
+}

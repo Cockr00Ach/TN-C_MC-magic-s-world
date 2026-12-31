@@ -1,0 +1,12 @@
+{
+  "title": "远古机械圣所的决斗",
+  "story": "到主世界，指南针搜结构「远古机械圣所」(the_awakening_of_the_elder_souls:the_elder_sanctuaryofthe_machines)。寻到远古机械神的战斗启动器（Battle Initiator），手持万能钥匙右击。入侵警报是开战信号。别在启动器旁垒掩体，附近方块会被清空。启动会清除局部方块，补给和临时建筑请留在场外。",
+  "kind": "boss",
+  "target": "the_awakening_of_the_elder_souls:the_elder_machine_god",
+  "count": 1,
+  "level": 26,
+  "coins": 625,
+  "xp": 1062,
+  "cooldown_seconds": 86400,
+  "goal": "参与击败 · the_elder_machine_god"
+}

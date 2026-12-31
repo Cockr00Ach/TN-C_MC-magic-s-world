@@ -1,0 +1,12 @@
+{
+  "title": "狼颈上的护符·迎战",
+  "story": "到主世界，指南针搜群系「针叶林」(minecraft:taiga)。此行自愿，仪式将永久移除原狼。只找野狼，别带家犬。先把熟牛排放进熔炉烧成焦牛排，再用下界护符右击狼。趁下界精华还在，用焦牛排右击同一只狼。原狼会被移除，避开驯养动物。击败猎犬后才核毛皮。击败后请确认自己获得了对应进度。",
+  "kind": "advancement",
+  "target": "bossominium:canine_cracker",
+  "count": 1,
+  "level": 18,
+  "coins": 420,
+  "xp": 714,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · canine_cracker"
+}

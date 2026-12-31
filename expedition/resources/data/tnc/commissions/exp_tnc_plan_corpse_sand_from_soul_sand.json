@@ -1,0 +1,12 @@
+{
+  "title": "一抔变两抔",
+  "story": "到下界，指南针搜结构「下界墓穴」(netherstorm:nether_catacombs)。在安全处摆工作台，从墓穴取尸沙，配凋灵粉与灵魂沙各一份，凋灵粉查破坏之罐掉落，取出成品。先筑挡墙，避免被击退。2 × netherstorm:corpse_sand，供营地布置。",
+  "kind": "advancement",
+  "target": "tnc:expedition/corpse_sand_from_soul_sand",
+  "count": 1,
+  "level": 16,
+  "coins": 65,
+  "xp": 110,
+  "cooldown_seconds": 86400,
+  "goal": "亲自按指定配方取出成品"
+}

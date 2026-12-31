@@ -1,0 +1,12 @@
+{
+  "title": "从白桦林来的脚印",
+  "story": "到主世界，指南针搜结构「哥布林居所」(world:goblinhouses)。顺建筑边缘找入口，踏进聚落后先给出退路。不把萨满当固定刷新。保存据点。",
+  "kind": "structure",
+  "target": "world:goblinhouses",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "进入哥布林居所范围"
+}

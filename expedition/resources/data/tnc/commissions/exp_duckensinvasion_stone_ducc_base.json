@@ -1,0 +1,12 @@
+{
+  "title": "沿着石墙走",
+  "story": "到主世界，指南针搜结构「石砌鸭堡」(duckensinvasion:stone_ducc_base)。贴着外墙走到能看清堡门的位置，先记住退路。进堡后沿石墙寻找弓手的射界，避开两面夹击。不保证有首领。留下进堡路线，方便下一队带补给进来。",
+  "kind": "structure",
+  "target": "duckensinvasion:stone_ducc_base",
+  "count": 1,
+  "level": 4,
+  "coins": 85,
+  "xp": 144,
+  "cooldown_seconds": 86400,
+  "goal": "进入石砌鸭堡范围"
+}

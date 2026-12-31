@@ -41,7 +41,7 @@ public final class BreedScreen extends Screen {
         }
         btn(-1,272,4,24,"×");
         if(guide<0){
-            for(int i=0;i<4;i++){int n=i;guideButton(7+i*72,186,69,new String[]{"寻植","母株","开罐","成长"}[i],()->step=n);}
+            for(int i=0;i<5;i++){int n=i;guideButton(7+i*58,186,55,new String[]{"寻植","母株","开罐","成长","终花"}[i],()->step=n);}
             if(d.getInt("Track")>=0)guideButton(7,206,288,"取消追踪 · "+names[d.getInt("Track")],()->{BloomBreed.send(0,200);onClose();});
             return;
         }
@@ -56,6 +56,15 @@ public final class BreedScreen extends Screen {
         int samples=Integer.bitCount(d.getInt("Samples")),raised=Integer.bitCount(d.getInt("Raised"));
         line(g,"原料 "+samples+"/20   ·   采收 "+raised+"/20   ·   "+(d.getBoolean("Registered")?"已登记母株":"未登记母株"),151,26,0xff94e3c4);
         if(guide<0){
+            if(step==4){
+                int mask=d.getInt("Crowns");
+                line(g,"终花试炼 · "+Integer.bitCount(mask)+"/6  ·  绑定「扎根 / 终花」",151,44,0xffffcc88);
+                fit(g,"觉醒主手满级，集齐四件，潜行按键开始，限时 90 秒",151,59,285);
+                fit(g,"命中 8 次，3 个敌人，2 种嫁接，2 次开花",151,73,285);
+                fit(g,"换副手限 4 秒，原系结印覆盖旧印，全印开花返 4",151,87,285);
+                for(int i=0;i<6;i++)line(g,((mask&(1<<i))!=0?"◆ ":"◇ ")+BloomCrown.TYPES.get(i)+" · "+BloomCrown.GIFTS[i],151,103+13*i,0xff96dbcb);
+                return;
+            }
             line(g,new String[]{"一  ·  寻植和取样","二  ·  建立母株","三  ·  第一批战植","四  ·  育成方向"}[step],151,46,0xffffdc93);
             for(int i=0;i<6;i++)line(g,BloomField.ENTRY[step*6+i],151,66+i*19,0xfff0e9d5);
             return;
@@ -112,7 +121,7 @@ public final class BreedScreen extends Screen {
         if(page>=0){
             for(int i=0;i<10;i++){
                 int r=page*10+i;
-                btn(100+r,6,24+i*18,290,names[first[r]]+" × "+names[second[r]]+"   →   "+names[20+r]);
+                btn(100+r,6,24+i*18,290,names[first[r]]+" × "+names[second[r]]+"   →   "+names[20+r]+(r==21?" · 可部署花炮":""));
             }
             for(int i=0;i<4;i++)local(6+73*i,207,70,new String[]{"帽子","衣服","主手","副手"}[i],i);
             return;
@@ -187,7 +196,7 @@ public final class BreedScreen extends Screen {
             line(g,total==25?"百花归根 · 嫁接自然超时返 9":"集齐 25 招 · 嫁接自然超时返 9",151,218,0xffb7cde0);
             super.render(g,mx,my,dt);return;
         }
-        if(page>=0){line(g,"点击配方自动选择背包亲本",151,9,0xffedce8a);super.render(g,mx,my,dt);return;}
+        if(page>=0){line(g,page==2?"钩索豆荚 · 绑定扎根键对地部署":"点击配方自动选择背包亲本",151,9,0xffedce8a);super.render(g,mx,my,dt);return;}
         fit(g,d.getInt("Fluid")+" mB · "+d.getInt("Count")+" 株",164,9,114);
         for(int i=0;i<2;i++){
             int cx=76+150*i;line(g,i==0?"主株":"供体",cx,29,0xff94e3c4);

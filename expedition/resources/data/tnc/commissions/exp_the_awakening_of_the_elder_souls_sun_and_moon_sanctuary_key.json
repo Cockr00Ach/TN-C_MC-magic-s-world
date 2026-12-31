@@ -1,0 +1,12 @@
+{
+  "title": "先把钥匙拼完整",
+  "story": "到主世界，指南针搜结构「日月纪念碑」(the_awakening_of_the_elder_souls:sun_and_moon_monument)。开箱寻找圣所钥匙碎片。碑内的日、月两种天选守卫各有机会留下对应碎片。将钥匙碎片、月之碎片、日之碎片从上至下排成一列。守卫可能空手而亡。缺哪一片，就去另一座纪念碑或日月圣所寻找对应守卫。",
+  "kind": "item",
+  "target": "the_awakening_of_the_elder_souls:sun_and_moon_sanctuary_key",
+  "count": 1,
+  "level": 10,
+  "coins": 235,
+  "xp": 400,
+  "cooldown_seconds": 86400,
+  "goal": "背包持有，不扣除 · sun_and_moon_sanctuary_key"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "蓝灯下面的矿脉",
+  "story": "到主世界，指南针搜群系「遗忘森林 / Forgotten Forest」(cardinal_sins:forgottenforest)。以蓝灯为路标，找高处的浮柱，也留意地面石柱。收集 Malevolichite 碎片后，用一枚和普通书合成七罪百科。防坠，群系搜索不能直接定位浮柱。矿物入包，查 path。",
+  "kind": "advancement",
+  "target": "cardinal_sins:path",
+  "count": 1,
+  "level": 6,
+  "coins": 135,
+  "xp": 230,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · path"
+}

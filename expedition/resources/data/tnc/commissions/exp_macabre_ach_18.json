@@ -1,0 +1,12 @@
+{
+  "title": "黑碗热汤",
+  "story": "到血肉深坑 macabre:the_pit，指南针搜群系「感染原 / Infected Field」(macabre:crawling_field)。上排两角各放一块 soaked_planks，下排居中放一块血玻璃，先制四只碗。取一只，配胃、肠、脑与肉各一份无序合成脑汤，喝完再交差。在营地操作，留意食用效果。macabre:ach_18 要求本人吃下成品，拿到手不算。",
+  "kind": "advancement",
+  "target": "macabre:ach_18",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · ach_18"
+}

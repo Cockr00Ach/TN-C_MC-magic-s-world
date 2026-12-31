@@ -1,0 +1,12 @@
+{
+  "title": "龙翼与霸王",
+  "story": "到主世界，指南针搜群系「沼泽」(minecraft:swamp)。霸王鸭逼近时横移让开正面。若遇龙鸭，留着箭矢等它升空。两条路线任选其一，先查个人进度再撤离。不要以地面龙鸭消失结案。霸王鸭与飞行龙鸭的死亡流程均涉及 judgement，终战首领登场也引用该进度。只按原进度验收，不另要求双杀。霸王鳞爪可制剑，龙鳞爪可制弓；两种绒羽分别用于结界升级。",
+  "kind": "advancement",
+  "target": "duckensinvasion:judgement",
+  "count": 1,
+  "level": 19,
+  "coins": 460,
+  "xp": 782,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · judgement"
+}

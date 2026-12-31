@@ -1,0 +1,12 @@
+{
+  "title": "外岛测绘·大城",
+  "story": "在末地用结构指南针搜「大城」(minecraft:end_city_large)。若不列变体，改搜 minecraft:end_city 找候选地点，仍须核对城型。先在高处找一处能看清四面的平台。以城为中心，近圈约九十至一百九十格，中圈约一百五十至三百格。沿岛缘辨认外围塔影，找不到也不影响本次入城登记。潜影贝开壳时攻击，浮空时贴到檐下。",
+  "kind": "structure",
+  "target": "minecraft:end_city_large",
+  "count": 1,
+  "level": 16,
+  "coins": 210,
+  "xp": 357,
+  "cooldown_seconds": 86400,
+  "goal": "进入大城范围"
+}

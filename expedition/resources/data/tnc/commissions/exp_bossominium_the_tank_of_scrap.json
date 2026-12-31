@@ -1,0 +1,12 @@
+{
+  "title": "给废铁送电·唤醒",
+  "story": "到下界，指南针搜群系「下界荒地」(minecraft:nether_wastes)。把远古核心带到下界。先在侧面留好防爆掩体，再给核心接上红石信号。机关会寻找最近的玩家，让同伴留在掩体后面。防爆掩体放在侧边，等爆炸后确认机械本体。核心消失不能代替击败。唤醒后取得对应进度即可，不必击杀。取得唤醒进度即可，不收战利品。继续挑战可查「给废铁送电·迎战」。",
+  "kind": "advancement",
+  "target": "bossominium:the_tank_of_scrap",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · the_tank_of_scrap"
+}

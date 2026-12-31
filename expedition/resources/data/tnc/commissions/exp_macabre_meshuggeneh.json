@@ -1,0 +1,12 @@
+{
+  "title": "黑粉笔留下的白板",
+  "story": "到边境 macabre:limbo，指南针搜群系「边境虚空 / Limbo Void」(macabre:limbo_void)。湮暗中会有影子在旅人周围浮现。击败影子收集四枚黑粉笔，无序合成白板 Tabula Rasa。再找一只活着的 Shadow，手持白板对准它右击。对空使用白板有返回血肉深坑的分支。看准目标再出手，别把最后一块白板用在空处。",
+  "kind": "boss",
+  "target": "macabre:meshuggeneh",
+  "count": 1,
+  "level": 32,
+  "coins": 780,
+  "xp": 1326,
+  "cooldown_seconds": 86400,
+  "goal": "参与击败 · meshuggeneh"
+}

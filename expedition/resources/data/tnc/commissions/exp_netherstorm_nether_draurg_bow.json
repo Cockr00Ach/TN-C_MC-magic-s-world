@@ -1,0 +1,12 @@
+{
+  "title": "墓道的弓手",
+  "story": "到下界，指南针搜结构「下界墓穴」(netherstorm:nether_catacombs)。到石阶与回廊交界处辨认持弓的尸兵，贴墙近身，举盾挡箭。持弓尸兵，贴墙近身，举盾挡箭。远古残骸有机会掉落，熔炼取碎片。",
+  "kind": "kill",
+  "target": "netherstorm:nether_draurg_bow",
+  "count": 1,
+  "level": 16,
+  "coins": 180,
+  "xp": 306,
+  "cooldown_seconds": 86400,
+  "goal": "亲手击杀 · nether_draurg_bow"
+}

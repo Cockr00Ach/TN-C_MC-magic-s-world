@@ -1,0 +1,12 @@
+{
+  "title": "白蛾穿过帷幕",
+  "story": "到主世界，指南针搜结构「天文台」(mokels_bossfight_saphyra:observatory)。以钥匙开启 Saphyra 的门，靠近场内唤醒点。女巫倒下后别走，等象牙恶魔出现。Saphyra 转 Ivory Devil，给第二阶段留下补给。无底袋可开出帽子与法杖，对话分支先保留。",
+  "kind": "item",
+  "target": "mokels_bossfight_saphyra:bottomless_bag",
+  "count": 1,
+  "level": 35,
+  "coins": 840,
+  "xp": 1428,
+  "cooldown_seconds": 86400,
+  "goal": "背包持有，不扣除 · bottomless_bag"
+}

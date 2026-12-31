@@ -1,0 +1,12 @@
+{
+  "title": "齿生森林的假像",
+  "story": "到血肉深坑 macabre:the_pit，指南针搜群系「齿生森林 / Teething Forest」(macabre:teething_forest)。找 False Idol Baal，手持侵染根右击假像，击败后捡心。Baal，绕开漩涡和眼弹。原进度验 baal_heart，祷告所得也可能满足。",
+  "kind": "advancement",
+  "target": "macabre:ach_10",
+  "count": 1,
+  "level": 22,
+  "coins": 520,
+  "xp": 884,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · ach_10"
+}

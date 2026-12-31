@@ -1,0 +1,12 @@
+{
+  "title": "猩红的归路",
+  "story": "在主世界用指南针搜平原（minecraft:plains）。裂隙中右键入领域 ronova:realm，按住左键窥视，潜行加 7 切换出口，右键离开。致命伤自动遁入有六十秒冷却。 在聊天栏输入 /omstudy realm ，一分钟内点击答案。无需变身。",
+  "kind": "advancement",
+  "target": "tnc:expedition/read_realm",
+  "count": 1,
+  "level": 36,
+  "coins": 35,
+  "xp": 60,
+  "cooldown_seconds": 86400,
+  "goal": "答对手册试题"
+}

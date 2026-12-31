@@ -1,0 +1,12 @@
+{
+  "title": "插在沙里的剑柄·迎战",
+  "story": "到下界，指南针搜群系「灵魂沙峡谷」(minecraft:soul_sand_valley)。拿古代剑柄右击灵魂沙，拔出遗剑。将普通骷髅头放在地上，再以遗剑右击头颅。别把它挂上墙，也别用凋灵骷髅头。离开减速地面迎战。灵魂沙峡谷供采料，成品剑不是最初的剑柄。击败后请确认自己获得了对应进度。",
+  "kind": "advancement",
+  "target": "bossominium:death_to_the_fallen",
+  "count": 1,
+  "level": 18,
+  "coins": 420,
+  "xp": 714,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · death_to_the_fallen"
+}

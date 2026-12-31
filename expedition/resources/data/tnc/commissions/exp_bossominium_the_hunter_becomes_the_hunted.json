@@ -1,0 +1,12 @@
+{
+  "title": "第三口苹果·迎战",
+  "story": "到主世界，指南针搜群系「平原」(minecraft:plains)。此地只作寻材或集结的起点。用森林之心制一枚三位一体苹果。找一片头顶可以直接望见天空的地方吃下它。一枚足够，别浪费另外两枚。女猎手从上方出现，先在露天触发，再借树干遮挡。击败后请确认自己获得了对应进度。",
+  "kind": "advancement",
+  "target": "bossominium:the_hunter_becomes_the_hunted",
+  "count": 1,
+  "level": 18,
+  "coins": 420,
+  "xp": 714,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · the_hunter_becomes_the_hunted"
+}

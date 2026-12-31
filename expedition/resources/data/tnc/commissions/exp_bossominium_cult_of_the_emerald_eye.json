@@ -1,0 +1,12 @@
+{
+  "title": "恼鬼留下的翅膀·唤醒",
+  "story": "到主世界，指南针搜结构「林地府邸」(minecraft:mansion)。在府邸找唤魔者，攒齐两枚恼鬼翅膀制成 Crorintion。远离木楼，改到开阔石地，拿它右击方块。触发会放火。先清原有恼鬼，再打 Cultisager，恼鬼本身不结算。唤醒后取得对应进度即可，不必击杀。取得唤醒进度即可，不收战利品。继续挑战可查「恼鬼留下的翅膀·迎战」。",
+  "kind": "advancement",
+  "target": "bossominium:cult_of_the_emerald_eye",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · cult_of_the_emerald_eye"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "外岛测绘·常规城",
+  "story": "在末地用结构指南针搜「常规城」(minecraft:end_city_normal)。若不列变体，改搜 minecraft:end_city 找候选地点，仍须核对城型。从最低一层沿梯上行，记住第一座能横穿的连桥。默认常规城不带外围据点，认清塔楼就可以收队，别为找船在虚空边绕圈。潜影贝开壳时攻击，浮空时贴到檐下。",
+  "kind": "structure",
+  "target": "minecraft:end_city_normal",
+  "count": 1,
+  "level": 16,
+  "coins": 210,
+  "xp": 357,
+  "cooldown_seconds": 86400,
+  "goal": "进入常规城范围"
+}

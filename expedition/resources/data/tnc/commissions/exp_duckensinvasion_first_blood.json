@@ -1,0 +1,12 @@
+{
+  "title": "羽箭来处",
+  "story": "到主世界，指南针搜结构「鸭军基地」(duckensinvasion:duccbase)。沿营墙寻找背弓的守卫。第一轮羽箭落下后再绕进侧门，趁弓手落单将它击倒。先隔开持盾鸭。弓鸭的死亡事件关联 first_blood，联机先核个人进度。步兵、甲鸭和弓鸭的战利品表均有鸭羽。",
+  "kind": "advancement",
+  "target": "duckensinvasion:first_blood",
+  "count": 1,
+  "level": 5,
+  "coins": 110,
+  "xp": 187,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · first_blood"
+}

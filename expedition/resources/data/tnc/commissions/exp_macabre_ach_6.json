@@ -1,0 +1,12 @@
+{
+  "title": "酸液里的凝块",
+  "story": "到血肉深坑 macabre:the_pit，指南针搜群系「感染原 / Infected Field」(macabre:crawling_field)。用四份 blood_clot 配一锭 ferrum_ingot，做两轮得到四份 coated_ferrum。另取一锭 ferrum_ingot 与 scorching_acid 调成 solid_acid_2。将四份镀铁与一份固酸无序合成。在营地操作，留意食用效果。macabre:ach_6 核验单格数量恰好为一，成组取得后请分出一件。",
+  "kind": "advancement",
+  "target": "macabre:ach_6",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · ach_6"
+}

@@ -25,7 +25,7 @@ import net.minecraftforge.registries.RegisterEvent;
 public final class BloomTrial {
     public static final String WHIP="frenzy_vine", SHOOT="pod_shooter", BOW="dew_crossbow", CAP="echo_cap", COAT="sail_cloak";
     static final List<String> IDS=List.of(WHIP,SHOOT,BOW,CAP,COAT);
-    static final SimpleChannel NET=NetworkRegistry.newSimpleChannel(ResourceLocation.parse("tnc:bloom_trial"),()->"4","4"::equals,"4"::equals);
+    static final SimpleChannel NET=NetworkRegistry.newSimpleChannel(ResourceLocation.parse("tnc:bloom_trial"),()->"5","5"::equals,"5"::equals);
     static ItemStack harvest(Player p){
         var ingredient=p.getOffhandItem();
         String[] materials={"vine_sinew","rainproof_pod","star_dew_fruit","echo_bean_pod","sail_fiber"};
@@ -62,7 +62,7 @@ public final class BloomTrial {
         }
         @SubscribeEvent public static void setup(net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent e){
             e.enqueueWork(()->{
-                BloomBreed.register();BloomPower.register();
+                BloomBreed.register();BloomPower.register();BloomMortar.register();
                 NET.messageBuilder(Strike.class,0,NetworkDirection.PLAY_TO_SERVER)
                     .encoder((m,b)->{}).decoder(b->new Strike()).consumerMainThread((m,c)->{
                         var p=c.get().getSender(); if(p!=null)start(p);c.get().setPacketHandled(true);
@@ -123,6 +123,7 @@ public final class BloomTrial {
     }
     static void start(ServerPlayer p){
         var s=p.getMainHandItem();
+        if(BloomMortar.deployed(p,s))return;
         if(!BloomBreed.owned(p,s)||!main(s)||!p.isAlive()||p.isSpectator()||p.isUsingItem()||p.getCooldowns().isOnCooldown(s.getItem())||com.tnc.tnc.combat.DownedCombat.isDowned(p))return;
         var a=state(p);
         if(a.charge>0)return;
@@ -170,10 +171,16 @@ public final class BloomTrial {
     @SubscribeEvent public static void hurt(LivingHurtEvent e){
         if(e.getEntity() instanceof ServerPlayer p&&states.containsKey(p)&&p.tickCount<states.get(p).rageEnd)e.setAmount(e.getAmount()*1.2f);
     }
+    @SubscribeEvent public static void logout(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e){
+        if(e.getEntity() instanceof ServerPlayer p){
+            BloomMortar.close(p,"已离线");
+            BloomCrown.runs.remove(p);
+        }
+    }
     static final UUID SPEED=UUID.fromString("e72fa657-9ca0-48da-a169-778109af302b");
     @SubscribeEvent public static void tick(TickEvent.PlayerTickEvent e){
         if(e.phase!=TickEvent.Phase.END||!(e.player instanceof ServerPlayer p))return;
-        BloomTraits.tick(p);boolean coat=wears(p,EquipmentSlot.CHEST,COAT);
+        BloomMortar.tick(p);BloomTraits.tick(p);boolean coat=wears(p,EquipmentSlot.CHEST,COAT);
         if(!coat&&!states.containsKey(p)&&GardenCombat.slot(p,EquipmentSlot.HEAD)<0&&GardenCombat.slot(p,EquipmentSlot.CHEST)<0)return;
         var a=state(p);
         var speed=p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);

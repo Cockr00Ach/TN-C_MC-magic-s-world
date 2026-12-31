@@ -1,0 +1,12 @@
+{
+  "title": "第二层的粉笔箭头",
+  "story": "到暮色森林，指南针搜结构「迷宫 / 牛头人迷宫」(twilightforest:labyrinth)。岔道尽头若有通往下层的井口，先在井边留下返程标记。想穿过火沼，须在下层找到米诺菇，取到牛头人沙拉酱肉并亲自吃下。看见米诺菇低头蓄力就避开长廊中线。背包里留着肉还不能推进火沼路线，进度记录的是食用动作。",
+  "kind": "structure",
+  "target": "twilightforest:labyrinth",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "进入迷宫 / 牛头人迷宫范围"
+}

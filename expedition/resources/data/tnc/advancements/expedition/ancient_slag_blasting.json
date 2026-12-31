@@ -1,0 +1,10 @@
+{
+  "criteria": {
+    "craft": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "netherstorm:ancient_slag_blasting"
+      }
+    }
+  }
+}

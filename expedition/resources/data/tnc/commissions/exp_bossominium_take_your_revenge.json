@@ -1,0 +1,12 @@
+{
+  "title": "围住灵魂的绿宝石·唤醒",
+  "story": "到主世界，指南针搜群系「平原」(minecraft:plains)。此地只作寻材或集结的起点。中央灵魂沙，东南西北同层各一块绿宝石块，四角留空。最后把灵魂火把插在中央。祭品会改变，别拿仓库地板试。先出现召唤圈，约 60 刻后才出现商人。清理僵尸只作自保，认商人本体死亡。唤醒后取得对应进度即可，不必击杀。",
+  "kind": "advancement",
+  "target": "bossominium:take_your_revenge",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · take_your_revenge"
+}

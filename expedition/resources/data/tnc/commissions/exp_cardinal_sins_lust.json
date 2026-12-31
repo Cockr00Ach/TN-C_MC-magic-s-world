@@ -1,0 +1,12 @@
+{
+  "title": "第3座神龛·色欲",
+  "story": "到主世界，指南针搜群系「针叶林」(minecraft:taiga)。沿地面找 Lust Shrine，主手持暴食魂球右击神龛召出 Freya。找不到神龛，可再查原始松木针叶林（minecraft:old_growth_pine_taiga）或原始云杉针叶林（minecraft:old_growth_spruce_taiga）。把随从引到林缘再折返。战后拾取色欲精华。神龛按地物生成，只能搜群系。召唤会消耗魂球。下一座是贪婪神龛，至少留一份精华锻造下一颗魂球。地物不能用结构页定位。原进度验 essenceoflust 入包。",
+  "kind": "advancement",
+  "target": "cardinal_sins:lust",
+  "count": 1,
+  "level": 18,
+  "coins": 430,
+  "xp": 731,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · lust"
+}

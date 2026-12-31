@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_17",
+  "package": "com.tnc.fieldfix.mixin",
+  "mixins": [
+    "ArenaPoll",
+    "MentorPoll",
+    "SmithPoll",
+    "StepAnimation"
+  ],
+  "client": [
+    "RollInput"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

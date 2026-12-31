@@ -1,0 +1,12 @@
+{
+  "title": "石头会拔剑",
+  "story": "到主世界，指南针搜群系「平原」(minecraft:plains)。先看清活动的石武士，离开高草再交战。Stone Warrior，挡过第一击后侧移。掉落表列 stone_greatsword。",
+  "kind": "boss",
+  "target": "cardinal_sins:stonewarrior",
+  "count": 1,
+  "level": 10,
+  "coins": 240,
+  "xp": 408,
+  "cooldown_seconds": 86400,
+  "goal": "参与击败 · stonewarrior"
+}

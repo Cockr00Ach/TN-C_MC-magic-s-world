@@ -1,0 +1,12 @@
+{
+  "title": "眼睛的滋味",
+  "story": "到血肉深坑 macabre:the_pit，指南针搜群系「感染原 / Infected Field」(macabre:crawling_field)。留意 Witness 的眼。收起第一颗，等能进食时吃下。若还要抄录图鉴、调制鸡尾酒，另留三颗。在营地操作，留意食用效果。macabre:ach_3 要求本人吃下成品，拿到手不算。",
+  "kind": "advancement",
+  "target": "macabre:ach_3",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · ach_3"
+}

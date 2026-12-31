@@ -1,0 +1,12 @@
+{
+  "title": "不灭的毒灯",
+  "story": "到主世界，指南针搜结构「废弃实验室」(faded_conquest_2:abandoned_lab)。林中实验室找毒灯，破坏后迎敌。若出现战前实体，右击启动。瘟疫使者·倒地后还有第二阶段，避开毒刺。原进度只验 keyof_pestilence 入包。瘟疫钥匙，四钥合深渊装置。",
+  "kind": "advancement",
+  "target": "faded_conquest_2:pbslain",
+  "count": 1,
+  "level": 18,
+  "coins": 425,
+  "xp": 722,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · pbslain"
+}

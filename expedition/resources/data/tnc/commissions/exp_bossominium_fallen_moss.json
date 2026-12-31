@@ -1,0 +1,12 @@
+{
+  "title": "旧盔冒出新芽·迎战",
+  "story": "到主世界，指南针搜群系「平原」(minecraft:plains)。此地只作寻材或集结的起点。把遗忘头盔摆在地上，别戴在头上。手持藤种右击头盔，随即让开它扎根的位置。先让开头盔原位，等机甲出现。收好苔眼用于后续合成。击败后请确认自己获得了对应进度。",
+  "kind": "advancement",
+  "target": "bossominium:fallen_moss",
+  "count": 1,
+  "level": 18,
+  "coins": 420,
+  "xp": 714,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · fallen_moss"
+}

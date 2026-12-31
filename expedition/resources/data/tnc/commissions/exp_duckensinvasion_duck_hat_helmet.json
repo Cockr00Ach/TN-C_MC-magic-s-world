@@ -1,0 +1,12 @@
+{
+  "title": "羽毛帽的订单",
+  "story": "主世界群系指南针搜「沼泽」(minecraft:swamp)，仅作材料巡查起点。制作可在家完成。在工作台把上两排铺满鸭羽，最下一排只放左右两角。帽子做好后试戴，别把准备做结界的最后几根羽毛用光。制作无需再杀首领。留作远征装备。",
+  "kind": "item",
+  "target": "duckensinvasion:duck_hat_helmet",
+  "count": 1,
+  "level": 5,
+  "coins": 125,
+  "xp": 212,
+  "cooldown_seconds": 86400,
+  "goal": "背包持有，不扣除 · duck_hat_helmet"
+}

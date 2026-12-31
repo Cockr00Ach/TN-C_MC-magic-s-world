@@ -1,0 +1,16 @@
+sourceSets {
+    mandate {
+        java.srcDir 'mandate/src'
+        resources.srcDir 'mandate/resources'
+        compileClasspath += sourceSets.main.compileClasspath + files(findProperty('ronovaJar') ?: 'libs/ronova-forge-1.13.1-mc1.20.1.jar')
+    }
+}
+tasks.register('mandateJar', Jar) {
+    archiveFileName = 'tnc-mandate-1.0.0.jar'
+    from sourceSets.mandate.output
+    manifest.attributes('MixinConfigs':'tnc_mandate.mixins.json')
+    finalizedBy 'reobfMandateJar'
+}
+reobf {
+    mandateJar { classpath.from(sourceSets.mandate.compileClasspath) }
+}

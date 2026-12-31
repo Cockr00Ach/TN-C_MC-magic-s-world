@@ -1,0 +1,12 @@
+{
+  "title": "花袋里的镰刀",
+  "story": "到主世界，指南针搜结构「基诺拉花园」(mokels_boss_mantyd:kinoras_garden)。到平整处，远离水流和岩浆。把花袋握在主手，对空右击，捡起地上的先祖镰刀和头盔。无需再战。镰刀可用于战斗，头盔可装备。守卫的救治另需药剂。",
+  "kind": "item",
+  "target": "mokels_boss_mantyd:mantyd_scythe",
+  "count": 1,
+  "level": 5,
+  "coins": 110,
+  "xp": 187,
+  "cooldown_seconds": 86400,
+  "goal": "背包持有，不扣除 · mantyd_scythe"
+}

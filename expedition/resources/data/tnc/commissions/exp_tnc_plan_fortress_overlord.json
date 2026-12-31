@@ -1,0 +1,12 @@
+{
+  "title": "封存的火钥匙",
+  "story": "在下界用结构指南针搜下界要塞（minecraft:fortress）。搜查主厅第三组房间，先清侧翼，留好退路。隔十二格以内正对活着的领主，视线不要被遮挡。无须取得火钥匙。用于锁定的末地门框，需复核整合包适配。",
+  "kind": "observe",
+  "target": "netherstorm:overlord",
+  "count": 1,
+  "level": 23,
+  "coins": 550,
+  "xp": 935,
+  "cooldown_seconds": 86400,
+  "goal": "十二格内正面观察领主"
+}

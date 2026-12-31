@@ -1,0 +1,12 @@
+{
+  "title": "牧师柜台下的石棺·唤醒",
+  "story": "到主世界，指南针搜结构「平原村庄」(minecraft:village_plains)。把牧师培养到三级，留意柜台上的石棺。若有这笔交易，基础价是十七颗绿宝石。把石棺搬到村外放下，再亲手敲碎。木乃伊从破口出现，站在村外接战。金匕首另见装备引用，制作路线认金碎片。唤醒后取得对应进度即可，不必击杀。",
+  "kind": "advancement",
+  "target": "bossominium:i_want_my_mummy",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · i_want_my_mummy"
+}

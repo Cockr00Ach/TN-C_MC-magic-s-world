@@ -1,0 +1,10 @@
+{
+  "criteria": {
+    "craft": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "netherstorm:corpse_sand_from_soul_sand"
+      }
+    }
+  }
+}

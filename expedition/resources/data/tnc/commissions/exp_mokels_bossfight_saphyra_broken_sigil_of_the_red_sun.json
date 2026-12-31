@@ -1,0 +1,12 @@
+{
+  "title": "红日第一次破碎",
+  "story": "到主世界，指南针搜结构「破碎钟塔」(mokels_bossfight_saphyra:fractured_clock_tower)。找钟塔里的 Oddment Stage 2，用红日印触碰机关，等紫焰中 Linara 现身。不攻击引路人。下一站寻找已激活的 Lyior 雕像。",
+  "kind": "item",
+  "target": "mokels_bossfight_saphyra:broken_sigil_of_the_red_sun",
+  "count": 1,
+  "level": 4,
+  "coins": 105,
+  "xp": 178,
+  "cooldown_seconds": 86400,
+  "goal": "背包持有，不扣除 · broken_sigil_of_the_red_sun"
+}

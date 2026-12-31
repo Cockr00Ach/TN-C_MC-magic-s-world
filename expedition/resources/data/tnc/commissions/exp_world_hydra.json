@@ -1,0 +1,12 @@
+{
+  "title": "寻找九头蛇的目击者",
+  "story": "在主世界用指南针搜沼泽（minecraft:swamp）。沿岸找至少两格深的连片水域。先从岸上确认九头蛇本体，再停船观察。若浅滩一无所获，沿河口换一片深水。避开正面，确认本体后撤回岸上，无须击杀。仅登记目击。",
+  "kind": "observe",
+  "target": "world:hydra",
+  "count": 1,
+  "level": 6,
+  "coins": 135,
+  "xp": 230,
+  "cooldown_seconds": 86400,
+  "goal": "十二格内正面观察 · hydra"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "七罪归于一环",
+  "story": "到主世界，指南针搜群系「遗忘森林 / Forgotten Forest」(cardinal_sins:forgottenforest)。这是材料采集起点，铸戒在自家工作台也能完成。将七份精华、碎片和末影之眼无序合成暴行魂球。把球放在上排中央，金锭放在中排两侧与下排中央，留空圆心。每份精华都要另存一枚给下一座神龛。铸戒无需暴行精华，切勿把最后一份傲慢精华提前用掉。",
+  "kind": "item",
+  "target": "cardinal_sins:sinforged_ring",
+  "count": 1,
+  "level": 15,
+  "coins": 370,
+  "xp": 629,
+  "cooldown_seconds": 86400,
+  "goal": "背包持有，不扣除 · sinforged_ring"
+}

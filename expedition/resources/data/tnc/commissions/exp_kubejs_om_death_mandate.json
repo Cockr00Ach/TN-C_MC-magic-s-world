@@ -1,0 +1,12 @@
+{
+  "title": "未启封的权印",
+  "story": "在工作台中央安放传奇魔力水晶，四角嵌镜鳞，上下各一颗下界之星，左右各一枚星海浮珠。将成品留在背包里即可验印。自家工坊也可制作，平原只是可选集合地（minecraft:plains）。施放前先检查按键与冲突。默认技能可波及其他玩家、牲畜和作物，远离家园。原物保留，后续课程只读记录，不以变身为前置。",
+  "kind": "item",
+  "target": "kubejs:om_death_mandate",
+  "count": 1,
+  "level": 41,
+  "coins": 80,
+  "xp": 136,
+  "cooldown_seconds": 86400,
+  "goal": "背包持有，不扣除 · om_death_mandate"
+}

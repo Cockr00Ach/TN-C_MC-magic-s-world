@@ -1,0 +1,12 @@
+{
+  "title": "焦土的上风口",
+  "story": "到暮色森林，指南针搜结构「九头蛇巢穴」(twilightforest:hydra_lair)。绕到巢穴侧坡，先辨清能避开火球的地形。愿意迎战的猎手，等蛇首张口再把攻势集中到一处。贴着同一处掩体久守容易被多颗蛇头包围。保留炽热之血。九头蛇、暮色恶魂和雪之女王的进度集齐后，再去高地。",
+  "kind": "structure",
+  "target": "twilightforest:hydra_lair",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "进入九头蛇巢穴范围"
+}

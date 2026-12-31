@@ -1,0 +1,12 @@
+{
+  "title": "第8座神龛·暴行",
+  "story": "到主世界，指南针搜群系「遗忘森林 / Forgotten Forest」(cardinal_sins:forgottenforest)。沿地面找 Atrocity Shrine，主手持傲慢魂球右击神龛召出 Lucifer。回到最早发现浮柱的森林，确认祭坛铭文再放球。留住位移手段，换相后继续追踪本体。战后拾取暴行精华。神龛按地物生成，只能搜群系。召唤会消耗魂球。此处用傲慢魂球。七精华制成的暴行魂球用于铸戒。地物不能用结构页定位。原进度验 essenceofatrocity 入包。",
+  "kind": "advancement",
+  "target": "cardinal_sins:atrocity",
+  "count": 1,
+  "level": 34,
+  "coins": 805,
+  "xp": 1368,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · atrocity"
+}

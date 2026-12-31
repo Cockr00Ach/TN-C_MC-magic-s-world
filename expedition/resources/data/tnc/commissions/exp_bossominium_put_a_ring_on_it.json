@@ -1,0 +1,12 @@
+{
+  "title": "两分钟的金色倒计时·迎战",
+  "story": "到主世界，指南针搜群系「平原」(minecraft:plains)。此地只作寻材或集结的起点。把附魔金苹果送进熔炉，取核制戒。先离开人群，再把戒指带在背包里亲自击杀一只生物。戒指会消失，诅咒将持续约两分钟。别急着解咒，最后一刻才有动静。计时结束前离开人群，留空中视野。金环本体死亡另记进度。击败后请确认自己获得了对应进度。",
+  "kind": "advancement",
+  "target": "bossominium:put_a_ring_on_it",
+  "count": 1,
+  "level": 18,
+  "coins": 420,
+  "xp": 714,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · put_a_ring_on_it"
+}

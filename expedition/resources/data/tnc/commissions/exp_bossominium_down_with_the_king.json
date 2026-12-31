@@ -1,0 +1,12 @@
+{
+  "title": "雷雨里的王冠·迎战",
+  "story": "到主世界，指南针搜结构「埋藏宝藏 / 埋藏的宝藏」(minecraft:buried_treasure)。挖出埋藏宝藏，取海洋之心制成王者之心。移步远离房屋的空地，等到雷暴再拿它右击方块。只落雨时，王冠不会回应。有闪电，远离易燃物，确认溺尸王本体。宝箱只供采料。击败后请确认自己获得了对应进度。",
+  "kind": "advancement",
+  "target": "bossominium:down_with_the_king",
+  "count": 1,
+  "level": 18,
+  "coins": 420,
+  "xp": 714,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · down_with_the_king"
+}

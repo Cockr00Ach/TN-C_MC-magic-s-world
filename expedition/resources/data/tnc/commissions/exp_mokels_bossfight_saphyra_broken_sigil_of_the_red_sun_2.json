@@ -1,0 +1,12 @@
+{
+  "title": "第二次紫火",
+  "story": "到主世界，指南针搜结构「三座圣塔」(mokels_bossfight_saphyra:the_three_hallowed_towers)。找 Hallowed Oddment，交互后和塔内 Linara 说话，再查看 Lovers 钥匙。留意高层坠落。开启对话与钥匙分支。",
+  "kind": "item",
+  "target": "mokels_bossfight_saphyra:broken_sigil_of_the_red_sun_2",
+  "count": 1,
+  "level": 6,
+  "coins": 150,
+  "xp": 255,
+  "cooldown_seconds": 86400,
+  "goal": "背包持有，不扣除 · broken_sigil_of_the_red_sun_2"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "等离子刃的订单",
+  "story": "主世界群系指南针搜「沼泽」(minecraft:swamp)，仅作材料巡查起点。制作可在家完成。把终战取回的机械废料沿工作台上排铺齐。中排两铜夹一根避雷针，底排两枚下界合金锭夹另一根避雷针。制作无需再杀首领。保留武器，剩余废料另存。",
+  "kind": "item",
+  "target": "duckensinvasion:plasma_blade",
+  "count": 1,
+  "level": 5,
+  "coins": 125,
+  "xp": 212,
+  "cooldown_seconds": 86400,
+  "goal": "背包持有，不扣除 · plasma_blade"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "腐肉埋在中央",
+  "story": "到下界，指南针搜群系「灵魂沙峡谷」(minecraft:soul_sand_valley)。在安全处摆工作台，把腐肉放在中央，周围铺八块灵魂沙，取出成品。先筑挡墙，避免被击退。8 × netherstorm:hungry_soul_sand，供营地布置。",
+  "kind": "advancement",
+  "target": "tnc:expedition/hungry_soul_sand",
+  "count": 1,
+  "level": 16,
+  "coins": 65,
+  "xp": 110,
+  "cooldown_seconds": 86400,
+  "goal": "亲自按指定配方取出成品"
+}

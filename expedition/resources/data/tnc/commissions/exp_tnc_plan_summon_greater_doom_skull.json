@@ -1,0 +1,12 @@
+{
+  "title": "再添一片残金",
+  "story": "到下界，指南针搜结构「下界墓穴」(netherstorm:nether_catacombs)。墓穴只作集结路标，在下界按黑暗之书「专家下界仪式」布置四颗凋灵骷髅头颅、三十二块下界砖块和八株下界疣。黑暗祭坛放在已蓄能的诅咒之笼上。先将火焰弹×1、灵魂沙×1、灵质×1、下界合金碎片×1分放基座，最后才把凋灵骷髅头颅放上祭坛。开阵后每20游戏刻扣10点灵魂能量，务必备足全程用量。阵上的头颅与配方耗材分开准备。",
+  "kind": "advancement",
+  "target": "tnc:expedition/summon_greater_doom_skull",
+  "count": 1,
+  "level": 16,
+  "coins": 170,
+  "xp": 289,
+  "cooldown_seconds": 86400,
+  "goal": "本人完成黑暗祭坛仪式"
+}

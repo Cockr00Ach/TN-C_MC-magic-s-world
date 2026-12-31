@@ -1,0 +1,12 @@
+{
+  "title": "背包里的亡灵呼唤·唤醒",
+  "story": "到主世界，指南针搜群系「平原」(minecraft:plains)。此地只作寻材或集结的起点。随身携带魔法核心，亲手击败一只普通骷髅。夜里更好找，白天同样有效。召唤会扣掉核心。本次只登记唤醒，别为战利品再消耗一枚核心。唤醒后取得对应进度即可，不必击杀。",
+  "kind": "advancement",
+  "target": "bossominium:de_mortuis_educ",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · de_mortuis_educ"
+}

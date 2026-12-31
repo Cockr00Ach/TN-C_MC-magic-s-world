@@ -1,0 +1,12 @@
+{
+  "title": "月军营的决斗",
+  "story": "到日蚀界 the_awakening_of_the_elder_souls:the_eclipse，指南针搜结构「月军营」(the_awakening_of_the_elder_souls:the_barracks_of_lunar_royality)。寻到月亮故土英雄的战斗启动器（Battle Initiator），手持月亮故土钥匙右击。听到号角便退开。失活的月之遗物和英雄本体须分清。等同伴进入场地再启阵，开战时给启动器留出空位。",
+  "kind": "boss",
+  "target": "the_awakening_of_the_elder_souls:hero_of_the_lunar_homeland",
+  "count": 1,
+  "level": 26,
+  "coins": 625,
+  "xp": 1062,
+  "cooldown_seconds": 86400,
+  "goal": "参与击败 · hero_of_the_lunar_homeland"
+}

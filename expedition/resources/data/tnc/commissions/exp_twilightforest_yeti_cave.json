@@ -1,0 +1,12 @@
+{
+  "title": "风雪里的洞口",
+  "story": "到暮色森林，指南针搜结构「雪怪洞穴 / 雪怪洞窟」(twilightforest:yeti_cave)。沿雪林山脚找宽阔的洞口。在洞口先选一条避开落冰的退路，准备上冰川时再深入寻找雪怪首领。被抛起后先调整落点，避免落入下一片落冰区。收好雪怪首领毛皮，核对雪怪进度后再向冰川进发。",
+  "kind": "structure",
+  "target": "twilightforest:yeti_cave",
+  "count": 1,
+  "level": 4,
+  "coins": 95,
+  "xp": 162,
+  "cooldown_seconds": 86400,
+  "goal": "进入雪怪洞穴 / 雪怪洞窟范围"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "血晶里的世界",
+  "story": "到主世界，指南针搜群系「平原」(minecraft:plains)。右击晶血前清空一个背包格，抵达深坑先确认返程用的裂晶还在。找安全落脚点。原进度只查进入深坑。留住裂晶。",
+  "kind": "advancement",
+  "target": "macabre:ach_1",
+  "count": 1,
+  "level": 8,
+  "coins": 200,
+  "xp": 340,
+  "cooldown_seconds": 86400,
+  "goal": "取得本人进度 · ach_1"
+}

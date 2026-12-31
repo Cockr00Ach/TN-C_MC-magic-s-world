@@ -1,0 +1,12 @@
+{
+  "title": "永恒哀悼者",
+  "story": "到主世界，指南针搜群系「平原」(minecraft:plains)。从开阔地巡查 Drakara 地物，遇见后先确认周围能退再开战。Drakara，避免在狭窄地形追逐。dragon greatsword 可留用。",
+  "kind": "boss",
+  "target": "cardinal_sins:drakara",
+  "count": 1,
+  "level": 16,
+  "coins": 385,
+  "xp": 654,
+  "cooldown_seconds": 86400,
+  "goal": "参与击败 · drakara"
+}
