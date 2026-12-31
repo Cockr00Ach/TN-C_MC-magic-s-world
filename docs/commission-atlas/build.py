@@ -18,7 +18,12 @@ for file in sorted((root/'expedition/resources/data/tnc/commissions').glob('*.js
  expedition[offer['title']]=file.stem
  a[file.stem]=offer
 mods=[];lang={};sites={};adv={};owners={};support=collections.defaultdict(set)
-for f in sorted((g/'mods').glob('*.jar')):
+jars={f.name:f for f in (g/'mods').glob('*.jar')}
+for pending in sys.argv[2:]:
+ f=P(pending)
+ if f.suffix!='.jar' or not f.is_file():raise ValueError(pending)
+ jars[f.name]=f
+for f in sorted(jars.values(),key=lambda f:f.name.lower()):
  with zipfile.ZipFile(f) as z:
   names=z.namelist()
   raw=z.read('META-INF/mods.toml').decode('utf-8-sig','replace') if 'META-INF/mods.toml' in names else ''
