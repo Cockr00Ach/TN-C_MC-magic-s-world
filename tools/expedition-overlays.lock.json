@@ -253,5 +253,140 @@
     "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/ydtwo/loot_tables/entities/twisted_warden.json",
     "target": "kubejs/data/ydtwo/loot_tables/entities/twisted_warden.json",
     "sha256": "ae119e7b870972dbc905e26a1afcc6ea0514f23a3bbadf312003edfcb4e229a7"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/cardinal_sins/weapon_attributes/daggerofgreed.json",
+    "target": "kubejs/data/cardinal_sins/weapon_attributes/daggerofgreed.json",
+    "sha256": "e6a2964d012440505a6901c008b99ec9f89d8ae62324b88d591c96b5f1b4562e"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/cardinal_sins/weapon_attributes/irondagger.json",
+    "target": "kubejs/data/cardinal_sins/weapon_attributes/irondagger.json",
+    "sha256": "e6a2964d012440505a6901c008b99ec9f89d8ae62324b88d591c96b5f1b4562e"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/cardinal_sins/weapon_attributes/dragongreatsword.json",
+    "target": "kubejs/data/cardinal_sins/weapon_attributes/dragongreatsword.json",
+    "sha256": "558d68a1a44bf40288f844195bd8cc261f1d50abeabe92a52e55698981520aea"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/cardinal_sins/weapon_attributes/greatsword.json",
+    "target": "kubejs/data/cardinal_sins/weapon_attributes/greatsword.json",
+    "sha256": "558d68a1a44bf40288f844195bd8cc261f1d50abeabe92a52e55698981520aea"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/cardinal_sins/weapon_attributes/greatswordofwrath.json",
+    "target": "kubejs/data/cardinal_sins/weapon_attributes/greatswordofwrath.json",
+    "sha256": "558d68a1a44bf40288f844195bd8cc261f1d50abeabe92a52e55698981520aea"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/cardinal_sins/weapon_attributes/stone_greatsword.json",
+    "target": "kubejs/data/cardinal_sins/weapon_attributes/stone_greatsword.json",
+    "sha256": "558d68a1a44bf40288f844195bd8cc261f1d50abeabe92a52e55698981520aea"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/cardinal_sins/weapon_attributes/greataxeofgluttony.json",
+    "target": "kubejs/data/cardinal_sins/weapon_attributes/greataxeofgluttony.json",
+    "sha256": "10a2e7a99e3280f91e988536fb8c993cfaa23328e1a82ee77b2189be10f18dc9"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/cardinal_sins/weapon_attributes/halberdofpride.json",
+    "target": "kubejs/data/cardinal_sins/weapon_attributes/halberdofpride.json",
+    "sha256": "0a6023bdd97fd82ae544a44d27e93c0139b8fea542e6debef764e0acce1a9c1b"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/cardinal_sins/weapon_attributes/holydemonicsword.json",
+    "target": "kubejs/data/cardinal_sins/weapon_attributes/holydemonicsword.json",
+    "sha256": "b86ad53f7f73ab97153cff9ac5474da9271695c194e5314fbe06df029e09bc2e"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/cardinal_sins/weapon_attributes/scythe.json",
+    "target": "kubejs/data/cardinal_sins/weapon_attributes/scythe.json",
+    "sha256": "c10603841e3958d11166eec6c1b8742bcf240b35fd164cbfd982b6eb63fc17bf"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/cardinal_sins/weapon_attributes/scytheofsloth.json",
+    "target": "kubejs/data/cardinal_sins/weapon_attributes/scytheofsloth.json",
+    "sha256": "c10603841e3958d11166eec6c1b8742bcf240b35fd164cbfd982b6eb63fc17bf"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/cardinal_sins/weapon_attributes/sickleofenvy.json",
+    "target": "kubejs/data/cardinal_sins/weapon_attributes/sickleofenvy.json",
+    "sha256": "48260f3b36462949a20ebef0f6c2c2a8fa5228418b94e91da9f07bdef45d56aa"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/cardinal_sins/weapon_attributes/spearoflust.json",
+    "target": "kubejs/data/cardinal_sins/weapon_attributes/spearoflust.json",
+    "sha256": "9241e582904b7efffed0c4e197b792033447ad015fd6980e91dbf1dbbab9b7d5"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/cardinal_sins/weapon_attributes/spear.json",
+    "target": "kubejs/data/cardinal_sins/weapon_attributes/spear.json",
+    "sha256": "9241e582904b7efffed0c4e197b792033447ad015fd6980e91dbf1dbbab9b7d5"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/cardinal_sins/weapon_attributes/straightsword.json",
+    "target": "kubejs/data/cardinal_sins/weapon_attributes/straightsword.json",
+    "sha256": "b86ad53f7f73ab97153cff9ac5474da9271695c194e5314fbe06df029e09bc2e"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/duckensinvasion/forge/biome_modifier/duck_army_biome_modifier.json",
+    "target": "kubejs/data/duckensinvasion/forge/biome_modifier/duck_army_biome_modifier.json",
+    "sha256": "b22b7c45ae86bb4d47467e02b669dc6a308a195c77c7f920b9b340a5de101b58"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/duckensinvasion/forge/biome_modifier/duck_raid_biome_modifier.json",
+    "target": "kubejs/data/duckensinvasion/forge/biome_modifier/duck_raid_biome_modifier.json",
+    "sha256": "6ba0f3a4b23f5f65c259f98b1ea58de6f3fd03782de1abed49d78cfa08a948f2"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/duckensinvasion/forge/biome_modifier/tier_2_biome_modifier.json",
+    "target": "kubejs/data/duckensinvasion/forge/biome_modifier/tier_2_biome_modifier.json",
+    "sha256": "07cd18680d6d775f702c25196f47e4ec18d9318d2d84b1d08b904938b5ef0153"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/duckensinvasion/forge/biome_modifier/tier_3_biome_modifier.json",
+    "target": "kubejs/data/duckensinvasion/forge/biome_modifier/tier_3_biome_modifier.json",
+    "sha256": "9650df33cca505922cfb81659eeca3845bf09fed765ebaf8abc8419c6578836f"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/duckensinvasion/forge/biome_modifier/tier_4_biome_modifier.json",
+    "target": "kubejs/data/duckensinvasion/forge/biome_modifier/tier_4_biome_modifier.json",
+    "sha256": "930ed4f55cb361236f55911454b3c14c9d0e0ae7649eb3b0887154f27429179d"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/duckensinvasion/forge/biome_modifier/tier_5_biome_modifier.json",
+    "target": "kubejs/data/duckensinvasion/forge/biome_modifier/tier_5_biome_modifier.json",
+    "sha256": "046c7fb677bfad6e71eeb388221b579085b116d73d9de1847857cfe0f5d5a97e"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/duckensinvasion/forge/biome_modifier/tier_6_biome_modifier.json",
+    "target": "kubejs/data/duckensinvasion/forge/biome_modifier/tier_6_biome_modifier.json",
+    "sha256": "9369ef6fad17e0712bd8b818368533651ded9b53a30425ff666409b2871e7263"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/duckensinvasion/forge/biome_modifier/tier_7_biome_modifier.json",
+    "target": "kubejs/data/duckensinvasion/forge/biome_modifier/tier_7_biome_modifier.json",
+    "sha256": "631c66e3ae2a85de9aa87827a88e9b64c7e9b9d4d0aeb5b8898d6029bc41ab7f"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/duckensinvasion/forge/biome_modifier/tier_8_biome_modifier.json",
+    "target": "kubejs/data/duckensinvasion/forge/biome_modifier/tier_8_biome_modifier.json",
+    "sha256": "b2dd7b490573414823ae5890dc675853ee5c084b00dac0d24092ed4193079913"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/faded_conquest_2/weapon_attributes/stormclasher_katana.json",
+    "target": "kubejs/data/faded_conquest_2/weapon_attributes/stormclasher_katana.json",
+    "sha256": "1a8925e152bf5423e2e1cb84bc495680e2e700fb7f3080682f395404457855ed"
+  },
+  {
+    "source": "tools/expedition-config/mahiru-twilight-structures.toml",
+    "target": "config/mahiru-twilight-structures.toml",
+    "sha256": "2cc1877c9d1561043a27be5593e615bec8e24d9f789c6638245555ee957872d2"
+  },
+  {
+    "source": "modpack/元素觉醒1.4.3-魔改版-20260915/kubejs/data/tnc/recipes/om_death_mandate.json",
+    "target": "kubejs/data/tnc/recipes/om_death_mandate.json",
+    "sha256": "e3f1e0477693cd20f77ea530e4d3b39bc9faf5d4d198c40561ade71bdf7395a5"
   }
 ]

@@ -1,0 +1,18 @@
+﻿模组,JAR,实例核验,SHA256,配置名线索,脚本或依赖,结构,群系,非配方进度,实体战利品表,配方,派单类型,条数
+Aerlune RPG,Actual_mod_AerluneRPG0.0.4.jar,实例同版,6e76f32d604141e35335b24e7f4c5d9d5cfaec8e0eaae12ee82bea2c79fb8776,worldedit,无同域 JS 字面引用,30,3,0,0,5,候选,9
+Bossominium,bossominium-18.6.jar,实例同版,e5ee23a7c548809ae3d6997ec9f76f8c654165d8b002a8c762584f42118f5e96,未见同域配置名,无同域 JS 字面引用,0,0,47,0,109,候选,46
+Cardinal Sins,Cardinal Sins 1.0.3.jar,实例同版,ad4948ce5be941b9503a544c5185dd5edea0c5e4c99b871b49b06e80578b8930,未见同域配置名,无同域 JS 字面引用,0,2,9,12,34,候选,12
+Faded Conquest II,faded_conquest_2-1.1.0-forge-1.20.1.jar,实例同版,6641be8804d9bc9ac09a58f1a54a8fad04cd5a5bb853fa1eca65bec85363e288,未见同域配置名,无同域 JS 字面引用,19,2,11,2,1,候选,10
+Hands-On Delight,handson_delight-forge-1.20.1-1.8.1.jar,实例同版,f2af77334ec821684fe259df2e8faed862a3fa1ab76035d21a8a787a904d3528,未见同域配置名,无同域 JS 字面引用,0,0,0,0,0,候选,15
+Macabre,macabre-1.0.1-forge-1.20.1.jar,实例同版,0728958eecdc7c02d8e13f2559a1d92b42588c671657884c804ac98657beb451,未见同域配置名,无同域 JS 字面引用,8,19,26,2,350,候选,30
+Mahiru 暮色翻新,mahiru-twilight-structures-1.20.1-1.0.2.jar,实例同版,85dcac4b6c354c7dee9092b7b18f5576ce084c95dab51893b3c68a1f80ae2d84,mahiru-twilight-structures.toml,无同域 JS 字面引用,0,0,0,0,0,候选,8
+MCA NPC Life,mca-npc-life-1.20.1-v0.1.jar,版本不兼容·未安装,43dd8e8045af1cf2a3b21227a11831bd8e19fea8f418986ca52d964c39f7b86e,未见同域配置名,无同域 JS 字面引用,0,0,0,0,0,排除,0
+Kinora,mokels bossfight kinora 1.0.jar,实例同版,3fa8a0ec2c4c0c20d3e086dad6673a9fcdaab3eee0b6b5040751c20a21095612,未见同域配置名,无同域 JS 字面引用,1,0,1,0,1,候选,4
+Saphyra,mokels_bossfight_saphyra-2.0.2-forge-1.20.1.jar,实例同版,26d41635c8d250545d1dad88a92df3121ba53529453659f8eb8668a39d1aaf23,未见同域配置名,无同域 JS 字面引用,4,0,0,0,2,候选,16
+Netherstorm,netherstorm-1.0.1-forge-1.20.1.jar,实例同版,eb3fe341c5153a5dc1eef7f2c9a8ab532a910d1646b00274a4b4f35b30840d15,未见同域配置名,无同域 JS 字面引用,4,0,1,11,355,候选,44
+Ronova,ronova-forge-1.13.1-mc1.20.1.jar,实例同版,d614af6b9414f822475a73cf1b44e1321f4b9b612c55e442de4d8f4d0f58bc60,未见同域配置名,无同域 JS 字面引用,0,2,0,0,1,候选,22
+Elder Souls,the_awakening_of_the_elder_souls-0.0.6.jar,实例同版,5a2235f6901f05cdbfa3208b4f476e48ae11257c3fd74be4c31b3460559c00b3,未见同域配置名,无同域 JS 字面引用,14,6,0,10,145,候选,12
+The Quackening,TheQuackening_minor_fixes.jar,实例同版,bb717a5b234ed05e1dd715d532d5d5da1ad55bb5d95dce8ded65b90d43e6acde,未见同域配置名,无同域 JS 字面引用,3,0,3,6,8,候选,14
+End City Remastered,vardeex_end_city-1.0.0-forge-1.20.1.jar,实例同版,40bf5d1d6e023c9fd4a8f59507af1dcb99cecc56036c3f4f607500b153dfc0db,未见同域配置名,无同域 JS 字面引用,12,0,0,0,0,候选,8
+Story Cutscenes,vitralcutscenes-forge-mc1.20.1-1.0.5.jar,实例同版,5141888906286f4c5ec3d071d4b8f3e8ac989d2fe42284c3b791113e3ae4ccee,未见同域配置名,无同域 JS 字面引用,0,0,0,0,0,辅助,1
+Diegesis,diegesis-forge-1.20.1-1.0.0-beta.23.jar,实例同版,fadfb7117487ab2f9ab74cb3fd3aa6b67eb49d5c965a614bbe9fdd54394eacfb,依赖,Hands-On Delight,0,0,0,0,0,辅助,1

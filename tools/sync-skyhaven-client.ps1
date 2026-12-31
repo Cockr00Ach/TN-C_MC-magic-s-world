@@ -18,10 +18,11 @@ $root = (Get-Item -LiteralPath $GameDir).FullName
 if (-not [IO.Directory]::Exists((Join-Path $root 'mods'))) { throw "Expected an existing game directory with mods: $root" }
 $managedNames = @{}
 $modIds = @{}
+$localSources = @{ 'tnc_fieldfix' = 'fieldfix'; 'tnc_expedition' = 'expedition'; 'tnc_mandate' = 'mandate'; 'enchantment_glow' = 'tools/expedition-config' }
 foreach ($entry in $entries) {
-    if ($entry.folder -notin 'mods','shaderpacks' -or [IO.Path]::GetFileName($entry.name) -cne $entry.name -or
+    if ($entry.folder -notin 'mods','shaderpacks','config/openloader/resources' -or [IO.Path]::GetFileName($entry.name) -cne $entry.name -or
         $entry.name -notmatch "^[A-Za-z0-9+_.' -]+\.(jar|zip)$" -or $entry.sha256 -notmatch '^[a-fA-F0-9]{64}$' -or
-        $entry.url -notmatch '^https://' -or -not $entry.id -or $managedNames.ContainsKey($entry.name)) {
+        ($entry.url -notmatch '^https://' -and ($entry.url -notmatch '^repo:(mandate|glow|expedition|fieldfix)$' -or !$localSources.ContainsKey($entry.id) -or $entry.folder -ne 'mods')) -or -not $entry.id -or $managedNames.ContainsKey($entry.name)) {
         throw "Invalid client lock entry: $($entry.name)"
     }
     $managedNames[$entry.name] = $true
@@ -283,6 +284,20 @@ function Stage-ExpeditionProfile {
         Stage-Text $fml $next $utf8
     }
 
+    # Suppress waterfall spray only. Leave sounds, bubbles and drifting leaves alone.
+    $water = Join-Path $root 'config/streamsreflowing-client.properties'
+    $beforeWater = if ([IO.File]::Exists($water)) { [IO.File]::ReadAllText($water) } else { '' }
+    $afterWater = $beforeWater
+    foreach ($setting in @('waterfallFoam=0','particleDensity=0.0','particlesOnVanillaWater=false')) {
+        $pattern = '(?m)^' + $setting.Split('=')[0] + '=[^\r\n]*'
+        if ($afterWater -match $pattern) { $afterWater = [regex]::Replace($afterWater,$pattern,$setting) }
+        else { $afterWater = $afterWater.TrimEnd() + [Environment]::NewLine + $setting + [Environment]::NewLine }
+    }
+    if ($afterWater -cne $beforeWater) {
+        if ($VerifyOnly) { throw 'Waterfall spray settings are out of sync.' }
+        Stage-Text $water $afterWater $utf8
+    }
+
     $culling = Join-Path $root 'config/entityculling.json'
     if ([IO.File]::Exists($culling)) {
         $config = [IO.File]::ReadAllText($culling) | ConvertFrom-Json
@@ -327,7 +342,13 @@ try {
         if ($before -eq $entry.sha256) { continue }
         if ($VerifyOnly) { throw "Missing or mismatched $target (expected $($entry.sha256)). Run sync." }
         $stage = Join-Path $staging $entry.name
-        Download-Verified $entry $stage
+        if ($entry.url -match '^repo:') {
+            $local = Join-Path (Join-Path (Split-Path -Parent $PSScriptRoot) $localSources[$entry.id]) $entry.name
+            [IO.File]::Copy($local, $stage)
+            if ((Get-Digest $stage) -ne $entry.sha256) { throw "Local addon digest mismatch: $($entry.name)" }
+        } else {
+            Download-Verified $entry $stage
+        }
         Register-Change $target $stage $before $entry.sha256
     }
     foreach ($jar in (Get-ChildItem -LiteralPath (Join-Path $root 'mods') -File -Filter '*.jar')) {

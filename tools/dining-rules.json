@@ -1,0 +1,354 @@
+{
+  "itemSpecific": {
+    "kaleidoscope_cookery:pork_bone_soup": {
+      "customAnimation": [
+        {
+          "type": "useEat",
+          "name": "soupeat",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_cookery:seafood_miso_soup": {
+      "customAnimation": [
+        {
+          "type": "useEat",
+          "name": "soupeat",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_cookery:fearsome_thick_soup": {
+      "customAnimation": [
+        {
+          "type": "useEat",
+          "name": "soupeat",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_cookery:lamb_and_radish_soup": {
+      "customAnimation": [
+        {
+          "type": "useEat",
+          "name": "soupeat",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_cookery:braised_beef_with_potatoes": {
+      "customAnimation": [
+        {
+          "type": "useEat",
+          "name": "soupeat",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_cookery:wild_mushroom_rabbit_soup": {
+      "customAnimation": [
+        {
+          "type": "useEat",
+          "name": "soupeat",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_cookery:pufferfish_soup": {
+      "customAnimation": [
+        {
+          "type": "useEat",
+          "name": "soupeat",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_cookery:borscht": {
+      "customAnimation": [
+        {
+          "type": "useEat",
+          "name": "soupeat",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_cookery:beef_meatball_soup": {
+      "customAnimation": [
+        {
+          "type": "useEat",
+          "name": "soupeat",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_cookery:chicken_and_mushroom_stew": {
+      "customAnimation": [
+        {
+          "type": "useEat",
+          "name": "soupeat",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_cookery:laba_congee": {
+      "customAnimation": [
+        {
+          "type": "useEat",
+          "name": "soupeat",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_cookery:beef_noodle": {
+      "customAnimation": [
+        {
+          "type": "useEat",
+          "name": "soupeat",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_cookery:hui_noodle": {
+      "customAnimation": [
+        {
+          "type": "useEat",
+          "name": "soupeat",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_cookery:udon_noodle": {
+      "customAnimation": [
+        {
+          "type": "useEat",
+          "name": "soupeat",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_cookery:hot_dry_noodles": {
+      "customAnimation": [
+        {
+          "type": "useEat",
+          "name": "soupeat",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "minecraft:beetroot_soup": {
+      "customAnimation": [
+        {
+          "type": "useEat",
+          "name": "soupeat",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_cookery:barley_tea": {
+      "customAnimation": [
+        {
+          "type": "useDrink",
+          "name": "drinktea",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_cookery:tieguanyin": {
+      "customAnimation": [
+        {
+          "type": "useDrink",
+          "name": "drinktea",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_cookery:oolong": {
+      "customAnimation": [
+        {
+          "type": "useDrink",
+          "name": "drinktea",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_cookery:sakura_fubuki": {
+      "customAnimation": [
+        {
+          "type": "useDrink",
+          "name": "drinktea",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_cookery:flower_tea": {
+      "customAnimation": [
+        {
+          "type": "useDrink",
+          "name": "drinktea",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_tavern:grape_bucket": {
+      "customAnimation": [
+        {
+          "type": "useDrink",
+          "name": "bucketdrink",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_tavern:ice_grape_bucket": {
+      "customAnimation": [
+        {
+          "type": "useDrink",
+          "name": "bucketdrink",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_tavern:gold_grape_bucket": {
+      "customAnimation": [
+        {
+          "type": "useDrink",
+          "name": "bucketdrink",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_tavern:green_grape_bucket": {
+      "customAnimation": [
+        {
+          "type": "useDrink",
+          "name": "bucketdrink",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_tavern:sweet_berries_bucket": {
+      "customAnimation": [
+        {
+          "type": "useDrink",
+          "name": "bucketdrink",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_tavern:glow_berries_bucket": {
+      "customAnimation": [
+        {
+          "type": "useDrink",
+          "name": "bucketdrink",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "minecraft:milk_bucket": {
+      "customAnimation": [
+        {
+          "type": "useDrink",
+          "name": "bucketdrink",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_tavern:watermelon_juice": {
+      "customAnimation": [
+        {
+          "type": "useDrink",
+          "name": "wine_drink",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "kaleidoscope_cookery:biluochun": {
+      "customAnimation": [
+        {
+          "type": "useDrink",
+          "name": "drinktea",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "minecraft:apple": {
+      "customAnimation": [
+        {
+          "type": "useEat",
+          "name": "eatapple",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "minecraft:melon_slice": {
+      "customAnimation": [
+        {
+          "type": "useEat",
+          "name": "eatmelone",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "minecraft:mushroom_stew": {
+      "customAnimation": [
+        {
+          "type": "useEat",
+          "name": "soupeat",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "minecraft:rabbit_stew": {
+      "customAnimation": [
+        {
+          "type": "useEat",
+          "name": "soupeat",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    },
+    "minecraft:suspicious_stew": {
+      "customAnimation": [
+        {
+          "type": "useEat",
+          "name": "soupeat",
+          "skip_blend_in": true,
+          "skip_blend_out": true
+        }
+      ]
+    }
+  }
+}

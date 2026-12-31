@@ -177,6 +177,190 @@
       "sha256": "9ddfb10bdac1868950c78e8677948ef07ca390f9d0be3d1265cbcbf091be0263",
       "url": "https://cdn.modrinth.com/data/7PmL8Hql/versions/m8pn15lA/mebahels-api-1.2.6-fabric-1.20.1.jar",
       "size": 232099
+    },
+    {
+      "id": "macabre",
+      "folder": "mods",
+      "name": "macabre-1.0.1-forge-1.20.1.jar",
+      "sha256": "0728958eecdc7c02d8e13f2559a1d92b42588c671657884c804ac98657beb451",
+      "url": "https://edge.forgecdn.net/files/9427/478/macabre-1.0.1-forge-1.20.1.jar",
+      "size": 81022239
+    },
+    {
+      "id": "world",
+      "folder": "mods",
+      "name": "Actual_mod_AerluneRPG0.0.4.jar",
+      "sha256": "6e76f32d604141e35335b24e7f4c5d9d5cfaec8e0eaae12ee82bea2c79fb8776",
+      "url": "https://edge.forgecdn.net/files/5383/499/Actual_mod_AerluneRPG0.0.4.jar",
+      "size": 11517938
+    },
+    {
+      "id": "mokels_bossfight_saphyra",
+      "folder": "mods",
+      "name": "mokels_bossfight_saphyra-2.0.2-forge-1.20.1.jar",
+      "sha256": "26d41635c8d250545d1dad88a92df3121ba53529453659f8eb8668a39d1aaf23",
+      "url": "https://edge.forgecdn.net/files/5833/660/mokels_bossfight_saphyra-2.0.2-forge-1.20.1.jar",
+      "size": 30296527
+    },
+    {
+      "id": "cardinal_sins",
+      "folder": "mods",
+      "name": "Cardinal Sins 1.0.3.jar",
+      "sha256": "ad4948ce5be941b9503a544c5185dd5edea0c5e4c99b871b49b06e80578b8930",
+      "url": "https://edge.forgecdn.net/files/5466/37/Cardinal%20Sins%201.0.3.jar",
+      "size": 9901529
+    },
+    {
+      "id": "the_awakening_of_the_elder_souls",
+      "folder": "mods",
+      "name": "the_awakening_of_the_elder_souls-0.0.6.jar",
+      "sha256": "5a2235f6901f05cdbfa3208b4f476e48ae11257c3fd74be4c31b3460559c00b3",
+      "url": "https://edge.forgecdn.net/files/5111/720/the_awakening_of_the_elder_souls-0.0.6.jar",
+      "size": 22354381
+    },
+    {
+      "id": "duckensinvasion",
+      "folder": "mods",
+      "name": "TheQuackening_minor_fixes.jar",
+      "sha256": "bb717a5b234ed05e1dd715d532d5d5da1ad55bb5d95dce8ded65b90d43e6acde",
+      "url": "https://edge.forgecdn.net/files/5522/246/TheQuackening_minor_fixes.jar",
+      "size": 7804453
+    },
+    {
+      "id": "faded_conquest_2",
+      "folder": "mods",
+      "name": "faded_conquest_2-1.1.0-forge-1.20.1.jar",
+      "sha256": "6641be8804d9bc9ac09a58f1a54a8fad04cd5a5bb853fa1eca65bec85363e288",
+      "url": "https://edge.forgecdn.net/files/5556/522/faded_conquest_2-1.1.0-forge-1.20.1.jar",
+      "size": 6755147
+    },
+    {
+      "id": "bossominium",
+      "folder": "mods",
+      "name": "bossominium-18.6.jar",
+      "sha256": "e5ee23a7c548809ae3d6997ec9f76f8c654165d8b002a8c762584f42118f5e96",
+      "url": "https://edge.forgecdn.net/files/6125/597/bossominium-18.6.jar",
+      "size": 4510755
+    },
+    {
+      "id": "mahirumaze",
+      "folder": "mods",
+      "name": "mahiru-twilight-structures-1.20.1-1.0.2.jar",
+      "sha256": "85dcac4b6c354c7dee9092b7b18f5576ce084c95dab51893b3c68a1f80ae2d84",
+      "url": "https://edge.forgecdn.net/files/10652/145/mahiru-twilight-structures-1.20.1-1.0.2.jar",
+      "size": 913557
+    },
+    {
+      "id": "handson_delight",
+      "folder": "mods",
+      "name": "handson_delight-forge-1.20.1-1.8.1.jar",
+      "sha256": "f2af77334ec821684fe259df2e8faed862a3fa1ab76035d21a8a787a904d3528",
+      "url": "https://edge.forgecdn.net/files/10180/72/handson_delight-forge-1.20.1-1.8.1.jar",
+      "size": 1749905
+    },
+    {
+      "id": "ronova",
+      "folder": "mods",
+      "name": "ronova-forge-1.13.1-mc1.20.1.jar",
+      "sha256": "d614af6b9414f822475a73cf1b44e1321f4b9b612c55e442de4d8f4d0f58bc60",
+      "url": "https://edge.forgecdn.net/files/9635/846/ronova-forge-1.13.1-mc1.20.1.jar",
+      "size": 66812193
+    },
+    {
+      "id": "vardeex_end_city",
+      "folder": "mods",
+      "name": "vardeex_end_city-1.0.0-forge-1.20.1.jar",
+      "sha256": "40bf5d1d6e023c9fd4a8f59507af1dcb99cecc56036c3f4f607500b153dfc0db",
+      "url": "https://edge.forgecdn.net/files/10507/457/vardeex_end_city-1.0.0-forge-1.20.1.jar",
+      "size": 1305573
+    },
+    {
+      "id": "netherstorm",
+      "folder": "mods",
+      "name": "netherstorm-1.0.1-forge-1.20.1.jar",
+      "sha256": "eb3fe341c5153a5dc1eef7f2c9a8ab532a910d1646b00274a4b4f35b30840d15",
+      "url": "https://edge.forgecdn.net/files/9593/620/netherstorm-1.0.1-forge-1.20.1.jar",
+      "size": 5693041
+    },
+    {
+      "id": "vitralcutscenes",
+      "folder": "mods",
+      "name": "vitralcutscenes-forge-mc1.20.1-1.0.5.jar",
+      "sha256": "5141888906286f4c5ec3d071d4b8f3e8ac989d2fe42284c3b791113e3ae4ccee",
+      "url": "https://edge.forgecdn.net/files/10553/323/vitralcutscenes-forge-mc1.20.1-1.0.5.jar",
+      "size": 1397977
+    },
+    {
+      "id": "diegesis",
+      "folder": "mods",
+      "name": "diegesis-forge-1.20.1-1.0.0-beta.23.jar",
+      "sha256": "fadfb7117487ab2f9ab74cb3fd3aa6b67eb49d5c965a614bbe9fdd54394eacfb",
+      "url": "https://edge.forgecdn.net/files/10180/29/diegesis-forge-1.20.1-1.0.0-beta.23.jar",
+      "size": 1747404
+    },
+    {
+      "id": "mokels_boss_mantyd",
+      "folder": "mods",
+      "name": "mokels bossfight kinora 1.0.jar",
+      "sha256": "3fa8a0ec2c4c0c20d3e086dad6673a9fcdaab3eee0b6b5040751c20a21095612",
+      "url": "https://edge.forgecdn.net/files/5299/291/mokels%20bossfight%20kinora%201.0.jar",
+      "size": 2921012
+    },
+    {
+      "id": "punchy",
+      "folder": "mods",
+      "name": "punchy-3.2c-forge-1.20.1.jar",
+      "sha256": "18b74419ba01b09db9160b214b47362a71a8e03dbeab4ca08472114b48031ff1",
+      "url": "https://cdn.modrinth.com/data/8aoMKplv/versions/wZ4NknFG/punchy-3.2c-forge-1.20.1.jar",
+      "size": 4188888
+    },
+    {
+      "id": "karambit_vault",
+      "folder": "config/openloader/resources",
+      "name": "Karambit Vault x Punchy.zip",
+      "sha256": "cfa52f3fab1f2c56c8c8ce2c56b20b1542536db9c1c8a519a147f15246ece2bc",
+      "url": "https://cdn.modrinth.com/data/N057ny4D/versions/m3SH1mtm/Karambit%20Vault%20x%20Punchy.zip",
+      "size": 564854
+    },
+    {
+      "id": "tnc_mandate",
+      "folder": "mods",
+      "name": "tnc-mandate-1.0.0.jar",
+      "sha256": "55c39fcab276348de2ef52ed7a48432884f83b0b1ed95f12d971812feec40060",
+      "url": "repo:mandate",
+      "size": 7670
+    },
+    {
+      "id": "enchantment_glow",
+      "folder": "mods",
+      "name": "enchantment-glow-0.7.0-alpha.8.8+1.20.1-forge.jar",
+      "sha256": "ab250d67fcd8fe9f044ad43708fc9b5630b007bed33be2692ebb6886103b34fc",
+      "url": "repo:glow",
+      "size": 133079
+    },
+    {
+      "id": "tnc_expedition",
+      "folder": "mods",
+      "name": "tnc-expedition-1.0.0.jar",
+      "url": "repo:expedition",
+      "sha256": "62ed5df7003ae687ed7f0ca7f2a530034115d0a611828dc567036a259b5c2c82",
+      "size": 173422
+    },
+    {
+      "id": "tnc_fieldfix",
+      "folder": "mods",
+      "name": "tnc-fieldfix-1.0.0.jar",
+      "url": "repo:fieldfix",
+      "sha256": "3ab4010971688eae5fc4e197277e04c2a17021ff888f3e74c6fc7e4418e732f5",
+      "size": 11743
+    },
+    {
+      "id": "dungeons_and_combat",
+      "folder": "mods",
+      "name": "dungeons_and_combat-1.2.4-forge-1.20.1.jar",
+      "sha256": "8c01a97da60dbbc9772147f14f0992e9da8d46868b715dbd95477a505229b255",
+      "url": "https://edge.forgecdn.net/files/7193/486/dungeons_and_combat-1.2.4-forge-1.20.1.jar",
+      "size": 12598772
     }
   ]
 }

@@ -226,11 +226,59 @@ function Sync-TeamQuestChapter([string]$dir, [string]$chapter) {
     if ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -ne $wanted) { throw "Quest chapter verification failed: $target" }
 }
 
+function Sync-ArsenalIcons([string]$dir) {
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $jar = [IO.Compression.ZipFile]::OpenRead((Join-Path $dir 'mods/tnc-1.0.0.jar'))
+    $overlay = Join-Path $dir 'config/openloader/resources/TN-C'
+    $known = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $PSScriptRoot 'legacy-arsenal-icons.json') | ConvertFrom-Json
+    try {
+        if (!$jar.GetEntry('com/tnc/tnc/warrior/client/WarriorInventoryIcons.class')) { throw 'Missing built-in arsenal renderer' }
+        $base = Join-Path $TncRepoRoot 'src/main/resources'
+        $icons = @(Get-ChildItem -LiteralPath (Join-Path $base 'assets/tnc/textures/item/arsenal_icons') -Filter '*.png' -File)
+        if (!$icons.Count) { throw 'No arsenal source icons' }
+        foreach ($icon in $icons) {
+            $key = "assets/tnc/textures/item/arsenal_icons/$($icon.Name)"
+            $entry = $jar.GetEntry($key)
+            if (!$entry -or !$jar.GetEntry("assets/tnc/models/item/arsenal_icons/$($icon.BaseName).json")) { throw "Missing released weapon icon/model: $key" }
+            $stream = $entry.Open()
+            try { $sha = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash } finally { $stream.Dispose() }
+            if ($sha -ne (Get-FileHash -LiteralPath $icon.FullName).Hash) { throw "Unreleased weapon icon: $key" }
+            $override = Join-Path $overlay $key
+            if ([IO.File]::Exists($override)) {
+                $got = (Get-FileHash -LiteralPath $override).Hash
+                if ($got -ne $sha -and $got -ne $known.$key) { throw "Review custom weapon override: $override" }
+            }
+        }
+        foreach ($item in $known.PSObject.Properties) {
+            $relative = $item.Name
+            if ($relative -cnotmatch '^(mods/tnc-arsenal-icons-[a-z0-9.-]+[.]jar|assets/tnc/textures/item/arsenal_icons/[a-z0-9_]+[.]png)$') { throw "Invalid icon manifest path: $relative" }
+            $path = if ($relative.StartsWith('mods/')) { Join-Path $dir $relative } else { Join-Path $overlay $relative }
+            if (![IO.File]::Exists($path)) { continue }
+            Assert-WarriorLocalPath $dir $path
+            if ((Get-FileHash -LiteralPath $path).Hash -ne $item.Value) { continue }
+            if ($VerifyOnly) { throw "Legacy icon override: $path" }
+            $dest = Join-Path $dir ("backups/tnc-team/" + [guid]::NewGuid().ToString('N') + '/' + $relative)
+            Assert-WarriorLocalPath $dir $dest
+            [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($dest))
+            [IO.File]::Move($path,$dest)
+        }
+        if (Get-ChildItem -LiteralPath (Join-Path $dir 'mods') -File -Filter 'tnc-arsenal-icons*.jar') { throw 'Review standalone arsenal renderer before playing' }
+        Write-Host "Verified $($icons.Count) native arsenal icons and models."
+    } finally { $jar.Dispose() }
+}
+
 function Sync-OriginProfile([string]$dir) {
     $profile = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'tnc-origin-profile.json') -Raw -Encoding UTF8 | ConvertFrom-Json
     $sourceRoot = Join-Path $TncRepoRoot "modpack/$($profile.instance)"
     $archive = Join-Path $dir 'backups/tnc-origin'
     $utf8 = New-Object System.Text.UTF8Encoding($false)
+    # A server script without its startup registry used to pass VerifyOnly.
+    foreach ($pattern in @('kubejs/startup_scripts/warrior*.js','kubejs/server_scripts/warrior*.js','kubejs/assets/kubejs/textures/item/war_*.png')) {
+        foreach ($asset in (Get-ChildItem -Path (Join-Path $sourceRoot $pattern) -File)) {
+            $rel = $asset.FullName.Substring($sourceRoot.Length + 1).Replace('\','/')
+            if ($rel -notin $profile.files) { throw "Warrior asset not distributed by Origin profile: $rel" }
+        }
+    }
     foreach ($relative in $profile.files) {
         if ($relative -notmatch '^kubejs/[a-zA-Z0-9_./-]+$' -or $relative -match '(^|/)\.\.(/|$)') {
             throw "Invalid Origin profile path: $relative"
@@ -354,6 +402,9 @@ Sync-ModernFix $dir
 Sync-OriginProfile $dir
 Move-OldWarriorOverlays $dir
 Move-OldWarriorModels $dir
+Sync-ArsenalIcons $dir
+& (Join-Path $PSScriptRoot 'sync-dining.ps1') -GameDir $dir -VerifyOnly:$VerifyOnly
+& (Join-Path $PSScriptRoot 'sync-karambit.ps1') -GameDir $dir -VerifyOnly:$VerifyOnly
 Move-RetiredSpellOverrides $dir
 if ([IO.File]::Exists((Join-Path $dir "config/ftbquests/quests/chapters/tnc_play_04_expedition.snbt"))) {
     Sync-TeamQuestChapter $dir "tnc_play_04_expedition"

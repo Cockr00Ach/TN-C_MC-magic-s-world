@@ -72,6 +72,25 @@ def upload(token, release, path):
     return asset["id"], sha
 
 
+def check_item_assets(archive):
+    """Compare the actual public artifact to source before uploading anything."""
+    base = ROOT / "src/main/resources"
+    for path in (base / "assets/tnc/textures/item").rglob("*.png"):
+        key = path.relative_to(base).as_posix()
+        if key not in archive.NameToInfo or archive.read(key) != path.read_bytes():
+            raise SystemExit(f"Missing or stale TN-C item texture: {key}")
+    profile = json.loads((ROOT / "tools/tnc-origin-profile.json").read_text(encoding="utf-8-sig"))
+    pack = ROOT / "modpack" / profile["instance"]
+    entries = set(profile["files"])
+    for pattern in ("kubejs/*_scripts/warrior*.js", "kubejs/assets/kubejs/textures/item/war_*.png"):
+        for path in pack.glob(pattern):
+            if path.relative_to(pack).as_posix() not in entries:
+                raise SystemExit(f"Warrior file missing from pull profile: {path}")
+    for name in entries:
+        if not (pack / name).is_file():
+            raise SystemExit(f"Profile source missing: {name}")
+
+
 def publish(jar, addons):
     if jar.name != FILENAME or {path.name for path in addons} != set(ADDONS) or len(addons) != len(ADDONS):
         raise SystemExit("Provide the TN-C JAR, wild wonders JAR and animated animals JAR.")
@@ -82,10 +101,24 @@ def publish(jar, addons):
     sha = digest(jar)
     if git("status", "--porcelain", "--untracked-files=normal", "--", *INPUTS):
         raise SystemExit("Commit all build inputs before publishing.")
+    # Reject local-only profile inputs even when .gitignore masks the file.
+    profile = json.loads((ROOT / "tools/tnc-origin-profile.json").read_text(encoding="utf-8-sig"))
+    pack = Path("modpack") / profile["instance"]
+    required = {(pack / name).as_posix() for name in profile["files"]}
+    required.update(("tools/tnc-origin-profile.json", "tools/legacy-arsenal-icons.json", "tools/sync-team-client.ps1"))
+    required.update(p.relative_to(ROOT).as_posix() for p in
+                    (ROOT / "src/main/resources/assets/tnc/textures/item").rglob("*.png"))
+    tracked = set(subprocess.check_output(["git", "-C", str(ROOT), "ls-tree", "-rz", "--name-only", "HEAD"]).decode("utf-8").split("\0"))
+    if required - tracked:
+        raise SystemExit(f"Uncommitted team inputs: {sorted(required - tracked)[:10]}")
+    if git("status", "--porcelain", "--", pack.as_posix() + "/kubejs", "tools/tnc-origin-profile.json",
+           "tools/legacy-arsenal-icons.json", "tools/sync-team-client.ps1"):
+        raise SystemExit("Commit the client profile and KubeJS changes before publishing.")
     commit = git("rev-parse", "HEAD")
     trees = {part: git("rev-parse", f"{commit}:{part}") for part in INPUTS}
     local_only = json.loads((ROOT / "tools/skyhaven-local-assets.json").read_text(encoding="utf-8-sig"))
     with zipfile.ZipFile(jar) as archive:
+        check_item_assets(archive)
         names = set(archive.namelist())
         if ("data/tnc/skyhaven/starter.zip" not in names or "META-INF/mods.toml" not in names or
                 names.intersection(local_only) or

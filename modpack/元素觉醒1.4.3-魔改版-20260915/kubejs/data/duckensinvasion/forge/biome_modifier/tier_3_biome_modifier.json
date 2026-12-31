@@ -1,0 +1,14 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:badlands",
+    "minecraft:eroded_badlands",
+    "minecraft:swamp"
+  ],
+  "spawners": {
+    "type": "duckensinvasion:tier_3",
+    "weight": 10,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

@@ -55,7 +55,7 @@ for(const key of Object.keys(data.tncPrismBosses)) {
 for(const key of [...tiers.s,...tiers.a])assert(all.has(key),key)
 function kill(type,options={}) {
   const result=[]
-  const player={isPlayer:()=>true,isCreative:()=>options.creative,isSpectator:()=>options.spectator,give:i=>result.push(i),tell(){}}
+  const player={username:'TestPlayer',server:{runCommandSilent(cmd){assert(cmd.startsWith('advancement grant TestPlayer only tnc:mage_path/'))}},isPlayer:()=>true,isCreative:()=>options.creative,isSpectator:()=>options.spectator,give:i=>result.push(i),tell(){}}
   const evt={entity:{type,isClone:()=>options.clone,getKillCredit:()=>options.assisted?player:null,
     level:{dimension:options.dimension,isClientSide:()=>options.client,getGameRules:()=>({getBoolean:()=>!options.noLoot})},
     persistentData:{hasUUID:k=>k==='TncYanPrologueActor' && options.actor,getBoolean(k){return !!this[k]},putBoolean(k,v){this[k]=v}}},
@@ -122,8 +122,11 @@ assert.strictEqual(removed.size,133)
 assert.strictEqual(recipes.size,49+133)
 const java=file=>fs.readFileSync(path.join(__dirname,'../src/main/java/com/tnc/tnc',file+'.java'),'utf8')
 const wands=java('adventure/ElementWands')
-assert.strictEqual(wands.split(prism).length,2)
-assert(wands.includes('if(tier==5)mats.add(new ContractCatalog.Material("'+prism+'",false,1))'))
+const core=JSON.parse(read('data/tnc/recipes/mage_path/crystal_7_core.json'))
+assert.strictEqual(core.ingredients.filter(i=>i.item===prism).length,1)
+assert.strictEqual(core.result.item,'tnc:mana_crystal_7')
+assert(wands.includes('case 5->6') && wands.includes('"tnc:mana_crystal_"+(rankFor(tier)+1)'))
+assert(!wands.includes(prism),'Do not double-charge the prism at the wand bench')
 const blanks=java('warrior/forge/BlankBenchBlock')
 assert(!blanks.includes(prism))
 const costs=[...blanks.matchAll(/new Trophy\("kubejs:war_stock_(\w+)",[^)]+,(\d+)\)/g)].map(m=>[m[1],Number(m[2])])

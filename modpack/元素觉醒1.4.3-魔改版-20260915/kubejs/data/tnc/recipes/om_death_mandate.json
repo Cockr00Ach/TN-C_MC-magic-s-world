@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "LML",
+    "SCS",
+    "LML"
+  ],
+  "key": {
+    "L": {
+      "item": "tnc:mirror_scale"
+    },
+    "M": {
+      "item": "minecraft:nether_star"
+    },
+    "S": {
+      "item": "kubejs:war_drop_bossesunleashed_celestial_jellyfish"
+    },
+    "C": {
+      "item": "tnc:mana_crystal_7"
+    }
+  },
+  "result": {
+    "item": "kubejs:om_death_mandate"
+  }
+}

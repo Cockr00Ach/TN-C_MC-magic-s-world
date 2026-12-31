@@ -1,0 +1,333 @@
+﻿JAR,主域,识别来源,目标域命中,独立档案,结构,群系,非配方进度,实体战利品表,配方,KubeJS字面引用,分流
+Big Globe-5.3.2-MC1.20.1.jar,bigglobe,fabric.mod.json,0,0,63,52,0,1,51,,优先复核
+create-1.20.1-6.0.8.jar,create,mods.toml,0,0,0,0,102,0,1766,,优先复核
+DungeonsArise-1.20.x-2.1.58-release.jar,dungeons_arise,mods.toml,0,0,39,0,39,1,0,,优先复核
+ATi Structures V1.4.6.jar,mr_ati_structuresfabricforge,mods.toml,0,0,55,0,0,0,0,,优先复核
+touhoulittlemaid-1.5.2-forge+mc1.20.1.jar,touhou_little_maid,mods.toml,0,0,0,0,54,1,49,,优先复核
+blackgoldalliance-1.20.1-1.0.2.1.jar,blackgoldalliance,mods.toml,0,0,0,0,9,32,11,client_scripts/dungeon_boss_spawn_tooltips.js | server_scripts/loot.js | startup_scripts/GlobalVariable.js | startup_scripts/Spell_Buff.js | server_scripts/shaped/jewelry.js | server_scripts/shaped/staff.js,优先复核
+kaleidoscopecookery-1.4.1-forge+mc1.20.1.jar,kaleidoscope_cookery,mods.toml,0,0,0,0,38,0,518,startup_scripts/Spell_Effectss.js | client_scripts/spell/food_effects.js,优先复核
+mutantmore-1.20.1-early_access-2.0.0.jar,mutantmore,mods.toml,0,0,1,0,24,13,33,client_scripts/dungeon_boss_spawn_tooltips.js | server_scripts/loot.js | startup_scripts/item/A.js | startup_scripts/item/S.js | server_scripts/shaped/jewelry.js,优先复核
+minecraft-comes-alive-7.6.26+1.20.1-universal.jar,mca,mods.toml,0,0,0,0,28,5,226,,优先复核
+appliedenergistics2-forge-15.4.12.jar,ae2,mods.toml,0,0,1,1,26,0,487,server_scripts/tnc_life_tree_me.js,优先复核
+integrated_villages-1.3.2+1.20.1-forge.jar,integrated_villages,mods.toml,0,0,12,0,13,0,0,server_scripts/loot.js,优先复核
+bookofdragons-1.31-1.20.1.jar,bookofdragons,mods.toml,0,0,5,0,12,7,4,,优先复核
+FarmersDelight-1.20.1-1.3.2.jar,farmersdelight,mods.toml,0,0,0,0,21,0,333,server_scripts/loot6.js | server_scripts/tnc_town_market.js | startup_scripts/Spell_Effectss.js | client_scripts/spell/boot.js,优先复核
+kaleidoscope_nether-1.1.8-forge+mc1.20.1.jar,kaleidoscope_nether,mods.toml,0,0,0,0,18,3,149,startup_scripts/Spell_Effectss.js | client_scripts/spell/food_effects.js,优先复核
+endrem_forge-5.3.3-R-1.20.1.jar,endrem,mods.toml,0,0,0,0,19,0,3,client_scripts/boss_drops.js | server_scripts/loot.js | server_scripts/weidu.js | startup_scripts/weidu.js | server_scripts/shaped/jewelry.js | server_scripts/shaped/staff.js,优先复核
+monsterexpansion-1.20.1-v0.7.6.jar,monsterexpansion,mods.toml,0,0,5,0,9,5,85,client_scripts/dungeon_boss_spawn_tooltips.js | server_scripts/loot.js | startup_scripts/item/A.js,优先复核
+aether-redux-2.0.19-1.20.1-neoforge.jar,aether_redux,mods.toml,0,0,0,8,6,4,307,,优先复核
+bosses_delight-1.0.5.jar,bosses_delight,mods.toml,0,0,0,0,15,0,34,startup_scripts/Spell_Effectss.js | client_scripts/spell/iceandfire.js,优先复核
+lne_wizards-0.1.11-1.20.1.jar,lne_wizards,fabric.mod.json,0,0,15,0,0,0,6,startup_scripts/Spell_anvil.js | startup_scripts/item/Scroll.js | server_scripts/spell/scroll_1.js | server_scripts/spell/scroll_2.js,优先复核
+loot_n_explore-0.1.12-1.20.1.jar,loot_n_explore,fabric.mod.json,0,0,7,0,5,3,10,client_scripts/loot_n_explore_tooltips.js | server_scripts/loot.js | server_scripts/weidu.js | startup_scripts/weidu.js,优先复核
+SkyArena-1.3.6-1.20.1.jar,skyarena,mods.toml,0,0,2,0,13,0,2,,优先复核
+spellbladenext-2.4.0+1.20.1.jar,spellbladenext,fabric.mod.json,0,0,0,0,14,0,74,client_scripts/book.js | client_scripts/spellsbook.js | server_scripts/loot.js | startup_scripts/Spell_anvil.js | startup_scripts/item/Scroll.js | server_scripts/shaped/jewelry.js | server_scripts/shaped/staff.js | server_scripts/spell/scroll_1.js | server_scripts/spell/scroll_2.js | server_scripts/spell/spellbook.js,优先复核
+fdbosses-3.1.0.3-1.20.1.jar,fdbosses,mods.toml,0,0,3,0,4,5,14,client_scripts/spell_scroll_material_tooltips.js | startup_scripts/warrior_boss_materials.js | server_scripts/shaped/jewelry.js | server_scripts/shaped/staff.js,优先复核
+royal-variations-[Forge]_1.20.1_2.0.2.jar,royalvariations,mods.toml,0,0,0,0,8,4,17,client_scripts/royalvariations_tooltips.js | server_scripts/loot.js,优先复核
+kaleidoscope_end-1.0.14-forge+mc1.20.1.jar,kaleidoscope_end,mods.toml,0,0,0,0,10,0,46,startup_scripts/Spell_Effectss.js | client_scripts/spell/food_effects.js,优先复核
+lne_archers-0.1.9-1.20.1.jar,lne_archers,fabric.mod.json,0,0,10,0,0,0,20,startup_scripts/Spell_anvil.js | startup_scripts/item/Scroll.js | server_scripts/spell/scroll_1.js | server_scripts/spell/scroll_2.js,优先复核
+lootr-forge-1.20-0.7.35.94.jar,lootr,mods.toml,0,0,0,0,10,0,0,,优先复核
+wizards-1.4.1+1.20.1.jar,wizards,fabric.mod.json,0,0,0,0,10,0,45,client_scripts/spellsbook.js | startup_scripts/Spell_anvil.js | startup_scripts/Spell_Buff.js | startup_scripts/item/Scroll.js | startup_scripts/item/zhangguoyuan_bolt_scroll.js | server_scripts/shaped/staff.js | server_scripts/spell/scroll_1.js | server_scripts/spell/scroll_2.js | server_scripts/spell/spellbook.js | server_scripts/spell/zhangguoyuan_bolt_scroll.js,优先复核
+supplementaries-1.20-3.1.43-forge.jar,supplementaries,mods.toml,0,0,1,0,8,0,306,,优先复核
+mebahel-creatures-dwarven-1.0.7-fabric-1.20.1.jar,mebahelcreaturesdwarven,fabric.mod.json,0,0,4,0,0,4,9,,优先复核
+elemental_wizards_rpg-1.3.8-1.20.1.jar,elemental_wizards_rpg,fabric.mod.json,0,0,0,0,6,0,51,client_scripts/spellsbook.js | startup_scripts/Spell_anvil.js | startup_scripts/Spell_Buff.js | startup_scripts/item/Scroll.js | server_scripts/shaped/jewelry.js | server_scripts/shaped/spell_book.js | server_scripts/shaped/staff.js | server_scripts/spell/scroll_1.js | server_scripts/spell/scroll_2.js | server_scripts/spell/spellbook.js,优先复核
+MoogsTemplesReimagined-1.20-1.1.3.jar,mtr,mods.toml,0,0,6,0,0,0,0,,优先复核
+paladins-1.4.0+1.20.1.jar,paladins,fabric.mod.json,0,0,0,0,6,0,60,client_scripts/spellsbook.js | startup_scripts/Spell_anvil.js | startup_scripts/Spell_Buff.js | startup_scripts/item/Scroll.js | server_scripts/shaped/staff.js | server_scripts/spell/scroll_1.js | server_scripts/spell/scroll_2.js | server_scripts/spell/spellbook.js,优先复核
+rogues-1.2.0+1.20.1.jar,rogues,fabric.mod.json,0,0,0,0,6,0,51,client_scripts/spellsbook.js | startup_scripts/Spell_anvil.js | startup_scripts/item/Scroll.js | server_scripts/shaped/staff.js | server_scripts/spell/scroll_1.js | server_scripts/spell/scroll_2.js | server_scripts/spell/spellbook.js,优先复核
+DungeonsAriseSevenSeas-1.19.2-1.0.2-forge.jar,dungeons_arise_seven_seas,mods.toml,0,0,5,0,0,0,0,,优先复核
+lne_rogues-0.1.6-1.20.1.jar,lne_rogues,fabric.mod.json,0,0,5,0,0,0,16,startup_scripts/Spell_anvil.js | startup_scripts/item/Scroll.js | server_scripts/spell/scroll_1.js | server_scripts/spell/scroll_2.js,优先复核
+artifacts-forge-9.5.19.jar,artifacts,mods.toml,0,0,0,0,3,1,3,,优先复核
+immersive_paintings-0.6.13+1.20.1-forge.jar,immersive_paintings,mods.toml,0,0,0,0,4,0,4,,优先复核
+ProjecT-MACH-1.20.1-forge-1.1.9.jar,projectmach,mods.toml,0,0,0,0,4,0,1,,优先复核
+raidsenhanced-1.0.2-1.20.1.jar,raidsenhanced,mods.toml,0,0,0,0,0,4,1,,优先复核
+RPG_Style_More_Bosses_1.0.3_Forge_1.20.1.jar,rpg_style_more_bosses,mods.toml,0,0,1,1,2,0,1,startup_scripts/item/S.js,优先复核
+spell_engine-0.15.12+1.20.1.jar,spell_engine,fabric.mod.json,0,0,0,0,4,0,1,,优先复核
+TwilightTreehouses-1.20.1-1.0.2.1-forge.jar,twilight_treehouses,mods.toml,0,0,4,0,0,0,0,,优先复核
+archers-1.3.0+1.20.1.jar,archers,fabric.mod.json,0,0,0,0,3,0,34,client_scripts/spellsbook.js | startup_scripts/Spell_anvil.js | startup_scripts/item/Scroll.js | server_scripts/shaped/staff.js | server_scripts/spell/scroll_1.js | server_scripts/spell/scroll_2.js | server_scripts/spell/spellbook.js,优先复核
+berserker-class-mod-1.2.6-1.20.1.jar,berserker-rpg,fabric.mod.json,0,0,0,0,3,0,25,,优先复核
+Explorer's Compass Enhance-1.20.1-forge-1.5.3.jar,explorerscompass,mods.toml,0,0,0,0,3,0,1,client_scripts/explorerscompass_tooltips.js,优先复核
+legionary-1.0.1-forge-1.20.1.jar,legionary,mods.toml,0,0,1,0,1,1,9,,优先复核
+lne_paladins-0.1.12-1.20.1.jar,lne_paladins,fabric.mod.json,0,0,3,0,0,0,13,startup_scripts/Spell_anvil.js | startup_scripts/item/Scroll.js | server_scripts/spell/scroll_1.js | server_scripts/spell/scroll_2.js,优先复核
+ysjx_dimension-1.0.0.jar,ysjx_dimension,mods.toml,0,0,0,3,0,0,0,startup_scripts/disable_author_initial_spawn.js,优先复核
+Dodos Mobs 1.0.1 beta.jar,dodosmobs,mods.toml,0,0,1,0,0,1,2,server_scripts/spirit_boss_drops.js | startup_scripts/warrior_boss_materials.js | startup_scripts/item/A.js,优先复核
+jerotes-1.20.1-1.3.2.1.jar,jerotes,mods.toml,0,0,0,0,1,1,83,,优先复核
+abyssal_corrupter-1.0.0.jar,abyssal_corrupter,mods.toml,0,0,0,0,1,0,1,client_scripts/abyssal_corrupter_tooltips.js | server_scripts/loot.js | server_scripts/spirit_boss_drops.js | startup_scripts/warrior_boss_materials.js | startup_scripts/item/S.js | server_scripts/shaped/staff.js,优先复核
+champions-forge-1.20.1-2.1.12.7.jar,champions,mods.toml,0,0,0,0,1,0,0,server_scripts/loot.js | startup_scripts/ability_weakening_affix.js,优先复核
+Dungeon-Realm-1.20.1-1.1.8.jar,dungeon_realm,mods.toml,0,0,0,1,0,0,4,client_scripts/dungeon_realm_tooltips.js | server_scripts/loot.js | server_scripts/loot6.js | server_scripts/loot7.js | server_scripts/shaped/staff.js,优先复核
+Epic Witch Huts v1.3.1.jar,mr_epic_structureswitchhuts,mods.toml,0,0,1,0,0,0,0,,优先复核
+immersive_furniture-forge-0.3.3+1.20.1.jar,immersive_furniture,mods.toml,0,0,0,0,1,0,4,,优先复核
+jungle_treehouse_village-1.0.0-forge-1.20.1.jar,jungle_treehouse_village,mods.toml,0,0,1,0,0,0,0,,优先复核
+more_rpg_classes-1.2.22-1.20.1.jar,more_rpg_classes,fabric.mod.json,0,0,0,0,1,0,15,server_scripts/loot6.js | startup_scripts/GlobalVariable.js | startup_scripts/Spell_Buff.js,优先复核
+roomfortwo-forge-1.20.1-0.3.2.jar,roomfortwo,mods.toml,0,0,0,0,1,0,0,,优先复核
+TerraBlender-forge-1.20.1-3.0.1.10.jar,terrablender,mods.toml,0,0,0,1,0,0,0,,优先复核
+ysjx_weapons-1.0.0.jar,ysjx_weapons,fabric.mod.json,0,0,0,0,1,0,0,client_scripts/spellsbook.js | startup_scripts/GlobalVariable.js | server_scripts/shaped/staff.js | server_scripts/spell/spellbook.js,优先复核
+YungsBetterNetherFortresses-1.20-Forge-2.0.6.jar,betterfortresses,mods.toml,0,0,1,0,0,0,0,,优先复核
+0Pack2Reload-Forge-1.20.1-1.0.1.jar,opack2reload,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+acceleratedrendering-1.0.14-1.20.1-alpha.jar,acceleratedrendering,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+accessories-neoforge-1.0.0-beta.48+1.20.1.jar,accessories,mods.toml,0,0,0,0,0,0,0,server_scripts/warrior_wear.js,另查代码或依赖
+accessories_cclayer-7.4.0-beta.18+1.20.1.jar,"curios,cclayer",mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+accessories_tclayer-3.8.1-beta.14+1.20.1.jar,tclayer,fabric.mod.json,0,0,0,0,0,0,0,,另查代码或依赖
+additional_rpg_jewelry-1.1.1-1.20.1.jar,additional_rpg_jewelry,fabric.mod.json,0,0,0,0,0,0,26,,另查代码或依赖
+AdvancedLootInfo-forge-1.20.1-1.12.0.jar,ali,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+aeroblender-1.20.1-1.0.1-neoforge.jar,aeroblender,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+aether_no_nerf-1.0.0.jar,aether_no_nerf,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+aevum-forge-1.20.1-0.14.0.jar,aevum,mods.toml,0,0,0,0,0,0,1,,另查代码或依赖
+alltheleaks-1.1.1+1.20.1-forge.jar,alltheleaks,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+almanac-1.20.x-forge-1.0.2.jar,almanac,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+AlwaysEat-5.2.jar,salwayseat,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+ApothicAttributes-1.20.1-1.3.7.jar,attributeslib,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+architectury-9.2.14-forge.jar,architectury,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+Armor of the Ages-forge-1.20.1-1.3.11.jar,armoroftheages,mods.toml,0,0,0,0,0,0,41,startup_scripts/GlobalVariable.js | startup_scripts/Spell_Buff.js | server_scripts/shaped/jewelry.js | server_scripts/shaped/staff.js,另查代码或依赖
+ArmorDamageLimit-1.20.1-1.0.0.jar,armordamagelimit,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+Ascensio-1.2.jar,ascensio,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+astemirlib_re-1.20.1-fabric-1.5.1-SNAPSHOT.jar,astemirlib_re,fabric.mod.json,0,0,0,0,0,0,0,,另查代码或依赖
+async-locator-forge-1.20-1.3.0.jar,asynclocator,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+AtomSweep-forge-1.20.x-0.2.2.jar,atomsweep,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+AttributeFix-Forge-1.20.1-21.0.5.jar,attributefix,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+azurelib-neo-1.20.1-3.1.12.jar,azurelib,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+azurelibarmor-fabric-1.20.1-2.0.14.jar,azurelibarmor,fabric.mod.json,0,0,0,0,0,0,0,,另查代码或依赖
+balm-forge-1.20.1-7.3.42.jar,balm,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+bbb-forge-2.0pre4.jar,bbb,mods.toml,0,0,0,0,0,0,348,,另查代码或依赖
+bettercombat-forge-1.9.0+1.20.1.jar,bettercombat,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+Bookshelf-Forge-1.20.1-20.2.15.jar,bookshelf,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+Bountiful-6.0.4+1.20.1-forge.jar,bountiful,mods.toml,0,0,0,0,0,0,2,,另查代码或依赖
+Building Blueprint-1.1.jar,building_blueprint,mods.toml,0,0,0,0,0,0,0,client_scripts/spell/iceandfire.js,另查代码或依赖
+byepregen-1.0.2.2.jar,byepregen,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+carrasconlib-forge-1.20.1-0.1.jar,carrasconlib,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+CerbonsAPI-Forge-1.20.1-1.1.0.jar,cerbons_api,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+CheatingFreeLocateTeleporting-Forge-1.20.1-1.0.0.jar,cflt,mods.toml,0,0,0,0,0,0,55,server_scripts/shaped/jewelry.js,另查代码或依赖
+chloride-FORGE-mc1.20.1-v1.8.1.jar,chloride,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+Cinematic Interaction-Forge-1.20.1-0.18.30.jar,cinematic,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+cinematiccataclysm-1.0.1-1.20.1.jar,cinematiccataclysm,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+citadel-2.6.3-1.20.1.jar,citadel,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+cloth-config-11.1.136-forge.jar,cloth_config,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+combatroll-forge-1.3.3+1.20.1.jar,combatroll,mods.toml,0,0,0,0,0,0,0,server_scripts/loot6.js,另查代码或依赖
+Connector-1.0.0-beta.49+1.20.1.jar,,无主域,0,0,0,0,0,0,0,,另查代码或依赖
+ConquestReforged-forge-1.20.1-1.6.0.jar,conquest,mods.toml,0,0,0,0,0,0,18130,,另查代码或依赖
+Controlling-forge-1.20.1-12.0.2.jar,controlling,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+Corgilib-Forge-1.20.1-4.0.3.5.jar,corgilib,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+coroutil-forge-1.20.1-1.3.7.jar,coroutil,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+createbetterfps-1.20.1-1.1.2.jar,createbetterfps,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+cupboard-1.20.1-3.9.jar,cupboard,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+customportalapi-1.0.1-forge-1.20.1.jar,customportalapi,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+deluxelib-1.0.3-1.20.1.jar,deluxelib,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+Dimensions-of-Alex's-Caves-1.20.1-1.0.4.jar,alex_caves_dimensions,mods.toml,0,0,0,0,0,0,1,client_scripts/alex_caves_dimensions_tooltips.js | startup_scripts/custom_portal.js | server_scripts/shaped/jewelry.js,另查代码或依赖
+DisenchantmentEditTable-1.20-1.1.2.jar,editenchanting,mods.toml,0,0,0,0,0,0,1,server_scripts/shaped/jewelry.js | server_scripts/shaped/staff.js,另查代码或依赖
+drippyloadingscreen_forge_3.1.2_MC_1.20.1.jar,drippyloadingscreen,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+dummmmmmy-1.20-2.0.12-forge.jar,dummmmmmy,mods.toml,0,0,0,0,0,0,1,server_scripts/tnc_hearth.js,另查代码或依赖
+efficient_hashing-forge-1.0.0+1.20.1-mod.jar,efficient_hashing,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+elainabroom_forge_1.20.1-1.0.6.jar,elainabroom,mods.toml,0,0,0,0,0,0,1,,另查代码或依赖
+embeddium-0.3.31+mc1.20.1.jar,"embeddium,rubidium",mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+emi-1.1.24+1.20.1+forge.jar,emi,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+Emphasize Armor-1.0 (1).jar,emphasize_armor,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+EnchantmentDescriptions-Forge-1.20.1-17.1.21.jar,enchdesc,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+enhanced_boss_bars-1.20.1-1.0.0.jar,enhanced_boss_bars,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+entityculling-forge-1.10.5-mc1.20.1.jar,entityculling,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+explosiveenhancement-1.1.0-1.20.1-client-and-server.jar,explosiveenhancement,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+extraspellattributes-1.3.2.jar,extraspellattributes,fabric.mod.json,0,0,0,0,0,0,6,server_scripts/loot6.js | startup_scripts/iceandfire.js,另查代码或依赖
+EZActions-forge-1.20.1-2.0.1.6.jar,ezactions,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+fabric-api-0.92.6+1.11.14+1.20.1.jar,fabric_api,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+fancymenu_forge_3.9.8_MC_1.20.1.jar,fancymenu,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+fancytoasts-forge-1.20.1-1.4.6.jar,fancytoasts,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+fast-ip-ping-v1.0.11-mc1.20.4-forge.jar,fastipping,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+fastali-1.0.jar,fastali,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+fdlib-1.0.9-1.20.1.jar,fdlib,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+ferritecore-6.0.1-forge.jar,ferritecore,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+Find me-1.2.4.jar,find_me,mods.toml,0,0,0,0,0,0,3,client_scripts/find_me_tooltips.js,另查代码或依赖
+flerovium-forge-1.20.1-1.2.19-all.jar,flerovium,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+Forgematica-0.1.13-mc1.20.1.jar,forgematica,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+fragmentum-forge-1.20.1-1.3.0.jar,fragmentum,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+ftb-essentials-forge-2001.2.4.jar,ftbessentials,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+ftb-library-forge-2001.2.13.jar,ftblibrary,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+ftb-quests-forge-2001.4.22.jar,ftbquests,mods.toml,0,0,0,0,0,0,7,,另查代码或依赖
+ftb-teams-forge-2001.3.2.jar,ftbteams,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+ftb-ultimine-forge-2001.1.8.jar,ftbultimine,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+ftb-xmod-compat-forge-2.1.3.jar,ftbxmodcompat,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+ftbbackups2-forge-1.20-1.0.23.jar,ftbbackups2,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+ftbquestsentityvis-1.7.0-1.20.1-forge.jar,ftbquestsentityvis,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+ftbquestsfreezefix-forge-1.0.0-1.20.1.jar,ftbquestsfreezefix,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+FTBQuestsOptimizer-forge-2.1.0-1.20.1.jar,ftbqoptimizer,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+gazebo-1.1.1+1.20.1.jar,gazebo,fabric.mod.json,0,0,0,0,0,0,0,,另查代码或依赖
+gbf-1.0.2.jar,gbf,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+geckolib-forge-1.20.1-4.8.4.jar,geckolib,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+GPUTape-1.18x-1.21x-1.0.5.1-forge.jar,gpu_tape,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+guideme-20.1.15.jar,guideme,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+hotai-1.0.jar,hotai,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+hpslib-1.20.1-forge-1.6.0.jar,hpslib,mods.toml,0,0,0,0,0,0,1,,另查代码或依赖
+iaf_memory_fix-1.0.0.jar,iaf_memory_fix,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+Iceberg-1.20.1-forge-1.1.25.jar,iceberg,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+Icterine-forge-1.20.0-1-1.3.0.jar,icterine,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+IMBlocker-5.5.4-forge+1.17-1.20.4.jar,imblocker,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+ImmediatelyFast-Forge-1.5.5+1.20.4.jar,immediatelyfast,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+immersive_optimization-forge-1.20.1-0.2.0.jar,immersive_optimization,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+incontrol-1.20-9.4.6.jar,incontrol,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+infinitygolem-1.0.0-forge-1.20.1.jar,infinitygolem,mods.toml,0,0,0,0,0,0,0,startup_scripts/item/A.js,另查代码或依赖
+integrated_api-1.7.4+1.20.1-forge.jar,integrated_api,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+InventorySorter-1.9.0-1.20.jar,inventorysorter,fabric.mod.json,0,0,0,0,0,0,0,,另查代码或依赖
+ItemBorders-1.20.1-forge-1.2.2.jar,itemborders,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+Jade-1.20.1-Forge-11.13.3.jar,jade,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+JadeAddons-1.20.1-Forge-5.5.1.jar,jadeaddons,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+jeed-1.20-2.2.5.jar,jeed,mods.toml,0,0,0,0,0,0,18,,另查代码或依赖
+Jewelry-1.3.7+1.20.1.jar,jewelry,fabric.mod.json,0,0,0,0,0,0,30,server_scripts/tnc_elemental_jewelry.js | server_scripts/shaped/jewelry.js | server_scripts/shaped/staff.js,另查代码或依赖
+kaleidoscopetavern-1.2.0-forge+mc1.20.1.jar,kaleidoscope_tavern,mods.toml,0,0,0,0,0,0,156,,另查代码或依赖
+Kambrik-6.1.1+1.20.1-forge.jar,kambrik,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+kevs_attributes_panel-fabric-1.2.10 (1).jar,kevs_attributes_panel,fabric.mod.json,0,0,0,0,0,0,0,,另查代码或依赖
+Kiwi-1.20.1-Forge-11.10.3.jar,kiwi,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+konkrete_forge_1.8.0_MC_1.20-1.20.1.jar,konkrete,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+kotlinforforge-4.12.0-all.jar,,无主域,0,0,0,0,0,0,0,,另查代码或依赖
+Krypton Reno-forge-1.20.1-26.1.1-1.20.1.jar,kreno,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+kubejs-forge-2001.6.5-build.26.jar,kubejs,mods.toml,0,0,0,0,0,0,0,client_scripts/atomic_scroll.js | client_scripts/dungeon_badges.js | client_scripts/jihuo.js | client_scripts/scroll.js | client_scripts/scroll_acquisition_tooltips.js | client_scripts/spell_core_tooltips.js | client_scripts/spell_scroll_material_tooltips.js | client_scripts/strengthening_scrolls.js | client_scripts/summon_token_tooltips.js | client_scripts/teleport_crystal_tooltips.js | client_scripts/tnc_blink_tooltip.js | client_scripts/tnc_lightning_tooltip.js | client_scripts/tvt.js | client_scripts/zhangguoyuan_tooltip.js | server_scripts/loot.js | server_scripts/loot2.js | server_scripts/loot5.js | server_scripts/loot7.js | server_scripts/warrior_ascension_quests.js | server_scripts/warrior_boss_materials.js | server_scripts/warrior_elemental_materials.js | server_scripts/warrior_wear.js | startup_scripts/ability_weakening_affix.js | startup_scripts/custom_portal.js | startup_scripts/Spell_anvil.js | startup_scripts/Spell_Effectss.js | startup_scripts/warrior_boss_materials.js | startup_scripts/item/A.js | startup_scripts/item/baozhu.js | startup_scripts/item/c.js | startup_scripts/item/diaolingji.js | startup_scripts/item/dilaohuizhang.js | startup_scripts/item/gaojijihuo.js | startup_scripts/item/jihuo.js | startup_scripts/item/moyingshushi.js | startup_scripts/item/S.js | startup_scripts/item/Scroll.js | startup_scripts/item/tnc_blink_scroll.js | startup_scripts/item/tnc_lightning_scrolls.js | startup_scripts/item/warrior_badges.js | startup_scripts/item/welcome_icon.js | startup_scripts/item/zhangguoyuan.js | startup_scripts/item/zhangguoyuan_bolt_scroll.js | startup_scripts/item/zhiguo.js | server_scripts/shaped/jewelry.js | server_scripts/shaped/staff.js | server_scripts/shaped/zhangguoyuan.js | server_scripts/spell/scroll_1.js | server_scripts/spell/scroll_2.js | server_scripts/spell/tnc_blink_bind.js | server_scripts/spell/tnc_lightning_bind.js | server_scripts/spell/zhangguoyuan_bolt_scroll.js | client_scripts/spell/beer.js | client_scripts/spell/food_effects.js | client_scripts/spell/iceandfire.js,另查代码或依赖
+leawind_third_person-v2.2.0-mc1.20-1.20.1-forge.jar,leawind_third_person,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+letmedespawn-1.20.x-forge-1.5.0.jar,letmedespawn,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+Library_of_Exile-1.20.1-2.1.5.jar,library_of_exile,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+lionfishapi-3.0.jar,lionfishapi,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+lithostitched-forge-1.20.1-1.4.11.jar,lithostitched,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+lootjs-forge-1.20.1-2.13.1.jar,lootjs,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+lukis-woodland-mansions-v.1.0-1.20-1.20.6.jar,mr_lukis_woodlandmansions,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+MaFgLib-0.1.14-mc1.20.1.jar,mafglib,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+mebahels-api-1.2.6-fabric-1.20.1.jar,mebahels-api,fabric.mod.json,0,0,0,0,0,0,0,,另查代码或依赖
+melody_forge_1.0.3_MC_1.20.1-1.20.4.jar,melody,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+modernfix-forge-5.27.66+mc1.20.1.jar,modernfix,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+ModernUI-Forge-1.20.1-3.12.0.1-universal.jar,modernui,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+moogs_structures-1.20-1.20.4-3.0.1-forge.jar,moogs_structures,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+moonlight-1.20-2.16.31-forge.jar,moonlight,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+morehitboxes-forge-1.20.1-1.9.2.jar,morehitboxes,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+MouseTweaks-forge-mc1.20.1-2.25.1.jar,mousetweaks,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+Necronomicon-Forge-1.6.0+1.20.1.jar,necronomicon,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+neruina-3.3.3+1.20.1-forge.jar,neruina,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+obscure_api-18.jar,obscure_api,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+obscure_tooltips-forge-1.20.1-3.10.0.jar,obscure_tooltips,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+oculus-mc1.20.1-1.8.0.jar,oculus,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+Oh-The-Trees-Youll-Grow-forge-1.20.1-1.7.0.jar,ohthetreesyoullgrow,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+open-parties-and-claims-forge-1.20.1-0.28.1.jar,openpartiesandclaims,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+OpenLoader-Forge-1.20.1-19.0.5.jar,openloader,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+owo-lib-0.11.2+1.20.jar,owo,fabric.mod.json,0,0,0,0,0,0,0,,另查代码或依赖
+p1neros-dialogue-lib-2.3.0-mc1.20.1-forge.jar,p1nero_dl,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+packetfixer-3.3.2-1.18-1.20.4-merged.jar,packetfixer,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+paramagic-fabric-1.20.1-0.0.1-alpha.jar,paramagic,fabric.mod.json,0,0,0,0,0,0,0,,另查代码或依赖
+Patchouli-1.20.1-85-FORGE.jar,patchouli,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+PineappleDelight-1.1.4-1.20.1-forge.jar,pineapple_delight,mods.toml,0,0,0,0,0,0,17,startup_scripts/Spell_Effectss.js,另查代码或依赖
+Placebo-1.20.1-8.6.3.jar,placebo,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+player-animation-lib-forge-1.0.2-rc1+1.20.jar,playeranimator,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+polylib-forge-2000.0.3-build.143.jar,polylib,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+polymorph-forge-0.49.10+1.20.1.jar,polymorph,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+prefab-1.10.0.1.jar,prefab,mods.toml,0,0,0,0,0,0,133,,另查代码或依赖
+Prism-1.20.1-forge-1.0.5.jar,prism,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+projectile_damage-forge-3.2.2+1.20.1.jar,projectile_damage,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+puffish_attributes-0.8.2-1.20-forge.jar,puffish_attributes,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+puffish_skills-0.18.3-1.20-forge.jar,puffish_skills,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+PuzzlesLib-v8.1.33-1.20.1-Forge.jar,puzzleslib,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+quick-pack-forge-1.5.0+1.20.1-all-srg.jar,quick_pack,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+raidcraft-2.3.jar,raidcraft,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+randomoptimization-1.7.4-all-1.20.1.jar,randomoptimization,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+ranged_weapon_api-1.1.4+1.20.1.jar,ranged_weapon_api,fabric.mod.json,0,0,0,0,0,0,0,,另查代码或依赖
+resourcefulconfig-forge-1.20.1-2.1.3.jar,resourcefulconfig,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+reterraforged-0.0.6-forge-1.20.1.jar,reterraforged,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+rhino-forge-2001.2.3-build.10.jar,rhino,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+runes-0.9.13+1.20.1.jar,runes,fabric.mod.json,0,0,0,0,0,0,17,server_scripts/shaped/jewelry.js | server_scripts/shaped/staff.js,另查代码或依赖
+rune_pocket-fabric-1.20.1-1.4.1-arrow-quiver.5.jar,rune_pocket,fabric.mod.json,0,0,0,0,0,0,0,client_scripts/rune_pocket.js | server_scripts/shaped/staff.js,另查代码或依赖
+SDMEconomy-1.20.1-forge-2.2.0.jar,sdmeconomy,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+SDMShop-forge-1.20.1-7.2.2.jar,sdmshop,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+sdm_ui_lib-forge-1.20.1-1.8.3.jar,sdm_ui_lib,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+Searchables-forge-1.20.1-1.0.3.jar,searchables,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+servercore-forge-1.5.2+1.20.1.jar,servercore,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+skinlayers3d-forge-1.11.2-mc1.20.1.jar,skinlayers3d,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+smsn-forge-1.4.3-1.20.1.jar,smsn,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+solcarrot-1.20.1-1.15.1.jar,solcarrot,mods.toml,0,0,0,0,0,0,1,,另查代码或依赖
+sophisticatedbackpacks-1.20.1-3.24.66.2095.jar,sophisticatedbackpacks,mods.toml,0,0,0,0,0,0,84,,另查代码或依赖
+sophisticatedcore-1.20.1-1.3.80.2267.jar,sophisticatedcore,mods.toml,0,0,0,0,0,0,1,,另查代码或依赖
+spark-1.10.53-forge.jar,spark,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+spellanvil-forge-1.20.1-0.0.22-vanilla-item-return-fix.jar,spellanvil,mods.toml,0,0,0,0,0,0,0,server_scripts/shaped/staff.js,另查代码或依赖
+spell_power-0.12.0+1.20.1.jar,spell_power,fabric.mod.json,0,0,0,0,0,0,0,server_scripts/loot6.js | startup_scripts/GlobalVariable.js | startup_scripts/iceandfire.js | startup_scripts/Spell_Buff.js | startup_scripts/Spell_Effectss.js,另查代码或依赖
+structurecredits-1.20.1-4.0-forge.jar,structurecredits,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+structure_gel-1.20.1-2.16.2.jar,structure_gel,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+structure_layout_optimizer-forge-1.0.11.jar,structure_layout_optimizer,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+structure_pool_api-1.0+1.20.1.jar,structure_pool_api,fabric.mod.json,0,0,0,0,0,0,0,,另查代码或依赖
+Summon Bench-1.4.3.jar,summon_bench,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+TES-forge-1.20.1-1.6.1.jar,tslatentitystatus,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+tnc-arsenal-icons-forge-1.20.1-1.0.0.jar,tnc_arsenal_icons,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+tnc-menu-1.0.0.jar,tncmenu,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+tnc-wild-wonders-1.0.0.jar,tncwonders,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+tncanimals-1.0.0.jar,tncanimals,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+toomanyrecipeviewers-0.9.0+mc.20.1.jar,"toomanyrecipeviewers,jei",mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+txnilib-forge-1.0.24-1.20.1.jar,txnilib,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+vaultpatcher-all-1.5.2.jar,vaultpatcher,fabric.mod.json,0,0,0,0,0,0,0,,另查代码或依赖
+voxy-0.2.15-Forge-1.20.1.jar,voxy,fabric.mod.json,0,0,0,0,0,0,0,,另查代码或依赖
+vzling-0.98.5-1.20.1-forge.jar,vzling,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+wardenplus-1.20.1-forge-0.4.0.jar,wardenplus,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+whispering-1.0.2.jar,whispering,fabric.mod.json,0,0,0,0,0,0,4,client_scripts/whispering_tooltips.js | server_scripts/loot.js | server_scripts/weidu.js | startup_scripts/weidu.js | server_scripts/shaped/jewelry.js | server_scripts/shaped/staff.js,另查代码或依赖
+whisperingquests-3.2.jar,whisperingquests,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+whisperingstatusbar-1.3.jar,whisperingstatusbar,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+witherreincarnated-1.20.1-1.0.5.jar,witherreincarnated,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+xaerominimap-forge-1.20.1-26.4.2.jar,xaerominimap,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+xaeroworldmap-forge-1.20.1-1.44.2.jar,xaeroworldmap,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+YeetusExperimentus-Forge-2.3.0-build.4+mc1.20.1.jar,yeetusexperimentus,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+yet_another_config_lib_v3-3.6.6+1.20.1-forge.jar,yet_another_config_lib_v3,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+ysjxmodel-1.0.0.jar,ysjxmodel,mods.toml,0,0,0,0,0,0,0,server_scripts/warrior_ascension_quests.js,另查代码或依赖
+ysjxspells-1.0.1.jar,ysjxspells,mods.toml,0,0,0,0,0,0,0,client_scripts/gem_tooltips.js | client_scripts/herb_tooltips.js | client_scripts/spell_core_tooltips.js | server_scripts/loot.js | startup_scripts/item/Scroll.js | server_scripts/shaped/jewelry.js | server_scripts/shaped/staff.js | server_scripts/spell/scroll_1.js | server_scripts/spell/scroll_2.js,另查代码或依赖
+ysjxteams-1.0.0.jar,ysjxteams,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+YungsApi-1.20-Forge-4.0.6.jar,yungsapi,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+YungsBetterEndIsland-1.20-Forge-2.0.6.jar,betterendisland,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+zfastnoise-1.0.13+1.20+forge.jar,zfastnoise,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+[传送石碑／指路石] waystones-forge-1.20.1-14.1.20.jar,waystones,mods.toml,0,0,0,0,0,0,34,,另查代码或依赖
+[暮色风味乐事] twilightdelight-2.2.2.jar,twilightdelight,mods.toml,0,0,0,0,0,0,139,startup_scripts/Spell_Effectss.js,另查代码或依赖
+[果园乐事] fruitsdelight-1.1.3.jar,fruitsdelight,mods.toml,0,0,0,0,0,0,480,startup_scripts/Spell_Effectss.js,另查代码或依赖
+[自定义局域网联机] lanserverproperties-1.11.1-forge.jar,lanserverproperties,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+[通用拼音搜索] jecharacters-1.20.1-forge-4.6.9.jar,jecharacters,mods.toml,0,0,0,0,0,0,0,,另查代码或依赖
+mebahel-creatures-draugr-1.8.6b-fabric-1.20.1.jar,mebahelcreaturesdraugr,fabric.mod.json,1,0,7,0,5,8,29,server_scripts/loot.js | startup_scripts/item/S.js | server_scripts/shaped/jewelry.js,优先复核
+deep_aether-1.20.1-1.1.7.jar,deep_aether,mods.toml,1,0,1,9,5,3,348,,优先复核
+fromtheshadowsreborn-2.9.jar,fromtheshadows,mods.toml,1,0,0,0,0,5,23,,优先复核
+bossesunleashed-1.0.4-hotfix.jar,bossesunleashed,mods.toml,1,0,1,1,0,1,5,server_scripts/warrior_boss_materials.js | startup_scripts/warrior_boss_materials.js | startup_scripts/item/S.js,优先复核
+lost_aether_content-1.20.1-1.2.3.jar,lost_aether_content,mods.toml,1,0,1,0,1,1,19,,优先复核
+dog-1.2.0-hotfix1.jar,dog,mods.toml,1,0,0,0,1,1,1,,优先复核
+StreamsReflowing-1.20.1-forge-2.17.5.jar,streamsreflowing,mods.toml,1,0,0,1,0,0,2,,优先复核
+TwilightEndgame-1.0.0-1.20.1.jar,twilight_endgame,mods.toml,1,0,0,0,1,0,0,,优先复核
+the-illusioner-1.5.3-1.20.1-forge.jar,illusioner,mods.toml,1,0,0,0,0,0,2,,有覆盖
+jerotesvillage-1.20.1-1.1.5.19.jar,jerotesvillage,mods.toml,2,0,16,12,79,162,698,server_scripts/loot.js | startup_scripts/item/S.js | server_scripts/shaped/staff.js,优先复核
+torchesbecomesunlight-0.4.9.jar,torchesbecomesunlight,mods.toml,2,0,5,27,33,16,37,client_scripts/boss_drops.js | client_scripts/dungeon_boss_spawn_tooltips.js | client_scripts/spell_scroll_material_tooltips.js | client_scripts/torchesbecomesunlight_tooltips.js | server_scripts/loot.js | server_scripts/spirit_boss_drops.js | server_scripts/warrior_boss_materials.js | startup_scripts/warrior_boss_materials.js | startup_scripts/item/A.js | startup_scripts/item/S.js | server_scripts/shaped/jewelry.js | server_scripts/shaped/staff.js,优先复核
+soulslike-weaponry-1.4.8-1.20.1-forge.jar,soulsweapons,mods.toml,2,0,4,0,38,16,129,client_scripts/boss_drops.js | server_scripts/loot.js | server_scripts/spirit_boss_drops.js | server_scripts/warrior_elemental_materials.js | startup_scripts/warrior_boss_materials.js | startup_scripts/item/A.js | startup_scripts/item/S.js | server_scripts/shaped/staff.js,优先复核
+eeeabsmobs-1.20.1-0.98.1.jar,eeeabsmobs,mods.toml,2,0,2,0,6,11,33,client_scripts/dungeon_boss_spawn_tooltips.js | client_scripts/spell_scroll_material_tooltips.js | server_scripts/loot.js | server_scripts/spirit_boss_drops.js | startup_scripts/warrior_boss_materials.js | startup_scripts/item/A.js | startup_scripts/item/S.js | server_scripts/shaped/staff.js,优先复核
+Yazz's Dungeons The Sequel - 1.20.1 - 1.0.1.jar,ydtwo,mods.toml,2,0,0,0,7,3,3,,优先复核
+mowziesmobs-1.8.2.jar,mowziesmobs,mods.toml,2,1,4,0,16,17,12,server_scripts/loot.js | server_scripts/spirit_boss_drops.js | server_scripts/warrior_boss_materials.js | server_scripts/warrior_elemental_materials.js | startup_scripts/warrior_boss_materials.js | startup_scripts/item/A.js,有覆盖
+aquamirae-forge-1.20.1-6.4.0.jar,aquamirae,mods.toml,3,0,5,0,15,13,38,client_scripts/boss_drops.js | server_scripts/loot.js | server_scripts/spirit_boss_drops.js | startup_scripts/warrior_boss_materials.js | startup_scripts/item/S.js | server_scripts/shaped/staff.js,有覆盖
+Dungeon Now Loading-forge-1.20.1-2.2.jar,dungeonnowloading,mods.toml,3,0,2,0,10,14,59,server_scripts/spirit_boss_drops.js | startup_scripts/warrior_boss_materials.js | startup_scripts/item/A.js,有覆盖
+hadean_breathe-0.24.5-1.20.1-forge.jar,hadean_breathe,mods.toml,3,0,3,0,10,2,7,server_scripts/loot.js | startup_scripts/item/A.js | startup_scripts/item/S.js,有覆盖
+illageandspillagerespillaged-1.2.8.jar,illageandspillage,mods.toml,3,0,0,0,5,7,0,server_scripts/loot.js | server_scripts/spirit_boss_drops.js | startup_scripts/warrior_boss_materials.js | startup_scripts/item/S.js | server_scripts/shaped/staff.js,有覆盖
+smop-1.0.2-1.20.1.jar,smop,mods.toml,3,0,0,0,0,6,19,,有覆盖
+[天境] aether-1.20.1-1.5.2-neoforge.jar,aether,mods.toml,4,0,4,4,30,36,368,client_scripts/aether_tooltips.js | server_scripts/shaped/staff.js,有覆盖
+skarrier_mobs-1.1.3-forge-1.20.1.jar,skarrier_mobs,mods.toml,4,0,5,0,3,26,113,,有覆盖
+[祸乱鬼魅 [FORGE]] BOMD-Forge-1.20.1-1.1.2.jar,bosses_of_mass_destruction,mods.toml,4,0,4,0,4,2,7,server_scripts/loot.js | server_scripts/spirit_boss_drops.js | startup_scripts/warrior_boss_materials.js | startup_scripts/item/A.js,有覆盖
+mebahel-rpg-quest-5.0.0-fabric-1.20.1.jar,mebahelrpgrquest,fabric.mod.json,4,0,0,0,8,0,1,,有覆盖
+iceandfire-2.1.13-1.20.1-beta-5.jar,iceandfire,mods.toml,5,0,3,0,38,46,409,client_scripts/iceandfire_spawn_tooltips.js | server_scripts/spirit_boss_drops.js | server_scripts/warrior_elemental_materials.js | startup_scripts/iceandfire.js | startup_scripts/Spell_Effectss.js | startup_scripts/warrior_boss_materials.js | server_scripts/shaped/jewelry.js | server_scripts/shaped/staff.js | client_scripts/spell/beer.js | client_scripts/spell/iceandfire.js,有覆盖
+creaturefeature-forge-1.20.1-1.3.0.jar,creaturefeature,mods.toml,5,0,0,0,9,32,51,,有覆盖
+block_factorys_bosses-2.1.2-forge-1.20.1.jar,block_factorys_bosses,mods.toml,5,0,5,0,13,10,39,server_scripts/loot.js | server_scripts/spirit_boss_drops.js | server_scripts/warrior_boss_materials.js | server_scripts/warrior_elemental_materials.js | startup_scripts/warrior_boss_materials.js | startup_scripts/item/S.js,有覆盖
+cultofazazelforge-1.1.4.12.jar,netherman,mods.toml,5,0,11,0,5,4,35,,有覆盖
+Oh-The-Biomes-Weve-Gone-Forge-1.8.0.jar,biomeswevegone,mods.toml,6,0,17,54,15,2,604,,有覆盖
+twilightforest-1.20.1-4.3.2508-universal.jar,twilightforest,mods.toml,7,1,16,21,42,78,444,server_scripts/warrior_boss_materials.js | server_scripts/weidu.js | startup_scripts/Spell_Effectss.js | startup_scripts/warrior_boss_materials.js | startup_scripts/weidu.js | startup_scripts/item/A.js | startup_scripts/item/S.js | server_scripts/shaped/staff.js | client_scripts/spell/beer.js,有覆盖
+dwarfs_tyranny-1.0.9-forge-1.20.1.jar,dwarfs_tyranny,mods.toml,8,0,2,0,88,9,69,,有覆盖
+ec_ad-fabric-1.20.1-1.0.8.jar,ec_ad,fabric.mod.json,8,0,7,0,28,9,100,,有覆盖
+animalia-forge-1.20.1-1.0.3.jar,animalia,mods.toml,8,0,0,0,32,5,37,,有覆盖
+kingsandmonsters-forge-1.20.1-2.1.0.jar,kingsandmonsters,mods.toml,9,0,10,0,34,13,45,,有覆盖
+L_Enders_Cataclysm-3.31.jar,cataclysm,mods.toml,9,1,14,0,21,40,189,client_scripts/cataclysm_tooltips.js | client_scripts/spell_scroll_material_tooltips.js | server_scripts/loot.js | server_scripts/spirit_boss_drops.js | server_scripts/warrior_boss_materials.js | server_scripts/warrior_elemental_materials.js | startup_scripts/GlobalVariable.js | startup_scripts/Spell_Buff.js | startup_scripts/warrior_boss_materials.js | startup_scripts/item/S.js | server_scripts/shaped/jewelry.js | server_scripts/shaped/staff.js,有覆盖
+legendarymonsters-2.1.22 MC 1.20.1.jar,legendary_monsters,mods.toml,13,0,13,0,43,29,156,client_scripts/spell_scroll_material_tooltips.js | server_scripts/loot.js | server_scripts/weidu.js | startup_scripts/weidu.js | startup_scripts/item/A.js | startup_scripts/item/S.js | server_scripts/shaped/jewelry.js | server_scripts/shaped/staff.js,有覆盖
+goety-2.5.61.1.jar,goety,mods.toml,15,0,16,0,163,72,1665,,有覆盖
+tnc-1.0.0.jar,tnc,mods.toml,21,0,14,10,360,24,617,client_scripts/beyonddimensions_tooltips.js | server_scripts/spirit_boss_drops.js | server_scripts/tnc_hearth.js | server_scripts/warrior_boss_materials.js | server_scripts/warrior_elemental_materials.js | server_scripts/warrior_wear.js | startup_scripts/warrior_boss_materials.js | startup_scripts/item/tnc_blink_scroll.js | startup_scripts/item/tnc_lightning_scrolls.js | server_scripts/spell/tnc_blink_bind.js | server_scripts/spell/tnc_lightning_bind.js | server_scripts/world/tnc_quest_start.js | server_scripts/world/tnc_story_guide.js,有覆盖
+alexscaves-2.0.2.jar,alexscaves,mods.toml,24,0,14,6,146,43,467,client_scripts/boss_drops.js | client_scripts/jihuo.js | server_scripts/loot.js | server_scripts/spirit_boss_drops.js | startup_scripts/Spell_Effectss.js | startup_scripts/warrior_boss_materials.js | server_scripts/shaped/jewelry.js | server_scripts/shaped/staff.js | client_scripts/spell/beer.js,有覆盖
+Actual_mod_AerluneRPG0.0.4.jar,world,mods.toml,0,0,30,3,0,0,5,无同域 JS 字面引用,801 远征 · 实例同版
+bossominium-18.6.jar,bossominium,mods.toml,0,0,0,0,47,0,109,无同域 JS 字面引用,801 远征 · 实例同版
+Cardinal Sins 1.0.3.jar,cardinal_sins,mods.toml,0,0,0,2,9,12,34,无同域 JS 字面引用,801 远征 · 实例同版
+faded_conquest_2-1.1.0-forge-1.20.1.jar,faded_conquest_2,mods.toml,0,0,19,2,11,2,1,无同域 JS 字面引用,801 远征 · 实例同版
+handson_delight-forge-1.20.1-1.8.1.jar,handson_delight,mods.toml,0,0,0,0,0,0,0,无同域 JS 字面引用,801 远征 · 实例同版
+macabre-1.0.1-forge-1.20.1.jar,macabre,mods.toml,0,0,8,19,26,2,350,无同域 JS 字面引用,801 远征 · 实例同版
+mahiru-twilight-structures-1.20.1-1.0.2.jar,mahirumaze,mods.toml,0,0,0,0,0,0,0,无同域 JS 字面引用,801 远征 · 实例同版
+mokels bossfight kinora 1.0.jar,mokels_boss_mantyd,mods.toml,0,0,1,0,1,0,1,无同域 JS 字面引用,801 远征 · 实例同版
+mokels_bossfight_saphyra-2.0.2-forge-1.20.1.jar,mokels_bossfight_saphyra,mods.toml,0,0,4,0,0,0,2,无同域 JS 字面引用,801 远征 · 实例同版
+netherstorm-1.0.1-forge-1.20.1.jar,netherstorm,mods.toml,0,0,4,0,1,11,355,无同域 JS 字面引用,801 远征 · 实例同版
+ronova-forge-1.13.1-mc1.20.1.jar,ronova,mods.toml,0,0,0,2,0,0,1,无同域 JS 字面引用,801 远征 · 实例同版
+the_awakening_of_the_elder_souls-0.0.6.jar,the_awakening_of_the_elder_souls,mods.toml,0,0,14,6,0,10,145,无同域 JS 字面引用,801 远征 · 实例同版
+TheQuackening_minor_fixes.jar,duckensinvasion,mods.toml,0,0,3,0,3,6,8,无同域 JS 字面引用,801 远征 · 实例同版
+vardeex_end_city-1.0.0-forge-1.20.1.jar,vardeex_end_city,mods.toml,0,0,12,0,0,0,0,无同域 JS 字面引用,801 远征 · 实例同版
+vitralcutscenes-forge-mc1.20.1-1.0.5.jar,vitralcutscenes,mods.toml,0,0,0,0,0,0,0,无同域 JS 字面引用,801 远征 · 实例同版
+diegesis-forge-1.20.1-1.0.0-beta.23.jar,diegesis,mods.toml,0,0,0,0,0,0,0,辅助依赖,801 远征 · 实例同版
+punchy-3.2c-forge-1.20.1.jar,punchy,mods.toml,0,0,0,0,0,0,0,客户端扩展,第一人称与转刀动作
+tnc-mandate-1.0.0.jar,tnc_mandate,mods.toml,0,0,0,0,0,0,0,客户端扩展,死之执政快捷栏，见 Ronova
+enchantment-glow-0.7.0-alpha.8.8+1.20.1-forge.jar,enchantment_glow,mods.toml,0,0,0,0,0,0,0,客户端扩展,附魔辉光
