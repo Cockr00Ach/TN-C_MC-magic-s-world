@@ -2,6 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$GameDir,
+    [switch]$LocalBuild,
     [switch]$VerifyOnly
 )
 $ErrorActionPreference = 'Stop'
@@ -11,6 +12,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $utf8 = New-Object Text.UTF8Encoding($false)
 $profile = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'skyhaven-client.lock.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $release = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'tnc-client-release.lock.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+if ($LocalBuild) { & (Join-Path $PSScriptRoot 'use-local-build.ps1') $release }
 $expedition = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'expedition-client.lock.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $entries = @($profile.entries) + @($expedition.entries) + @($release.entry)
 if ($release.addons) { $entries += @($release.addons) }
@@ -284,6 +286,17 @@ function Stage-ExpeditionProfile {
         Stage-Text $fml $next $utf8
     }
 
+    # Punchy overlays the first-person sleeve on held weapons when a bulky chestplate is worn.
+    $arms = Join-Path $root 'config/punchy/punchy_config.json'
+    $raw = if ([IO.File]::Exists($arms)) { [IO.File]::ReadAllText($arms) } else { '{}' }
+    $cfg = ConvertFrom-Json -InputObject $raw
+    if ($cfg -isnot [pscustomobject]) { throw 'Unexpected Punchy configuration' }
+    if ($cfg.renderArmorArmsFP -isnot [bool] -or $cfg.renderArmorArmsFP) {
+        if ($VerifyOnly) { throw 'Punchy first-person armor is enabled or not configured.' }
+        $cfg | Add-Member -NotePropertyName renderArmorArmsFP -NotePropertyValue $false -Force
+        Stage-Text $arms (($cfg | ConvertTo-Json -Depth 60) + [Environment]::NewLine) $utf8
+    }
+
     # Suppress waterfall spray only. Leave sounds, bubbles and drifting leaves alone.
     $water = Join-Path $root 'config/streamsreflowing-client.properties'
     $beforeWater = if ([IO.File]::Exists($water)) { [IO.File]::ReadAllText($water) } else { '' }
@@ -342,7 +355,10 @@ try {
         if ($before -eq $entry.sha256) { continue }
         if ($VerifyOnly) { throw "Missing or mismatched $target (expected $($entry.sha256)). Run sync." }
         $stage = Join-Path $staging $entry.name
-        if ($entry.url -match '^repo:') {
+        if ($LocalBuild -and $entry.localArtifact) {
+            [IO.File]::Copy($entry.localArtifact, $stage)
+            if ((Get-Digest $stage) -ne $entry.sha256) { throw "Local build changed: $($entry.name)" }
+        } elseif ($entry.url -match '^repo:') {
             $local = Join-Path (Join-Path (Split-Path -Parent $PSScriptRoot) $localSources[$entry.id]) $entry.name
             [IO.File]::Copy($local, $stage)
             if ((Get-Digest $stage) -ne $entry.sha256) { throw "Local addon digest mismatch: $($entry.name)" }

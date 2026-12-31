@@ -1,5 +1,6 @@
 ﻿param(
     [string]$GameDir,
+    [switch]$LocalBuild,
     [switch]$VerifyOnly,
     [ValidateRange(0, 1440)][int]$WaitMinutes = 60
 )
@@ -370,6 +371,7 @@ function Sync-OriginProfile([string]$dir) {
 }
 
 $lock = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $PSScriptRoot 'tnc-client-release.lock.json') | ConvertFrom-Json
+if ($LocalBuild) { & (Join-Path $PSScriptRoot 'use-local-build.ps1') $lock }
 Confirm-ReleaseSource $lock
 $dir = Resolve-TeamInstance $GameDir
 Write-Host "PCL gameDir: $dir"
@@ -390,9 +392,9 @@ if (!$VerifyOnly) {
 & (Join-Path $PSScriptRoot 'sync-expedition-forge.ps1') -GameDir $dir -VerifyOnly:$VerifyOnly
 if (!$?) { throw 'Expedition Forge install or verification failed.' }
 $installer = Join-Path $PSScriptRoot 'sync-skyhaven-client.ps1'
-& $installer -GameDir $dir -VerifyOnly:$VerifyOnly
+& $installer -GameDir $dir -LocalBuild:$LocalBuild -VerifyOnly:$VerifyOnly
 if (!$?) { throw 'Client install or verification failed.' }
-& (Join-Path $PSScriptRoot 'sync-team-wands.ps1') -GameDir $dir -VerifyOnly:$VerifyOnly
+& (Join-Path $PSScriptRoot 'sync-team-wands.ps1') -GameDir $dir -LocalBuild:$LocalBuild -VerifyOnly:$VerifyOnly
 if (!$?) { throw 'Team wand resource verification failed.' }
 & (Join-Path $PSScriptRoot 'sync-team-spells.ps1') -GameDir $dir -VerifyOnly:$VerifyOnly
 if (!$?) { throw 'Team magic data verification failed.' }

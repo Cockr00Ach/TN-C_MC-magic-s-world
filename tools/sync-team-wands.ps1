@@ -1,11 +1,12 @@
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$GameDir, [switch]$VerifyOnly)
+param([Parameter(Mandatory)][string]$GameDir, [switch]$VerifyOnly, [switch]$LocalBuild)
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression
 $game = (Get-Item -LiteralPath $GameDir).FullName
 $pack = Join-Path $game 'config/openloader/resources/TN-C'
 $lock = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'tnc-client-release.lock.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+if ($LocalBuild) { & (Join-Path $PSScriptRoot 'use-local-build.ps1') $lock }
 if ($lock.entry.id -ne 'tnc' -or $lock.entry.name -ne 'tnc-1.0.0.jar' -or $lock.entry.sha256 -notmatch '^[a-f0-9]{64}$') {
     throw 'Invalid first-party release entry.'
 }
