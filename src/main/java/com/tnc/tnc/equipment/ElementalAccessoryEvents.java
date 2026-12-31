@@ -48,7 +48,9 @@ public final class ElementalAccessoryEvents {
         int res=victim instanceof ServerPlayer?ElementalAccessoryRules.totals(victim,school).resistance():0;
         var effect=victim.getEffect(MobEffects.DAMAGE_RESISTANCE);
         int vanilla=effect==null||src.is(DamageTypeTags.BYPASSES_RESISTANCE)||src.is(DamageTypeTags.BYPASSES_EFFECTS)?0:20*(1+effect.getAmplifier());
-        return ElementalAccessoryRules.multiplier(attack==null?0:attack.damage(),
+        int spirit = src.getEntity() instanceof ServerPlayer owner && owner != victim
+                ? com.tnc.tnc.spirit.Spirits.damageBonus(owner, school) : 0;
+        return ElementalAccessoryRules.multiplier(attack==null?0:attack.damage()+spirit,
             attack==null?0:attack.penetration(),res,vanilla);
     }
     @SubscribeEvent

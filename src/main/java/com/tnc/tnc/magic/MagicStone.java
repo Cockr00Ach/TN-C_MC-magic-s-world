@@ -257,6 +257,7 @@ public class MagicStone {
                 int gearRegen = (int)(((long)serverPlayer.tickCount*bonus/40)-((long)(serverPlayer.tickCount-interval)*bonus/40));
                 int regen = Config.manaRegenFor(data.getMaxMana())+gearRegen;
                 if(com.tnc.tnc.arcana.ArcanaPhysiology.clearChannels(serverPlayer))regen=(int)Math.ceil(regen*1.5);
+                regen = com.tnc.tnc.spirit.Spirits.regenerate(serverPlayer, regen);
                 if (regen > 0) {
                     int before = data.getMana();
                     data.addMana(regen);
