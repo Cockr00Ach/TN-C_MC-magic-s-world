@@ -1,12 +1,12 @@
 {
-  "sourceCommit": "f64ab2efb0f357ec42a6a8caf86064120a7291da",
+  "sourceCommit": "930b0cb1ee7deee38b3de0db204bc3cbfc9f4d1a",
   "sourceTrees": {
-    "src/main": "86f6a54376ce5fa6a256b9d45acda43b3e45f7c3",
-    "build.gradle": "f16e629f8440d18ac367fe57787f0d726af6e6ab",
+    "src/main": "6669f505757a9d6d283feb6ba2ee86c606ccf389",
+    "build.gradle": "5decf1f5071896b87d506112bee750901853c96d",
     "gradle.properties": "221940de3a996a25dde293417d320a6c184b2f36",
     "settings.gradle": "758df8b3aff684c767e6121a5549e4f0d934d2b4",
     "gradle/wrapper": "70acb378054fe4fa598ea78e240dc3fa18cd63ee",
-    "wildwonders": "d371b874e60a02a1c3a48ec14da39f70f767675c",
+    "wildwonders": "ef39ae7b4c12c90c05c211e582baa8d0611c86c3",
     "animalclient": "8ffa73d22b14fd1aeb4b359d5a71811226c5e644",
     "lensflower/src/main": "7404ae9b0d41c54bd550ec8a14eeb762f381c61f"
   },
@@ -14,26 +14,26 @@
     "id": "tnc",
     "folder": "mods",
     "name": "tnc-1.0.0.jar",
-    "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-f64ab2efb0f3/tnc-1.0.0.jar",
-    "size": 233690541,
-    "sha256": "642d5a22ab206445877c935468e34d903275164fc106e4008c94b2be2ada3ba2"
+    "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-930b0cb1ee7d/tnc-1.0.0.jar",
+    "size": 233892966,
+    "sha256": "48a954c5c572efddc1412a30a3aec2efe233e216a61c0947cb2a5ae160f6c2fe"
   },
   "addons": [
     {
       "id": "tncwonders",
       "folder": "mods",
       "name": "tnc-wild-wonders-1.0.0.jar",
-      "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-f64ab2efb0f3/tnc-wild-wonders-1.0.0.jar",
-      "size": 5853690,
-      "sha256": "26eff01f041d89c42cfc9fabae6c7490e77f8a19e3268d7c2de6850864aa4601"
+      "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-930b0cb1ee7d/tnc-wild-wonders-1.0.0.jar",
+      "size": 5853775,
+      "sha256": "ef1f7f2182f102826310699985f6733a8491c85887715971cb1237a9d28c8f2e"
     },
     {
       "id": "tncanimals",
       "folder": "mods",
       "name": "tncanimals-1.0.0.jar",
-      "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-f64ab2efb0f3/tncanimals-1.0.0.jar",
-      "size": 621875,
-      "sha256": "6c5981d2fd90ea698cf152c1bcc446752e576fa8683ee10275349ded0cef5527"
+      "url": "https://github.com/Cockr00Ach/TN-C_MC-magic-s-world/releases/download/team-client-930b0cb1ee7d/tncanimals-1.0.0.jar",
+      "size": 621877,
+      "sha256": "7ca4743a605f7dc059a7c7110280762e1376fe93022de3e4d2f995a80d985a90"
     }
   ]
 }
